@@ -3,8 +3,17 @@ import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image,Dimensions 
 import { ProgressBar } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { ArrowUp02Icon, ArrowDown02Icon, Pen01Icon,ArrowUpRight03Icon } from "@hugeicons/core-free-icons";
+import { ArrowUp02Icon, ArrowDown02Icon, Pen01Icon,ArrowUpRight03Icon,MessageQuestionIcon,ArrowLeft02Icon,Settings01Icon } from "@hugeicons/core-free-icons";
 import { useNavigation } from '@react-navigation/native';
+
+// Images
+import potimg from "../assets/addpotimages/potimg.png";
+import carimg from '../assets/addpotimages/carimg.png';
+import Homeimg from '../assets/addpotimages/Homeimg.png';
+import aeroplaneimg from '../assets/addpotimages/aeroplaneimg.png';
+import emergencyimg from '../assets/addpotimages/emergencyimg.png';
+import hajjimg from '../assets/addpotimages/hajjimg.png';
+import eduactionimg from '../assets/addpotimages/eduactionimg.png';
 
 const { width } = Dimensions.get('window')
 
@@ -12,18 +21,46 @@ const Pot= function () {
   
   const navigation = useNavigation();
 
+  const icons = [
+    potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg,
+    carimg, emergencyimg, hajjimg, eduactionimg, carimg
+  ];
+
+  const groupIcons = (iconsArr) => {
+    const pages = [];
+    for (let i = 0; i < iconsArr.length; i += 8) {
+      pages.push(iconsArr.slice(i, i + 8));
+    }
+    return pages;
+  };
+  
+  const pages = groupIcons(icons);
+
+
     return (
         <SafeAreaView style={styles.container}>
             <ScrollView showsVerticalScrollIndicator={false}>
 
-                {/* Title */}
-                <Text style={styles.title}>Pots</Text>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity>
+            <Text style={styles.title}>Pots</Text>
+          </TouchableOpacity>
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 15}}>
+          <TouchableOpacity>
+            <HugeiconsIcon icon={Settings01Icon} size={22} />
+          </TouchableOpacity>
+          <TouchableOpacity>
+            <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="rgba(193, 153, 69, 0.8)" />
+          </TouchableOpacity>
+          </View>
+        </View>
 
                 {/* Combined Pot Balance */}
                 <View style={styles.balanceCard}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={styles.balanceTitle}>Combined Pot Balance</Text>
-                        <Image source={require('../assets/addpotimages/potimg.png')} style={{ width: 30, height: 30 }} />
+                        <Image source={potimg} style={{ width: 30, height: 30 }} />
                     </View>
                     <Text style={styles.balanceAmount}>AED 20,875.90</Text>
                     <Text style={styles.balanceGoal}>of AED 80,000</Text>
@@ -42,7 +79,7 @@ const Pot= function () {
                         <View className="flex-row items-center justify-between">
                           <View className="flex-row items-center gap-[2%]">
                         <View style={styles.iconWrapper}>
-                        <Image source={require('../assets/addpotimages/aeroplaneimg.png')} style={styles.potImage} />
+                        <Image source={aeroplaneimg} style={styles.potImage} />
                         </View>
                         <Text style={styles.potTitle}>Vacation</Text>
                           </View>
@@ -67,7 +104,7 @@ const Pot= function () {
                         <View className="flex-row items-center justify-between">
                           <View className="flex-row items-center gap-[2%]">
                             <View style={styles.iconWrapper}>
-                              <Image source={require('../assets/addpotimages/carimg.png')} style={styles.potImage} />
+                              <Image source={carimg} style={styles.potImage} />
                             </View>
                         <Text style={styles.potTitle}>Car</Text>
                         </View>
@@ -90,7 +127,7 @@ const Pot= function () {
                         <View className="flex-row items-center justify-between">
                           <View className="flex-row items-center gap-[2%]">
                             <View style={styles.iconWrapper}>
-                          <Image source={require('../assets/addpotimages/Homeimg.png')} style={styles.potImage} />
+                          <Image source={Homeimg} style={styles.potImage} />
                             </View>
                         <Text style={styles.potTitle}>Home</Text>
                           </View>
@@ -125,7 +162,7 @@ const Pot= function () {
 
                 <View style={styles.transactionRow}>
                     <View  className="flex-row gap-[15%]">
-                    <Image source={require('../assets/addpotimages/Homeimg.png')} style={styles.txnIcon} />
+                    <Image source={Homeimg} style={styles.txnIcon} />
                     <View>
                         <Text style={styles.txnTitle}>Home</Text>
                         <Text style={styles.txnDate}>22 July 9:34 pm</Text>
@@ -143,7 +180,7 @@ const Pot= function () {
 
                 <View style={styles.transactionRow}>
                     <View className="flex-row gap-[15%]">
-                    <Image source={require('../assets/addpotimages/carimg.png')} style={styles.txnIcon} />
+                    <Image source={carimg} style={styles.txnIcon} />
                     <View>
                         <Text style={styles.txnTitle}>Car</Text>
                         <Text style={styles.txnDate}>22 July 10:40 pm</Text>
@@ -169,22 +206,23 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    padding: 16,
+    padding: 18,
   },
-
   title: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '700',
     color: '#C7A348',
-    marginBottom: 12,
+    // marginBottom: 12,
   },
 
   balanceCard: {
     backgroundColor: '#fff',
     padding: 16,
     borderRadius: 12,
-    elevation: 3,
+    // elevation: 3, 
     marginBottom: 20,
+    borderWidth:1,
+    borderColor:'rgba(199, 163, 72, 0.5)',
   },
   balanceTitle: {
     fontSize: 16,
@@ -321,6 +359,29 @@ borderColor: 'rgba(199, 163, 72, 0.5)',
     txnAmountAED: {
     fontSize: 9,
     fontWeight: '600',
+  },
+    header: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 15,
+    // marginTop: 1,
+    backgroundColor: '#fff',
+    paddingHorizontal: 2,
+    paddingVertical: 10,
+    borderBottomColor:'rgba(199, 163, 72, 0.5)',
+    borderWidth:1,
+    borderColor:'transparent',
+
+    // iOS Shadow
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+
+    // Android Shadow
+    // elevation: 3,
   },
 });
 

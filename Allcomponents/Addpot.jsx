@@ -11,9 +11,12 @@ import {
   Dimensions,
   StyleSheet,
   Alert,
+  KeyboardAvoidingView
+  
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 
 // Images
 import potimg from "../assets/addpotimages/potimg.png";
@@ -33,6 +36,7 @@ import {
   MessageQuestionIcon
 } from "@hugeicons/core-free-icons";
 
+
 const { width } = Dimensions.get('window');
 
 function Addpot() {
@@ -44,6 +48,8 @@ function Addpot() {
   const [currentPage, setCurrentPage] = useState(0);
 
   const scrollViewRef = useRef(null);
+
+const Navigation=useNavigation()
 
   const icons = [
     potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg,
@@ -70,8 +76,9 @@ function Addpot() {
     }
     return pages;
   };
-
+  
   const pages = groupIcons(icons);
+  console.warn(pages,'pages');
 
   const handleArrowPress = () => {
     const nextPage = currentPage === 0 ? 1 : 0;
@@ -83,14 +90,18 @@ function Addpot() {
     const page = Math.round(e.nativeEvent.contentOffset.x / width);
     setCurrentPage(page);
   };
-
+ 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      > 
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
 
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => Navigation.goBack()}>
             <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
           </TouchableOpacity>
           <TouchableOpacity>
@@ -113,6 +124,7 @@ function Addpot() {
             onChangeText={setPotName}
             placeholder="Enter your pot name"
             placeholderTextColor="rgba(193, 153, 69, 0.6)"
+            disableFullscreenUI={true}        // for hide text bar
           />
         </View>
 
@@ -126,6 +138,7 @@ function Addpot() {
             placeholder="Enter your target amount"
             placeholderTextColor="rgba(193, 153, 69, 0.6)"
             keyboardType="numeric"
+            disableFullscreenUI={true}
           />
         </View>
 
@@ -203,6 +216,7 @@ function Addpot() {
         </TouchableOpacity>
 
       </ScrollView>
+      </KeyboardAvoidingView> 
     </SafeAreaView>
   );
 }
@@ -215,15 +229,18 @@ const styles = StyleSheet.create({
     paddingBottom: 40
   },
   header: {
-    width: '110%',
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 15,
-    marginTop: 5,
+    // marginTop: 5,
     backgroundColor: '#fff',
-    paddingHorizontal: 20,
+    paddingHorizontal: 2,
     paddingVertical: 15,
+    borderBottomColor:'rgba(199, 163, 72, 0.5)',
+    borderWidth:1,
+    borderColor:'transparent',
 
     // iOS Shadow
     shadowColor: '#000',
@@ -232,7 +249,7 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
 
     // Android Shadow
-    elevation: 3,
+    // elevation: 3,
   },
   heading: {
     fontSize: 22,
@@ -262,9 +279,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 15,
   borderColor: 'rgba(193, 153, 69, 0.3)',
-    height: 50,
-    color: "rgba(199, 163, 72, 0.5)",
-    fontSize: 18
+    // height: 50,
+    // paddingVertical:6,
+    color: "#000",
+    fontSize: 18,
   },
   datePicker: {
     flexDirection: 'row',
