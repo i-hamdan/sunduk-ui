@@ -9,6 +9,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import Addpot from './Allcomponents/Addpot';
 import PotsDetails from './Allcomponents/PotsDetails';
 import Pot from './Allcomponents/Pot';
+import InternalWallet from './Allcomponents/InternalWallet';
 
 // Import free icons
 import {
@@ -53,6 +54,7 @@ function PotsStack() {
       <PotsStackNav.Screen name="PotsMain" component={Pot} />
       <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
       <PotsStackNav.Screen name="Addpot" component={Addpot} />
+      <PotsStackNav.Screen name="InternalWallet" component={InternalWallet} />
     </PotsStackNav.Navigator>
     </>
   );

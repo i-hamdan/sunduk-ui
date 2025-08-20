@@ -266,12 +266,14 @@ const icons2 = [
                         {/* Internal Section */}
                         <Text style={styles.sectionTitle}>Internal</Text>
                         <View style={styles.optionRow}>
-                            {icons1.map((Internalvalue,index)=>
                             <View style={styles.optioncontainer}>
-                            <TouchableOpacity style={[styles.option,{backgroundColor:InternalselectedIcon === index?"rgba(193, 153, 69, 0.3)'":null}]} onPress={()=>{setInternalSelectedIcon(index)}}><Image source={Internalvalue.img} style={styles.Image}/></TouchableOpacity>
-                            <Text style={styles.optionlable}>{Internalvalue.Name}</Text>
+                            <TouchableOpacity style={styles.option} onPress={()=>{Navigation.navigate("InternalWallet")}}><Image source={wallet} style={styles.Image}/></TouchableOpacity>
+                            <Text style={styles.optionlable}>Wallet</Text>
                             </View>
-                            )}
+                            <View style={styles.optioncontainer}>
+                            <TouchableOpacity style={styles.option}><Image source={potimg} style={styles.Image}/></TouchableOpacity>
+                            <Text style={styles.optionlable}>Pots</Text>
+                            </View>
                         </View>
 
                         {/* External Section */}

@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image,Dimensions } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { ArrowUp02Icon, ArrowDown02Icon, Pen01Icon,ArrowUpRight03Icon,MessageQuestionIcon,ArrowLeft02Icon,Settings01Icon } from "@hugeicons/core-free-icons";
+import { ArrowUp02Icon, ArrowDown02Icon, Pen01Icon,ArrowUpRight03Icon,MessageQuestionIcon,ArrowLeft02Icon,Settings01Icon,ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { useNavigation } from '@react-navigation/native';
 
 // Images
@@ -18,7 +18,10 @@ import eduactionimg from '../assets/addpotimages/eduactionimg.png';
 const { width } = Dimensions.get('window')
 
 const Pot= function () {
-  
+    const [currentPage, setCurrentPage] = useState(0);
+   
+    const scrollViewRef = useRef(null);
+
   const navigation = useNavigation();
 
   const icons = [
@@ -35,6 +38,18 @@ const Pot= function () {
   };
   
   const pages = groupIcons(icons);
+
+  // const handleArrowPress = () => {
+  //   const nextPage = currentPage === 0 ? 1 : 0;
+  //   setCurrentPage(nextPage);
+  //   scrollViewRef.current?.scrollTo({ x: width * nextPage, animated: true });
+  // };
+
+  const onScrollEnd = (e) => {
+    const page = Math.round(e.nativeEvent.contentOffset.x / width);
+    setCurrentPage(page);
+  };
+
 
 
     return (
@@ -68,13 +83,48 @@ const Pot= function () {
                 </View>
 
                 {/* Total Savings Pots */}
-                <View style={styles.sectionHeader}>
+                {/* <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>Total Savings Pots</Text>
                     <Text style={styles.sectionCount}>6/20</Text>
-                </View>
+                </View> */}
+        {/* Total Savings Pots */}
+        <View style={styles.chooseHeader}>
+          <View className="flex-row">
+          <Text style={styles.sectionTitle}>Total Savings Pots</Text>
+          <Text style={styles.sectionCount}>6/20</Text>
+          </View>
+
+          {pages.length > 1 && (
+            <View className="flex-row">
+            <TouchableOpacity style={{marginRight:10}}>
+              <HugeiconsIcon
+                icon={ ArrowLeft02Icon}
+                size={30}
+                color="rgba(193, 153, 69, 0.8)"
+                strokeWidth={2.5}
+              />
+            </TouchableOpacity>
+              <TouchableOpacity >
+              <HugeiconsIcon
+                icon={ ArrowRight02Icon}
+                size={30}
+                color="rgba(193, 153, 69, 0.8)"
+                strokeWidth={2.5}
+              />
+            </TouchableOpacity>
+            </View>
+          )}
+        </View>
 
                 <View style={styles.potsGrid}>
                     {/* Vacation Pot */}
+                      {/* <ScrollView
+                        ref={scrollViewRef}
+                        horizontal
+                        pagingEnabled
+                        showsHorizontalScrollIndicator={false}
+                        onMomentumScrollEnd={onScrollEnd}
+                      > */}
                     <TouchableOpacity style={styles.potCard} onPress={()=>{navigation.navigate("PotsDetails")}}>
                         <View className="flex-row items-center justify-between">
                           <View className="flex-row items-center gap-[2%]">
@@ -152,6 +202,7 @@ const Pot= function () {
                         </View>
                         <Text style={styles.potTitle}>Add Pot</Text>
                     </TouchableOpacity>
+                    {/* </ScrollView> */}
                 </View>
 
                 {/* Pot Transactions */}
@@ -176,6 +227,7 @@ const Pot= function () {
                     color={"green"}
                     />
                     </View>
+                    
                 </View>
 
                 <View style={styles.transactionRow}>
@@ -250,6 +302,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: '#000',
+    marginRight:4
   },
   sectionCount: {
     fontSize: 14,
@@ -316,8 +369,8 @@ const styles = StyleSheet.create({
 
   viewAll: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#C7A348',
+    fontWeight: '700',
+    color: 'black',
   },
 
   transactionRow: {
@@ -382,6 +435,14 @@ borderColor: 'rgba(199, 163, 72, 0.5)',
 
     // Android Shadow
     // elevation: 3,
+  },
+    chooseHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 10,
+    marginBottom: 15
   },
 });
 
