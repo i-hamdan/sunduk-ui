@@ -19,7 +19,9 @@ import QR from '../assets/addpotimages/QR.png';
 import card from '../assets/addpotimages/Card.png';
 import { useNavigation } from "@react-navigation/native";
 
-function PotsDetails() {
+function PotsDetails({route}) {
+const { pot } = route.params; // 👈 yahan data receive hoga
+console.log(pot,'pots here')
 
     const { width } = useWindowDimensions();
     const [goal, setGoal] = useState("AED 5,000.00");
@@ -71,7 +73,7 @@ const icons2 = [
                 {/* Header Row */}
                 <View className="flex-row items-center gap-3">
                     <Image
-                        source={Emergency}
+                        source={pot.img}
                         className="rounded-full"
                         style={{
                             width: width * 0.15,
@@ -84,7 +86,7 @@ const icons2 = [
                             className="text-black font-medium"
                             style={{ fontSize: width < 400 ? 16 : 18 }}
                         >
-                            Emergency
+                            {pot.name}
                         </Text>
                         <Text className="text-[#00000075] text-xs">
                             Created at: <Text className="text-black">25 July 2025</Text>
