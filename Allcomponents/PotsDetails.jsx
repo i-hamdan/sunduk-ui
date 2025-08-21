@@ -24,7 +24,7 @@ const { pot } = route.params; // 👈 yahan data receive hoga
 console.log(pot,'pots here')
 
     const { width } = useWindowDimensions();
-    const [goal, setGoal] = useState("AED 5,000.00");
+    const [goal, setGoal] = useState(`AED ${pot.goal}`);
     const [goalDate, setGoalDate] = useState("25 July 2025");
     const [InternalselectedIcon, setInternalSelectedIcon] = useState(0);
     const [ExternalselectedIcon, setExternalSelectedIcon] = useState(0);
@@ -49,7 +49,8 @@ const icons2 = [
 
 
     // Modal state
-    const [showModal, setShowModal] = useState(false);
+    const [showMainModal, setShowMainModal] = useState(false);
+    const [showInternalWalletModal, setShowInternalWalletModal] = useState(false);
     
 
     return (
@@ -182,7 +183,7 @@ const icons2 = [
 
                 {/* Buttons */}
                 <View className="flex-row justify-between mt-4">
-                    <TouchableOpacity className="flex-1 border border-red-500 rounded-lg py-2 mr-2" onPress={()=>{setShowModal(true)}}>
+                    <TouchableOpacity className="flex-1 border border-red-500 rounded-lg py-2 mr-2" onPress={()=>{setShowMainModal(true)}}>
                         <Text className="text-red-500 text-center font-medium">Withdrawal</Text>
                     </TouchableOpacity>
                     <TouchableOpacity className="flex-1 bg-green-500 rounded-lg py-2 ml-2">
@@ -248,19 +249,19 @@ const icons2 = [
                 ))}
             </View>
 
-            {/* Modal */}
+            {/* Main Modal */}
             <Modal
                 transparent
-                visible={showModal}
+                visible={showMainModal}
                 animationType="fade"
-                onRequestClose={() => setShowModal(false)}
+                onRequestClose={() => setShowMainModal(false)}
             >
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>
                         {/* Header */}
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle}>Withdrawal To</Text>
-                            <TouchableOpacity onPress={() => setShowModal(false)}>
+                            <TouchableOpacity onPress={() => setShowMainModal(false)}>
                                 <Text style={styles.closeBtn}>✕</Text>
                             </TouchableOpacity>
                         </View>
@@ -269,7 +270,7 @@ const icons2 = [
                         <Text style={styles.sectionTitle}>Internal</Text>
                         <View style={styles.optionRow}>
                             <View style={styles.optioncontainer}>
-                            <TouchableOpacity style={styles.option} onPress={()=>{Navigation.navigate("InternalWallet")}}><Image source={wallet} style={styles.Image}/></TouchableOpacity>
+                            <TouchableOpacity style={styles.option} onPress={()=>{setShowInternalWalletModal(true)}}><Image source={wallet} style={styles.Image}/></TouchableOpacity>
                             <Text style={styles.optionlable}>Wallet</Text>
                             </View>
                             <View style={styles.optioncontainer}>
@@ -291,7 +292,74 @@ const icons2 = [
                     </View>
                 </View>
             </Modal>
-        </ScrollView>
+
+
+                {/* Internal Wallet Modal */}        
+<Modal
+  transparent
+  visible={showInternalWalletModal}
+  animationType="fade"                                              // ye isliye hota he jab popup aay to kese aay 
+  onRequestClose={() => setShowInternalWalletModal(false)}
+>
+  <View style={styles.modalOverlay}>
+    <View style={styles.modalContent}>
+      
+      {/* Header */}
+      <View style={styles.modalHeader}>
+        <Text style={styles.modalTitle}>Withdrawal</Text>
+        <TouchableOpacity onPress={() => setShowInternalWalletModal(false)}>
+          <Text style={styles.closeBtn}>✕</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* From → To Section */}
+      <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
+        <View style={styles.fromToBox}>
+          <Text style={styles.smallLabel}>From</Text>
+          <View style={styles.walletBox}>
+            <Image source={pot.img} style={styles.walletIcon} />
+            <View>
+              <Text style={styles.walletName}>{pot.name}</Text>
+              <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>AED</Text> {pot.saved}</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.fromToBox}>
+          <Text style={styles.smallLabel}>To</Text>
+          <View style={styles.walletBox}>
+            <Image source={wallet} style={styles.walletIcon} />
+            <View>
+              <Text style={styles.walletName}>My Wallet</Text>
+              <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>AED</Text> 12,000.90</Text>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Amount Input */}
+      <Text style={{fontWeight:800}}>Amount</Text>
+      <TextInput
+        placeholder="Enter your amount you want transfer"
+        style={styles.amountInput}
+        keyboardType="numeric"
+      />
+
+      <Text style={{fontWeight:800}}>Remark</Text>
+      <TextInput
+        placeholder="Enter your remark"
+        style={styles.amountInput}
+      />
+
+      {/* Transfer Button */}
+      <TouchableOpacity style={styles.transferBtn}>
+        <Text style={styles.transferBtnText}>Transfer</Text>
+      </TouchableOpacity>
+    </View>
+   </View>
+ </Modal>
+          
+</ScrollView>
     );
 }
 
@@ -320,7 +388,7 @@ const styles = StyleSheet.create({
     // Android Shadow
     // elevation: 3,
   },
-//   modal styling
+//  Main modal styling
   modalOverlay: {
   flex: 1,
   backgroundColor: 'rgba(0,0,0,0.5)',
@@ -384,7 +452,69 @@ optioncontainer:{
 optionlable:{
 fontSize:13, 
 fontWeight:700
-}
+},
+
+// Internal Wallet Styling
+
+fromToBox: {
+  flex: 1,
+  marginHorizontal: 5,
+},
+walletBox: {
+  flexDirection: "row",
+  alignItems: "center",
+  backgroundColor: "#fff",
+  borderWidth: 1,
+  borderColor: "rgba(193, 153, 69, 0.3)",
+  borderRadius: 10,
+  padding: 10,
+  marginTop: 5,
+},
+walletIcon: {
+  width: 35,
+  height: 35,
+  marginRight: 8,
+  resizeMode: "contain",
+},
+walletName: {
+  fontSize: 14,
+  fontWeight: "600",
+  color: "#000",
+},
+walletBalance: {
+  fontSize: 12,
+  color: "#C19945",
+},
+smallLabel: {
+  fontSize: 13,
+  fontWeight: "600",
+  color: "#444",
+},
+amountInput: {
+  borderWidth: 1,
+  borderColor: "rgba(193, 153, 69, 0.5)",
+  borderRadius: 10,
+  padding: 12,
+  marginBottom: 20,
+  fontSize: 14,
+},
+transferBtn: {
+  backgroundColor: "#C19945",
+  paddingVertical: 12,
+  borderRadius: 10,
+  alignItems: "center",
+},
+transferBtnText: {
+  color: "#fff",
+  fontWeight: "600",
+  fontSize: 16,
+},
+AEDstyle:{
+fontSize:9,
+color:"#666",
+},
+
+
 })
 
 

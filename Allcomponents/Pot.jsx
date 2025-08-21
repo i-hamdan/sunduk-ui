@@ -24,7 +24,7 @@ const Pot= function () {
 
   // Dummy Pots data
   const pots = [
-    { id: 1, name: "Vacation",  img: aeroplaneimg, saved: 112500, goal: 150000, progress: 0.75 },
+    { id: 1, name: "Vacation",  img: aeroplaneimg, saved: 112500, goal:150000, progress: 0.75 },
     { id: 2, name: "Car",       img: carimg,       saved: 5000,  goal: 50000, progress: 0.1 },
     { id: 3, name: "Home",      img: Homeimg,      saved: 20000, goal: 100000, progress: 0.2 },
     { id: 4, name: "Emergency", img: emergencyimg, saved: 1000, goal: 20000, progress: 0.05 },
