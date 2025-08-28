@@ -9,11 +9,12 @@ const AppContext = createContext();
 
 const AppProvider = (props) => {
 
-const [userdata, setUserData] = useState(null);
-
+  const [userData, setUserData] = useState(null);
+  const [walletBalance, setWalletBalance] = useState(0);
+  const [pots, setPots] = useState([]);
 
   return (
-    <AppContext.Provider value={{}}>
+    <AppContext.Provider value={{userData, setUserData,walletBalance, setWalletBalance,pots, setPots}}>
       {props.children}
     </AppContext.Provider>
   );

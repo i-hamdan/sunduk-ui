@@ -11,6 +11,10 @@ import PotsDetails from './Allcomponents/PotsDetails';
 import Pot from './Allcomponents/Pot';
 import HomeScreen from './Allcomponents/HomeScreen';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import Login from './Allcomponents/Login';
+
+
+
 
 // Import free icons
 import {
@@ -21,6 +25,7 @@ import {
   MoneyBag01Icon
 } from '@hugeicons/core-free-icons';
 
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
@@ -28,6 +33,34 @@ const PotsStackNav = createNativeStackNavigator();
 const { width } = Dimensions.get('window')  
 
 function App() {
+
+const linking = {
+  prefixes: ['islamicbank://'],
+  config: {
+    screens: {
+      Login: 'login-success',   // deep link pe login page open hoga
+      MainTabs: {
+        path: 'app',
+        screens: {
+          Home: 'home',
+          Analytics: 'analytics',
+          Pots: {
+            path: 'pots',
+            screens: {
+              PotsMain: '',
+              PotsDetails: 'details/:id',
+              Addpot: 'add',
+              InternalWallet: 'internal-wallet',
+            },
+          },
+          Payment: 'payment',
+          More: 'more',
+        },
+      },
+      Pot: 'pot/:id',
+    },
+  },
+};
 
 const keyboardVisibleRef = React.useRef(false);
 
@@ -63,11 +96,9 @@ function PotsStack() {
 }
 
 
-  return (
 
-    <GestureHandlerRootView style={{ flex: 1 }}> 
-    <SafeAreaProvider>
-      <NavigationContainer>
+function MainTabs() {
+  return (
         <Tab.Navigator
   initialRouteName="Pots"
   screenOptions={({ route }) => ({
@@ -159,6 +190,25 @@ function PotsStack() {
   <Tab.Screen name="Payment" component={Home} />
   <Tab.Screen name="More" component={Home} />
 </Tab.Navigator>
+  );
+}
+
+
+
+
+  return (
+
+    <GestureHandlerRootView style={{ flex: 1 }}> 
+    <SafeAreaProvider>
+      <NavigationContainer linking={linking}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            
+            {/* Login screen sabse pehle show hogi */}
+            <Stack.Screen name="Login" component={Login} />
+
+            {/* Ye Tab.Navigator tumhara main app hoga */}
+            <Stack.Screen name="MainTabs" component={MainTabs} />
+          </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>
     </GestureHandlerRootView>
@@ -166,3 +216,7 @@ function PotsStack() {
 }
 
 export default App;
+
+
+
+
