@@ -24,13 +24,13 @@ const Pot= function () {
 
   // Dummy Pots data
   const pots = [
-    { id: 1, name: "Vacation",  img: aeroplaneimg, saved: 112500, goal:150000, progress: 0.75 },
-    { id: 2, name: "Car",       img: carimg,       saved: 5000,  goal: 50000, progress: 0.1 },
-    { id: 3, name: "Home",      img: Homeimg,      saved: 20000, goal: 100000, progress: 0.2 },
-    { id: 4, name: "Emergency", img: emergencyimg, saved: 1000, goal: 20000, progress: 0.05 },
-    { id: 5, name: "Hajj",      img: hajjimg,      saved: 3000, goal: 10000, progress: 0.3 },
-    { id: 6, name: "Education", img: eduactionimg, saved: 7000, goal: 50000, progress: 0.14 },
-    { id: 7, name: "Education", img: eduactionimg, saved: 7000, goal: 50000, progress: 0.14 },
+    { id: 1, name: "Vacation",  img: aeroplaneimg, saved: "AED 112500", goal:"AED 150000", progress: 0.75 },
+    { id: 2, name: "Car",       img: carimg,       saved: "AED 50000",  goal:"AED 50000", progress: 0.1 },
+    { id: 3, name: "Home",      img: Homeimg,      saved: "AED 20000", goal: "AED 100000", progress: 0.2 },
+    { id: 4, name: "Emergency", img: emergencyimg, saved: "AED 1000", goal: "AED 20000", progress: 0.05 },
+    { id: 5, name: "Hajj",      img: hajjimg,      saved: "AED 3000", goal: "AED 10000", progress: 0.3 },
+    { id: 6, name: "Education", img: eduactionimg, saved: "AED 7000", goal: "AED 50000", progress: 0.14 },
+    { id: 7, name: "Education", img: eduactionimg, saved: "AED 7000", goal: "AED 50000", progress: 0.14 },
   ];
 
   // 1 page me 3 pots + 1 Add Pot
@@ -67,8 +67,8 @@ console.log(pages,'muneeb ur rehman');
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-
+      <ScrollView style={{padding:18,paddingTop:10}} showsVerticalScrollIndicator={false}>
+     
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>Pots</Text>
@@ -88,8 +88,10 @@ console.log(pages,'muneeb ur rehman');
             <Text style={styles.balanceTitle}>Combined Pot Balance</Text>
             <Image source={potimg} style={{ width: 30, height: 30 }} />
           </View>
+          <View className="flex-row justify-between items-center">
           <Text style={styles.balanceAmount}>AED 20,875.90</Text>
-          <Text style={styles.balanceGoal}>of AED 80,000</Text>
+          <Text style={styles.balanceGoal}>of AED <Text style={{color:"black",fontSize:20}}>80,000</Text></Text>
+          </View>
           <ProgressBar progress={0.26} color="#C7A348" style={{ borderRadius: 5, height: 6, marginTop: 8 }} />
         </View>
 
@@ -137,7 +139,9 @@ console.log(pages,'muneeb ur rehman');
                       style={[styles.potCard, styles.addPot]}
                       onPress={() => navigation.navigate("Addpot")}
                     >
+                      <View style={styles.iconWrapper}>
                       <Text style={styles.addPotPlus}>+</Text>
+                      </View>
                       <Text style={styles.potTitle}>Add Pot</Text>
                     </TouchableOpacity>
                   );
@@ -164,8 +168,8 @@ console.log(pages,'muneeb ur rehman');
                       />
                     </View>
                     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                      <Text style={styles.potAmount}><Text style={styles.potGoal}>AED</Text> {item.saved}</Text>
-                      <Text style={styles.potAmount}><Text style={styles.potGoal}>of AED</Text> {item.goal}</Text>
+                      <Text style={styles.potAmount}><Text style={styles.potGoal}>{item.saved.slice(0,3)}</Text> {item.saved.slice(4)}</Text>
+                      <Text style={styles.potAmount}><Text style={styles.potGoal}>of {item.goal.slice(0,3)}</Text> {item.goal.slice(4)}</Text>
                     </View>
                     <ProgressBar progress={item.progress} color="#C7A348" style={styles.progress} />
                     <Text style={styles.progressText}>{(item.progress*100).toFixed(1)}% Complete</Text>
@@ -219,7 +223,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#fff",
-    padding: 18,
+    // padding: 14,
   },
 
   title: {
@@ -238,8 +242,8 @@ const styles = StyleSheet.create({
   },
   balanceTitle: {
     fontSize: 16,
-    color: "#666",
-    fontWeight: "500",
+    color: "black",
+    fontWeight: "700",
   },
   balanceAmount: {
     fontSize: 20,

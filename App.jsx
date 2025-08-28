@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Keyboard,StatusBar } from 'react-native';
+import { View, Text, Keyboard,StatusBar,Dimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Home from './Allcomponents/Home';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import Addpot from './Allcomponents/Addpot';
 import PotsDetails from './Allcomponents/PotsDetails';
 import Pot from './Allcomponents/Pot';
-import InternalWallet from './Allcomponents/InternalWallet';
+import HomeScreen from './Allcomponents/HomeScreen';
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 // Import free icons
 import {
@@ -23,6 +24,8 @@ import {
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
+
+const { width } = Dimensions.get('window')  
 
 function App() {
 
@@ -54,7 +57,6 @@ function PotsStack() {
       <PotsStackNav.Screen name="PotsMain" component={Pot} />
       <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
       <PotsStackNav.Screen name="Addpot" component={Addpot} />
-      <PotsStackNav.Screen name="InternalWallet" component={InternalWallet} />
     </PotsStackNav.Navigator>
     </>
   );
@@ -63,7 +65,7 @@ function PotsStack() {
 
   return (
 
-    
+    <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
       <NavigationContainer>
         <Tab.Navigator
@@ -71,10 +73,10 @@ function PotsStack() {
   screenOptions={({ route }) => ({
     headerShown: false,
     tabBarStyle: {
-      backgroundColor: '#fff',
       borderTopWidth: 0,
       elevation: 5,
-      height: 60,
+      height:60,  
+      // backgroundColor:'blue',  
       // borderTopWidth: 3,       
       // borderTopColor: '#C7A348', // golden color
     },
@@ -97,13 +99,15 @@ function PotsStack() {
       if (!IconComponent) return null;
 
       return (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center',height:60 }}>
-          {/* Golden line exactly at the very top of the tabBar item */}
+
+          <View style={{flex: 1,alignItems: 'center', justifyContent: 'flex-start'}}>
+
+                  {/* Golden line exactly at the very top of the tabBar item */}
           {focused && !keyboardVisibleRef.current && (
             <View
               style={{
-                // position: 'absolute',
-                top: 0,          // stick to very top of tab bar
+                position: 'absolute', 
+                top: -6,          // stick to very top of tab bar
                 width: 40,       // indicator width (adjust as needed)
                 height: 3,       // thickness
                 backgroundColor: '#C7A348',
@@ -112,38 +116,44 @@ function PotsStack() {
             />
           )}
 
+        <View style={{
+           justifyContent: 'center', marginTop: 16, alignItems: 'center' }}>
           {/* Icon */}
           <HugeiconsIcon
             icon={IconComponent}
-            size={24}
+            size={26}
             color={focused ? '#C7A348' : 'gray'}
-            strokeWidth={1.5}
-          />
+            strokeWidth={focused?2.5:1.5}
+          />  
 
           {/* Label */}
           <Text
             style={{
-              fontSize: 12,
-              fontWeight: '600',
+              fontSize: 14,
+              fontWeight: focused?'900':'600',
               color: focused ? '#C7A348' : 'gray',
               marginTop: 3,
               textAlign: 'center',
               includeFontPadding: false,
               width: '100%',
+              zIndex:10
             }}
             numberOfLines={1} // prevents breaking
             ellipsizeMode="clip" // ensures full word shows, no "..."
-          >
+            >
             {route.name}
-          </Text>
-        </View>
+           </Text>
+          </View>
+          
+
+        </View> 
       );
     },
      tabBarLabel: () => null,          // disable default label (use custom one above)
     tabBarHideOnKeyboard: true,
   })}
 >
-  <Tab.Screen name="Home" component={Home} />
+  <Tab.Screen name="Home" component={HomeScreen} />
   <Tab.Screen name="Analytics" component={Home} />
   <Tab.Screen name="Pots" component={PotsStack} />
   <Tab.Screen name="Payment" component={Home} />
@@ -151,6 +161,7 @@ function PotsStack() {
 </Tab.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
