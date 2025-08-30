@@ -20,7 +20,7 @@ import { useContext } from 'react';
 import {AppContext} from './ContextApi'
 
 const { width } = Dimensions.get('window');
-const BACKEND_URL = 'https://a2dff3c07f22.ngrok-free.app/api/sunduk-service';
+const BACKEND_URL = 'https://c8dcf32a08d6.ngrok-free.app/api/sunduk-service';
 
 const Login = () => {
   const { setUserData } = useContext(AppContext);   //  safe context usage
@@ -86,10 +86,10 @@ const handleDeepLink = async ({ url }) => {
     }
 
     //  Set Cookie Globally
-    await CookieManager.set('https://a2dff3c07f22.ngrok-free.app', {
+    await CookieManager.set('https://c8dcf32a08d6.ngrok-free.app', {
       name: 'JSESSIONID',
       value: jsessionid,
-      domain: 'a2dff3c07f22.ngrok-free.app',
+      domain: 'c8dcf32a08d6.ngrok-free.app',
       path: '/',
       version: '1',
       secure: true,

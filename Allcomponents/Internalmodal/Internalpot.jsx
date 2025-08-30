@@ -10,29 +10,134 @@ import {
   Image,
   Keyboard,
   StyleSheet,
+  Alert,
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import potimg from "../../assets/addpotimages/potimg.png";
 
 const Internalpot = ({ visible, onClose, pot, potsList }) => {
-
   const [selectedToPot, setSelectedToPot] = useState(null);
-  const [showPotDropdown, setShowPotDropdown] = useState(false)
+  const [showPotDropdown, setShowPotDropdown] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [remark, setRemark] = useState("");
+  const [isTransferring, setIsTransferring] = useState(false);
+
+  // Filter out the current pot from the list so user can't transfer to itself
+  const availablePots = potsList.filter(p => p.id !== pot.id);
+
+  const handleTransfer = async () => {
+    // Validation
+    if (!selectedToPot) {
+      Alert.alert("Error", "Please select a pot to transfer to");
+      return;
+    }
+
+    if (!amount || parseFloat(amount) <= 0) {
+      Alert.alert("Error", "Please enter a valid amount");
+      return;
+    }
+
+    const transferAmount = parseFloat(amount);
+    const availableBalance = parseFloat(pot.saved) || 0;
+
+    if (transferAmount > availableBalance) {
+      Alert.alert("Error", "Insufficient balance in source pot");
+      return;
+    }
+
+    setIsTransferring(true);
+
+    try {
+      const storedUser = await AsyncStorage.getItem('userData');
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+
+      if (!uuid) {
+        Alert.alert("Error", "User not found. Please login again.");
+        setIsTransferring(false);
+        return;
+      }
+
+      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://c8dcf32a08d6.ngrok-free.app";
+
+      // ✅ Updated API call with correct parameter names
+      const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "ngrok-skip-browser-warning": "true"
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          requestType: "TRANSFER_MONEY",
+          uuid: uuid,
+          sourceWalletId: pot.id,        
+          targetWalletId: selectedToPot.id,  
+          amount: transferAmount,
+          remark: remark || `Transfer from ${pot.name} to ${selectedToPot.name}`,
+        }),
+      });
+
+      const data = await response.json();
+console.log(data ,"ye tranfer money ka data he");
+
+      if (response.ok && data.success) {
+        Alert.alert(
+          "Success", 
+          `Successfully transferred AED ${transferAmount.toLocaleString()} from ${pot.name} to ${selectedToPot.name}`,
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                // Reset form
+                setAmount("");
+                setRemark("");
+                setSelectedToPot(null);
+                setShowPotDropdown(false);
+                // Close modal and refresh parent
+                onClose();
+              }
+            }
+          ]
+        );
+      } else {
+        Alert.alert("Error", data.message || "Transfer failed. Please try again.");
+      }
+    } catch (error) {
+      console.error("Transfer error:", error);
+      Alert.alert("Error", "Network error. Please check your connection and try again.");
+    } finally {
+      setIsTransferring(false);
+    }
+  };
+
+  const resetModal = () => {
+    setAmount("");
+    setRemark("");
+    setSelectedToPot(null);
+    setShowPotDropdown(false);
+  };
+
+  const handleClose = () => {
+    resetModal();
+    onClose();
+  };
         
   return (
    <Modal
         transparent
         visible={visible}
         animationType="fade"
-        onRequestClose={() => onClose()}
+        onRequestClose={handleClose}
       >
-        <Pressable style={styles.modalOverlay}  onPress={()=>{setShowPotDropdown(false)}}>
-          <Pressable style={styles.modalContent} onPress={()=>{setShowPotDropdown(false)}}>
+        <Pressable style={styles.modalOverlay} onPress={() => setShowPotDropdown(false)}>
+          <Pressable style={styles.modalContent} onPress={() => setShowPotDropdown(false)}>
             {/* Header */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Withdrawal</Text>
-              <TouchableOpacity onPress={() => onClose()}>
+              <Text style={styles.modalTitle}>Transfer Between Pots</Text>
+              <TouchableOpacity onPress={handleClose}>
                 <Text style={styles.closeBtn}>✕</Text>
               </TouchableOpacity>
             </View>
@@ -40,21 +145,21 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
             {/* From → To Section */}
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20}}>
 
-              <Pressable style={styles.fromToBox} onPress={()=>{setShowPotDropdown(false)}}>
+              <Pressable style={styles.fromToBox} onPress={() => setShowPotDropdown(false)}>
                 <Text style={styles.smallLabel}>From</Text>
                 <View style={styles.walletBox}>
                   <Image source={pot.img} style={styles.walletIcon} />
                   <View>
                     <Text style={styles.walletName}>{pot.name}</Text>
-                    <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>{pot.saved.slice(0,3)}</Text> {pot.saved.slice(4,)}</Text>
+                    <Text style={styles.walletBalance}>
+                      <Text style={styles.AEDstyle}>AED</Text> {pot?.saved ? Number(pot.saved).toLocaleString() : "0"}
+                    </Text>
                   </View>
                 </View>
               </Pressable>
 
               {/* 🔹 To Section with Dropdown */}
-              <Pressable style={styles.fromToBox} onPress={()=>{setShowPotDropdown(!showPotDropdown)}}>
-
-
+              <Pressable style={styles.fromToBox} onPress={() => setShowPotDropdown(!showPotDropdown)}>
                 <Text style={styles.smallLabel}>To</Text>
                 {/* Clickable Box */}
                 <Pressable style={styles.walletBox} onPress={() => setShowPotDropdown(!showPotDropdown)}>
@@ -70,41 +175,35 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
                       </View>
                     </>
                   ) : (
-                    <View className="flex-row items-center" >
-                      <Image source={potimg} style={{width: 35,height: 35,resizeMode: "contain",}} />
-                      <Text style={{color:"black",fontWeight:700}}>Select the pot</Text>
+                    <View style={styles.selectBox}>
+                      <Image source={potimg} style={{width: 35, height: 35, resizeMode: "contain"}} />
+                      <Text style={styles.selectText}>Select the pot</Text>
                       <HugeiconsIcon
-                      icon={ArrowDown01Icon}
-                      size={18}
-                      color="black"
-                      style={{ marginLeft: 4 }}
+                        icon={ArrowDown01Icon}
+                        size={18}
+                        color="black"
+                        style={{ marginLeft: 4 }}
                       />
                     </View>
                   )}
                 </Pressable>
 
- {/* 🔹 Inline Dropdown placed INSIDE To box */}
+                {/*  Inline Dropdown placed INSIDE To box */}
                 {showPotDropdown && (
                   <View style={styles.dropdownList}>
-                        <FlatList 
-                         data={potsList}
-                         keyExtractor={(item)=>item.id.toString()}
-                         nestedScrollEnabled={true}   // ✅ allows scrolling inside modal
-                         showsVerticalScrollIndicator={false}   // ✅ hides scrollbar
-                         style={{ maxHeight: 380}}             // ✅ restrict height 
-                         renderItem={({item})=>(<Pressable
-                          style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                            padding: 12,
-                            borderBottomWidth:1,
-                            borderColor:"#eee",
-                            borderRadius:10
-                          }}
-                          onPress={(event) => {
+                    <FlatList 
+                      data={availablePots}
+                      keyExtractor={(item) => item.id.toString()}
+                      nestedScrollEnabled={true}
+                      showsVerticalScrollIndicator={false}
+                      style={{ maxHeight: 380}}
+                      renderItem={({item}) => (
+                        <Pressable
+                          style={styles.dropdownItem}
+                          onPress={() => {
                             setSelectedToPot(item);
                             setShowPotDropdown(false);
-                             Keyboard.dismiss();  
+                            Keyboard.dismiss();  
                           }}
                         >
                           <Image source={item.img} style={styles.walletIcon} />
@@ -115,27 +214,51 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
                             </Text>
                           </View>
                         </Pressable>
-                        )}
-                         />
+                      )}
+                    />
                   </View>
                 )}
 
               </Pressable>
             </View>
 
-
             {/* Amount Input */}
-            <Pressable style={{zIndex:-999}}>
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Amount</Text>  
-            <TextInput disableFullscreenUI={true} placeholder="Enter your amount you want transfer" onPress={()=>{setShowPotDropdown(false)}} style={styles.amountInput} keyboardType="numeric"/>
+            <Pressable style={{zIndex: -999}}>
+              <Text style={styles.label}>Amount</Text>  
+              <TextInput 
+                disableFullscreenUI={true} 
+                placeholder="Enter amount to transfer" 
+                onPress={() => setShowPotDropdown(false)} 
+                style={styles.amountInput} 
+                keyboardType="numeric"
+                value={amount}
+                onChangeText={setAmount}
+                editable={!isTransferring}
+                placeholderTextColor={"rgba(193, 153, 69, 0.3)"}
+              />
 
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Remark</Text>
-            <TextInput disableFullscreenUI={true} placeholder="Enter your remark"  onPress={()=>{setShowPotDropdown(false)}} style={styles.amountInput} />
+              <Text style={styles.label}>Remark (Optional)</Text>
+              <TextInput 
+                disableFullscreenUI={true} 
+                placeholder="Enter transfer remark"  
+                onPress={() => setShowPotDropdown(false)} 
+                style={styles.amountInput}
+                value={remark}
+                onChangeText={setRemark}
+                editable={!isTransferring}
+                 placeholderTextColor={"rgba(193, 153, 69, 0.3)"}
+              />
 
-            {/* Transfer Button */}
-            <TouchableOpacity style={styles.transferBtn} onPress={()=>{setShowPotDropdown(false)}}>
-              <Text style={styles.transferBtnText}>Transfer</Text>
-            </TouchableOpacity>
+              {/* Transfer Button */}
+              <TouchableOpacity 
+                style={[styles.transferBtn, { opacity: isTransferring ? 0.6 : 1 }]} 
+                onPress={handleTransfer}
+                disabled={isTransferring}
+              >
+                <Text style={styles.transferBtnText}>
+                  {isTransferring ? "Transferring..." : "Transfer"}
+                </Text>
+              </TouchableOpacity>
             </Pressable>
           </Pressable>
         </Pressable>
@@ -210,6 +333,15 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: "#666",
   },
+  selectBox: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  selectText: {
+    color: "black",
+    fontWeight: "700",
+    marginLeft: 8,
+  },
   dropdownList: {
     position: "absolute",
     top: 60,
@@ -230,6 +362,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderBottomWidth: 1,
     borderColor: "#eee",
+    borderRadius: 10,
   },
   amountInput: {
     borderWidth: 1,
@@ -239,6 +372,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontSize: 14,
     paddingHorizontal: 20,
+    color:"rgba(193, 153, 69, 0.5)"
   },
   transferBtn: {
     backgroundColor: "#C19945",
@@ -254,6 +388,6 @@ const styles = StyleSheet.create({
   label: {
     fontWeight: "800",
     marginBottom: 8,
+    color: "#000",
   },
 });
-

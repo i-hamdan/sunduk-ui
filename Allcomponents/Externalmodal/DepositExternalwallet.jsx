@@ -52,10 +52,13 @@ const handleTransfer = () => {
               <Image source={pot.img} style={styles.walletIcon} />
               <View>
                 <Text style={styles.walletName}>{pot.name}</Text>
-                <Text style={styles.walletBalance}>
-                  <Text style={styles.AEDstyle}>{pot.saved.slice(0, 3)}</Text>{" "}
-                  {pot.saved.slice(4)}
-                </Text>
+               <Text style={styles.walletBalance}>
+  <Text style={styles.AEDstyle}>
+    {pot?.saved ? String(pot.saved).slice(0, 3) : ""}
+  </Text>{" "}
+  {pot?.saved ? String(pot.saved).slice(3) : ""}
+</Text>
+
               </View>
             </View>
           </View>

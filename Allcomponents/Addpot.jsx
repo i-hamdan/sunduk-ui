@@ -1,22 +1,11 @@
 import React, { useState, useRef } from 'react';
 import {
-  View,
-  Image,
-  TouchableOpacity,
-  Text,
-  TextInput,
-  Pressable,
-  Platform,
-  ScrollView,
-  Dimensions,
-  StyleSheet,
-  Alert,
-  KeyboardAvoidingView
-  
+  View, Image, TouchableOpacity, Text, TextInput,
+  Pressable, Platform, ScrollView, Dimensions,
+  StyleSheet, Alert
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
 
 // Images
 import potimg from "../assets/addpotimages/potimg.png";
@@ -26,6 +15,7 @@ import aeroplaneimg from '../assets/addpotimages/aeroplaneimg.png';
 import emergencyimg from '../assets/addpotimages/emergencyimg.png';
 import hajjimg from '../assets/addpotimages/hajjimg.png';
 import eduactionimg from '../assets/addpotimages/eduactionimg.png';
+  import AsyncStorage from '@react-native-async-storage/async-storage';  // import add karo
 
 // Icons
 import { HugeiconsIcon } from '@hugeicons/react-native';
@@ -36,10 +26,9 @@ import {
   MessageQuestionIcon
 } from "@hugeicons/core-free-icons";
 
-
 const { width } = Dimensions.get('window');
 
-function Addpot() {
+function AddPot({ navigation }) {
   const [date, setDate] = useState(new Date());
   const [showPicker, setShowPicker] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState(0);
@@ -48,8 +37,6 @@ function Addpot() {
   const [currentPage, setCurrentPage] = useState(0);
 
   const scrollViewRef = useRef(null);
-
-const Navigation=useNavigation()
 
   const icons = [
     potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg,
@@ -61,13 +48,57 @@ const Navigation=useNavigation()
     if (selectedDate) setDate(selectedDate);
   };
 
-  const handleCreatePot = () => {
-    if (!potName.trim() || !targetAmount.trim() || !date) {
-      Alert.alert('Missing Fields', 'Please fill all fields before creating a pot.');
+
+
+
+const handleCreatePot = async () => {
+  if (!potName.trim() || !targetAmount.trim() || !date) {
+    Alert.alert('Missing Fields', 'Please fill all fields before creating a pot.');
+    return;
+  }
+
+  try {
+    // 🔹 uuid le aao AsyncStorage se
+    const storedUser = await AsyncStorage.getItem('userData');
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+
+    if (!uuid) {
+      Alert.alert("Error", "User UUID not found. Please login again.");
       return;
     }
-    Alert.alert('Pot Created', 'Your saving pot has been created successfully!');
-  };
+
+    const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://c8dcf32a08d6.ngrok-free.app";
+    const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include", //  cookie ke liye
+      body: JSON.stringify({
+        requestType: "CREATE",
+        subWalletName: potName,
+        targetBalance: targetAmount,
+        targetDate: date.toISOString().split("T")[0],
+        uuid: uuid,   //  yaha uuid backend ko bhej diya
+        iconIndex: selectedIcon, // optional: agar icon bhi bhejna ho
+      }),
+    });
+
+    const data = await res.json();
+    console.log("Create Pot Response:", data);
+
+    if (res.ok) {
+      Alert.alert("Pot Created", "Your saving pot has been created successfully!", [
+        { text: "OK", onPress: () => navigation.navigate("MainTabs") }
+      ]);
+    } else {
+      Alert.alert("Error", data?.message || "Failed to create pot");
+    }
+  } catch (error) {
+    console.error("Create Pot Error:", error);
+    Alert.alert("Error", "Something went wrong. Please try again.");
+  }
+};
+
 
   const groupIcons = (iconsArr) => {
     const pages = [];
@@ -76,9 +107,8 @@ const Navigation=useNavigation()
     }
     return pages;
   };
-  
+
   const pages = groupIcons(icons);
-  console.warn(pages,'pages');
 
   const handleArrowPress = () => {
     const nextPage = currentPage === 0 ? 1 : 0;
@@ -90,18 +120,14 @@ const Navigation=useNavigation()
     const page = Math.round(e.nativeEvent.contentOffset.x / width);
     setCurrentPage(page);
   };
- 
+
   return (
     <SafeAreaView style={styles.container}>
-        <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      > 
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.scrollContent}>
 
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => Navigation.goBack()}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
           </TouchableOpacity>
           <TouchableOpacity>
@@ -124,7 +150,6 @@ const Navigation=useNavigation()
             onChangeText={setPotName}
             placeholder="Enter your pot name"
             placeholderTextColor="rgba(193, 153, 69, 0.6)"
-            disableFullscreenUI={true}        // for hide text bar
           />
         </View>
 
@@ -138,7 +163,6 @@ const Navigation=useNavigation()
             placeholder="Enter your target amount"
             placeholderTextColor="rgba(193, 153, 69, 0.6)"
             keyboardType="numeric"
-            disableFullscreenUI={true}
           />
         </View>
 
@@ -216,136 +240,34 @@ const Navigation=useNavigation()
         </TouchableOpacity>
 
       </ScrollView>
-      </KeyboardAvoidingView> 
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
-  scrollContent: {
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingBottom: 40
-  },
+  scrollContent: { alignItems: 'center', paddingHorizontal: 20, paddingBottom: 40 },
   header: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 15,
-    // marginTop: 5,
-    backgroundColor: '#fff',
-    paddingHorizontal: 2,
-    paddingVertical: 15,
-    borderBottomColor:'rgba(199, 163, 72, 0.5)',
-    borderWidth:1,
-    borderColor:'transparent',
-
-    // iOS Shadow
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-
-    // Android Shadow
-    // elevation: 3,
+    width: '110%', flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'center', marginBottom: 15, marginTop: 5, backgroundColor: '#fff',
+    paddingHorizontal: 20, paddingVertical: 15,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 3, elevation: 3,
   },
-  heading: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#000',
-    textAlign: 'left',
-    width: '100%'
-  },
-  subHeading: {
-    fontSize: 16,
-    fontWeight: "500",
-    color: 'rgba(108, 114, 120, 1)',
-    marginTop: 5,
-    marginBottom: 20,
-    textAlign: 'left',
-    width: '100%',
-  },
+  heading: { fontSize: 22, fontWeight: 'bold', color: '#000', textAlign: 'left', width: '100%' },
+  subHeading: { fontSize: 16, fontWeight: "500", color: 'rgba(108, 114, 120, 1)', marginTop: 5, marginBottom: 20, textAlign: 'left', width: '100%' },
   inputGroup: { width: '100%', marginBottom: 15 },
-  label: {
-    fontSize: 18,
-    color: '#000',
-    marginBottom: 6,
-    fontWeight: "600"
-  },
-  input: {
-    borderWidth: 1.5,
-    borderRadius: 10,
-    paddingHorizontal: 15,
-  borderColor: 'rgba(193, 153, 69, 0.3)',
-    // height: 50,
-    // paddingVertical:6,
-    color: "#000",
-    fontSize: 18,
-  },
-  datePicker: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderRadius: 10,
-    paddingHorizontal: 15,
-    borderColor: 'rgba(193, 153, 69, 0.3)',
-    height: 50,
-  },
-  dateText: {
-    color: 'rgba(193, 153, 69, 0.8)',
-    fontSize: 14,
-    flex: 1
-  },
-  chooseHeader: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 15
-  },
-  iconContainer: {
-    height: (width / 4 - 20) * 2 + 20,
-    marginBottom: 20,
-    width: '100%'
-  },
-  iconPage: {
-    width: width - 40,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  iconWrapper: {
-    width: width / 4 - 25,
-    height: width / 4 - 25,
-    marginBottom: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 50,
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  selectedIconWrapper: {
-    borderColor: 'rgba(193, 153, 69, 0.2)',
-    backgroundColor: 'rgba(193, 153, 69, 0.1)'
-  },
+  label: { fontSize: 18, color: '#000', marginBottom: 6, fontWeight: "600" },
+  input: { borderWidth: 1.5, borderRadius: 10, paddingHorizontal: 15, borderColor: 'rgba(193, 153, 69, 0.3)', height: 50, color: "rgba(199, 163, 72, 0.5)", fontSize: 18 },
+  datePicker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1.5, borderRadius: 10, paddingHorizontal: 15, borderColor: 'rgba(193, 153, 69, 0.3)', height: 50 },
+  dateText: { color: 'rgba(193, 153, 69, 0.8)', fontSize: 14, flex: 1 },
+  chooseHeader: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, marginBottom: 15 },
+  iconContainer: { height: (width / 4 - 20) * 2 + 20, marginBottom: 20, width: '100%' },
+  iconPage: { width: width - 40, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  iconWrapper: { width: width / 4 - 25, height: width / 4 - 25, marginBottom: 15, alignItems: 'center', justifyContent: 'center', borderRadius: 50, borderWidth: 2, borderColor: 'transparent' },
+  selectedIconWrapper: { borderColor: 'rgba(193, 153, 69, 0.2)', backgroundColor: 'rgba(193, 153, 69, 0.1)' },
   iconImage: { width: '80%', height: '80%', resizeMode: 'contain' },
-  button: {
-    backgroundColor: 'rgba(193, 153, 69, 1)',
-    height: 50,
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: '100%'
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14
-  }
+  button: { backgroundColor: 'rgba(193, 153, 69, 1)', height: 50, borderRadius: 10, justifyContent: 'center', alignItems: 'center', width: '100%' },
+  buttonText: { color: '#fff', fontWeight: '600', fontSize: 14 }
 });
 
-export default Addpot;
+export default AddPot;

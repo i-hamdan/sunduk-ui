@@ -1,134 +1,190 @@
 import React, { useState } from "react";
-import { View, Text, Modal, TouchableOpacity, Image, TextInput, StyleSheet,ScrollView,Pressable } from "react-native";
-import wallet from "../../assets/addpotimages/Wallet.png";  // adjust path as needed
-import InternalWalletSuccess from "./InternalWalletSuccess";
-import InternalWalletFailed from "./InternalWalletFailed";
+import { 
+  View, Text, Modal, TouchableOpacity, Image, 
+  TextInput, StyleSheet, ScrollView, Alert 
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import wallet from "../../assets/addpotimages/Wallet.png";
 
-const Internalwallet = ({ visible, onClose, pot }) => {
-
+const Internalwallet = ({ visible, onClose, pot, onSuccess, onReject }) => {
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [showFailed, setShowFailed] = useState(false);
+  const [isTransferring, setIsTransferring] = useState(false);
 
-return (
-<ScrollView>    
-<Modal
-  transparent
-  visible={visible}
-  animationType="fade"                                              // ye isliye hota he jab popup aay to kese aay 
-  onRequestClose={() => onClose()}
->
-  <View style={styles.modalOverlay}>
-    <View style={styles.modalContent}>
-      
-      {/* Header */}
-      <View style={styles.modalHeader}>
-        <Text style={styles.modalTitle}>Withdrawal</Text>
-        <TouchableOpacity onPress={() => onClose()}>
-          <Text style={styles.closeBtn}>✕</Text>
-        </TouchableOpacity>
-      </View>
+  const handleTransfer = async () => {
+    if (!amount || parseFloat(amount) <= 0) {
+      Alert.alert("Error", "Please enter a valid amount");
+      return;
+    }
 
-      {/* From → To Section */}
-      <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
-        <TouchableOpacity style={styles.fromToBox}>
-          <Text style={styles.smallLabel}>From</Text>
-          <View style={styles.walletBox}>
-            <Image source={pot.img} style={styles.walletIcon} />
-            <View>
-              <Text style={styles.walletName}>{pot.name}</Text>
-              <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>{pot.saved.slice(0,3)}</Text> {pot.saved.slice(4,)}</Text>
+    const transferAmount = parseFloat(amount);
+    const availableBalance = parseFloat(pot.saved) || 0;
+
+    if (transferAmount > availableBalance) {
+      Alert.alert("Error", "Insufficient balance in source pot");
+      return;
+    }
+
+    setIsTransferring(true);
+
+    try {
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+
+      if (!uuid) {
+        Alert.alert("Error", "User not found. Please login again.");
+        setIsTransferring(false);
+        return;
+      }
+
+      const backendUrl =
+        process.env.EXPO_PUBLIC_BACKEND_URL ||
+        "https://c8dcf32a08d6.ngrok-free.app";
+
+      // Main Wallet transfer API
+      const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "ngrok-skip-browser-warning": "true",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          requestType: "TRANSFER_MONEY",
+          uuid: uuid,
+          sourceWalletId: pot.id,      // pot se transfer hoga
+          targetWalletId: pot.mainWalletId, // backend ye expect kar raha hai
+          amount: transferAmount,
+          remark: remark || `Withdrawal from ${pot.name} to Main Wallet`,
+        }),
+      });
+
+      const data = await response.json();
+      console.log("Wallet transfer response:", data);
+
+      if (response.ok && data.success) {
+        Alert.alert(
+          "Success",
+          `Successfully transferred AED ${transferAmount.toLocaleString()} from ${pot.name} to Main Wallet`,
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                setAmount("");
+                setRemark("");
+                onClose();
+                if (onSuccess) onSuccess(data);
+              },
+            },
+          ]
+        );
+      } else {
+        Alert.alert("Error", data.message || "Transfer failed. Please try again.");
+        // if (onReject) onReject(data);
+      }
+    } catch (error) {
+      console.error("Transfer error:", error);asdddddddd
+      Alert.alert("Error", "Network error. Please check your connection and try again.");
+      // if (onReject) onReject(error);
+    } finally {
+      setIsTransferring(false);
+    }
+  };
+
+  return (
+    <ScrollView>
+      <Modal
+        transparent
+        visible={visible}
+        animationType="fade"
+        onRequestClose={() => onClose()}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            {/* Header */}
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Withdrawal</Text>
+              <TouchableOpacity onPress={() => onClose()}>
+                <Text style={styles.closeBtn}>✕</Text>
+              </TouchableOpacity>
             </View>
-          </View>
-        </TouchableOpacity>
 
-        <TouchableOpacity style={styles.fromToBox}>
-          <Text style={styles.smallLabel}>To</Text>
-          <View style={styles.walletBox}>
-            <Image source={wallet} style={styles.walletIcon} />
-            <View>
-              <Text style={styles.walletName}>My Wallet</Text>
-              <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>AED</Text> 12,000.90</Text>
+            {/* From → To Section */}
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
+              {/* From Pot */}
+              <View style={styles.fromToBox}>
+                <Text style={styles.smallLabel}>From</Text>
+                <View style={styles.walletBox}>
+                  <Image source={pot.img} style={styles.walletIcon} />
+                  <View>
+                    <Text style={styles.walletName}>{pot.name}</Text>
+                    <Text style={styles.walletBalance}>
+                      <Text style={styles.AEDstyle}>AED </Text>
+                      {Number(pot.saved || 0).toLocaleString()}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* To Wallet */}
+              <View style={styles.fromToBox}>
+                <Text style={styles.smallLabel}>To</Text>
+                <View style={styles.walletBox}>
+                  <Image source={wallet} style={styles.walletIcon} />
+                  <View>
+                    <Text style={styles.walletName}>My Wallet</Text>
+                    <Text style={styles.walletBalance}>
+                      <Text style={styles.AEDstyle}>AED</Text> —
+                    </Text>
+                  </View>
+                </View>
+              </View>
             </View>
+
+            {/* Amount Input */}
+            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Amount</Text>
+            <TextInput
+              disableFullscreenUI={true}
+              placeholder="Enter your amount"
+              style={styles.amountInput}
+              keyboardType="numeric"
+              value={amount}
+              onChangeText={setAmount}
+              editable={!isTransferring}
+              placeholderTextColor={"rgba(193, 153, 69, 0.3)"}
+            />
+
+            {/* Remark */}
+            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Remark</Text>
+            <TextInput
+              disableFullscreenUI={true}
+              placeholder="Enter your remark"
+              style={styles.amountInput}
+              value={remark}
+              onChangeText={setRemark}
+              editable={!isTransferring}
+              placeholderTextColor={"rgba(193, 153, 69, 0.3)"}
+            />
+
+            {/* Transfer Button */}
+            <TouchableOpacity
+              style={[styles.transferBtn, { opacity: isTransferring ? 0.6 : 1 }]}
+              onPress={handleTransfer}
+              disabled={isTransferring}
+            >
+              <Text style={styles.transferBtnText}>
+                {isTransferring ? "Transferring..." : "Transfer"}
+              </Text>
+            </TouchableOpacity>
           </View>
-        </TouchableOpacity>
-      </View>
+        </View>
+      </Modal>
+    </ScrollView>
+  );
+};
 
-      {/* Amount Input */}
-      <Text style={{fontWeight:800,marginBottom:8,}}>Amount</Text>
-      <TextInput
-        disableFullscreenUI={true}
-        placeholder="Enter your amount you want transfer"
-        style={styles.amountInput}
-        keyboardType="numeric"
-        value={amount}
-        onChangeText={setAmount}
-      />
-
-      <Text style={{fontWeight:800,marginBottom:8,}}>Remark</Text>
-      <TextInput
-        disableFullscreenUI={true}
-        placeholder="Enter your remark"
-        style={styles.amountInput}
-        value={remark}
-        onChangeText={setRemark}
-      />
-
-      {/* Transfer Button */}
-      <TouchableOpacity style={styles.transferBtn} onPress={()=>{ 
-        setShowSuccess(true)
-        onClose()
-        }}>
-        <Text style={styles.transferBtnText}>Transfer</Text>
-      </TouchableOpacity>
-
-      {/* Failed Transfer Button */}
-      <TouchableOpacity style={[styles.transferBtn,{marginTop:10}]} onPress={()=>{ 
-        setShowFailed(true)
-        onClose()        
-        }}>
-        <Text style={styles.transferBtnText}>Failed Transfer</Text>
-      </TouchableOpacity>
-
-    </View>
-   </View>
- </Modal>
-
-   {/*Internal wallet Success Modal */}
-  
-    <InternalWalletSuccess
-      visible={showSuccess}
-      onClose={() => setShowSuccess(false)}
-      data={{
-        amount: amount,
-        date: new Date().toLocaleString(),
-        setAmount:setAmount,
-        setRemark:setRemark,
-      }}
-      pot={pot}
-    />
-   {/*Internal wallet Failed Modal */}
-  
-    <InternalWalletFailed
-      visible={showFailed}
-      onClose={() => setShowFailed(false)}
-      data={{
-        amount: amount,
-        date: new Date().toLocaleString(),
-        setAmount:setAmount,
-        setRemark:setRemark,
-      }}
-      pot={pot}
-    />
-
- </ScrollView>
-  )
-}
-
-export default Internalwallet
-
-
+export default Internalwallet;
 
 const styles = StyleSheet.create({
   modalOverlay: {
@@ -195,10 +251,6 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: "#666",
   },
-  inputLabel: {
-    fontWeight: "800",
-    marginBottom: 8,
-  },
   amountInput: {
     borderWidth: 1,
     borderColor: "rgba(193, 153, 69, 0.5)",
@@ -220,10 +272,3 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 });
-
-
-
-
-
-
-

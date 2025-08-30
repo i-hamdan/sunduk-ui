@@ -7,18 +7,19 @@ import {
   StyleSheet,
   Image,
   Dimensions,
-  ScrollView,
   Pressable,
 } from "react-native";
 
 // Images
 import Failed from "../../assets/addpotimages/Failed-removebg-preview.png";
-import { HugeiconsIcon } from '@hugeicons/react-native';
-import {NoteIcon,Share08Icon} from "@hugeicons/core-free-icons";
+
+// Hugeicons
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { NoteIcon, Share08Icon } from "@hugeicons/core-free-icons";
 
 const { width, height } = Dimensions.get("window");
 
-const DepositInternalWalletFailed = ({ visible, onClose, data,pot }) => {
+const DepositInternalWalletFailed = ({ visible, onClose, data, pot }) => {
   return (
     <Modal
       transparent
@@ -26,81 +27,91 @@ const DepositInternalWalletFailed = ({ visible, onClose, data,pot }) => {
       animationType="fade"
       onRequestClose={onClose}
     >
-      <Pressable style={styles.overlay} onPress={()=>{
-            onClose()
-            data.setAmount("")
-            data.setRemark("")
-      }}>
+      <Pressable
+        style={styles.overlay}
+        onPress={() => {
+          onClose();
+          data.setAmount("");
+          data.setRemark("");
+        }}
+      >
         <Pressable style={styles.container}>
-          {/* Success Icon */}
+          {/* Failed Icon */}
           <View style={styles.iconWrapper}>
-              <Image style={styles.Image} source={Failed}/>
+            <Image style={styles.Image} source={Failed} />
           </View>
 
           {/* Title */}
           <Text style={styles.title}>Transfer Failed</Text>
 
-          {/* Date/Time */}
+          {/* Date */}
           <Text style={styles.dateText}>{data?.date}</Text>
 
-          {/* User Box */}
-           <View style={styles.userinfo}>
-          <View style={styles.userBox}>
-            <View style={{ flexDirection: "row", alignItems: "center"}}>
-              <View style={styles.userboximgcontain}>  
-              <Image
-                source={pot.img}
-                style={styles.avatar}
-              />
+          {/* User Info */}
+          <View style={styles.userinfo}>
+            <View style={styles.userBox}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={styles.userboximgcontain}>
+                  <Image source={pot.img} style={styles.avatar} />
+                </View>
+                <View>
+                  <Text style={styles.userName}>{pot.name}</Text>
+                  <Text style={styles.userId}>{data?.walletId}</Text>
+                </View>
               </View>
-              <View>
-                <Text style={styles.userName}>{pot.name}</Text>
-                <Text style={styles.userId}>{data?.walletId}</Text>
-              </View>
-            </View>
-            <View>
-              <Text style={styles.amountLabel}>Amount</Text>
-              <Text style={styles.amountValue}>
-                <Text style={styles.currency}>AED </Text>
-                {data?.amount}
-              </Text>
-            </View>
-          </View>
 
-          {/* Actions */}
-          <View style={styles.actionRow}>
-            <TouchableOpacity style={styles.actionBtn}>  
-            <View style={styles.iconcontainer}>    
-            <HugeiconsIcon
-            icon={NoteIcon}
-            size={18}
-            color="#C19945"
-            strokeWidth={1.5}
-            />
+              {/* Amount */}
+              <View>
+                <Text style={styles.amountLabel}>Amount</Text>
+                <Text style={styles.amountValue}>
+                  <Text style={styles.currency}>AED </Text>
+                  {data?.amount
+                    ? String(data.amount).slice(0, 3)
+                    : "0"}{" "}
+                  {data?.amount ? String(data.amount).slice(3) : ""}
+                </Text>
+              </View>
             </View>
-            <Text style={styles.actionText}>View Details</Text>
-            </TouchableOpacity>
-            <Text style={{fontSize:30}}>|</Text>
-            <TouchableOpacity style={styles.actionBtn}>
-            <View style={styles.iconcontainer}>    
-            <HugeiconsIcon
-            icon={Share08Icon}
-            size={18}
-            color="#C19945"
-            strokeWidth={1.5}
-            />
+
+            {/* Actions */}
+            <View style={styles.actionRow}>
+              <TouchableOpacity style={styles.actionBtn}>
+                <View style={styles.iconcontainer}>
+                  <HugeiconsIcon
+                    icon={NoteIcon}
+                    size={18}
+                    color="#C19945"
+                    strokeWidth={1.5}
+                  />
+                </View>
+                <Text style={styles.actionText}>View Details</Text>
+              </TouchableOpacity>
+
+              <Text style={{ fontSize: 30 }}>|</Text>
+
+              <TouchableOpacity style={styles.actionBtn}>
+                <View style={styles.iconcontainer}>
+                  <HugeiconsIcon
+                    icon={Share08Icon}
+                    size={18}
+                    color="#C19945"
+                    strokeWidth={1.5}
+                  />
+                </View>
+                <Text style={styles.actionText}>Share Receipt</Text>
+              </TouchableOpacity>
             </View>
-              <Text style={styles.actionText}>Share Receipt</Text>
-            </TouchableOpacity>
           </View>
-         </View> 
 
           {/* Done Button */}
-          <TouchableOpacity style={styles.doneBtn} onPress={()=>{
-            onClose()
-            data.setAmount("")
-            data.setRemark("")
-          }}>
+          <TouchableOpacity
+            style={styles.doneBtn}
+            onPress={() => {
+              onClose();
+              data.setAmount("");
+              data.setRemark("");
+            }}
+          >
             <Text style={styles.doneBtnText}>Done</Text>
           </TouchableOpacity>
         </Pressable>
@@ -126,7 +137,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   iconWrapper: {
-     marginTop: 10,
+    marginTop: 10,
     marginBottom: 10,
   },
   title: {
@@ -145,10 +156,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     width: "85%",
-    paddingVertical:10,
+    paddingVertical: 10,
     borderBottomWidth: 0.5,
     borderColor: "rgba(193,153,69,0.5)",
   },
+  
   userinfo:{
     borderWidth: 1,
     borderColor: "rgba(193,153,69,0.5)",
