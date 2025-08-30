@@ -3,7 +3,7 @@ import React from 'react'
 
 const Home = () => {
   return (
-    <View>
+    <View style={{backgroundColor:"red"}}>
       <Text>Home</Text>
     </View>
   )

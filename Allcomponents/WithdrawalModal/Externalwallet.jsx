@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import {
   View,
   Text,
@@ -9,10 +9,11 @@ import {
   Image,
   ScrollView
 } from "react-native";
-import ExternalWalletSuccess from "./ExternalWalletSuccess";
-import ExternalWalletFailed from "./ExternalWalletFailed";
+import { AppContext } from "../ContextApi";
 
 const Externalwallet = ({ visible, onClose, pot }) => {
+
+  const { Success,Failed, } = useContext(AppContext);  
   const [externalAccount, setExternalAccount] = useState("");
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
@@ -62,18 +63,19 @@ const handleTransfer = () => {
 
           {/* To → External Wallet ID */}
           <View style={{ marginTop: 15 }}>
-            <Text style={{ fontWeight: "800", marginBottom: 8 }}>To</Text>
+            <Text style={{ fontWeight: "800", marginBottom: 8,color:"black" }}>To</Text>
             <TextInput
               placeholder="Enter external Wallet ID"
               style={styles.input}
               value={externalAccount}
               onChangeText={setExternalAccount}
+              placeholderTextColor={"rgba(193, 153, 69, 0.5)"}
             />
           </View>
 
           {/* Amount Input */}
-          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15 }}>
-            Amount
+          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15,color:"black" }}>
+            Amount   
           </Text>
           <TextInput
             placeholder="Enter amount you want to transfer"
@@ -82,10 +84,11 @@ const handleTransfer = () => {
             value={amount}
             onChangeText={setAmount}
             disableFullscreenUI={true}
+            placeholderTextColor={"rgba(193, 153, 69, 0.5)"}
           />
 
           {/* Remark Input */}
-          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15 }}>
+          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15,color:"black" }}>
             Remark
           </Text>
           <TextInput
@@ -94,6 +97,7 @@ const handleTransfer = () => {
             style={styles.input}
             value={remark}
             onChangeText={setRemark}
+            placeholderTextColor={"rgba(193, 153, 69, 0.5)"}
           />
 
           {/* Transfer Button */}
@@ -115,11 +119,11 @@ const handleTransfer = () => {
 
   {/*external wallet Success Modal */}
   
-    <ExternalWalletSuccess
+    <Success
       visible={showSuccess}
       onClose={() => setShowSuccess(false)}
       data={{
-        name: "Islam Ma..",
+        name: "Wallet",
         walletId:externalAccount ,
         amount: amount,
         date: new Date().toLocaleString(),
@@ -131,11 +135,11 @@ const handleTransfer = () => {
 
    {/*external wallet Failed Modal */}
   
-    <ExternalWalletFailed
+    <Failed
       visible={showFailed}
       onClose={() => setShowFailed(false)}
       data={{
-        name: "Islam Ma..",
+        name: "Wallet",
         walletId:externalAccount ,
         amount: amount,
         date: new Date().toLocaleString(),
@@ -221,7 +225,8 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 14,
     marginBottom: 15,
-    backgroundColor:"white"
+    backgroundColor:"white",
+    color:"black"
   },
   transferBtn: {
     backgroundColor: "#C19945",

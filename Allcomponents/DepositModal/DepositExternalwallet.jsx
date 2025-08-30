@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import {
   View,
   Text,
@@ -9,10 +9,11 @@ import {
   Image,
   ScrollView
 } from "react-native";
-import DepositExternalWalletSuccess from "./DepositExternalWalletSuccess.jsx";
-import DepositExternalWalletFailed from "./DepositExternalWalletFailed.jsx";
+import { AppContext } from "../ContextApi";
 
 const DepositExternalwallet = ({ visible, onClose, pot }) => {
+ 
+  const { Success,Failed,} = useContext(AppContext);
   const [externalAccount, setExternalAccount] = useState("");
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
@@ -39,7 +40,7 @@ const handleTransfer = () => {
         <View style={styles.modalContent}>
           {/* Header */}
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Withdrawal</Text>
+            <Text style={styles.modalTitle}>Deposit</Text>
             <TouchableOpacity onPress={() => onClose()}>
               <Text style={styles.closeBtn}>✕</Text>
             </TouchableOpacity>
@@ -47,7 +48,7 @@ const handleTransfer = () => {
 
           {/* From Section */}
           <View style={styles.fromToBox}>
-            <Text style={styles.smallLabel}>From</Text>
+            <Text style={styles.smallLabel}>To</Text>
             <View style={styles.walletBox}>
               <Image source={pot.img} style={styles.walletIcon} />
               <View>
@@ -56,23 +57,12 @@ const handleTransfer = () => {
                   <Text style={styles.AEDstyle}>{pot.saved.slice(0, 3)}</Text>{" "}
                   {pot.saved.slice(4)}
                 </Text>
-              </View>
+              </View>  
             </View>
           </View>
 
-          {/* To → External Wallet ID */}
-          <View style={{ marginTop: 15 }}>
-            <Text style={{ fontWeight: "800", marginBottom: 8 }}>To</Text>
-            <TextInput
-              placeholder="Enter external Wallet ID"
-              style={styles.input}
-              value={externalAccount}
-              onChangeText={setExternalAccount}
-            />
-          </View>
-
           {/* Amount Input */}
-          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15 }}>
+          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15,color:"black" }}>
             Amount
           </Text>
           <TextInput
@@ -82,10 +72,11 @@ const handleTransfer = () => {
             value={amount}
             onChangeText={setAmount}
             disableFullscreenUI={true}
+            placeholderTextColor={"rgba(193, 153, 69, 0.5)"}
           />
 
           {/* Remark Input */}
-          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15 }}>
+          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15,color:"black" }}>
             Remark
           </Text>
           <TextInput
@@ -94,6 +85,7 @@ const handleTransfer = () => {
             style={styles.input}
             value={remark}
             onChangeText={setRemark}
+            placeholderTextColor={"rgba(193, 153, 69, 0.5)"}
           />
 
           {/* Transfer Button */}
@@ -115,7 +107,7 @@ const handleTransfer = () => {
 
   {/*external wallet Success Modal */}
   
-    <DepositExternalWalletSuccess
+    <Success
       visible={showSuccess}
       onClose={() => setShowSuccess(false)}
       data={{
@@ -131,7 +123,7 @@ const handleTransfer = () => {
 
    {/*external wallet Failed Modal */}
   
-    <DepositExternalWalletFailed
+    <Failed
       visible={showFailed}
       onClose={() => setShowFailed(false)}
       data={{
@@ -182,19 +174,20 @@ const styles = StyleSheet.create({
   },
   fromToBox: {
     marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "rgba(193,153,69,0.5)",
+    borderRadius: 10,
+    padding: 10,  
   },
   smallLabel: {
     fontWeight: "700",
     marginBottom: 6,
-    fontSize: 13,
+    fontSize: 15,
+    color:"black"
   },
   walletBox: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 10,
-    borderWidth: 1,
-    borderColor: "rgba(193,153,69,0.5)",
-    borderRadius: 10,
   },
   walletIcon: {
     width: 40,
@@ -205,14 +198,15 @@ const styles = StyleSheet.create({
   walletName: {
     fontWeight: "700",
     fontSize: 15,
+    color:"black"
   },
   walletBalance: {
     fontSize: 14,
-    color: "#444",
+    color: "#C19945",
   },
   AEDstyle: {
     fontWeight: "800",
-    color: "#C19945",
+    color: "#444",
   },
   input: {
     borderWidth: 1,
@@ -221,7 +215,8 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 14,
     marginBottom: 15,
-    backgroundColor:"white"
+    backgroundColor:"white",
+    color:"black",
   },
   transferBtn: {
     backgroundColor: "#C19945",

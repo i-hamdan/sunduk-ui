@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { View, Text, Modal, TouchableOpacity, Image, TextInput, StyleSheet,ScrollView,Pressable } from "react-native";
 import wallet from "../../assets/addpotimages/Wallet.png";  // adjust path as needed
-import InternalWalletSuccess from "./InternalWalletSuccess";
-import InternalWalletFailed from "./InternalWalletFailed";
+import { AppContext } from "../ContextApi";
 
-const Internalwallet = ({ visible, onClose, pot }) => {
+const DepositInternalwallet = ({ visible, onClose, pot }) => {
 
+  const { Success,Failed,} = useContext(AppContext); 
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
@@ -24,7 +24,7 @@ return (
       
       {/* Header */}
       <View style={styles.modalHeader}>
-        <Text style={styles.modalTitle}>Withdrawal</Text>
+        <Text style={styles.modalTitle}>Deposit</Text>
         <TouchableOpacity onPress={() => onClose()}>
           <Text style={styles.closeBtn}>✕</Text>
         </TouchableOpacity>
@@ -35,17 +35,6 @@ return (
         <TouchableOpacity style={styles.fromToBox}>
           <Text style={styles.smallLabel}>From</Text>
           <View style={styles.walletBox}>
-            <Image source={pot.img} style={styles.walletIcon} />
-            <View>
-              <Text style={styles.walletName}>{pot.name}</Text>
-              <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>{pot.saved.slice(0,3)}</Text> {pot.saved.slice(4,)}</Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.fromToBox}>
-          <Text style={styles.smallLabel}>To</Text>
-          <View style={styles.walletBox}>
             <Image source={wallet} style={styles.walletIcon} />
             <View>
               <Text style={styles.walletName}>My Wallet</Text>
@@ -53,10 +42,21 @@ return (
             </View>
           </View>
         </TouchableOpacity>
+
+        <TouchableOpacity style={styles.fromToBox}>
+          <Text style={styles.smallLabel}>To</Text>
+          <View style={styles.walletBox}>
+            <Image source={pot.img} style={styles.walletIcon} />
+            <View>
+              <Text style={styles.walletName}>{pot.name}</Text>
+              <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>{pot.saved.slice(0,3)}</Text> {pot.saved.slice(4,)}</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
       </View>
 
       {/* Amount Input */}
-      <Text style={{fontWeight:800,marginBottom:8,}}>Amount</Text>
+      <Text style={{fontWeight:800,marginBottom:8,color:"black"}}>Amount</Text>
       <TextInput
         disableFullscreenUI={true}
         placeholder="Enter your amount you want transfer"
@@ -64,15 +64,17 @@ return (
         keyboardType="numeric"
         value={amount}
         onChangeText={setAmount}
+        placeholderTextColor={"rgba(193, 153, 69, 0.5)"}
       />
 
-      <Text style={{fontWeight:800,marginBottom:8,}}>Remark</Text>
+      <Text style={{fontWeight:800,marginBottom:8,color:"black"}}>Remark</Text>
       <TextInput
         disableFullscreenUI={true}
         placeholder="Enter your remark"
         style={styles.amountInput}
         value={remark}
         onChangeText={setRemark}
+        placeholderTextColor={"rgba(193, 153, 69, 0.5)"}
       />
 
       {/* Transfer Button */}
@@ -97,10 +99,12 @@ return (
 
    {/*Internal wallet Success Modal */}
   
-    <InternalWalletSuccess
+    <Success
       visible={showSuccess}
       onClose={() => setShowSuccess(false)}
       data={{
+        name: "My Wallet",
+        img:wallet,
         amount: amount,
         date: new Date().toLocaleString(),
         setAmount:setAmount,
@@ -110,7 +114,7 @@ return (
     />
    {/*Internal wallet Failed Modal */}
   
-    <InternalWalletFailed
+    <Failed
       visible={showFailed}
       onClose={() => setShowFailed(false)}
       data={{
@@ -126,7 +130,7 @@ return (
   )
 }
 
-export default Internalwallet
+export default DepositInternalwallet
 
 
 
@@ -207,6 +211,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontSize: 14,
     paddingHorizontal: 20,
+    color:"black"
   },
   transferBtn: {
     backgroundColor: "#C19945",

@@ -1,6 +1,6 @@
 import { View, Text, Image, ScrollView, TouchableOpacity, TextInput, StyleSheet,Modal, TouchableWithoutFeedback,Keyboard, FlatList, Pressable } from "react-native";
 import { useWindowDimensions } from "react-native";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowUp02Icon, ArrowDown02Icon, Pen01Icon,  ArrowLeft02Icon,Calendar03Icon,MessageQuestionIcon, ArrowDown01Icon } from "@hugeicons/core-free-icons";
 
@@ -17,17 +17,23 @@ import bank from '../assets/addpotimages/Bank.png';
 import QR from '../assets/addpotimages/QR.png';
 import card from '../assets/addpotimages/Card.png';
 import { useNavigation } from "@react-navigation/native";
-import Internalwallet from "./Internalmodal/Internalwallet";
-import Internalpot from "./Internalmodal/Internalpot";
-import Externalwallet from "./Externalmodal/Externalwallet";
-import DepositInternalwallet from "./Internalmodal/DepositInternalwallet";
-import DepositInternalpot from "./Internalmodal/DepositInternalpot";
-import DepositExternalwallet from "./Externalmodal/DepositExternalwallet";
+import Internalwallet from "./WithdrawalModal/Internalwallet";
+import Internalpot from "./WithdrawalModal/Internalpot";
+import Externalwallet from "./WithdrawalModal/Externalwallet";
+import DepositInternalwallet from "./DepositModal/DepositInternalwallet";
+import DepositInternalpot from "./DepositModal/DepositInternalpot";
+import DepositExternalwallet from "./DepositModal/DepositExternalwallet";
+import DepositExternalCard from "./DepositModal/DepositExternalCard";
+import { AppContext } from "./ContextApi";
+
 
 function PotsDetails({route}) {
+
+
 const { pot } = route.params; // 👈 yahan data receive hoga
 console.log(pot,'pots here')
 
+    const {setWithdrawalDepositCheck} = useContext(AppContext); 
     const { width } = useWindowDimensions();
     const [goal, setGoal] = useState(pot.goal);
     const [goalDate, setGoalDate] = useState("25 July 2025");
@@ -64,6 +70,7 @@ const icons2 = [
     const [showDepositInternalPotsModal, setShowDepositInternalPotsModal] = useState(false);
     const [showDepositInternalWalletModal, setShowDepositInternalWalletModal] = useState(false);
     const [showDepositExternalWalletModal, setShowDepositExternalWalletModal] = useState(false);
+    const [showDepositExternalCardModal, setShowDepositExternalCardModal] = useState(false);
 
 
     // 🔹 Example Pots List
@@ -80,11 +87,15 @@ function Externalwalletcheck(selected){
 if(selected==="Wallet"){
   setShowExternalWalletModal(true)
 }
+
 }
 
 function ExternalDepositwalletcheck(selected){
 if(selected==="Wallet"){
   setShowDepositExternalWalletModal(true)
+}
+else if(selected==="Card"){
+setShowDepositExternalCardModal(true)
 }
 }
 
@@ -217,12 +228,19 @@ if(selected==="Wallet"){
                     <Text className="text-[#00000075] text-xs mt-1">10%</Text>
                 </View>
 
+
                 {/* Buttons */}
                 <View className="flex-row justify-between mt-4">
-                    <TouchableOpacity className="flex-1 border border-red-500 rounded-lg py-2 mr-2" onPress={()=>{setShowWithdrawalModal(true)}}>
+                    <TouchableOpacity className="flex-1 border border-red-500 rounded-lg py-2 mr-2" onPress={()=>{
+                        setShowWithdrawalModal(true)
+                        setWithdrawalDepositCheck("Withdrawal")
+                        }}>
                         <Text className="text-red-500 text-center font-medium">Withdrawal</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity className="flex-1 bg-green-500 rounded-lg py-2 ml-2" onPress={()=>{setShowDepositModal(true)}}>
+                    <TouchableOpacity className="flex-1 bg-green-500 rounded-lg py-2 ml-2" onPress={()=>{
+                        setShowDepositModal(true)
+                        setWithdrawalDepositCheck("Deposit")
+                        }}>
                         <Text className="text-white text-center font-medium">Deposit</Text>
                     </TouchableOpacity>
                 </View>
@@ -305,7 +323,7 @@ if(selected==="Wallet"){
 
                         {/* Internal Section */}
                         <Text style={styles.sectionTitle}>Internal</Text>
-                        <View style={styles.optionRow}>
+                        <View style={styles.optionRow1}>
                             <View style={styles.optioncontainer}>
                             <TouchableOpacity style={[styles.option,{backgroundColor:InternalselectedIcon=== "Wallet"?"rgba(193, 153, 69, 0.3)'":null}]} onPress={()=>{setShowInternalWalletModal(true);setInternalSelectedIcon("Wallet")}}><Image source={wallet} style={styles.Image}/></TouchableOpacity>
                             <Text style={styles.optionlable}>Wallet</Text>
@@ -340,11 +358,11 @@ if(selected==="Wallet"){
 
             {/* Internal Wallet Modal */}       
 
-       <Internalwallet
-        visible={showInternalWalletModal} 
-        onClose={() => setShowInternalWalletModal(false)} 
-        pot={pot}
-      />        
+ <Internalwallet
+  visible={showInternalWalletModal} 
+  onClose={() => setShowInternalWalletModal(false)} 
+  pot={pot}
+/>        
 
             {/* Internal Pots Modal */}
 
@@ -385,7 +403,7 @@ if(selected==="Wallet"){
 
                         {/* Internal Section */}
                         <Text style={styles.sectionTitle}>Internal</Text>
-                        <View style={styles.optionRow}>
+                        <View style={styles.optionRow1}>
                             <View style={styles.optioncontainer}>
                             <TouchableOpacity style={[styles.option,{backgroundColor:InternalselectedIcon=== "Wallet"?"rgba(193, 153, 69, 0.3)'":null}]} onPress={()=>{setShowDepositInternalWalletModal(true);setInternalSelectedIcon("Wallet")}}><Image source={wallet} style={styles.Image}/></TouchableOpacity>
                             <Text style={styles.optionlable}>Wallet</Text>
@@ -443,6 +461,14 @@ if(selected==="Wallet"){
   pot={pot}
 />
 
+
+    {/* Deposit External Card Modal */}
+
+<DepositExternalCard
+  visible={showDepositExternalCardModal}
+  onClose={() => setShowDepositExternalCardModal(false)}
+  pot={pot}
+/>
 
 
 
@@ -517,10 +543,16 @@ const styles = StyleSheet.create({
     paddingHorizontal:12,
     color:'black'
   },
+   optionRow1: {
+    flexDirection: 'row',
+    marginBottom: 10,
+    gap:40,
+  },
   optionRow: {
     flexDirection: 'row',
-    gap: 15,
     marginBottom: 10,
+    // gap:40,
+    justifyContent:"space-between"
   },
   option: {
     alignItems: 'center',

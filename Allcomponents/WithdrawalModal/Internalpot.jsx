@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import {
   View,
   Text,
@@ -10,17 +10,26 @@ import {
   Image,
   Keyboard,
   StyleSheet,
+  ScrollView,
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import potimg from "../../assets/addpotimages/potimg.png";
+import { AppContext } from "../ContextApi";
 
-const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
+const Internalpot = ({ visible, onClose, pot, potsList }) => {
 
+  const { Success,Failed,} = useContext(AppContext);  
   const [selectedToPot, setSelectedToPot] = useState(null);
   const [showPotDropdown, setShowPotDropdown] = useState(false)
-        
+  const [amount, setAmount] = useState("");
+  const [remark, setRemark] = useState("");
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showFailed, setShowFailed] = useState(false);
+
   return (
+
+  <ScrollView>
    <Modal
         transparent
         visible={visible}
@@ -31,7 +40,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
           <Pressable style={styles.modalContent} onPress={()=>{setShowPotDropdown(false)}}>
             {/* Header */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Deposit</Text>
+              <Text style={styles.modalTitle}>Withdrawal</Text>
               <TouchableOpacity onPress={() => onClose()}>
                 <Text style={styles.closeBtn}>✕</Text>
               </TouchableOpacity>
@@ -40,8 +49,22 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
             {/* From → To Section */}
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20}}>
 
-              <Pressable style={styles.fromToBox} onPress={()=>{setShowPotDropdown(!showPotDropdown)}}>
+              <Pressable style={styles.fromToBox} onPress={()=>{setShowPotDropdown(false)}}>
                 <Text style={styles.smallLabel}>From</Text>
+                <View style={styles.walletBox}>
+                  <Image source={pot.img} style={styles.walletIcon} />
+                  <View>
+                    <Text style={styles.walletName}>{pot.name}</Text>
+                    <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>{pot.saved.slice(0,3)}</Text> {pot.saved.slice(4,)}</Text>
+                  </View>
+                </View>
+              </Pressable>
+
+              {/* 🔹 To Section with Dropdown */}
+              <Pressable style={styles.fromToBox} onPress={()=>{setShowPotDropdown(!showPotDropdown)}}>
+
+
+                <Text style={styles.smallLabel}>To</Text>
                 {/* Clickable Box */}
                 <Pressable style={styles.walletBox} onPress={() => setShowPotDropdown(!showPotDropdown)}>
                   
@@ -67,8 +90,8 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                       />
                     </View>
                   )}
-
                 </Pressable>
+
  {/* 🔹 Inline Dropdown placed INSIDE To box */}
                 {showPotDropdown && (
                   <View style={styles.dropdownList}>
@@ -90,7 +113,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                           onPress={() => {
                             setSelectedToPot(item);
                             setShowPotDropdown(false);
-                             Keyboard.dismiss();  
+                            Keyboard.dismiss();  
                           }}
                         >
                           <Image source={item.img} style={styles.walletIcon} />
@@ -107,42 +130,83 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                 )}
 
               </Pressable>
-
-              {/* 🔹 To Section with Dropdown */}
-              <Pressable style={styles.fromToBox} onPress={()=>{setShowPotDropdown(false)}}>
-                <Text style={styles.smallLabel}>To</Text>
-
-                <View style={styles.walletBox}>
-                  <Image source={pot.img} style={styles.walletIcon} />
-                  <View>
-                    <Text style={styles.walletName}>{pot.name}</Text>
-                    <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>{pot.saved.slice(0,3)}</Text> {pot.saved.slice(4,)}</Text>
-                  </View>
-                </View>
-              </Pressable>
             </View>
 
 
             {/* Amount Input */}
-            <View style={{zIndex:-999}}>
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Amount</Text>  
-            <TextInput disableFullscreenUI={true} placeholder="Enter your amount you want transfer" onPress={()=>{setShowPotDropdown(false)}} style={styles.amountInput} keyboardType="numeric"/>
+            <Pressable style={{zIndex:-999}}>
+            <Text style={{ fontWeight: 800, marginBottom: 8,color:"black" }}>Amount</Text>  
+            <TextInput disableFullscreenUI={true} placeholder="Enter your amount you want transfer" value={amount} onChangeText={setAmount}
+            onPress={()=>{setShowPotDropdown(false)}} style={styles.amountInput} keyboardType="numeric"
+            placeholderTextColor={"rgba(193, 153, 69, 0.5)"}
+            />
 
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Remark</Text>
-            <TextInput disableFullscreenUI={true} placeholder="Enter your remark"  onPress={()=>{setShowPotDropdown(false)}} style={styles.amountInput} />
+            <Text style={{ fontWeight: 800, marginBottom: 8,color:"black" }}>Remark</Text>
+            <TextInput disableFullscreenUI={true} placeholder="Enter your remark" value={remark} onChangeText={setRemark} 
+            onPress={()=>{setShowPotDropdown(false)}} style={styles.amountInput} 
+            placeholderTextColor={"rgba(193, 153, 69, 0.5)"}
+            />
 
             {/* Transfer Button */}
-            <TouchableOpacity style={styles.transferBtn} onPress={()=>{setShowPotDropdown(false);}}>
+            <TouchableOpacity style={styles.transferBtn} onPress={()=>{
+              setShowPotDropdown(false)
+              setShowSuccess(true)
+              onClose()
+              }}>
               <Text style={styles.transferBtnText}>Transfer</Text>
             </TouchableOpacity>
-            </View>
+
+            {/* Failed Transfer Button */}
+            <TouchableOpacity style={[styles.transferBtn,{marginTop:10}]} onPress={()=>{
+              setShowPotDropdown(false) 
+              setShowFailed(true)
+              onClose()        
+              }}>
+              <Text style={styles.transferBtnText}>Failed Transfer</Text>
+            </TouchableOpacity>
+            
+            </Pressable>
           </Pressable>
         </Pressable>
       </Modal>
+
+ {/*Internal Pot Success Modal */}
+  
+   <Success
+     visible={showSuccess}
+     onClose={() => setShowSuccess(false)}
+     data={{
+       amount: amount,
+       date: new Date().toLocaleString(),
+       setAmount:setAmount,
+       setRemark:setRemark,
+     }}
+     pot={pot}
+     selectedToPot={selectedToPot}
+   />
+   
+  {/*Internal Pot Failed Modal */}
+  
+  <Failed
+    visible={showFailed}
+    onClose={() => setShowFailed(false)}
+    data={{
+      amount: amount,
+      date: new Date().toLocaleString(),
+      setAmount:setAmount,
+      setRemark:setRemark,
+    }}
+    selectedToPot={selectedToPot}
+    pot={pot}
+  />
+
+
+</ScrollView>
+
   )
 }
 
-export default DepositInternalpot
+export default Internalpot
 
 const styles = StyleSheet.create({
   modalOverlay: {
@@ -238,6 +302,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontSize: 14,
     paddingHorizontal: 20,
+    color:"black",
   },
   transferBtn: {
     backgroundColor: "#C19945",

@@ -3,7 +3,7 @@ import { View, Text, Keyboard,StatusBar,Dimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Home from './Allcomponents/Home';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import Addpot from './Allcomponents/Addpot';
@@ -12,7 +12,6 @@ import Pot from './Allcomponents/Pot';
 import HomeScreen from './Allcomponents/HomeScreen';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Login from './Allcomponents/Login';
-
 
 
 
@@ -31,6 +30,7 @@ const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
 
 const { width } = Dimensions.get('window')  
+
 
 function App() {
 
@@ -98,6 +98,9 @@ function PotsStack() {
 
 
 function MainTabs() {
+const insets = useSafeAreaInsets();              // On devices with gesture navigation, bottom padding may cut into your labels. Use:
+ 
+  
   return (
         <Tab.Navigator
   initialRouteName="Pots"
@@ -106,14 +109,15 @@ function MainTabs() {
     tabBarStyle: {
       borderTopWidth: 0,
       elevation: 5,
-      height:60,  
+      height: 70, // extra padding for devices with bottom notch/gesture bar
+      paddingBottom: insets.bottom, // adjust if text touches bottom  
       // backgroundColor:'blue',  
       // borderTopWidth: 3,       
       // borderTopColor: '#C7A348', // golden color
     },
     tabBarIcon: ({ focused }) => {
 
-      let IconComponent;
+      let IconComponent;                                                                                                                  
 
       if (route.name === 'Home') {
         IconComponent = HomeIcon;
@@ -131,14 +135,14 @@ function MainTabs() {
 
       return (
 
-          <View style={{flex: 1,alignItems: 'center', justifyContent: 'flex-start'}}>
+          <View style={{alignItems: 'center', justifyContent: 'flex-start'}}>
 
                   {/* Golden line exactly at the very top of the tabBar item */}
           {focused && !keyboardVisibleRef.current && (
             <View
               style={{
                 position: 'absolute', 
-                top: -6,          // stick to very top of tab bar
+                // top: -6,          // stick to very top of tab bar
                 width: 40,       // indicator width (adjust as needed)
                 height: 3,       // thickness
                 backgroundColor: '#C7A348',
@@ -148,7 +152,7 @@ function MainTabs() {
           )}
 
         <View style={{
-           justifyContent: 'center', marginTop: 16, alignItems: 'center' }}>
+           justifyContent: 'center', alignItems: 'center',marginTop:16 }}>
           {/* Icon */}
           <HugeiconsIcon
             icon={IconComponent}
@@ -163,7 +167,6 @@ function MainTabs() {
               fontSize: 14,
               fontWeight: focused?'900':'600',
               color: focused ? '#C7A348' : 'gray',
-              marginTop: 3,
               textAlign: 'center',
               includeFontPadding: false,
               width: '100%',
@@ -171,6 +174,7 @@ function MainTabs() {
             }}
             numberOfLines={1} // prevents breaking
             ellipsizeMode="clip" // ensures full word shows, no "..."
+            allowFontScaling={false}     // React Native allows ignoring system font scaling if it breaks layouts:stops auto-enlarging on some devices
             >
             {route.name}
            </Text>
@@ -201,7 +205,7 @@ function MainTabs() {
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
       <NavigationContainer linking={linking}>
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='MainTabs'>
             
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
