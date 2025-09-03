@@ -180,7 +180,6 @@ const insets = useSafeAreaInsets();              // On devices with gesture navi
            </Text>
           </View>
           
-
         </View> 
       );
     },
@@ -204,8 +203,8 @@ const insets = useSafeAreaInsets();              // On devices with gesture navi
 
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
-      <NavigationContainer linking={linking}>
-          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='MainTabs'>
+      <NavigationContainer linking={linking} >
+          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={"MainTabs"}>
             
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
@@ -224,3 +223,7 @@ export default App;
 
 
 
+
+
+// SafeAreaView → should be used inside your screens (e.g., HomeScreen, Pot, Addpot) as their top-level container.
+// import { SafeAreaView } from "react-native-safe-area-context";

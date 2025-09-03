@@ -1,59 +1,177 @@
-import React, { useRef, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, Dimensions } from 'react-native';
-import { ProgressBar } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { HugeiconsIcon } from '@hugeicons/react-native';
-import { ArrowUp02Icon, ArrowDown02Icon,ArrowUpRight03Icon,MessageQuestionIcon,ArrowLeft02Icon,Settings01Icon,ArrowRight02Icon } from "@hugeicons/core-free-icons";
-import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useRef, useState } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  Dimensions,
+  ActivityIndicator,
+  FlatList,
+} from "react-native";
+import { ProgressBar } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import {
+  ArrowUp02Icon,
+  ArrowDown02Icon,
+  ArrowUpRight03Icon,
+  MessageQuestionIcon,
+  ArrowLeft02Icon,
+  Settings01Icon,
+  ArrowRight02Icon,
+} from "@hugeicons/core-free-icons";
+import { useNavigation, useIsFocused } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+// Responsive
+import { RFValue } from "react-native-responsive-fontsize";
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 
 // Images
 import potimg from "../assets/addpotimages/potimg.png";
-import carimg from '../assets/addpotimages/carimg.png';
-import Homeimg from '../assets/addpotimages/Homeimg.png';
-import aeroplaneimg from '../assets/addpotimages/aeroplaneimg.png';
-import emergencyimg from '../assets/addpotimages/emergencyimg.png';
-import hajjimg from '../assets/addpotimages/hajjimg.png';
-import eduactionimg from '../assets/addpotimages/eduactionimg.png';
+import plusimg from "../assets/addpotimages/plus.png";
+import carimg from "../assets/addpotimages/carimg.png";
+import Homeimg from "../assets/addpotimages/Homeimg.png";
+import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
+import emergencyimg from "../assets/addpotimages/emergencyimg.png";
+import hajjimg from "../assets/addpotimages/hajjimg.png";
+import eduactionimg from "../assets/addpotimages/eduactionimg.png";
 
-const { width } = Dimensions.get('window')            // isse puri screen ki width ka size ajata he
+const { width } = Dimensions.get("window");
 
-const Pot= function () {
+const Pot = () => {
+  const [pots, setPots] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [txnLoading, setTxnLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(0);
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
+  const isFocused = useIsFocused();
 
-  // Dummy Pots data
-  const pots = [
-    { id: 1, name: "Vacation",  img: aeroplaneimg, saved: "AED 112500", goal:"AED 150000", progress: 0.75 },
-    { id: 2, name: "Car",       img: carimg,       saved: "AED 50000",  goal:"AED 50000", progress: 0.1 },
-    { id: 3, name: "Home",      img: Homeimg,      saved: "AED 20000", goal: "AED 100000", progress: 0.2 },
-    { id: 4, name: "Emergency", img: emergencyimg, saved: "AED 1000", goal: "AED 20000", progress: 0.05 },
-    { id: 5, name: "Hajj",      img: hajjimg,      saved: "AED 3000", goal: "AED 10000", progress: 0.3 },
-    { id: 6, name: "Education", img: eduactionimg, saved: "AED 7000", goal: "AED 50000", progress: 0.14 },
-    { id: 7, name: "Education", img: eduactionimg, saved: "AED 7000", goal: "AED 50000", progress: 0.14 },
-  ];
+  const icons = [aeroplaneimg, carimg, Homeimg, emergencyimg, hajjimg, eduactionimg];
+
+
+  // ✅ Fetch wallets
+  const fetchWallets = async () => {
+    try {
+      setLoading(true);
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+
+      if (!uuid) return alert("User not found. Please login again.");
+
+      const backendUrl =
+        process.env.EXPO_PUBLIC_BACKEND_URL || "https://7dc4aff409a8.ngrok-free.app";           // If you are not using Expo and you don’t have a .env setup, then:process.env.EXPO_PUBLIC_BACKEND_URL will always be undefined in a plain React Native CLI project.
+
+      const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ requestType: "FETCH_WALLET", uuid }),
+      });
+// Sends a POST request to the wallet endpoint.
+// body tells the backend to FETCH_WALLET for this uuid.
+// credentials: "include" requests cookies be sent/received (depends on platform/config).
+
+      const data = await res.json();               // Converts the HTTP response body into a JavaScript object data.
+
+      if (res.ok && data) {
+        const mappedPots = data.subWallets.map((w, idx) => ({
+          id: w.subWalletId,
+          name: w.subWalletName,
+          saved: w.balance,
+          goal: w.targetBalance,
+          progress: w.targetBalance > 0 ? w.balance / w.targetBalance : 0,
+          img: icons[idx % icons.length],        // Take the icon from the icons list, based on the position (index) of the pot. If we run out of icons, start again from the first one.So if backend does not send any icon info, your UI is just auto-assigning icons in a repeating cycle.
+          mainWalletId: data.mainWalletId,
+        }));
+        setPots(mappedPots);
+      }
+    } catch (error) {
+      console.error("Error fetching wallets:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  // Fetch transactions
+  const fetchTransactions = async () => {
+    try {
+      setTxnLoading(true);
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+
+      if (!uuid) return;
+
+      const backendUrl =
+        process.env.EXPO_PUBLIC_BACKEND_URL || "https://7dc4aff409a8.ngrok-free.app";
+
+      const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          requestType: "FETCH_TRANSACTIONS",
+          uuid,           // <- server is already returning correct data for this
+          page: "0",
+          size: "20",
+          sortBy: "dateTime",
+          sortDirection: "desc",
+        }),
+      });
+// Tells server what it wants:
+// requestType: "FETCH_TRANSACTIONS" → means: please send me transactions instead of wallet info.
+// uuid → whose transactions to fetch.
+// page → which page of results you want.
+// size → how many results per page. 20 or 30 etc
+// sortBy → sort the transactions by the dateTime field (the transaction date).
+// sortDirection:"desc" → sort in descending order, meaning latest → oldest. 30 Aug, 29 Aug, 28 Aug
+// credentials: "include" → include cookies (if server uses session cookies).
+
+      const data = await res.json();
+console.log("data trs pot 125", data);
+
+      if (res.ok && data?.transactionHistory) {
+        setTransactions(data.transactionHistory);
+      }
+    } catch (err) {
+      console.error("Error fetching transactions:", err);
+    } finally {
+      setTxnLoading(false);
+    }
+  };
+
+
+  useEffect(() => {
+    if (isFocused) {
+      fetchWallets();
+      fetchTransactions();
+    }
+  }, [isFocused]);
+
+console.log("alltransactions" ,transactions);
 
   // 1 page me 3 pots + 1 Add Pot
-  const groupPots = (arr) => {
-    const pages = [];                               // sabhi pages ko store karne ke liye ek khali array banaya
-    for (let i = 0; i < arr.length; i += 3) {       // Ye loop i ko 3–3 karke aage badhata hai.Matlab pehle i = 0, fir i = 3, fir i = 6 … aise chalti hai.
-      const chunk = arr.slice(i, i + 3);            // slice(start, end) array ka part (sub-array) nikalta hai.i se start karega aur (i + 3) se pehle tak lega.Matlab ek baar me 3 items nikal lega.
-      if (chunk.length < 3) {  
-        while (chunk.length < 3) chunk.push(null);  // isme sabse pehle ye check karega ki chuck ki length 3 se smaller he agar he to iske andar ka while loop chalega jab iski length 3 nahi ho jati aur Agar last group me 3 se kam items hue, to usko null se fill kar dega.
-        console.log(chunk,'this is chunk')
-      }
-      chunk.push("ADD_POT"); // har chunk ke last me Add Pot aayga
-      pages.push(chunk);
+  const groupPots = (arr) => { 
+    const pages = [];                                                      // sabhi pages ko store karne ke liye ek khali array banaya     
+    for (let i = 0; i < arr.length; i += 3) {                              // Ye loop i ko 3–3 karke aage badhata hai.Matlab pehle i = 0, fir i = 3, fir i = 6 … aise chalti hai.    
+      const chunk = arr.slice(i, i + 3);                                   // slice(start, end) array ka part (sub-array) nikalta hai.i se start karega aur (i + 3) se pehle tak lega.Matlab ek baar me 3 items nikal lega.            
+      chunk.push("ADD_POT");                                               
+      pages.push(chunk);                                                   // har chunk ke last me Add Pot aayga                                                          
     }
     return pages;
   };
 
   const pages = groupPots(pots);
-console.log(pages,'muneeb ur rehman');
 
   const onScrollEnd = (e) => {
-    const page = Math.round(e.nativeEvent.contentOffset.x / (width - 40));  // Ye batata hai ki ScrollView kitna x-axis par scroll ho chuka hai (horizontal offset).
-    console.log(page,'onscrollEndpage');
+    const page = Math.round(e.nativeEvent.contentOffset.x / (width - scale(40)));      // Ye batata hai ki ScrollView kitna x-axis par scroll ho chuka hai (horizontal offset).
     setCurrentPage(page);
   };
 
@@ -62,58 +180,114 @@ console.log(pages,'muneeb ur rehman');
     if (nextPage < 0) nextPage = 0;
     if (nextPage >= pages.length) nextPage = pages.length - 1;
     setCurrentPage(nextPage);
-    scrollViewRef.current?.scrollTo({ x: (width - 40) * nextPage, animated: true });
+    scrollViewRef.current?.scrollTo({
+      x: (width - scale(40)) * nextPage,
+      animated: true,
+    });
   };
+
+  if (loading) return <ActivityIndicator size="large" style={{ flex: 1, justifyContent: "center" }} />;
+
+  const combinedBalance = pots.reduce((acc, p) => acc + p.saved, 0);       // If you didn’t put that 0, then yes — acc would start as the first object in the array ({ saved: 200, goal: 1000 }).That’s why we give 0 → to make sure it starts as a number.
+  const combinedGoal = pots.reduce((acc, p) => acc + p.goal, 0);
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView style={{padding:18,paddingTop:10}} showsVerticalScrollIndicator={false}>
-     
+      <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>Pots</Text>
-          <View style={{flexDirection: 'row', alignItems: 'center', gap: 15}}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: scale(20) }}>
             <TouchableOpacity>
-              <HugeiconsIcon icon={Settings01Icon} size={22} />
+              <HugeiconsIcon icon={Settings01Icon} size={scale(22)} />
             </TouchableOpacity>
             <TouchableOpacity>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="rgba(193, 153, 69, 0.8)" />
+              <HugeiconsIcon
+                icon={MessageQuestionIcon}
+                size={scale(22)}
+                color="rgba(193, 153, 69, 0.8)"
+              />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Combined Pot Balance */}
+        {/* Balance */}
         <View style={styles.balanceCard}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
             <Text style={styles.balanceTitle}>Combined Pot Balance</Text>
-            <Image source={potimg} style={{ width: 30, height: 30 }} />
+            <Image source={potimg} style={{ width: scale(50), height: scale(50) }} />
           </View>
-          <View className="flex-row justify-between items-center">
-          <Text style={styles.balanceAmount}>AED 20,875.90</Text>
-          <Text style={styles.balanceGoal}>of AED <Text style={{color:"black",fontSize:20}}>80,000</Text></Text>
+          <View>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Text style={styles.balanceAmount}>
+                <Text style={{ fontSize: RFValue(12), fontWeight: "bold", color: "black" }}>
+                  AED{" "}
+                </Text>
+                {combinedBalance.toLocaleString()}
+              </Text>
+              <Text style={styles.balanceGoal}>
+                <Text className="text-xs font-bold text-gray-500">of AED</Text>{" "}
+                {combinedGoal.toLocaleString()}
+              </Text>
+            </View>
+            <ProgressBar
+              progress={combinedGoal ? combinedBalance / combinedGoal : 0}
+              color="#C7A348"
+              style={{ borderRadius: 5, height: scale(6), marginTop: 0 }}
+            />
           </View>
-          <ProgressBar progress={0.26} color="#C7A348" style={{ borderRadius: 5, height: 6, marginTop: 8 }} />
         </View>
 
-        {/* Total Savings Pots Header */}
+        {/* Total Pots */}
         <View style={styles.chooseHeader}>
-          <View style={{ flexDirection: "row" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: scale(2) }}>
             <Text style={styles.sectionTitle}>Total Savings Pots</Text>
-            <Text style={styles.sectionCount}>{pots.length}/20</Text>
+            <Text style={styles.sectionCount}>{pots.length}</Text>
+            <Text style={styles.sectionTotal}>/20</Text>
           </View>
           {pages.length > 1 && (
             <View style={{ flexDirection: "row" }}>
-              <TouchableOpacity onPress={() => handleArrowPress(-1)} style={{marginRight:10}}>
-                <HugeiconsIcon icon={ArrowLeft02Icon} size={30} color="rgba(193, 153, 69, 0.8)" strokeWidth={2.5} />
+              <TouchableOpacity
+                onPress={() => handleArrowPress(-1)}
+                disabled={currentPage === 0}
+                style={{ marginRight: scale(10), opacity: currentPage === 0 ? 0.3 : 1 }}
+              >
+                <HugeiconsIcon
+                  icon={ArrowLeft02Icon}
+                  size={scale(30)}
+                  color="rgba(193, 153, 69, 0.8)"
+                  strokeWidth={2.5}
+                />
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => handleArrowPress(1)}>
-                <HugeiconsIcon icon={ArrowRight02Icon} size={30} color="rgba(193, 153, 69, 0.8)" strokeWidth={2.5} />
+              <TouchableOpacity
+                onPress={() => handleArrowPress(1)}
+                disabled={currentPage === pages.length - 1}
+                style={{ opacity: currentPage === pages.length - 1 ? 0.3 : 1 }}
+              >
+                <HugeiconsIcon
+                  icon={ArrowRight02Icon}
+                  size={scale(30)}
+                  color="rgba(193, 153, 69, 0.8)"
+                  strokeWidth={2.5}
+                />
               </TouchableOpacity>
             </View>
           )}
         </View>
 
-        {/* Pots Horizontal Scroll */}
+        {/* Pots */}
         <ScrollView
           horizontal
           pagingEnabled
@@ -125,13 +299,14 @@ console.log(pages,'muneeb ur rehman');
             <View
               key={pageIndex}
               style={{
-                width: width - 40,
+                width: width - scale(40),
                 flexDirection: "row",
                 flexWrap: "wrap",
                 justifyContent: "space-between",
+                margin: scale(2),
               }}
             >
-              {page.map((item, index) => {                   // iske yani page ke andar har baar ek array araha he to ye usko dikha raha he 
+              {page.map((item, index) => {                       // iske yani page ke andar har baar ek array araha he to ye usko dikha raha he 
                 if (item === "ADD_POT") {
                   return (
                     <TouchableOpacity
@@ -140,183 +315,145 @@ console.log(pages,'muneeb ur rehman');
                       onPress={() => navigation.navigate("Addpot")}
                     >
                       <View style={styles.iconWrapper}>
-                      <Text style={styles.addPotPlus}>+</Text>
+                        <Image source={plusimg} style={styles.plusimg} />
                       </View>
                       <Text style={styles.potTitle}>Add Pot</Text>
                     </TouchableOpacity>
                   );
                 }
-                if (!item) return <View key={`empty-${pageIndex}-${index}`} style={[styles.potCard, {backgroundColor:"transparent", borderWidth:0}]} />;
                 return (
                   <TouchableOpacity
                     key={item.id}
                     style={styles.potCard}
-                    onPress={() => {
-                      navigation.navigate("PotsDetails",{ pot: item });console.log(item,'itemsssssssss');}}
+                    onPress={() => navigation.navigate("PotsDetails", { pot: item })}
                   >
-                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: scale(5),
+                          flex: 1,
+                        }}
+                      >
                         <View style={styles.iconWrapper}>
                           <Image source={item.img} style={styles.potImage} />
                         </View>
-                        <Text style={styles.potTitle}>{item.name}</Text>
+                        <Text
+                          style={styles.potTitle}
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                        >
+                          {item.name}
+                        </Text>
                       </View>
                       <HugeiconsIcon
                         icon={ArrowUpRight03Icon}
-                        size={18}
+                        size={scale(25)}
                         color={"rgba(199, 163, 72, 0.5)"}
                       />
                     </View>
-                    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                      <Text style={styles.potAmount}><Text style={styles.potGoal}>{item.saved.slice(0,3)}</Text> {item.saved.slice(4)}</Text>
-                      <Text style={styles.potAmount}><Text style={styles.potGoal}>of {item.goal.slice(0,3)}</Text> {item.goal.slice(4)}</Text>
+
+                    <View className="flex-row items-center justify-between">
+                      <Text style={styles.potAmount}>
+                        <Text className="text-xs font-bold text-gray-500">AED</Text>{" "}
+                        {item.saved.toLocaleString()}
+                      </Text>
+                      <Text style={styles.potAmount}>
+                        {" "}
+                        <Text className="text-xs font-bold text-gray-500">of AED</Text>{" "}
+                        {item.goal.toLocaleString()}
+                      </Text>
                     </View>
-                    <ProgressBar progress={item.progress} color="#C7A348" style={styles.progress} />
-                    <Text style={styles.progressText}>{(item.progress*100).toFixed(1)}% Complete</Text>
+                    <ProgressBar
+                      progress={item.progress}
+                      color="#C7A348"
+                      style={styles.progress}
+                    />
+                    <Text style={styles.progressText}>
+                      {(item.progress * 100).toFixed(1)}% Complete
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
           ))}
         </ScrollView>
+{console.log( '372', transactions)
+}
 
-        {/* Pot Transactions */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Pot Transaction</Text>
-          <Text style={styles.viewAll}>View All</Text>
+
+        {/* Transactions */}
+<View style={styles.sectionHeader}>
+  <Text style={styles.sectionTitle}>Pot Transactions</Text>
+  <Text style={styles.viewAll}>View All</Text>
+</View>
+
+{txnLoading ? (
+  <ActivityIndicator size="small" style={{ marginTop: 10 }} />
+) : transactions.length === 0 ? (
+  <Text style={{ textAlign: "center", marginVertical: 10, color: "gray" }}>
+    No Transactions Found
+  </Text>
+) : (
+  <FlatList
+    data={transactions}
+    keyExtractor={(item) => item.transactionId}
+    renderItem={({ item }) => (
+      <View style={styles.transactionRow}>
+        {/* Left side: Wallet + Date */}
+        <View style={{ flexDirection: "row", gap: scale(15) }}>
+          <Image source={Homeimg} style={styles.txnIcon} />
+          <View>
+            <Text style={styles.txnTitle}>
+              {item.transactionType === "CREDIT"
+                ? `From: ${item.fromWallet}`
+                : `To: ${item.toWallet}`}
+            </Text>
+            <Text style={styles.txnDate}>
+              {new Date(item.dateTime).toLocaleDateString()} •{" "}
+              {new Date(item.dateTime).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.transactionRow}>
-          <View style={{flexDirection:"row", gap:15}}>
-            <Image source={Homeimg} style={styles.txnIcon} />
-            <View>
-              <Text style={styles.txnTitle}>Home</Text>
-              <Text style={styles.txnDate}>22 July 9:34 pm</Text>
-            </View>
-          </View>
-          <View style={{flexDirection:"row"}}>
-            <Text style={styles.txnAmount}><Text style={styles.txnAmountAED}>AED</Text> 280</Text>
-            <HugeiconsIcon icon={ArrowDown02Icon} size={18} color={"green"} />
-          </View>
+        {/* Right side: Amount + Icon */}
+        <View style={{ flexDirection: "row", gap: scale(5), alignItems: "center" }}>
+          <Text style={styles.txnAmount}>
+            <Text style={styles.txnAmountAED}>AED</Text>{" "}
+            {item.amount.toLocaleString()}
+          </Text>
+          <HugeiconsIcon
+            icon={item.transactionType === "CREDIT" ? ArrowDown02Icon : ArrowUp02Icon}
+            size={scale(25)}
+            color={item.transactionType === "CREDIT" ? "green" : "red"}
+          />
         </View>
-
-        <View style={styles.transactionRow}>
-          <View style={{flexDirection:"row", gap:15}}>
-            <Image source={carimg} style={styles.txnIcon} />
-            <View>
-              <Text style={styles.txnTitle}>Car</Text>
-              <Text style={styles.txnDate}>22 July 10:40 pm</Text>
-            </View>
-          </View>
-          <View style={{flexDirection:"row"}}>
-            <Text style={styles.txnAmount}><Text style={styles.txnAmountAED}>AED</Text> 200</Text>
-            <HugeiconsIcon icon={ArrowUp02Icon} size={18} color={"red"} />
-          </View>
-        </View>
+      </View>
+    )}
+  />
+)}
 
       </ScrollView>
     </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
+ // 📌 Containers
   container: {
     flex: 1,
     backgroundColor: "#fff",
-    // padding: 14,
-  },
-
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: "#C7A348",
-  },
-
-  balanceCard: {
-    backgroundColor: "#fff",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "rgba(199, 163, 72, 0.5)",
-  },
-  balanceTitle: {
-    fontSize: 16,
-    color: "black",
-    fontWeight: "700",
-  },
-  balanceAmount: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#000",
-    marginTop: 6,
-  },
-  balanceGoal: {
-    fontSize: 14,
-    color: "#999",
-  },
-
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#000",
-    marginRight: 4,
-  },
-  sectionCount: {
-    fontSize: 14,
-    color: "#999",
-  },
-
-  potCard: {
-    backgroundColor: "#fff",
-    width: "48%",
-    padding: 12,
-    borderRadius: 12,
-    marginBottom: 12,
-    gap: 3,
-    borderWidth: 1,
-    borderColor: "rgba(199, 163, 72, 0.5)",
-  },
-  potImage: {
-    width: 50,
-    height: 50,
-    marginBottom: 6,
-  },
-  potTitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#000",
-  },
-  potAmount: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#000",
-  },
-  potGoal: {
-    fontSize: 8,
-    color: "#999",
-  },
-
-  progress: {
-    borderRadius: 5,
-    height: 6,
-    marginTop: 6,
-  },
-  progressText: {
-    fontSize: 12,
-    color: "#C7A348",
-    marginTop: 4,
-  },
-
-  iconWrapper: {
-    width: width / 5.5 - 11,
-    height: width / 5.5 - 11,
-    margin: 5,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 50,
-    borderWidth: 1,
-    borderColor: "rgba(199, 163, 72, 0.5)",
+    padding: moderateScale(18),
   },
 
   header: {
@@ -324,17 +461,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 15,
+    marginBottom: verticalScale(19),
+    marginTop: verticalScale(3),
     backgroundColor: "#fff",
-    paddingHorizontal: 2,
-    paddingVertical: 10,
-    borderBottomColor: "rgba(199, 163, 72, 0.5)",
-    borderWidth: 1,
-    borderColor: "transparent",
-    shadowColor: "#000",
+    paddingHorizontal: scale(6),
+    paddingVertical: verticalScale(12),
+    shadowColor: "gray",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
+    elevation: 8,
   },
 
   chooseHeader: {
@@ -342,58 +478,219 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 10,
-    marginBottom: 15,
+    marginTop: verticalScale(10),
+    marginBottom: verticalScale(15),
   },
 
-  addPot: {
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-    justifyContent: "center",
+    marginTop: verticalScale(20),
   },
-  addPotPlus: {
-    fontSize: 50,
-    textAlign: "center",
+
+  // 📌 Titles & Text
+  title: {
+    fontSize: RFValue(23),
+    fontWeight: "700",
+    color: "#C7A348",
+  },
+
+  balanceTitle: {
+    fontSize: RFValue(15),
+    color: "black",
+    fontWeight: "700",
+  },
+
+  balanceAmount: {
+    fontSize: RFValue(20),
+    fontWeight: "700",
+    color: "#000",
+    marginTop: verticalScale(6),
+  },
+
+  balanceGoal: {
+    fontSize: RFValue(14),
+    fontWeight: "700",
+    color: "#000",
+    marginTop: verticalScale(6),
+  },
+
+  sectionTitle: {
+    fontSize: RFValue(15),
+    fontWeight: "700",
+    color: "#000",
+  },
+
+  sectionCount: {
+    fontSize: RFValue(20),
     color: "#C7A348",
     fontWeight: "700",
-    top: -4,
+  },
+
+  sectionTotal: {
+    fontSize: RFValue(20),
+    color: "#C7A348",
+    opacity: 0.4,
+    fontWeight: "700",
+  },
+
+  potTitle: {
+    fontSize: RFValue(12),
+    fontWeight: "800",
+    color: "#000",
+    flexShrink: 1,
+  },
+
+  potAmount: {
+    fontSize: RFValue(10),
+    fontWeight: "700",
+    color: "#000",
+  },
+
+  progressText: {
+    fontSize: RFValue(12),
+    color: "#C7A348",
+    marginTop: verticalScale(4),
   },
 
   viewAll: {
-    fontSize: 14,
-    fontWeight: "700",
+    fontSize: RFValue(15),
+    fontWeight: "400",
     color: "black",
+  },
+
+  txnTitle: {
+    fontSize: RFValue(16),
+    fontWeight: "600",
+    color: "#000",
+  },
+
+  txnDate: {
+    fontSize: RFValue(11),
+    color: "#888",
+    marginTop: verticalScale(2),
+  },
+
+  txnAmount: {
+    fontSize: RFValue(15),
+    fontWeight: "500",
+    color: "black",
+  },
+
+  txnAmountAED: {
+    fontSize: RFValue(10),
+    fontWeight: "600",
+  },
+
+  // 📌 Cards
+  balanceCard: {
+    padding: moderateScale(25),
+    borderRadius: moderateScale(12),
+    marginBottom: verticalScale(3),
+    borderWidth: 1,
+    borderColor: "rgba(199, 163, 72, 0.5)",
+    gap: verticalScale(1),
+  },
+
+  potCard: {
+    backgroundColor: "#fff",
+    width: "48%",
+    padding: moderateScale(12),
+    borderRadius: moderateScale(12),
+    marginBottom: verticalScale(12),
+    borderWidth: 1,
+    borderColor: "rgba(199, 163, 72, 0.5)",
   },
 
   transactionRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 10,
+    paddingVertical: verticalScale(10),
     borderBottomWidth: 0.5,
     borderBottomColor: "#eee",
   },
+
+  // 📌 Icons & Images
+  potImage: {
+    width: scale(40),
+    height: scale(40),
+    marginBottom: verticalScale(2),
+  },
+
+  progress: {
+    borderRadius: 5,
+    height: scale(6),
+    marginTop: verticalScale(6),
+  },
+
+  iconWrapper: {
+    width: width / 6 - scale(14),
+    height: width / 6 - scale(14),
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 60,
+    borderWidth: 1,
+    borderColor: "rgba(199, 163, 72, 0.5)",
+  },
+
   txnIcon: {
-    width: 40,
-    height: 40,
-    marginRight: 10,
+    width: scale(40),
+    height: scale(40),
+    marginRight: scale(10),
   },
-  txnTitle: {
-    fontSize: 20,
-    fontWeight: "600",
-    color: "#000",
+
+  plusimg: {
+    height: scale(50),
+    width: scale(50),
   },
-  txnDate: {
-    fontSize: 12,
-    color: "#888",
-  },
-  txnAmount: {
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  txnAmountAED: {
-    fontSize: 9,
-    fontWeight: "600",
+
+  addPot: {
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
 
 export default Pot;
+
+
+
+
+
+
+
+// subWallets is just a property from the backend response (data).
+// That means when you call your API (/api/sunduk-service/wallet), the backend sends back a JSON object something like this:
+
+// {
+//   "uuid": "user-123",
+//   "mainWalletBalance": 5000,
+//   "subWallets": [
+//     {
+//       "subWalletName": "Emergency Fund",
+//       "targetBalance": 1000,
+//       "currentBalance": 200,
+//       "targetDate": "2025-12-01",
+//       "iconIndex": 2
+//     },
+//     {
+//       "subWalletName": "Vacation",
+//       "targetBalance": 2000,
+//       "currentBalance": 500,
+//       "targetDate": "2025-09-01",
+//       "iconIndex": 4
+//     }
+//   ]
+// }
+// data → whole response object.
+// data.subWallets → an array of all “pots” (sub-wallets) the user created.
+// w (in .map((w, idx) => ...)) → means one pot object from that array.
+// So basically:
+// Main Wallet → overall wallet (the parent).
+// subWallets → each individual saving pot (child wallets).
+
+
+
+
+

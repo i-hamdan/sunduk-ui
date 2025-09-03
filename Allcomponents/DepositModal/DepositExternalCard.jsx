@@ -10,30 +10,27 @@ import {
   ScrollView
 } from "react-native";
 import { AppContext } from "../ContextApi";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const DepositExternalCard = ({ visible, onClose, pot }) => {
 
-  const { Success,Failed,} = useContext(AppContext);
+  const { showSuccess,showFailed,} = useContext(AppContext);
   const [externalAccount, setExternalAccount] = useState("");
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [showFailed, setShowFailed] = useState(false);
 
 const handleTransfer = () => {
   // your API / transfer logic here
-  setShowSuccess(true);
-  onClose()
 };
 
   
   
   return (
-<ScrollView>
+<SafeAreaView>
     <Modal
       transparent
       visible={visible}
-      animationType="fade"
+      animationType="slide"
       onRequestClose={() => onClose()}
     >
       <View style={styles.modalOverlay}>
@@ -54,8 +51,8 @@ const handleTransfer = () => {
               <View>
                 <Text style={styles.walletName}>{pot.name}</Text>
                 <Text style={styles.walletBalance}>
-                  <Text style={styles.AEDstyle}>{pot.saved.slice(0, 3)}</Text>{" "}
-                  {pot.saved.slice(4)}
+                  <Text style={styles.AEDstyle}>{String(pot.saved).slice(0, 3)}</Text>{" "}
+                  {String(pot.saved).slice(4)}
                 </Text>
               </View>  
             </View>
@@ -92,52 +89,12 @@ const handleTransfer = () => {
           <TouchableOpacity style={styles.transferBtn} onPress={handleTransfer}>
             <Text style={styles.transferBtnText}>Transfer</Text>
           </TouchableOpacity>
-
-     {/* Failed Transfer Button */}
-      <TouchableOpacity style={[styles.transferBtn,{marginTop:10}]} onPress={()=>{ 
-          setShowFailed(true);
-          onClose()
-        }}>
-        <Text style={styles.transferBtnText}>Failed Transfer</Text>
-      </TouchableOpacity>
         
         </View>
       </View>
     </Modal>
 
-  {/*external Card Success Modal */}
-  
-    <Success
-      visible={showSuccess}
-      onClose={() => setShowSuccess(false)}
-      data={{
-        name: "Islam Ma..",
-        walletId:externalAccount ,
-        amount: amount,
-        date: new Date().toLocaleString(),
-        setExternalAccount:setExternalAccount,
-        setAmount:setAmount,
-        setRemark:setRemark,
-      }}
-    />
-
-   {/*external Card Failed Modal */}
-  
-    <Failed
-      visible={showFailed}
-      onClose={() => setShowFailed(false)}
-      data={{
-        name: "Islam Ma..",
-        walletId:externalAccount ,
-        amount: amount,
-        date: new Date().toLocaleString(),
-        setExternalAccount:setExternalAccount,
-        setAmount:setAmount,
-        setRemark:setRemark,
-      }}
-    />
-
-    </ScrollView>
+    </SafeAreaView>
   );
 };
 
