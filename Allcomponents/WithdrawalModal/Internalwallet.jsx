@@ -36,7 +36,7 @@ const Internalwallet = ({ visible, onClose, pot }) => {
   resetModal();
   return;
     }
-
+// sddddddddd
     setIsTransferring(true);
 
     try {
