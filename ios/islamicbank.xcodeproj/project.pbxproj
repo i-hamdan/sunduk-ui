@@ -11,6 +11,11 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		69B8D3EA473E4C2DA91E5CCC /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 087192D5BAB047DC8F1670D6 /* Poppins-Regular.ttf */; };
+		3096D14BAD544AE2BE5493A0 /* Poppins-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CDF2F9153A8B42AFA6913552 /* Poppins-Bold.ttf */; };
+		5C99CF00E7924BAB912A5E78 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1877C79145204DD4BEE5E3C7 /* Poppins-Light.ttf */; };
+		66D664B8C2154115854C927F /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9451AC08E69A4F01BE1B9529 /* Poppins-Medium.ttf */; };
+		9FC34BD8FF0749E48B3FE8B3 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8DC85FD00A5F488C8BA8E16D /* Poppins-SemiBold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -35,6 +40,11 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = islamicbank/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = islamicbank/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		087192D5BAB047DC8F1670D6 /* Poppins-Regular.ttf */ = {isa = PBXFileReference; name = "Poppins-Regular.ttf"; path = "../assets/fonts/Poppins-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		CDF2F9153A8B42AFA6913552 /* Poppins-Bold.ttf */ = {isa = PBXFileReference; name = "Poppins-Bold.ttf"; path = "../assets/fonts/Poppins-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		1877C79145204DD4BEE5E3C7 /* Poppins-Light.ttf */ = {isa = PBXFileReference; name = "Poppins-Light.ttf"; path = "../assets/fonts/Poppins-Light.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		9451AC08E69A4F01BE1B9529 /* Poppins-Medium.ttf */ = {isa = PBXFileReference; name = "Poppins-Medium.ttf"; path = "../assets/fonts/Poppins-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		8DC85FD00A5F488C8BA8E16D /* Poppins-SemiBold.ttf */ = {isa = PBXFileReference; name = "Poppins-SemiBold.ttf"; path = "../assets/fonts/Poppins-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,6 +103,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				9533EF2E1DCB40E0B0798F76 /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -115,6 +126,19 @@
 			);
 			path = Pods;
 			sourceTree = "<group>";
+		};
+		9533EF2E1DCB40E0B0798F76 /* Resources */ = {
+			isa = "PBXGroup";
+			children = (
+				087192D5BAB047DC8F1670D6 /* Poppins-Regular.ttf */,
+				CDF2F9153A8B42AFA6913552 /* Poppins-Bold.ttf */,
+				1877C79145204DD4BEE5E3C7 /* Poppins-Light.ttf */,
+				9451AC08E69A4F01BE1B9529 /* Poppins-Medium.ttf */,
+				8DC85FD00A5F488C8BA8E16D /* Poppins-SemiBold.ttf */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+			path = "";
 		};
 /* End PBXGroup section */
 
@@ -185,6 +209,11 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				69B8D3EA473E4C2DA91E5CCC /* Poppins-Regular.ttf in Resources */,
+				3096D14BAD544AE2BE5493A0 /* Poppins-Bold.ttf in Resources */,
+				5C99CF00E7924BAB912A5E78 /* Poppins-Light.ttf in Resources */,
+				66D664B8C2154115854C927F /* Poppins-Medium.ttf in Resources */,
+				9FC34BD8FF0749E48B3FE8B3 /* Poppins-SemiBold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -18,6 +18,11 @@ import {NoteIcon,Share08Icon} from "@hugeicons/core-free-icons";
 
 const { width, height } = Dimensions.get("window");
 
+// Responsive scaling functions
+const scale = (size) => (width / 375) * size;
+const verticalScale = (size) => (height / 812) * size;
+const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * factor;
+
 const ExternalWalletFailed = ({ visible, onClose, data, }) => {
   return (
     <Modal
@@ -28,9 +33,6 @@ const ExternalWalletFailed = ({ visible, onClose, data, }) => {
     >
       <Pressable style={styles.overlay} onPress={()=>{
             onClose()
-            data.setExternalAccount("")
-            data.setAmount("")
-            data.setRemark("")
       }}>
         <Pressable style={styles.container}>
           {/* Success Icon */}
@@ -39,7 +41,7 @@ const ExternalWalletFailed = ({ visible, onClose, data, }) => {
           </View>
 
           {/* Title */}
-          <Text style={styles.title}>Transfer Successful</Text>
+          <Text style={styles.title}>Transfer Failed</Text>
 
           {/* Date/Time */}
           <Text style={styles.dateText}>{data?.date}</Text>
@@ -99,9 +101,6 @@ const ExternalWalletFailed = ({ visible, onClose, data, }) => {
           {/* Done Button */}
           <TouchableOpacity style={styles.doneBtn} onPress={()=>{
             onClose()
-            data.setExternalAccount("")
-            data.setAmount("")
-            data.setRemark("")
           }}>
             <Text style={styles.doneBtnText}>Done</Text>
           </TouchableOpacity>
@@ -119,131 +118,127 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
+    paddingHorizontal: scale(20),
   },
   container: {
-    width: "90%",
+    width: "100%",
+    maxWidth: scale(400),
     backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 20,
+    borderRadius: moderateScale(16),
+    padding: scale(20),
     alignItems: "center",
   },
   iconWrapper: {
-     marginTop: 10,
-    marginBottom: 10,
+     marginTop: verticalScale(10),
+    marginBottom: verticalScale(10),
   },
   title: {
-    fontSize: 28,
+    fontSize: moderateScale(24),
     fontWeight: "800",
     color: "#222",
-    marginBottom: 6,
+    marginBottom: verticalScale(6),
   },
   dateText: {
-    fontSize: 24,
+    fontSize: moderateScale(14),
     color: "#666",
-    marginBottom: 20,
+    marginBottom: verticalScale(20),
   },
   userBox: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    width: "85%",
-    paddingVertical:10,
+    width: "100%",
+    paddingVertical: verticalScale(10),
     borderBottomWidth: 0.5,
     borderColor: "rgba(193,153,69,0.5)",
   },
   userinfo:{
     borderWidth: 1,
     borderColor: "rgba(193,153,69,0.5)",
-    marginBottom:20,
-    borderRadius:20,
-    padding:10, 
-    marginHorizontal:10
+    marginBottom: verticalScale(20),
+    borderRadius: moderateScale(16),
+    padding: scale(12),
+    width: "100%",
+    alignItems: "center",
   },
   avatar: {
-    width: 40,
-    height: 40,
+    width: scale(35),
+    height: scale(35),
   },
   userName: {
     fontWeight: "700",
-    fontSize: 20,
+    fontSize: moderateScale(16),
     color:"black"
   },
   userId: {
-    fontSize: 12,
+    fontSize: moderateScale(12),
     color: "#777",
   },
   amountLabel: {
-    fontSize: 12,
+    fontSize: moderateScale(12),
     color: "#777",
     textAlign: "right",
   },
   amountValue: {
-    fontSize: 16,
+    fontSize: moderateScale(16),
     fontWeight: "700",
     color: "#C19945",
     textAlign: "right",
   },
   currency: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "black",
+    fontSize: moderateScale(13),
+    fontWeight: "600",
+    color: "#C19945",
   },
   actionRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems:"center",
-    width: "85%",
-    height:50,
-    borderTopWidth: 0.5,
-    borderColor: "rgba(193,153,69,0.5)",
-    gap:10,
+    justifyContent: "space-around",
+    alignItems: "center",
+    width: "100%",
+    paddingTop: verticalScale(10),
   },
   actionBtn: {
-    flex: 1,
+    flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 10,
-    flexDirection:"row",
-    justifyContent:"center",
-    gap:4
+    gap: scale(4),
   },
   actionText: {
-    fontSize: 13,
+    fontSize: moderateScale(13),
     fontWeight: "600",
-    color: "black",
-    fontWeight:600,
+    color: "#333",
   },
   doneBtn: {
     backgroundColor: "#C19945",
     width: "100%",
-    paddingVertical: 12,
-    borderRadius: 8,
+    paddingVertical: verticalScale(12),
+    borderRadius: moderateScale(8),
     alignItems: "center",
   },
   doneBtnText: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: moderateScale(16),
     fontWeight: "700",
   },
   Image: {
-  width: 80,
-  height: 80,
-  resizeMode: 'contain',
-},
-iconcontainer:{
-alignItems: 'center',
-justifyContent: 'center',
-width: 35,
-height:35,
-borderRadius:50,
-backgroundColor:"rgba(193, 153, 69, 0.4)"   
-},
-userboximgcontain:{
-alignItems: 'center',
-justifyContent: 'center',
-width: 55,
-height:55,
-borderRadius:50,
-backgroundColor:"rgba(193, 153, 69, 0.4)"  ,
-marginRight:6   
-}
+    width: scale(80),
+    height: scale(80),
+    resizeMode: 'contain',
+  },
+  iconcontainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: scale(35),
+    height: scale(35),
+    borderRadius: scale(50),
+    backgroundColor: "rgba(193, 153, 69, 0.1)"
+  },
+  userboximgcontain: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: scale(55),
+    height: scale(55),
+    borderRadius: scale(50),
+    backgroundColor: "rgba(193, 153, 69, 0.1)",
+    marginRight: scale(6)
+  }
 });

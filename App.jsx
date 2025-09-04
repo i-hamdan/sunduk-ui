@@ -12,7 +12,8 @@ import Pot from './Allcomponents/Pot';
 import HomeScreen from './Allcomponents/HomeScreen';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Login from './Allcomponents/Login';
-
+import ExternalWalletSuccess from './Allcomponents/Externalmodal/ExternalWalletSuccess';
+import ExternalWalletFailed from './Allcomponents/Externalmodal/ExternalWalletFailed';
 
 
 
@@ -24,6 +25,7 @@ import {
   MoreHorizontalIcon,
   MoneyBag01Icon
 } from '@hugeicons/core-free-icons';
+import AddPot from './Allcomponents/Addpot';
 
 
 const Stack = createNativeStackNavigator();
@@ -58,6 +60,8 @@ const linking = {
         },
       },
       Pot: 'pot/:id',
+      PaymentSuccess: 'payment-success',  
+      PaymentFailed: 'payment-failed',
     },
   },
 };
@@ -193,21 +197,19 @@ function MainTabs() {
   );
 }
 
-
-
-
   return (
 
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
       <NavigationContainer linking={linking}>
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='Login'>
             
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
 
             {/* Ye Tab.Navigator tumhara main app hoga */}
             <Stack.Screen name="MainTabs" component={MainTabs} />
+            {/* <Stack.Screen name="Addpot" component={AddPot} /> */}
           </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

@@ -19,6 +19,8 @@ import {NoteIcon,Share08Icon} from "@hugeicons/core-free-icons";
 const { width, height } = Dimensions.get("window");
 
 const DepositExternalWalletSuccess = ({ visible, onClose, data, }) => {
+  console.log('PaymentSuccess modal data received:', data);
+  
   return (
     <Modal
       transparent
@@ -28,9 +30,6 @@ const DepositExternalWalletSuccess = ({ visible, onClose, data, }) => {
     >
       <Pressable style={styles.overlay} onPress={()=>{
             onClose()
-            data.setExternalAccount("")
-            data.setAmount("")
-            data.setRemark("")
       }}>
         <Pressable style={styles.container}>
           {/* Success Icon */}
@@ -39,7 +38,7 @@ const DepositExternalWalletSuccess = ({ visible, onClose, data, }) => {
           </View>
 
           {/* Title */}
-          <Text style={styles.title}>Transfer Failed</Text>
+          <Text style={styles.title}>Transfer Successful</Text>
 
           {/* Date/Time */}
           <Text style={styles.dateText}>{data?.date}</Text>
@@ -99,9 +98,6 @@ const DepositExternalWalletSuccess = ({ visible, onClose, data, }) => {
           {/* Done Button */}
           <TouchableOpacity style={styles.doneBtn} onPress={()=>{
             onClose()
-            data.setExternalAccount("")
-            data.setAmount("")
-            data.setRemark("")
           }}>
             <Text style={styles.doneBtnText}>Done</Text>
           </TouchableOpacity>

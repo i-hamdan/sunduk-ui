@@ -20,7 +20,7 @@ import { useContext } from 'react';
 import {AppContext} from './ContextApi'
 
 const { width } = Dimensions.get('window');
-const BACKEND_URL = 'https://c8dcf32a08d6.ngrok-free.app/api/sunduk-service';
+const BACKEND_URL = 'https://ec922380c181.ngrok-free.app/api/sunduk-service';
 
 const Login = () => {
   const { setUserData } = useContext(AppContext);   //  safe context usage
@@ -86,10 +86,10 @@ const handleDeepLink = async ({ url }) => {
     }
 
     //  Set Cookie Globally
-    await CookieManager.set('https://c8dcf32a08d6.ngrok-free.app', {
+    await CookieManager.set('https://ec922380c181.ngrok-free.app', {
       name: 'JSESSIONID',
       value: jsessionid,
-      domain: 'c8dcf32a08d6.ngrok-free.app',
+      domain: 'ec922380c181.ngrok-free.app',
       path: '/',
       version: '1',
       secure: true,
@@ -98,7 +98,7 @@ const handleDeepLink = async ({ url }) => {
     });
 
     console.log(' Session cookie set successfully');
-    navigation.navigate('MainTabs');
+    navigation.navigate('MainTabs',{screen:'HomeScreen'});  // Navigate to MainTabs after login
   } catch (error) {
     console.error(' Error handling deep link:', error);
     Alert.alert('Error', 'Failed to complete login process');
@@ -106,12 +106,17 @@ const handleDeepLink = async ({ url }) => {
 };
 
 
-  // 🔹 Add Deep Link Listener
+  // 🔹 Add Deep Link Listener - Only for Login URLs
   useEffect(() => {
-    const listener = Linking.addEventListener('url', handleDeepLink);
+    const listener = Linking.addEventListener('url', (event) => {
+      // Only handle login-related deep links
+      if (event.url.includes('login-success') || event.url.includes('sessionId') || event.url.includes('JSESSIONID')) {
+        handleDeepLink(event);
+      }
+    });
 
     Linking.getInitialURL().then((url) => {
-      if (url) {
+      if (url && (url.includes('login-success') || url.includes('sessionId') || url.includes('JSESSIONID'))) {
         handleDeepLink({ url });
       }
     });

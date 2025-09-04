@@ -25,10 +25,12 @@ import {
   Calendar03Icon,
   MessageQuestionIcon
 } from "@hugeicons/core-free-icons";
+import { CommonActions } from '@react-navigation/native';
+
 
 const { width } = Dimensions.get('window');
 
-function AddPot({ navigation }) {
+function AddPot({ navigation ,route}) {
   const [date, setDate] = useState(new Date());
   const [showPicker, setShowPicker] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState(0);
@@ -43,12 +45,35 @@ function AddPot({ navigation }) {
     carimg, emergencyimg, hajjimg, eduactionimg, carimg
   ];
 
+// Handle Go Back
+  const { from } = route.params || {};
+  console.log("User came from:", from);
+
+  const handleBack = () => {
+  if (from === "HomeScreen") {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0, // Top screen
+        routes: [
+          {
+            name: "MainTabs", // Your Tab navigator
+            params: {
+              screen: "HomeScreen", // Tab ke andar ka screen
+            },
+          },
+        ],
+      })
+    );
+  } else {
+    navigation.goBack(); // Default back
+  }
+};
+
+
   const onChange = (event, selectedDate) => {
     setShowPicker(Platform.OS === 'ios');
     if (selectedDate) setDate(selectedDate);
   };
-
-
 
 
 const handleCreatePot = async () => {
@@ -68,7 +93,7 @@ const handleCreatePot = async () => {
       return;
     }
 
-    const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://c8dcf32a08d6.ngrok-free.app";
+    const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://ec922380c181.ngrok-free.app";
     const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -127,7 +152,7 @@ const handleCreatePot = async () => {
 
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity onPress={handleBack}>
             <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
           </TouchableOpacity>
           <TouchableOpacity>

@@ -35,6 +35,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="islamicbank" android:host="login-success" />
+                <data android:scheme="islamicbank" android:host="payment-success" />
+                <data android:scheme="islamicbank" android:host="payment-failed" />
             </intent-filter>
 
             <!-- Launcher intent -->

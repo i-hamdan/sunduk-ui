@@ -58,7 +58,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
 
       const backendUrl =
         process.env.EXPO_PUBLIC_BACKEND_URL ||
-        "https://c8dcf32a08d6.ngrok-free.app";
+        "https://ec922380c181.ngrok-free.app";
 
       //  API Call
       const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
@@ -384,6 +384,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontSize: 14,
     paddingHorizontal: 20,
+    color:'#C19945'
   },
   transferBtn: {
     backgroundColor: "#C19945",

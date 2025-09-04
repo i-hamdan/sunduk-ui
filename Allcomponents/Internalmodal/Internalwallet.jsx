@@ -40,7 +40,7 @@ const Internalwallet = ({ visible, onClose, pot, onSuccess, onReject }) => {
 
       const backendUrl =
         process.env.EXPO_PUBLIC_BACKEND_URL ||
-        "https://c8dcf32a08d6.ngrok-free.app";
+        "https://ec922380c181.ngrok-free.app";
 
       // Main Wallet transfer API
       const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {

@@ -60,9 +60,9 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
         return;
       }
 
-      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://c8dcf32a08d6.ngrok-free.app";
+      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://ec922380c181.ngrok-free.app";
 
-      // ✅ Updated API call with correct parameter names
+      // Updated API call with correct parameter names
       const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { 
