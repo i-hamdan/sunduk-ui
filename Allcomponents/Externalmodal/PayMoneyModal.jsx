@@ -123,8 +123,6 @@ const fetchLatestTransaction = async (uuid) => {
           amount: Transaction.amount ? Transaction.amount.toLocaleString() : amount,
           date: Transaction.dateTime,
           transactionId: Transaction.transactionId,
-          status: "completed",
-          transactionType: "DEBIT" // Send money is always DEBIT (outgoing)
         };
         console.log('Setting formatted data:', formattedData);
         setTransactionData(formattedData);
