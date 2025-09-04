@@ -42,7 +42,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 function PotsDetails({ route }) {
 
   // Success/Failed Modals (Result)
-  const {Success,Failed,setWithdrawalDepositCheck,showDelete} = useContext(AppContext); 
+  const {Success,Failed,setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed} = useContext(AppContext); 
   const { pot, pots = [] } = route.params || {};                // route.params may or may not exist (sometimes a screen is opened without sending params).If it doesn’t exist, we fallback to {} (empty object) → so destructuring doesn’t crash.Pots → whatever value is inside route.params.pots.but if it’s undefined or not passed, it will default to an empty array [].
   if (!pot) {
     return (
@@ -86,9 +86,6 @@ function PotsDetails({ route }) {
   const [showDepositExternalWalletModal, setShowDepositExternalWalletModal] = useState(false);
   const [showDepositExternalCardModal, setShowDepositExternalCardModal] = useState(false);
 
-  // Success/Reject result modals
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [showRejectModal, setShowRejectModal] = useState(false);
 
   // Icons for pots and options
   const icons = [aeroplaneimg, carimg, Homeimg, Emergency, hajjimg, eduactionimg];
@@ -113,7 +110,7 @@ function PotsDetails({ route }) {
       if (!uuid) return Alert.alert("Error", "User not found. Please login again.");
 
       const backendUrl =
-        process.env.EXPO_PUBLIC_BACKEND_URL || "https://7dc4aff409a8.ngrok-free.app";
+        process.env.EXPO_PUBLIC_BACKEND_URL || "https://e6906c4429be.ngrok-free.app";
 
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
@@ -130,14 +127,26 @@ function PotsDetails({ route }) {
       const data = await res.json();
 
       if (res.ok) {
-        Alert.alert("Success", "Pot deleted successfully!");
-        Navigation.goBack();
+        showDeleteSuccess({
+        name: pot.name,
+        id: pot.id,
+        amount: pot.saved,
+        img: pot.img,
+        onDone: () => Navigation.goBack(),
+      });
+       
       } else {
-        Alert.alert("Error", data.message || "Failed to delete pot.");
+        showDeleteFailed({
+        name: pot.name,
+        id: pot.id,
+        amount: pot.saved,
+        img: pot.img,
+        onDone: () => Navigation.goBack(),
+      })
       }
     } catch (error) {
       console.error("Delete error:", error);
-      Alert.alert("Error", "Something went wrong. Try again.");
+      Alert.alert("Ur Rehman");
     }
   };
 
@@ -159,7 +168,7 @@ function PotsDetails({ route }) {
       const uuid = userData?.uuid;
       if (!uuid) return [];
 
-      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://7dc4aff409a8.ngrok-free.app";
+      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://e6906c4429be.ngrok-free.app";
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -200,7 +209,7 @@ function PotsDetails({ route }) {
         return;
       }
 
-      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://7dc4aff409a8.ngrok-free.app";
+      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://e6906c4429be.ngrok-free.app";
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -243,7 +252,7 @@ function PotsDetails({ route }) {
         return;
       }
 
-      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://7dc4aff409a8.ngrok-free.app";
+      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://e6906c4429be.ngrok-free.app";
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -68,7 +68,7 @@ const handleCreatePot = async () => {
       return;
     }
 
-    const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://7dc4aff409a8.ngrok-free.app";        // isme khali https://7dc4aff409a8.ngrok-free.app ye hi chalegi
+    const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://e6906c4429be.ngrok-free.app";        // isme khali https://e6906c4429be.ngrok-free.app ye hi chalegi
     const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

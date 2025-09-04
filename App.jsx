@@ -3,7 +3,7 @@ import { View, Text, Keyboard,StatusBar,Dimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Home from './Allcomponents/Home';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import Addpot from './Allcomponents/Addpot';
@@ -12,6 +12,7 @@ import Pot from './Allcomponents/Pot';
 import HomeScreen from './Allcomponents/HomeScreen';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Login from './Allcomponents/Login';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
 
@@ -30,7 +31,6 @@ const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
 
 const { width } = Dimensions.get('window')  
-
 
 function App() {
 
@@ -97,104 +97,87 @@ function PotsStack() {
 
 
 
+
 function MainTabs() {
-const insets = useSafeAreaInsets();              // On devices with gesture navigation, bottom padding may cut into your labels. Use:
- 
-  
+  const insets = useSafeAreaInsets();  // Safe area padding (top/bottom/left/right)
+
   return (
-        <Tab.Navigator
-  initialRouteName="Pots"
-  screenOptions={({ route }) => ({
-    headerShown: false,
-    tabBarStyle: {
-      borderTopWidth: 0,
-      elevation: 5,
-      height: 70, // extra padding for devices with bottom notch/gesture bar
-      paddingBottom: insets.bottom, // adjust if text touches bottom  
-      // backgroundColor:'blue',  
-      // borderTopWidth: 3,       
-      // borderTopColor: '#C7A348', // golden color
-    },
-    tabBarIcon: ({ focused }) => {
+    <Tab.Navigator
+      initialRouteName="Pots"
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarStyle: {
+          borderTopWidth: 0,
+          elevation: 5,
+          height: 60 + insets.bottom,  // ✅ dynamic height (safe area ke liye)
+          paddingBottom: insets.bottom > 0 ? insets.bottom - 4 : 6, // ✅ avoid cut
+          backgroundColor: '#fff', // (optional: white bg to match app)
+        },
+        tabBarIcon: ({ focused }) => {
+          let IconComponent;
+          if (route.name === 'Home') IconComponent = HomeIcon;
+          else if (route.name === 'Pots') IconComponent = MoneyBag01Icon;
+          else if (route.name === 'Analytics') IconComponent = Analytics01Icon;
+          else if (route.name === 'Payment') IconComponent = ArrowReloadHorizontalIcon;
+          else if (route.name === 'More') IconComponent = MoreHorizontalIcon;
 
-      let IconComponent;                                                                                                                  
+          if (!IconComponent) return null;
 
-      if (route.name === 'Home') {
-        IconComponent = HomeIcon;
-      } else if (route.name === 'Pots') {
-        IconComponent = MoneyBag01Icon;
-      } else if (route.name === 'Analytics') {
-        IconComponent = Analytics01Icon;
-      } else if (route.name === 'Payment') {
-        IconComponent = ArrowReloadHorizontalIcon;
-      } else if (route.name === 'More') {
-        IconComponent = MoreHorizontalIcon;
-      }
+          return (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
+              {/* Golden line indicator */}
+              {focused && !keyboardVisibleRef.current && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -6,
+                    width: 40,
+                    height: 3,
+                    backgroundColor: '#C7A348',
+                    borderRadius: 2,
+                  }}
+                />
+              )}
 
-      if (!IconComponent) return null;
-
-      return (
-
-          <View style={{alignItems: 'center', justifyContent: 'flex-start'}}>
-
-                  {/* Golden line exactly at the very top of the tabBar item */}
-          {focused && !keyboardVisibleRef.current && (
-            <View
-              style={{
-                position: 'absolute', 
-                // top: -6,          // stick to very top of tab bar
-                width: 40,       // indicator width (adjust as needed)
-                height: 3,       // thickness
-                backgroundColor: '#C7A348',
-                borderRadius: 2,
-              }}
-            />
-          )}
-
-        <View style={{
-           justifyContent: 'center', alignItems: 'center',marginTop:16 }}>
-          {/* Icon */}
-          <HugeiconsIcon
-            icon={IconComponent}
-            size={26}
-            color={focused ? '#C7A348' : 'gray'}
-            strokeWidth={focused?2.5:1.5}
-          />  
-
-          {/* Label */}
-          <Text
-            style={{
-              fontSize: 14,
-              fontWeight: focused?'900':'600',
-              color: focused ? '#C7A348' : 'gray',
-              textAlign: 'center',
-              includeFontPadding: false,
-              width: '100%',
-              zIndex:10
-            }}
-            numberOfLines={1} // prevents breaking
-            ellipsizeMode="clip" // ensures full word shows, no "..."
-            allowFontScaling={false}     // React Native allows ignoring system font scaling if it breaks layouts:stops auto-enlarging on some devices
-            >
-            {route.name}
-           </Text>
-          </View>
-          
-        </View> 
-      );
-    },
-     tabBarLabel: () => null,          // disable default label (use custom one above)
-    tabBarHideOnKeyboard: true,
-  })}
->
-  <Tab.Screen name="Home" component={HomeScreen} />
-  <Tab.Screen name="Analytics" component={Home} />
-  <Tab.Screen name="Pots" component={PotsStack} />
-  <Tab.Screen name="Payment" component={Home} />
-  <Tab.Screen name="More" component={Home} />
-</Tab.Navigator>
+              <View style={{ justifyContent: 'center', marginTop: 16, alignItems: 'center' }}>
+                <HugeiconsIcon
+                  icon={IconComponent}
+                  size={26}
+                  color={focused ? '#C7A348' : 'gray'}
+                  strokeWidth={focused ? 2.5 : 1.5}
+                />
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontWeight: focused ? '900' : '600',
+                    color: focused ? '#C7A348' : 'gray',
+                    marginTop: 3,
+                    textAlign: 'center',
+                    includeFontPadding: false,
+                    width:'100%'
+                  }}
+                  numberOfLines={1}
+                  ellipsizeMode="clip"
+                >
+                  {route.name}
+                </Text>
+              </View>
+            </View>
+          );
+        },
+        tabBarLabel: () => null,
+        tabBarHideOnKeyboard: true,
+      })}
+    >
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Analytics" component={Home} />
+      <Tab.Screen name="Pots" component={PotsStack} />
+      <Tab.Screen name="Payment" component={Home} />
+      <Tab.Screen name="More" component={Home} />
+    </Tab.Navigator>
   );
 }
+
 
 
 
@@ -203,8 +186,8 @@ const insets = useSafeAreaInsets();              // On devices with gesture navi
 
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
-      <NavigationContainer linking={linking} >
-          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={"MainTabs"}>
+      <NavigationContainer linking={linking}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
             
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
@@ -219,11 +202,3 @@ const insets = useSafeAreaInsets();              // On devices with gesture navi
 }
 
 export default App;
-
-
-
-
-
-
-// SafeAreaView → should be used inside your screens (e.g., HomeScreen, Pot, Addpot) as their top-level container.
-// import { SafeAreaView } from "react-native-safe-area-context";

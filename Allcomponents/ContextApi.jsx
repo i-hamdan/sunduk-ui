@@ -36,6 +36,8 @@ const AppProvider = (props) => {
   const [selectedToPot, setSelectedToPot] = useState(null);
   // delete
   const [deleteVisible, setDeleteVisible] = useState(false); 
+const [deleteSuccessVisible, setDeleteSuccessVisible] = useState(false);
+const [deleteFailedVisible, setDeleteFailedVisible] = useState(false);
 
   // 🔹 Global functions to trigger modals
   const showSuccess = (data, pot) => {
@@ -55,6 +57,19 @@ const AppProvider = (props) => {
     setDeleteVisible(true);
   };
 
+  // Show delete success
+const showDeleteSuccess = (data) => {
+  setModalData(data);
+  setDeleteSuccessVisible(true);
+};
+
+  // Show delete Failed
+const showDeleteFailed = (data) => {
+  setModalData(data);
+  setDeleteFailedVisible(true);
+};
+
+
   const hideSuccess = () => {
     setSuccessVisible(false);
     resetForm();
@@ -69,6 +84,22 @@ const AppProvider = (props) => {
     setDeleteVisible(false);
     setModalData(null);
   };
+
+  const hideDeleteSuccess = () => {
+  setDeleteSuccessVisible(false);
+  setModalData(null);
+  if (modalData?.onDone) {
+    modalData.onDone(); // optional navigation callback
+  }
+};
+
+  const hideDeleteFailed = () => {
+  setDeleteFailedVisible(false);
+  setModalData(null);
+  if (modalData?.onDone) {
+    modalData.onDone(); // optional navigation callback
+  }
+};
 
   const resetForm = () => {
     modalData?.setAmount?.("");
@@ -339,7 +370,7 @@ const AppProvider = (props) => {
                 <View>
                 <Text style={{fontWeight: "700",color:"#777"}}>Amount</Text>
                 <Text style={{ fontWeight: "700", color: "black" }}>
-                  AED <Text style={{ fontWeight: "700", color: "red" }}>{modalData?.amount ? String(modalData.amount).slice(0, 8) : ""}</Text>
+                  AED <Text style={{ fontWeight: "700", color: "#C19945" }}>{modalData?.amount ? String(modalData.amount).slice(0, 8) : "00"}</Text>
                 </Text>
                 </View>
 
@@ -369,6 +400,125 @@ const AppProvider = (props) => {
     </Modal>
   );
 
+// 🔹 Delete Success Modal
+const DeleteSuccess = () => (
+  <Modal transparent visible={deleteSuccessVisible} animationType="slide">
+    <Pressable style={deleteSuccessStyles.overlay} onPress={hideDeleteSuccess}>
+      {modalData && (
+        <Pressable style={deleteSuccessStyles.container}>
+          {/* Success Icon */}
+          <Image source={Successfull} style={deleteSuccessStyles.Image} />
+
+          {/* Title */}
+          <Text style={deleteSuccessStyles.title}>Deleted Successfully</Text>
+          <Text style={deleteSuccessStyles.subtitle1}>
+            Your selected Pot has been deleted
+          </Text>
+          <Text style={deleteSuccessStyles.subtitle2}>
+            successfully from the system.
+          </Text>
+
+          {/* Info Box */}
+          <View style={deleteSuccessStyles.userinfo}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <View style={deleteSuccessStyles.userboximgcontain}>
+                <Image
+                  source={modalData?.img}
+                  style={deleteSuccessStyles.avatar}
+                />
+              </View>
+              <View>
+                <Text style={deleteSuccessStyles.userName}>{modalData?.name}</Text>
+                <Text style={deleteSuccessStyles.userId}>
+                  {modalData?.id?.slice(0, 10)}
+                  {modalData?.id ? "..." : ""}
+                </Text>
+              </View>
+            </View>
+
+            <View>
+              <Text style={{ fontWeight: "700", color: "#777" }}>Amount</Text>
+              <Text style={{ fontWeight: "700", color: "black" }}>
+                AED{" "}
+                <Text style={{ fontWeight: "700", color: "#C19945" }}>
+                  {modalData?.amount
+                    ? String(modalData.amount).slice(0, 8)
+                    : "0.00"}
+                </Text>
+              </Text>
+            </View>
+          </View>
+
+          {/* Done Button */}
+          <TouchableOpacity
+            style={deleteSuccessStyles.doneBtn}
+            onPress={hideDeleteSuccess}
+          >
+            <Text style={deleteSuccessStyles.doneBtnText}>Done</Text>
+          </TouchableOpacity>
+        </Pressable>
+      )}
+    </Pressable>
+  </Modal>
+);
+
+
+// 🔹 Delete Failed Modal
+const DeleteFailed = () => (
+  <Modal transparent visible={deleteFailedVisible} animationType="slide">
+    <Pressable style={deleteSuccessStyles.overlay} onPress={hideDeleteFailed}>
+      {modalData && (
+        <Pressable style={deleteSuccessStyles.container}>
+          {/* Failed Icon */}
+          <Image source={Failedimg} style={deleteSuccessStyles.Image} />
+
+          {/* Title */}
+          <Text style={deleteSuccessStyles.title}>Deletion Failed</Text>
+          <Text style={deleteSuccessStyles.subtitle1}>
+            Because it still contains a balance. Please
+          </Text>
+          <Text style={deleteSuccessStyles.subtitle2}>
+            transfer or withdraw the fund first.
+          </Text>
+
+          {/* Info Box */}
+          <View style={deleteSuccessStyles.userinfo}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <View style={deleteSuccessStyles.userboximgcontain}>
+                <Image source={modalData?.img} style={deleteSuccessStyles.avatar} />
+              </View>
+              <View>
+                <Text style={deleteSuccessStyles.userName}>{modalData?.name}</Text>
+                <Text style={deleteSuccessStyles.userId}>
+                  {modalData?.id?.slice(0, 10)}
+                  {modalData?.id ? "..." : ""}
+                </Text>
+              </View>
+            </View>
+
+            <View>
+              <Text style={{ fontWeight: "700", color: "#777" }}>Amount</Text>
+              <Text style={{ fontWeight: "700", color: "black" }}>
+                AED{" "}
+                <Text style={{ fontWeight: "700", color: "#C19945" }}>
+                  {modalData?.amount ? String(modalData.amount).slice(0, 8) : "0.00"}
+                </Text>
+              </Text>
+            </View>
+          </View>
+
+          {/* Done Button */}
+          <TouchableOpacity
+            style={deleteSuccessStyles.doneBtn}
+            onPress={hideDeleteFailed}
+          >
+            <Text style={deleteSuccessStyles.doneBtnText}>Done</Text>
+          </TouchableOpacity>
+        </Pressable>
+      )}
+    </Pressable>
+  </Modal>
+);
 
 
 
@@ -386,6 +536,8 @@ const AppProvider = (props) => {
         showSuccess,
         showFailed,
         showDelete,
+        showDeleteSuccess,
+        showDeleteFailed,
       }}
     >
       {props.children}
@@ -394,6 +546,8 @@ const AppProvider = (props) => {
 {successVisible && <Success />}
 {failedVisible && <Failed />}
 {deleteVisible && <DeleteModal />}
+{deleteSuccessVisible && <DeleteSuccess />}
+{deleteFailedVisible && <DeleteFailed />}
     </AppContext.Provider>
   );
 };
@@ -562,7 +716,7 @@ const deleteModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(193,153,69,0.5)",
     marginBottom: 20,
-    borderRadius: 20,
+    borderRadius: 10,
     padding: 10,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -600,6 +754,7 @@ const deleteModalStyles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: "center",
+    width:"30%"
   },
     doneBtnYES: {
     flex: 1,
@@ -607,24 +762,115 @@ const deleteModalStyles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     borderWidth:2, 
-    borderColor:"#0A8E0E"
+    borderColor:"#0A8E0E",
+    width:"30%"
   },
   doneBtnTextNO: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "700",
+    textAlign:"center",
   },
     doneBtnTextYES: {
     color: "#0A8E0E",
     fontSize: 16,
     fontWeight: "700",
+    textAlign:"center",
   },
   buttonsRow: {
   flexDirection: "row",
   marginTop: 10,
-  marginHorizontal:20,
-  gap: 10,
+  width:"90%",
+  gap:25,
 },
 });
+
+const deleteSuccessStyles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  container: {
+    width: "90%",
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    alignItems: "center",
+    padding: 20,
+    paddingBottom: 25,
+  },
+  Image: {
+    width: 80,
+    height: 80,
+    resizeMode: "contain",
+    marginBottom: 10,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: "#000",
+    marginBottom: 6,
+    textAlign: "center",
+  },
+  subtitle1: {
+    fontSize: 16,
+    color: "#555",
+    textAlign: "center",
+  },
+    subtitle2: {
+    fontSize: 16,
+    color: "#555",
+    marginBottom: 20,
+    textAlign: "center",
+  },
+  userinfo: {
+    borderWidth: 1,
+    borderColor: "rgba(193,153,69,0.5)",
+    marginBottom: 20,
+    borderRadius: 10,
+    padding: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    width: "90%",
+  },
+  userboximgcontain: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 55,
+    height: 55,
+    borderRadius: 50,
+    backgroundColor: "rgba(193, 153, 69, 0.4)",
+    marginRight: 6,
+  },
+  avatar: {
+    width: 40,
+    height: 40,
+  },
+  userName: {
+    fontWeight: "700",
+    fontSize: 18,
+    color: "black",
+  },
+  userId: {
+    fontSize: 12,
+    color: "#777",
+  },
+  doneBtn: {
+    backgroundColor: "#C19945",
+    width: "90%",
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: "center",
+  },
+  doneBtnText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+});
+
+
 
 export { AppContext, AppProvider };

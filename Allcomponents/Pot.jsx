@@ -65,7 +65,7 @@ const Pot = () => {
       if (!uuid) return alert("User not found. Please login again.");
 
       const backendUrl =
-        process.env.EXPO_PUBLIC_BACKEND_URL || "https://7dc4aff409a8.ngrok-free.app";           // If you are not using Expo and you don’t have a .env setup, then:process.env.EXPO_PUBLIC_BACKEND_URL will always be undefined in a plain React Native CLI project.
+        process.env.EXPO_PUBLIC_BACKEND_URL || "https://e6906c4429be.ngrok-free.app";           // If you are not using Expo and you don’t have a .env setup, then:process.env.EXPO_PUBLIC_BACKEND_URL will always be undefined in a plain React Native CLI project.
 
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
@@ -110,7 +110,7 @@ const Pot = () => {
       if (!uuid) return;
 
       const backendUrl =
-        process.env.EXPO_PUBLIC_BACKEND_URL || "https://7dc4aff409a8.ngrok-free.app";
+        process.env.EXPO_PUBLIC_BACKEND_URL || "https://e6906c4429be.ngrok-free.app";
 
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
