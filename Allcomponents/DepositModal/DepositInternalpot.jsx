@@ -70,7 +70,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
 
       const backendUrl =
         process.env.EXPO_PUBLIC_BACKEND_URL ||
-        "https://e6906c4429be.ngrok-free.app";
+        "https://f1d7a9d54691.ngrok-free.app";
 
       //  API Call
       const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {

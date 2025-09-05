@@ -13,6 +13,7 @@ import HomeScreen from './Allcomponents/HomeScreen';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Login from './Allcomponents/Login';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import TransactionsHistory from './Allcomponents/TransactionsHistory';
 
 
 
@@ -86,10 +87,11 @@ function PotsStack() {
         barStyle="dark-content"   // options: "light-content", "dark-content"
         backgroundColor="#fff" // background color of status bar (Android only)
       />
-    <PotsStackNav.Navigator screenOptions={{ headerShown: false }}>
+    <PotsStackNav.Navigator screenOptions={{ headerShown: false }} >
       <PotsStackNav.Screen name="PotsMain" component={Pot} />
       <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
       <PotsStackNav.Screen name="Addpot" component={Addpot} />
+      <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
     </PotsStackNav.Navigator>
     </>
   );
@@ -187,7 +189,7 @@ function MainTabs() {
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
       <NavigationContainer linking={linking}>
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Navigator screenOptions={{ headerShown: false }} >
             
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
