@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from "react";
+import React, { createContext, useState, useContext, useEffect } from "react";
 import {
   View,
   Text,
@@ -19,6 +19,7 @@ import {
   ArrowUp02Icon,
   ArrowDown02Icon,
 } from "@hugeicons/core-free-icons";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const AppContext = createContext();
 const { width, height } = Dimensions.get("window");
@@ -108,6 +109,18 @@ const showDeleteFailed = (data) => {
   };
 
    
+  // Load user data from AsyncStorage on app start
+  useEffect(() => {
+    // Load saved user on app start
+    AsyncStorage.getItem('userdata').then(storedUser => {
+      if (storedUser) setUserData(JSON.parse(storedUser));
+    });
+  }, []);
+
+  const saveUserData = async (data) => {
+    setUserData(data);
+    await AsyncStorage.setItem('userdata', JSON.stringify(data));
+  };
 
   // 🔹 Success Modal
   const Success = () => (
@@ -526,7 +539,7 @@ const DeleteFailed = () => (
     <AppContext.Provider
       value={{
         userData,
-        setUserData,
+        setUserData: saveUserData, // use saveUserData to also save to AsyncStorage
         walletBalance,
         setWalletBalance,
         pots,

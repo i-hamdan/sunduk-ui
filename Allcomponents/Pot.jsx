@@ -90,7 +90,7 @@ const fetchWallets = async () => {
     if (!uuid) return alert("User not found. Please login again.");
 
     const backendUrl =
-      process.env.EXPO_PUBLIC_BACKEND_URL || "https://f1d7a9d54691.ngrok-free.app";
+      process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
 
     const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
       method: "POST",
@@ -143,7 +143,7 @@ const fetchTransactions = async () => {
     if (!uuid) return;
 
     const backendUrl =
-      process.env.EXPO_PUBLIC_BACKEND_URL || "https://f1d7a9d54691.ngrok-free.app";
+      process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
 
     const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
       method: "POST",

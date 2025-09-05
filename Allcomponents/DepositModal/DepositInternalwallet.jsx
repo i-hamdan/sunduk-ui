@@ -38,7 +38,7 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
 
       const backendUrl =
         process.env.EXPO_PUBLIC_BACKEND_URL ||
-        "https://f1d7a9d54691.ngrok-free.app";
+        "https://3e3caa0ca697.ngrok-free.app";
 
       // Deposit API call (Main Wallet → Pot)
       const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {

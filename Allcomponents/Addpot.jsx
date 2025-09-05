@@ -36,10 +36,11 @@ import {
   Calendar03Icon,
   MessageQuestionIcon,
 } from "@hugeicons/core-free-icons";
+import { CommonActions } from '@react-navigation/native';
 
 const { width } = Dimensions.get('window');
 
-function AddPot() {
+function AddPot({route}) {
   const [date, setDate] = useState(new Date());
   const [showPicker, setShowPicker] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState(0);
@@ -53,6 +54,31 @@ function AddPot() {
   // Icon list with keys for backend
   const icons = [potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg];
   const iconKeys = ["pot", "car", "home", "aeroplane", "emergency", "hajj", "education"];
+
+// Handle Go Back
+  const { from } = route.params || {};
+  console.log("User came from:", from);
+
+  const handleBack = () => {
+  if (from === "HomeScreen") {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0, // Top screen
+        routes: [
+          {
+            name: "MainTabs", // Your Tab navigator
+            params: {
+              screen: "HomeScreen", // Tab ke andar ka screen
+            },
+          },
+        ],
+      })
+    );
+  } else {
+    navigation.goBack(); // Default back
+  }
+};
+
 
   const onChange = (event, selectedDate) => {
     setShowPicker(Platform.OS === 'ios');
@@ -79,7 +105,7 @@ function AddPot() {
         return;
       }
 
-      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://f1d7a9d54691.ngrok-free.app";
+      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
 
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
@@ -145,7 +171,7 @@ function AddPot() {
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 30 }}>
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+            <TouchableOpacity onPress={handleBack}>
               <HugeiconsIcon icon={ArrowLeft02Icon} size={RFValue(22)} color="#000" />
             </TouchableOpacity>
             <TouchableOpacity>

@@ -54,12 +54,14 @@ import DepositInternalwallet from "./DepositModal/DepositInternalwallet";
 import DepositInternalpot from "./DepositModal/DepositInternalpot";
 import DepositExternalwallet from "./DepositModal/DepositExternalwallet";
 import DepositExternalCard from "./DepositModal/DepositExternalCard";
+import AddMoneyModal from "./AddMoneyModal";
+import PayMoneyModal from "./PayMoneyModal";
 
 
 
 function PotsDetails({ route }) {
 
-    const {Success,Failed,setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed} = useContext(AppContext);   
+    const {setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed} = useContext(AppContext);   
   const { pot, pots = [] } = route.params || {};
 
   if (!pot) {
@@ -91,16 +93,8 @@ function PotsDetails({ route }) {
   const [showDepositInternalWalletModal, setShowDepositInternalWalletModal] = useState(false);
   const [showDepositExternalWalletModal, setShowDepositExternalWalletModal] = useState(false);
   const [showDepositExternalCardModal, setShowDepositExternalCardModal] = useState(false);
+  const [showAddMoneyModal, setShowAddMoneyModal] = useState(false);
 
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [showRejectModal, setShowRejectModal] = useState(false);
-  const [transactionData, setTransactionData] = useState({
-    amount: "",
-    date: "",
-    walletId: "",
-    setAmount: () => {},
-    setRemark: () => {}
-  });
 
   const icons = [aeroplaneimg, carimg, Homeimg, emergencyimg, hajjimg, eduactionimg];
   const icons1 = [
@@ -131,7 +125,7 @@ function PotsDetails({ route }) {
       if (!uuid) return Alert.alert("Error", "User not found.");
 
       const backendUrl =
-        process.env.EXPO_PUBLIC_BACKEND_URL || "https://f1d7a9d54691.ngrok-free.app";
+        process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
 
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
@@ -186,7 +180,7 @@ function PotsDetails({ route }) {
       const uuid = userData?.uuid;
       if (!uuid) return [];
 
-      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://f1d7a9d54691.ngrok-free.app";
+      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -219,7 +213,7 @@ function PotsDetails({ route }) {
       const uuid = userData?.uuid;
       if (!uuid) return;
 
-      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://f1d7a9d54691.ngrok-free.app";
+      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -269,19 +263,22 @@ function PotsDetails({ route }) {
 
   // External target checks
   function Externalwalletcheck(selected) {
-    if (selected === "Wallet"){ 
+    if (selected === "Wallet"){
       setShowExternalWalletModal(true);
     }else if (selected === "Card"){
      setShowExternalCardModal(true)
     }
     // QR/Bank/Card — handle later
   }
-  
   function ExternalDepositwalletcheck(selected) {
-    if (selected === "Wallet"){ 
+    if (selected === "Wallet"){
       setShowDepositExternalWalletModal(true);
     }else if(selected === "Card"){
-      setShowDepositExternalCardModal(true)
+      console.log('Card selected - pot object:', pot);
+      console.log('pot.saved:', pot.saved);
+      console.log('pot.id:', pot.id);
+      setShowDepositModal(false); // Close the deposit selection modal first
+      setShowAddMoneyModal(true); // Open AddMoneyModal
     }
 
     // QR/Bank/Card — handle later
@@ -408,7 +405,7 @@ function PotsDetails({ route }) {
         }
             accessibilityLabel="Withdraw from Pot"
           >
-            <Text style={styles.withdrawButtonText}>Withdrawal</Text>
+            <Text style={styles.withdrawButtonText}>Send Money</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.depositButton}
@@ -418,7 +415,7 @@ function PotsDetails({ route }) {
             }}
             accessibilityLabel="Deposit to Pot"
           >
-            <Text style={styles.depositButtonText}>Deposit</Text>
+            <Text style={styles.depositButtonText}>Add Money</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -695,7 +692,7 @@ function PotsDetails({ route }) {
         pot={pot}
       />
 
-       <ExternalCard
+       <PayMoneyModal
          visible={showExternalCardModal}
          onClose={() => setShowExternalCardModal(false)}
          pot={pot}
@@ -719,12 +716,32 @@ function PotsDetails({ route }) {
         visible={showDepositExternalWalletModal}
         onClose={() => setShowDepositExternalWalletModal(false)}
         pot={pot}
+        walletBalance={pot.saved}
+        walletId={pot.id}
       />
 
-      <DepositExternalCard
+      <AddMoneyModal
         visible={showDepositExternalCardModal}
         onClose={() => setShowDepositExternalCardModal(false)}
+        walletBalance={pot.saved}
+        walletId={pot.id}
         pot={pot}
+      />
+
+      <AddMoneyModal
+        visible={showAddMoneyModal}
+        onClose={() => {
+          console.log('Closing AddMoneyModal');
+          setShowAddMoneyModal(false);
+        }}
+        pot={pot}
+        walletBalance={pot.saved}
+        walletId={pot.id}
+        onWalletRefresh={() => {
+          console.log('Refreshing wallet data');
+          fetchAllPots();
+          fetchTransactions();
+        }}
       />
 
     </SafeAreaView>

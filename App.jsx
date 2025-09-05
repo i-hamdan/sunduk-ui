@@ -14,7 +14,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Login from './Allcomponents/Login';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TransactionsHistory from './Allcomponents/TransactionsHistory';
-
+import CurrencyConverter from './Allcomponents/CurrencyConvertor';
 
 
 // Import free icons
@@ -59,6 +59,8 @@ const linking = {
         },
       },
       Pot: 'pot/:id',
+      PaymentSuccess: 'payment-success',
+      PaymentFailed: 'payment-failed'
     },
   },
 };
@@ -174,7 +176,7 @@ function MainTabs() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Analytics" component={Home} />
       <Tab.Screen name="Pots" component={PotsStack} />
-      <Tab.Screen name="Payment" component={Home} />
+      <Tab.Screen name="Payment" component={CurrencyConverter} />
       <Tab.Screen name="More" component={Home} />
     </Tab.Navigator>
   );
@@ -196,6 +198,7 @@ function MainTabs() {
 
             {/* Ye Tab.Navigator tumhara main app hoga */}
             <Stack.Screen name="MainTabs" component={MainTabs} />
+
           </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

@@ -29,7 +29,8 @@ import emergencyimg from "../assets/addpotimages/emergencyimg.png";
 import hajjimg from "../assets/addpotimages/hajjimg.png";
 import eduactionimg from "../assets/addpotimages/eduactionimg.png";
 import walletimg from "../assets/addpotimages/Wallet.png";
-import defaultimg from "../assets/addpotimages/user.png";
+import userimg from "../assets/addpotimages/user.png";
+import defaultimg from "../assets/addpotimages/potimg.png";
 
 // ================== Pot Mapping ==================
 const potIcons = {
@@ -40,9 +41,8 @@ const potIcons = {
   emergency: emergencyimg,
   hajj: hajjimg,
   education: eduactionimg,
-  mainWllet: walletimg,
-  savings: defaultimg,
-  pot: defaultimg,
+  mainWallet: walletimg,
+  external:userimg
 };
 
 // ================== Component ==================
@@ -62,7 +62,7 @@ const HistoryScreen = () => {
 
       const backendUrl =
         process.env.EXPO_PUBLIC_BACKEND_URL ||
-        "https://f1d7a9d54691.ngrok-free.app";
+        "https://3e3caa0ca697.ngrok-free.app";
 
       const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
         method: "POST",
@@ -93,12 +93,13 @@ const HistoryScreen = () => {
   useEffect(() => {
     fetchTransactions();
   }, []);
+console.log(transactions);
 
   // ================== Helper: Get icon ==================
   const getIcon = (iconName) => {
-    if (!iconName) return defaultimg;
+    if (!iconName) return walletimg;
     const key = iconName.toLowerCase().trim();
-    return potIcons[key] || defaultimg;
+    return potIcons[key] || walletimg;
   };
 
   // ================== Render Transaction ==================
@@ -292,5 +293,5 @@ const styles = StyleSheet.create({
     fontSize: RFValue(13),
     fontWeight: "600",
     color: "#000",
-  },
+  },
 });
