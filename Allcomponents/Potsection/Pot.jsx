@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -21,25 +21,29 @@ import {
   ArrowLeft02Icon,
   Settings01Icon,
   ArrowRight02Icon,
+  CancelCircleIcon
 } from "@hugeicons/core-free-icons";
 import { useNavigation, useIsFocused } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import notyetimg from "../../assets/notyet.png";
 
 // Responsive
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 
 // Images
-import potimg from "../assets/addpotimages/potimg.png";
-import plusimg from "../assets/addpotimages/plus.png";
-import carimg from "../assets/addpotimages/carimg.png";
-import Homeimg from "../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../assets/addpotimages/eduactionimg.png";
-import Walletimg from "../assets/addpotimages/Wallet.png"
+import potimg from "../../assets/addpotimages/potimg.png";
+import plusimg from "../../assets/addpotimages/plus.png";
+import carimg from "../../assets/addpotimages/carimg.png";
+import Homeimg from "../../assets/addpotimages/Homeimg.png";
+import aeroplaneimg from "../../assets/addpotimages/aeroplaneimg.png";
+import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
+import hajjimg from "../../assets/addpotimages/hajjimg.png";
+import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
+import Walletimg from "../../assets/addpotimages/Wallet.png"
+import userimg from "../../assets/addpotimages/user.png"
 import { data } from "autoprefixer";
+import { AppContext } from "../ContextApi";
 const { width } = Dimensions.get("window");
 
 const Pot = () => {
@@ -51,7 +55,7 @@ const Pot = () => {
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
   const isFocused = useIsFocused();
-
+const {BACKEND_URL}=useContext(AppContext)
   // const icons = [aeroplaneimg, carimg, Homeimg, emergencyimg, hajjimg, eduactionimg];
 
   // Fetch wallets
@@ -75,7 +79,8 @@ const iconMap = {
   education: eduactionimg,
   vacation: aeroplaneimg, // single base key is enough
   mainwallet:Walletimg,
-  default: potimg,
+  external: userimg,
+  pot:potimg
 };
 
 
@@ -89,10 +94,10 @@ const fetchWallets = async () => {
 
     if (!uuid) return alert("User not found. Please login again.");
 
-    const backendUrl =
-      process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
+    // const backendUrl =
+    //   process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
 
-    const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -104,7 +109,7 @@ const fetchWallets = async () => {
 //  Utility to normalize icon names from backend
 
     if (res.ok && data) {
-      // 🐞 DEBUG HERE: Check what backend sends for w.icon
+      //  DEBUG HERE: Check what backend sends for w.icon
       data.subWallets.forEach((w) => {
         console.log("Backend Icon:", w.icon, "Normalized:", normalizeIcon(w.icon));
       });
@@ -142,10 +147,8 @@ const fetchTransactions = async () => {
 
     if (!uuid) return;
 
-    const backendUrl =
-      process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
-
-    const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+   
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -153,7 +156,7 @@ const fetchTransactions = async () => {
         requestType: "FETCH_TRANSACTIONS",
         uuid,
         page: "0",
-        size: "20",
+        size: "2",
         sortBy: "dateTime",
         sortDirection: "desc",
       }),
@@ -163,7 +166,7 @@ const fetchTransactions = async () => {
     console.log("transactions response:", data);
 
     if (res.ok && data) {
-      setTransactions(data.transactionHistory || []); // 👈 FIXED
+      setTransactions(data.transactionHistory || []); // FIXED
     }
   } catch (err) {
     console.error("Error fetching transactions:", err);
@@ -217,8 +220,7 @@ console.log("alltransactions" ,transactions);
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
+         <View style={styles.header}>
           <Text style={styles.title}>Pots</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: scale(20) }}>
             <TouchableOpacity>
@@ -233,6 +235,108 @@ console.log("alltransactions" ,transactions);
             </TouchableOpacity>
           </View>
         </View>
+        {pots.length === 0 ? (
+  <>
+    {/* Balance Card */}
+    <View style={styles.balanceCard}>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <Text style={styles.balanceTitle}>Combined Pot Balance</Text>
+        <Image source={potimg} style={{ width: scale(50), height: scale(50) }} />
+      </View>
+      <View>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Text style={styles.balanceAmount}>
+            <Text style={{ fontSize: RFValue(12), fontWeight: "bold", color: "black" }}>
+              AED{" "}
+            </Text>
+            0.00
+          </Text>
+          <Text style={styles.balanceGoal}>
+            <Text style={{ fontSize: RFValue(12), fontWeight: "500", color: "gray" }}>of AED</Text>{" "}
+            0.00
+          </Text>
+        </View>
+        <ProgressBar
+          progress={0}
+          color="#C7A348"
+          style={{
+            borderRadius: 5,
+            height: scale(6),
+            marginTop: 0,
+            backgroundColor: "rgba(193, 153, 69, 0.3)",
+          }}
+        />
+      </View>
+    </View>
+
+    {/* Total Pots */}
+    <View style={styles.chooseHeader}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: scale(9) }}>
+        <Text style={styles.sectionTitle}>Total Savings Pots</Text>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Text style={styles.sectionCount}>0</Text>
+          <Text style={styles.sectionTotal}>/ 20</Text>
+        </View>
+      </View>
+    </View>
+
+    {/* Empty Pots */}
+    <View
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        marginBottom: verticalScale(15),
+      }}
+    >
+      <View style={[styles.potnotyetCard, { alignItems: "center", justifyContent: "center" }]}>
+        <View style={styles.iconWrapper}>
+          <Image source={potimg} style={styles.potImage} />
+        </View>
+        <Text style={styles.potTitle}>No Pots Yet</Text>
+      </View>
+
+      <TouchableOpacity
+        style={[styles.potnotyetCard, styles.addPot]}
+        onPress={() => navigation.navigate("Addpot")}
+      >
+        <View style={styles.iconWrapper}>
+          <Image source={plusimg} style={styles.plusimg} />
+        </View>
+        <Text style={{fontWeight:"800",color:"black",fontSize:scale(13)}}>Add Pot</Text>
+      </TouchableOpacity>
+    </View>
+
+    {/* Transactions */}
+    <View style={styles.sectionHeader}>
+      <Text style={styles.sectionTitle}>Pots Transaction</Text>
+      <TouchableOpacity onPress={() => navigation.navigate("TransactionsHistory")}>
+        <Text style={styles.viewAll}>View All</Text>
+      </TouchableOpacity>
+    </View>
+
+    <View style={styles.emptyTransactionsWrapper}>
+      <Image style={styles.notyetimg} source={notyetimg} />
+      <Text style={styles.emptyTransactionsText}>You don’t have transaction yet</Text>
+    </View>
+  </>
+) : (
+  <>
+    
+ 
+
+       
 
         {/* Balance */}
         <View style={styles.balanceCard}>
@@ -437,84 +541,137 @@ console.log("alltransactions" ,transactions);
 {txnLoading ? (
   <ActivityIndicator size="small" style={{ marginTop: 10 }} />
 ) : transactions.length === 0 ? (
-  <Text style={{ textAlign: "center", marginVertical: 10, color: "gray" }}>
-    No Transactions Found
-  </Text>
+  <View style={styles.emptyTransactionsWrapper}>
+               <Image style={styles.notyetimg} source={notyetimg} />
+               <Text style={styles.emptyTransactionsText}>You don’t have transaction yet</Text>
+             </View>
 ) : (
 <FlatList
   scrollEnabled={false}
   data={transactions.slice(0, 2)} // Show only first 2
   keyExtractor={(item, index) => item.transactionId?.toString() || index.toString()}
-  renderItem={({ item }) => {
-    const isCredit = item.transactionType === "CREDIT";
-    const topLine = isCredit ? "Received From" : "Payment To";
+renderItem={({ item }) => {
+  const isCredit = item.transactionType === "CREDIT";
+  const topLine = isCredit ? "Received From" : "Payment To";
 
-    // Determine counterparty and self pot
-    const externalId = isCredit ? item.fromWalletId : item.toWalletId;
-    const selfId = isCredit ? item.toWalletId : item.fromWalletId;
+  // Labels
+  const externalLabel = isCredit ? item.fromWallet : item.toWallet;
+  const selfLabel = isCredit ? item.toWallet : item.fromWallet;
 
-    const externalLabel = isCredit ? item.fromWallet : item.toWallet;
-    const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+  // Helper: normalize and pick icon
+  const potIcons = {
+    car: carimg,
+    home: Homeimg,
+    aeroplane: aeroplaneimg,
+    vacation: aeroplaneimg,
+    emergency: emergencyimg,
+    hajj: hajjimg,
+    education: eduactionimg,
+    mainwallet: Walletimg,
+    wallet: Walletimg,
+    external: userimg,
+    pot:potimg,
+  };
 
-    // Match external pot from pots list
-    const externalPot = pots.find(p => p.id === externalId);
-    const selfPot = pots.find(p => p.id === selfId);
+  const getIcon = (name) => {
+    if (!name) return potIcons.default;
+    const key = name.toLowerCase().replace(/\s/g, "");
+    return potIcons[key] || potIcons.default;
+  };
 
-    // Icons: prefer backend icon first, fallback to pot image, then default
-    const externalIcon = externalPot?.img 
-                         || iconMap[normalizeIcon(item.fromWalletIcon)] 
-                         || iconMap.default;
-    const selfIcon = selfPot?.img 
-                     || iconMap[normalizeIcon(item.toWalletIcon)] 
-                     || iconMap.default;
+  const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
+  const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
+ const isFailed = item.status === "FAILED";
 
-    return (
-      <View style={styles.txnCard}>
-        {/* Left big icon */}
-        <View style={styles.txnLeftIconWrapper}>
-          <Image source={externalIcon} style={styles.txnIconBig} />
-        </View>
+  return (
+    <View style={styles.txnCard}>
+      {/* Left Icon */}
+      <View style={styles.txnLeftIconWrapper}>
+        <Image source={externalIcon} style={styles.txnIconBig} />
+      </View>
 
-        {/* Middle info */}
-        <View style={{ flex: 1 }}>
-          <Text style={styles.txnDescription}>{topLine}</Text>
-          <Text style={{ fontWeight: "700", fontSize: RFValue(12), color: "#333" }}>
-            {externalLabel || "Unknown"}
+      {/* Middle */}
+      <View style={{ flex: 1 }}>
+        <Text style={styles.txnDescription}>{topLine}</Text>
+        <Text style={{ fontWeight: "700", fontSize: RFValue(12), color: "#333" }}>
+          {externalLabel || "Unknown"}
+        </Text>
+        <Text style={styles.txnDate}>
+       {item.date}
+        </Text>
+      </View>
+
+      {/* Right */}
+      <View style={{ alignItems: "flex-end" }}>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Text style={styles.txnAmount}>
+            <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
+            {Number(item.amount || 0).toLocaleString()}
           </Text>
-          <Text style={styles.txnDate}>{item.date || item.dateTime || ""}</Text>
+       {isFailed ? "":
+                          <HugeiconsIcon
+                            icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
+                            size={scale(16)}
+                            color={isCredit ? "green" : "red"}
+                          />
+                        } 
         </View>
-
-        {/* Right side */}
-        <View style={{ alignItems: "flex-end" }}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text style={styles.txnAmount}>
-              <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
-              {Number(item.amount || 0).toLocaleString()}
-            </Text>
-            <HugeiconsIcon
-              icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-              size={scale(16)}
-              color={isCredit ? "green" : "red"}
-            />
-          </View>
-
-          {selfLabel ? (
-            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-              <Text style={{
+        {selfLabel ? (
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+            <Text
+              style={{
                 fontSize: RFValue(10),
                 color: "rgba(0, 0, 0, 0.46)",
                 fontWeight: "600",
                 marginRight: 4,
-              }}>
-                {selfLabel}
-              </Text>
-              <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
-            </View>
-          ) : null}
-        </View>
+              }}
+            >
+              {selfLabel}
+            </Text>
+            <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
+          </View>
+        ) : null}
+         {isFailed && (
+          <View
+            style={{
+              color: "red",
+              fontSize: RFValue(10),
+              fontWeight: "700",
+              marginTop: 4,
+              flexDirection:"row",
+              gap:scale(4),
+              justifyContent:"flex-end",
+              
+            }}
+          >
+            <Text style={{
+               color: "red",
+              fontSize: RFValue(10),
+              fontWeight: "700",
+              marginTop: 4,
+              flexDirection:"row",
+              gap:scale(5)
+            }} >
+            Failed  
+            </Text>
+             <View style={{
+              color: "red",
+              fontSize: RFValue(10),
+              fontWeight: "700",
+              marginTop: 4,
+              flexDirection:"row",
+              gap:scale(5)
+            }}>
+           <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+          </View>
+          </View>
+         
+        )}
       </View>
-    );
-  }}
+    </View>
+  );
+}}
+
 />
 
 
@@ -523,7 +680,8 @@ console.log("alltransactions" ,transactions);
  
 )}
 
-
+ </>
+)}
 
       </ScrollView>
     </SafeAreaView>
@@ -604,8 +762,18 @@ txnDescription: {
     borderColor: "rgba(199, 163, 72, 0.5)",
     gap:2
   },
+  potnotyetCard: {
+    backgroundColor: "#fff",
+    width: "48%",
+    padding: moderateScale(26),
+    borderRadius: moderateScale(12),
+    marginBottom: verticalScale(12),
+    borderWidth: 1,
+    borderColor: "rgba(199, 163, 72, 0.5)",
+    gap:2
+  },
   potImage: { width: scale(40), height: scale(40), marginBottom: verticalScale(2) },
-  potTitle: { fontSize: RFValue(12), fontWeight: "800", color: "#000", flexShrink: 1 },
+  potTitle: { fontSize: RFValue(12), fontWeight: "800", color: "rgba(0, 0, 0, 0.46)", flexShrink: 1 },
   potAmount: { fontSize: RFValue(10), fontWeight: "700", color: "#000" },
   progress: { borderRadius: 5, height: scale(6), marginTop: verticalScale(6), backgroundColor: 'rgba(193, 153, 69, 0.3)', },
   progressText: { fontSize: RFValue(9), color: "#C7A348", marginTop: verticalScale(4) },
@@ -655,6 +823,22 @@ txnDescription: {
   txnDate: { fontSize: RFValue(11), color: "#888", marginTop: verticalScale(2) },
   txnAmount: { fontSize: RFValue(14), fontWeight: "500", color:"black" },
     txnAmountAED: { fontSize: RFValue(10), fontWeight: "600" },
-});
+    notyetimg:{
+    width: scale(50),
+    height: scale(50),
+    resizeMode: "contain",
+  },
+ 
+    emptyTransactionsWrapper: {
+      alignItems: 'center',
+      marginTop: verticalScale(70),
+    },
+    emptyTransactionsText: {
+      fontSize: moderateScale(16),
+      fontWeight: "600",
+      color: "rgba(0, 0, 0, 0.46)",
+      marginTop: verticalScale(8),
+    },
+}); 
 
 export default Pot;

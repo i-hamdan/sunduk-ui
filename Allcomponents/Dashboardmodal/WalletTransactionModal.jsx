@@ -10,11 +10,11 @@ import {
 } from "react-native";
 
 // Import images
-import PotImg from "../assets/addpotimages/potimg.png";
-import BankImg from "../assets/addpotimages/Bank.png";
-import CardImg from "../assets/addpotimages/Card.png";
-import WalletImg from "../assets/addpotimages/Wallet.png";
-import UsersImg from "../assets/addpotimages/Wallet.png"; // Using wallet image for users, you can replace with actual users icon
+import PotImg from "../../assets/addpotimages/potimg.png";
+import BankImg from "../../assets/addpotimages/Bank.png";
+import CardImg from "../../assets/addpotimages/Card.png";
+import WalletImg from "../../assets/addpotimages/Wallet.png";
+import UsersImg from "../../assets/addpotimages/Wallet.png"; // Using wallet image for users, you can replace with actual users icon
 
 // Responsive dimensions
 const { width, height } = Dimensions.get("window");

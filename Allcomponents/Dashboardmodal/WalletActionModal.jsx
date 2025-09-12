@@ -12,7 +12,7 @@ import {
 } from "react-native";
 
 // Import images
-import WalletImg from "../assets/addpotimages/Wallet.png";
+import WalletImg from "../../assets/addpotimages/Wallet.png";
 
 // Responsive dimensions
 const { width, height } = Dimensions.get("window");

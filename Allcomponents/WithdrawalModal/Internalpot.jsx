@@ -20,7 +20,7 @@ import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Internalpot = ({ visible, onClose, pot, potsList }) => {
-   const {showSuccess,showFailed,} = useContext(AppContext); 
+   const {showSuccess,showFailed,BACKEND_URL} = useContext(AppContext); 
   const [selectedToPot, setSelectedToPot] = useState(null);
   const [showPotDropdown, setShowPotDropdown] = useState(false);
   const [amount, setAmount] = useState("");
@@ -73,10 +73,8 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
         return;
       }
 
-      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
 
-      // ✅ Updated API call with correct parameter names
-      const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+      const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",

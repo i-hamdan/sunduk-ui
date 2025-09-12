@@ -1,3 +1,4 @@
+
 import React, { useContext, useState, useCallback, useEffect } from "react";
 import {
   View,
@@ -12,7 +13,7 @@ import {
   ActivityIndicator,
   Dimensions
 } from "react-native";
-import { AppContext } from "./ContextApi";
+import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from 'react-native-webview';
 import { Linking } from "react-native";
@@ -30,7 +31,7 @@ const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * fact
 
 const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
 
-  const { userData, showSuccess, showFailed } = useContext(AppContext);
+  const { userData, showSuccess, showFailed,BACKEND_URL } = useContext(AppContext);
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,7 +40,7 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
   const [paymentStatus, setPaymentStatus] = useState(null); // "success" or "failed"
   const [transactionData, setTransactionData] = useState(null); // latest transaction data
 
-  const backendUrl = "https://3e3caa0ca697.ngrok-free.app";
+  // const backendUrl = "https://3e3caa0ca697.ngrok-free.app";
 
   const uuid = userData?.uuid;
 
@@ -64,14 +65,14 @@ const handleTransfer = async () => {
       targetWalletId:'wallet123'
     };
     console.log("Transfer payload:", payload);
-    console.log("API URL:",` ${backendUrl}/api/sunduk-service/wallet`);
+    console.log("API URL:",` ${BACKEND_URL}/api/sunduk-service/wallet`);
     
-    const response = await axios.post(`${backendUrl}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+    const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
     console.log("Axios Response:", response.status, response.data);
 
     if (response.status === 200) {
       // Get cookies after successful API call
-      const cookies = await CookieManager.get(backendUrl);
+      const cookies = await CookieManager.get(BACKEND_URL);
       console.log("Cookies:", cookies);
       
       if (cookies?.stripe_checkout_url?.value) {
@@ -83,7 +84,7 @@ const handleTransfer = async () => {
       }
     } else {
       console.error("Transfer failed:", response.status, response.data);
-      Alert.alert("Error", response.data?.message || `Transfer failed` (`${response.status}`));
+      Alert.alert("Error", response.data?.message || `Transfer failed (${response.status})`);
     }
   } catch (error) {
     console.error('Transfer error:', error);
@@ -106,7 +107,7 @@ const fetchLatestTransaction = async (uuid) => {
       };
 
       console.log('Sending payload:', payload);
-      const res = await axios.post(`${backendUrl}/api/sunduk-service/wallet`, payload , { withCredentials: true });
+      const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload , { withCredentials: true });
       console.log('API Response Data:', res.data);
       
       if (res.data?.transactionHistory && res.data.transactionHistory.length > 0) {
@@ -117,7 +118,8 @@ const fetchLatestTransaction = async (uuid) => {
           name: Transaction.fullName,
           walletId:` ${Transaction.fromWalletId }`,
           amount: Transaction.amount ? Transaction.amount.toLocaleString() : amount,
-          date: Transaction.dateTime,
+            date: formatDate(new Date()),   // 👈 use formatted date,
+
           transactionId: Transaction.transactionId,
         };
         console.log('Setting formatted data:', formattedData);
@@ -134,6 +136,18 @@ const fetchLatestTransaction = async (uuid) => {
       return null;
     }
   };
+
+const formatDate = (date) => {
+  const options = { day: 'numeric', month: 'long', year: 'numeric' };
+  const formattedDate = date.toLocaleDateString('en-GB', options); 
+  const formattedTime = date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return `${formattedDate} at ${formattedTime}`;
+};
+
+
 
 
 // Handle deep links

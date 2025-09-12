@@ -9,7 +9,7 @@ import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Internalwallet = ({ visible, onClose, pot }) => {
-   const {showSuccess,showFailed,} = useContext(AppContext); 
+   const {showSuccess,showFailed,BACKEND_URL} = useContext(AppContext); 
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isTransferring, setIsTransferring] = useState(false);
@@ -50,12 +50,9 @@ const Internalwallet = ({ visible, onClose, pot }) => {
         return;
       }
 
-      const backendUrl =
-        process.env.EXPO_PUBLIC_BACKEND_URL ||
-        "https://3e3caa0ca697.ngrok-free.app";
-
+   
       // Main Wallet transfer API
-      const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+      const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -296,6 +293,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontSize: 14,
     paddingHorizontal: 20,
+    color:"#C19945"
   },
   transferBtn: {
     backgroundColor: "#C19945",

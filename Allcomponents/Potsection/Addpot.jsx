@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useContext } from 'react';
 import {
   View,
   Image,
@@ -20,13 +20,13 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Images
-import potimg from "../assets/addpotimages/potimg.png";
-import carimg from '../assets/addpotimages/carimg.png';
-import Homeimg from '../assets/addpotimages/Homeimg.png';
-import aeroplaneimg from '../assets/addpotimages/aeroplaneimg.png';
-import emergencyimg from '../assets/addpotimages/emergencyimg.png';
-import hajjimg from '../assets/addpotimages/hajjimg.png';
-import eduactionimg from '../assets/addpotimages/eduactionimg.png';
+import potimg from "../../assets/addpotimages/potimg.png";
+import carimg from '../../assets/addpotimages/carimg.png';
+import Homeimg from '../../assets/addpotimages/Homeimg.png';
+import aeroplaneimg from '../../assets/addpotimages/aeroplaneimg.png';
+import emergencyimg from '../../assets/addpotimages/emergencyimg.png';
+import hajjimg from '../../assets/addpotimages/hajjimg.png';
+import eduactionimg from '../../assets/addpotimages/eduactionimg.png';
 
 // Icons
 import { HugeiconsIcon } from '@hugeicons/react-native';
@@ -37,17 +37,20 @@ import {
   MessageQuestionIcon,
 } from "@hugeicons/core-free-icons";
 import { CommonActions } from '@react-navigation/native';
-
+import { AppContext } from '../ContextApi';
 const { width } = Dimensions.get('window');
 
 function AddPot({route}) {
+
+const {BACKEND_URL}=useContext(AppContext)
+
   const [date, setDate] = useState(new Date());
   const [showPicker, setShowPicker] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState(0);
   const [potName, setPotName] = useState('');
   const [targetAmount, setTargetAmount] = useState('');
   const [currentPage, setCurrentPage] = useState(0);
-
+ 
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
 
@@ -105,9 +108,8 @@ function AddPot({route}) {
         return;
       }
 
-      const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || "https://3e3caa0ca697.ngrok-free.app";
 
-      const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

@@ -21,7 +21,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 
 const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
-   const {showSuccess,showFailed,} = useContext(AppContext); 
+   const {showSuccess,showFailed,BACKEND_URL} = useContext(AppContext); 
   const [selectedFromPot, setSelectedFromPot] = useState(null);
   const [showPotDropdown, setShowPotDropdown] = useState(false);
   const [amount, setAmount] = useState("");
@@ -68,12 +68,10 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
         return;
       }
 
-      const backendUrl =
-        process.env.EXPO_PUBLIC_BACKEND_URL ||
-        "https://3e3caa0ca697.ngrok-free.app";
+      // const backendUrl ="https://3e3caa0ca697.ngrok-free.app";
 
       //  API Call
-      const response = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+      const response = await fetch(`${ACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -423,6 +421,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontSize: 14,
     paddingHorizontal: 20,
+    color:"#C19945"
   },
   transferBtn: {
     backgroundColor: "#C19945",

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   View,
   Text,
@@ -24,7 +24,7 @@ import {
 import axios from "axios";
 import CookieManager from "@react-native-cookies/cookies";
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
-
+import { AppContext } from "./ContextApi";
 // Images
 import swap from "../assets/CurrencyConverter/Swap.png";
 import INR from "../assets/CurrencyConverter/IND.png";
@@ -41,7 +41,6 @@ import JPY from "../assets/CurrencyConverter/Japan.png";
 const { height: screenHeight, width: screenWidth } = Dimensions.get("window");
 
 // Backend URL - consistent with other components
-const BACKEND_URL = "https://3e3caa0ca697.ngrok-free.app";
 
 const currencies = [
   { code: "INR", flag: INR },
@@ -56,23 +55,9 @@ const currencies = [
   { code: "JPY", flag: JPY },
 ];
 
-// Static chart data for different time periods
-const staticChartData = {
-  WEEK: {
-    labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    data: [74.1, 74.5, 74.2, 74.8, 75.0, 74.7, 75.2],
-  },
-  MONTH: {
-    labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-    data: [74.3, 74.8, 75.1, 74.9],
-  },
-  YEAR: {
-    labels: ["Jan", "Mar", "May", "Jul", "Sep", "Nov"],
-    data: [72.5, 73.8, 74.9, 76.2, 75.8, 77.0],
-  },
-};
-
 export default function CurrencyConverter() {
+
+let {BACKEND_URL}=useContext(AppContext)
   // Set default currencies: INR to AED as requested
   const [selectedFrom, setSelectedFrom] = useState(currencies[0]); // INR
   const [selectedTo, setSelectedTo] = useState(currencies[2]); // AED
@@ -84,84 +69,125 @@ export default function CurrencyConverter() {
 
   const [sessionId, setSessionId] = useState(null);
 
-  const [labels, setLabels] = useState(staticChartData.WEEK.labels);
-  const [chartData, setChartData] = useState(staticChartData.WEEK.data);
+  const [labels, setLabels] = useState([]);
+  const [chartData, setChartData] = useState([]);
   const [selectedRange, setSelectedRange] = useState("WEEK");
   
   // Loading states
   const [isLoadingConversion, setIsLoadingConversion] = useState(false);
   const [isLoadingChart, setIsLoadingChart] = useState(false);
 
+  // Cache for chart data
+  const [chartCache, setChartCache] = useState({});
+
+  // Get session when app starts
   useEffect(() => {
-    (async () => {
-      try {
-        const cookies = await CookieManager.get(BACKEND_URL);
-        let id =
-          cookies?.JSESSIONID?.value || cookies?.sessionId?.value || null;
-        if (!id)
-          return Alert.alert("Error", "No session found. Please log in again.");
-        setSessionId(id.replace(/['"]+/g, ""));
-      } catch (err) {
-        console.error("Cookie error:", err);
-      }
-    })();
+    getSession();
   }, []);
 
-  // Currency conversion API call
+  // Load chart when currencies change
   useEffect(() => {
-    if (!fromAmount || !sessionId) {
-      if (!fromAmount) {
-        setConvertedAmount('');
+    if (sessionId) {
+      loadChart(selectedRange);
+      setChartCache({}); // Clear cache
+    }
+  }, [selectedFrom, selectedTo, sessionId]);
+
+  // Convert when amount changes
+  useEffect(() => {
+    if (fromAmount && sessionId) {
+      const timer = setTimeout(() => convert(), 300);
+      return () => clearTimeout(timer);
+    } else {
+      setConvertedAmount("");
+    }
+  }, [fromAmount, selectedFrom, selectedTo]);
+  // Simple functions
+  const getSession = async () => {
+    try {
+      const cookies = await CookieManager.get(BACKEND_URL);
+      const id = cookies?.JSESSIONID?.value || cookies?.sessionId?.value;
+      if (id) setSessionId(id.replace(/['"]+/g, ""));
+    } catch (err) {
+      console.log("Session error");
+    }
+  };
+
+  const convert = async () => {
+    setIsLoadingConversion(true);
+    try {
+      const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/convert`, {
+        fromCurrency: selectedFrom.code,
+        toCurrency: selectedTo.code,
+        amount: Number(fromAmount),
+        timeSeries: selectedRange
+      }, {
+        headers: { 'Cookie': `JSESSIONID=${sessionId}` }
+      });
+      
+      if (response.data?.convertedAmount) {
+        setConvertedAmount(response.data.finalAmount.toFixed(2));
       }
+    } catch (err) {
+      console.log("Convert failed");
+    }
+    setIsLoadingConversion(false);
+  };
+
+  const loadChart = async (period) => {
+    const cacheKey = `${selectedFrom.code}-${selectedTo.code}-${period}`;
+    
+    // Check cache first
+    if (chartCache[cacheKey]) {
+      const data = chartCache[cacheKey];
+      setLabels(data.labels);
+      setChartData(data.chartData);
+      setSelectedRange(period);
       return;
     }
-    const handler = setTimeout(() => {
-      fetchConversion(fromAmount);
-    }, 300);
-    return () => clearTimeout(handler);
-  }, [fromAmount, selectedFrom, selectedTo, sessionId]);
-
-  const fetchConversion = async (amount) => {
-    if (!sessionId || !amount) return;
     
-    setIsLoadingConversion(true);
+    setIsLoadingChart(true);
     
     try {
-      const res = await axios.post(
-       ` ${BACKEND_URL}/api/sunduk-service/convert`,
-        {
-          fromCurrency: selectedFrom.code,
-          toCurrency: selectedTo.code,
-          amount: Number(amount),
-        },
-        {
-          headers: { Cookie: `JSESSIONID=${sessionId}` },
-          withCredentials: true,
-        }
-      );
-
-      console.log('currency conversion', res.data);
-
-      if (res.data?.finalAmount !== undefined) {
-        setConvertedAmount(res.data.convertedAmount.toFixed(2));
-      } else {
-        setConvertedAmount('');
-      }
+      const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/convert`, {
+        fromCurrency: selectedFrom.code,
+        toCurrency: selectedTo.code,
+        amount: 1,
+        timeSeries: period
+      }, {
+        headers: { 'Cookie': `JSESSIONID=${sessionId}` }
+      });
       
+      // Get the right data based on period
+      let rates = null;
+      if (period === 'WEEK') rates = response.data?.weeklyRates;
+      if (period === 'MONTH') rates = response.data?.monthlyRates;
+      if (period === 'YEAR') rates = response.data?.yearlyRates;
+      
+      if (rates && rates.length > 0) {
+        const labels = rates.map(item => item.day || item.dayMonth || item.month).filter(Boolean);
+        const values = rates.map(item => item.value).filter(val => val !== undefined);
+        
+        // Save to cache
+        setChartCache(prev => ({ 
+          ...prev, 
+          [cacheKey]: { labels, chartData: values }
+        }));
+        
+        setLabels(labels);
+        setChartData(values);
+        setSelectedRange(period);
+      }
     } catch (err) {
-      console.error("Currency API error:", err.response?.data || err.message);
-      Alert.alert("Error", "Failed to fetch conversion rate. Please try again.");
-    } finally {
-      setIsLoadingConversion(false);
+      console.log("Chart failed");
     }
+    
+    setIsLoadingChart(false);
+  };
+  const changeTab = (period) => {
+    loadChart(period);
   };
 
-  // Update chart with static data
-  const updateChart = (timePeriod) => {
-    setLabels(staticChartData[timePeriod].labels);
-    setChartData(staticChartData[timePeriod].data);
-    setSelectedRange(timePeriod);
-  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
@@ -384,7 +410,7 @@ export default function CurrencyConverter() {
             {["WEEK", "MONTH", "YEAR"].map((label) => (
               <TouchableOpacity
                 key={label}
-                onPress={() => updateChart(label)}
+                onPress={() => changeTab(label)}
                 style={[
                   styles.tab,
                   selectedRange === label && styles.tabSelected,
@@ -421,7 +447,7 @@ export default function CurrencyConverter() {
               >
                 <LineChart
                   data={{
-                    labels,
+                    labels: labels,
                     datasets: [{ data: chartData }],
                   }}
                   width={Math.max(screenWidth * 0.9, chartData.length * scale(80))}

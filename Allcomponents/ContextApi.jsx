@@ -1,3 +1,4 @@
+
 import React, { createContext, useState, useContext, useEffect } from "react";
 import {
   View,
@@ -8,6 +9,7 @@ import {
   Dimensions,
   Pressable,
   Modal,
+  PixelRatio, 
 } from "react-native";
 import DeleteImg from "../assets/addpotimages/delete.png";
 import Failedimg from "../assets/addpotimages/Failed-removebg-preview.png";
@@ -21,14 +23,25 @@ import {
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+
 const AppContext = createContext();
 const { width, height } = Dimensions.get("window");
+
+// scale function
+const scale = size => (width / 375) * size; // 375 = base iPhone width
+const verticalScale = size => (height / 812) * size; // 812 = base iPhone X height
+const moderateScale = (size, factor = 0.5) =>
+  size + (scale(size) - size) * factor;
 
 const AppProvider = (props) => {
   const [userData, setUserData] = useState(null);
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
   const [walletBalance, setWalletBalance] = useState(0);
   const [pots, setPots] = useState([]);
+
+
+const BACKEND_URL= "https://622077d4d560.ngrok-free.app"
+
 
   // 🔹 Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
@@ -108,7 +121,7 @@ const showDeleteFailed = (data) => {
     modalData?.setExternalAccount?.("");
   };
 
-   
+
   // Load user data from AsyncStorage on app start
   useEffect(() => {
     // Load saved user on app start
@@ -122,234 +135,246 @@ const showDeleteFailed = (data) => {
     await AsyncStorage.setItem('userdata', JSON.stringify(data));
   };
 
-  // 🔹 Success Modal
-  const Success = () => (
-    <Modal transparent visible={successVisible} animationType="slide">
-      <Pressable style={styles.overlay} onPress={hideSuccess}>
-        {modalData && (
-          <Pressable style={styles.container}>
-            <View style={styles.iconWrapper}>
-              <Image style={styles.Image} source={Successfull} />
-            </View>
 
-            <Text style={styles.title}>Transfer Successful</Text>
-            <Text style={styles.dateText}>{modalData?.date}</Text>
+// 🔹 Success Modal
+const Success = () => (
+  <Modal transparent visible={successVisible} animationType="slide">
+    <Pressable style={styles.overlay} onPress={hideSuccess}>
+      {modalData && (
+        <Pressable style={styles.container}>
+          {/* ✅ Success Icon */}
+          <View style={styles.iconWrapper}>
+            <Image style={styles.Image} source={Successfull} />
+          </View>
 
-            {/* User Box */}
-            <View style={styles.userinfo}>
-              <View style={styles.userBox}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <View style={styles.userboximgcontain}>
-                    <Image
-                      source={
-                        selectedToPot?.img
-                          ? selectedToPot.img
-                          : modalData?.img
-                          ? modalData.img
-                          : require("../assets/addpotimages/merchantlogo.png")
-                      }
-                      style={styles.avatar}
-                    />
-                  </View>
-                  <View>
-                    <Text style={styles.userName}>
-                      {selectedToPot
-                        ? selectedToPot.name
-                        : modalData?.name
-                        ? modalData.name
-                        : ""}
-                    </Text>
-                    <Text style={styles.userId}>
+          {/* ✅ Title & Date */}
+          <Text style={styles.title}>Transfer Successful</Text>
+          <Text style={styles.dateText}>{modalData?.date}</Text>
+
+          {/* ✅ User Info */}
+          <View style={styles.userinfo}>
+            <View style={styles.userBox}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={styles.userboximgcontain}>
+                  <Image
+                    source={
+                      selectedToPot?.img
+                      ? selectedToPot.img
+                      : modalData?.img
+                      ? modalData.img
+                      : require("../assets/addpotimages/merchantlogo.png")
+                    }
+                    style={styles.avatar}
+                  />
+                </View>
+                <View>
+                  <Text  style={styles.userName}   numberOfLines={1} ellipsizeMode="tail">
+                    {selectedToPot?.name || modalData?.name || ""}
+                  </Text>
+                  <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
                       {modalData?.walletId ? "..." : ""}
-                    </Text>
-                  </View>
+                  </Text>
                 </View>
-
-                  <View>
-                    <Text style={styles.amountLabel}>Amount</Text>
-                    <View style={styles.amountRow}>
-                      <Text style={styles.currencyText}>
-                        {modalData?.amount ? "AED" : ""}
-                      </Text>
-                      <View style={styles.amountValueRow}>
-                        <Text style={styles.amountText}>
-                          {modalData?.amount ? String(modalData.amount).slice(0, 8) : ""}
-                        </Text>
-                        {modalData?.amount && (
-                          <HugeiconsIcon
-                            icon={
-                              WithdrawalDepositCheck === "Withdrawal"
-                                ? ArrowUp02Icon
-                                : ArrowDown02Icon
-                            }
-                            size={22}
-                            color={
-                              WithdrawalDepositCheck === "Withdrawal"
-                                ? "red"
-                                : "green"
-                            }
-                            style={styles.amountIcon}
-                          />
-                        )}
-                      </View>
-                    </View>
-                  </View>
-
               </View>
 
-              {/* Actions */}
-              <View style={styles.actionRow}>
-                <TouchableOpacity style={styles.actionBtn}>
-                  <View style={styles.iconcontainer}>
-                    <HugeiconsIcon
-                      icon={NoteIcon}
-                      size={18}
-                      color="#C19945"
-                      strokeWidth={1.5}
-                    />
+              {/* ✅ Amount */}
+              <View>
+                <Text style={styles.amountLabel}>Amount</Text>
+                <View style={styles.amountRow}>
+                  <Text style={styles.currencyText}>
+                    {modalData?.amount ? "AED" : ""}
+                  </Text>
+                  <View style={styles.amountValueRow}>
+                    <Text style={styles.amountText}>
+                      {modalData?.amount
+                        ? String(modalData.amount).slice(0, 8)
+                        : ""}
+                    </Text>
+                    {modalData?.amount && (
+                      <HugeiconsIcon
+                        icon={
+                          WithdrawalDepositCheck === "Withdrawal"
+                            ? ArrowUp02Icon
+                            : ArrowDown02Icon
+                        }
+                        size={22}
+                        color={
+                          WithdrawalDepositCheck === "Withdrawal"
+                            ? "red"
+                            : "green"
+                        }
+                        style={styles.amountIcon}
+                      />
+                    )}
                   </View>
-                  <Text style={styles.actionText}>View Details</Text>
-                </TouchableOpacity>
-                <Text style={{ fontSize: 30 }}>|</Text>
-                <TouchableOpacity style={styles.actionBtn}>
-                  <View style={styles.iconcontainer}>
-                    <HugeiconsIcon
-                      icon={Share08Icon}
-                      size={18}
-                      color="#C19945"
-                      strokeWidth={1.5}
-                    />
-                  </View>
-                  <Text style={styles.actionText}>Share Receipt</Text>
-                </TouchableOpacity>
+                </View>
               </View>
             </View>
 
-            {/* Done Button */}
-            <TouchableOpacity style={styles.doneBtn} onPress={hideSuccess}>
-              <Text style={styles.doneBtnText}>Done</Text>
-            </TouchableOpacity>
-          </Pressable>
-        )}
-      </Pressable>
-    </Modal>
-  );
+            {/* ✅ Actions */}
+            <View style={styles.actionRow}>
+              <TouchableOpacity style={styles.actionBtn}>
+                <View style={styles.iconcontainer}>
+                  <HugeiconsIcon
+                    icon={NoteIcon}
+                    size={18}
+                    color="#C19945"
+                    strokeWidth={1.5}
+                  />
+                </View>
+                <Text style={styles.actionText}>View Details</Text>
+              </TouchableOpacity>
+
+              {/* Separator */}
+              <View style={styles.separator} />
+
+              <TouchableOpacity style={styles.actionBtn}>
+                <View style={styles.iconcontainer}>
+                  <HugeiconsIcon
+                    icon={Share08Icon}
+                    size={18}
+                    color="#C19945"
+                    strokeWidth={1.5}
+                  />
+                </View>
+                <Text style={styles.actionText}>Share Receipt</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* ✅ Done Button */}
+          <TouchableOpacity style={styles.doneBtn} onPress={hideSuccess}>
+            <Text style={styles.doneBtnText}>Done</Text>
+          </TouchableOpacity>
+        </Pressable>
+      )}
+    </Pressable>
+  </Modal>
+);
+
+// visible failedvisible
+// onpress hideFailed
+
+
+
 
   // 🔹 Failed Modal
   const Failed = () => (
-    <Modal transparent visible={failedVisible} animationType="slide">
-      <Pressable style={styles.overlay} onPress={hideFailed}>
-        {modalData && (
-          <Pressable style={styles.container}>
-            <View style={styles.iconWrapper}>
-              <Image style={styles.Image} source={Failedimg} />
-            </View>
+ <Modal transparent visible={failedVisible} animationType="slide">
+    <Pressable style={styles.overlay} onPress={hideFailed}>
+      {modalData && (
+        <Pressable style={styles.container}>
+          {/* ✅ Success Icon */}
+          <View style={styles.iconWrapper}>
+            <Image style={styles.Image} source={Failedimg} />
+          </View>
 
-            <Text style={styles.title}>Transfer Failed</Text>
-            <Text style={styles.dateText}>{modalData?.date}</Text>
+          {/* ✅ Title & Date */}
+          <Text style={styles.title}>Transfer Failed</Text>
+          <Text style={styles.dateText}>{modalData?.date}</Text>
 
-            {/* User Box */}
-            <View style={styles.userinfo}>
-              <View style={styles.userBox}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <View style={styles.userboximgcontain}>
-                    <Image
-                      source={
-                        selectedToPot?.img
-                          ? selectedToPot.img
-                          : modalData?.img
-                          ? modalData.img
-                          : require("../assets/addpotimages/merchantlogo.png")
-                      }
-                      style={styles.avatar}
-                    />
-                  </View>
-                  <View>
-                    <Text style={styles.userName}>
-                      {selectedToPot
-                        ? selectedToPot.name
-                        : modalData?.name
-                        ? modalData.name
-                        : ""}
-                    </Text>
-                    <Text style={styles.userId}>
+          {/* ✅ User Info */}
+          <View style={styles.userinfo}>
+            <View style={styles.userBox}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={styles.userboximgcontain}>
+                  <Image
+                    source={
+                      selectedToPot?.img
+                      ? selectedToPot.img
+                      : modalData?.img
+                      ? modalData.img
+                      : require("../assets/addpotimages/merchantlogo.png")
+                    }
+                    style={styles.avatar}
+                  />
+                </View>
+                <View>
+                  <Text  style={styles.userName}   numberOfLines={1} ellipsizeMode="tail">
+                    {selectedToPot?.name || modalData?.name || ""}
+                  </Text>
+                  <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
                       {modalData?.walletId ? "..." : ""}
-                    </Text>
-                  </View>
+                  </Text>
                 </View>
-
-                <View>
-                  <Text style={styles.amountLabel}>Amount</Text>
-                  <View style={styles.amountRow}>
-                    <Text style={styles.currencyText}>
-                      {modalData?.amount ? "AED" : ""}
-                    </Text>
-                    <View style={styles.amountValueRow}>
-                      <Text style={styles.amountText}>
-                        {modalData?.amount ? String(modalData.amount).slice(0, 8) : ""}
-                      </Text>
-                      {modalData?.amount && (
-                        <HugeiconsIcon
-                          icon={
-                            WithdrawalDepositCheck === "Withdrawal"
-                              ? ArrowUp02Icon
-                              : ArrowDown02Icon
-                          }
-                          size={22}
-                          color={
-                            WithdrawalDepositCheck === "Withdrawal"
-                              ? "red"
-                              : "green"
-                          }
-                          style={styles.amountIcon}
-                        />
-                      )}
-                    </View>
-                  </View>
-                </View>
-
               </View>
 
-              {/* Actions */}
-              <View style={styles.actionRow}>
-                <TouchableOpacity style={styles.actionBtn}>
-                  <View style={styles.iconcontainer}>
-                    <HugeiconsIcon
-                      icon={NoteIcon}
-                      size={18}
-                      color="#C19945"
-                      strokeWidth={1.5}
-                    />
+              {/* ✅ Amount */}
+              <View>
+                <Text style={styles.amountLabel}>Amount</Text>
+                <View style={styles.amountRow}>
+                  <Text style={styles.currencyText}>
+                    {modalData?.amount ? "AED" : ""}
+                  </Text>
+                  <View style={styles.amountValueRow}>
+                    <Text style={styles.amountText}>
+                      {modalData?.amount
+                        ? String(modalData.amount).slice(0, 8)
+                        : ""}
+                    </Text>
+                    {modalData?.amount && (
+                      <HugeiconsIcon
+                        icon={
+                          WithdrawalDepositCheck === "Withdrawal"
+                            ? ArrowUp02Icon
+                            : ArrowDown02Icon
+                        }
+                        size={22}
+                        color={
+                          WithdrawalDepositCheck === "Withdrawal"
+                            ? "red"
+                            : "green"
+                        }
+                        style={styles.amountIcon}
+                      />
+                    )}
                   </View>
-                  <Text style={styles.actionText}>View Details</Text>
-                </TouchableOpacity>
-                <Text style={{ fontSize: 30 }}>|</Text>
-                <TouchableOpacity style={styles.actionBtn}>
-                  <View style={styles.iconcontainer}>
-                    <HugeiconsIcon
-                      icon={Share08Icon}
-                      size={18}
-                      color="#C19945"
-                      strokeWidth={1.5}
-                    />
-                  </View>
-                  <Text style={styles.actionText}>Share Receipt</Text>
-                </TouchableOpacity>
+                </View>
               </View>
             </View>
 
-            {/* Done Button */}
-            <TouchableOpacity style={styles.doneBtn} onPress={hideFailed}>
-              <Text style={styles.doneBtnText}>Done</Text>
-            </TouchableOpacity>
-          </Pressable>
-        )}
-      </Pressable>
-    </Modal>
-  );
+            {/* ✅ Actions */}
+            <View style={styles.actionRow}>
+              <TouchableOpacity style={styles.actionBtn}>
+                <View style={styles.iconcontainer}>
+                  <HugeiconsIcon
+                    icon={NoteIcon}
+                    size={18}
+                    color="#C19945"
+                    strokeWidth={1.5}
+                  />
+                </View>
+                <Text style={styles.actionText}>View Details</Text>
+              </TouchableOpacity>
 
+              {/* Separator */}
+              <View style={styles.separator} />
+
+              <TouchableOpacity style={styles.actionBtn}>
+                <View style={styles.iconcontainer}>
+                  <HugeiconsIcon
+                    icon={Share08Icon}
+                    size={18}
+                    color="#C19945"
+                    strokeWidth={1.5}
+                  />
+                </View>
+                <Text style={styles.actionText}>Share Receipt</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* ✅ Done Button */}
+          <TouchableOpacity style={styles.doneBtn} onPress={hideFailed}>
+            <Text style={styles.doneBtnText}>Done</Text>
+          </TouchableOpacity>
+        </Pressable>
+      )}
+    </Pressable>
+  </Modal>
+  );
 
   // 🔹 Delete Modal
   const DeleteModal = () => (
@@ -551,6 +576,7 @@ const DeleteFailed = () => (
         showDelete,
         showDeleteSuccess,
         showDeleteFailed,
+        BACKEND_URL
       }}
     >
       {props.children}
@@ -571,129 +597,154 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
+    paddingHorizontal: scale(10),
   },
   container: {
     width: "90%",
     backgroundColor: "#fff",
-    borderRadius: 16,
+    borderRadius: moderateScale(16),
     alignItems: "center",
-    padding: 22,
-    paddingBottom: 25,
+    padding: moderateScale(20),
+    paddingBottom: moderateScale(25),
   },
   iconWrapper: {
-    marginTop: 10,
-    marginBottom: 10,
+    marginBottom: verticalScale(12),
+  },
+  Image: {
+    width: scale(65),
+    height: scale(65),
+    resizeMode: "contain",
   },
   title: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: "#222",
-    marginBottom: 6,
+    fontSize: moderateScale(26),
+    fontWeight: "700",
+    color: "#000",
+    marginBottom: verticalScale(4),
+    textAlign: "center",
   },
   dateText: {
-    fontSize: 24,
-    color: "#666",
-    marginBottom: 20,
+    fontSize: moderateScale(18),
+    color: "#131519",
+    marginBottom: verticalScale(30),
+    textAlign: "center",
+  },
+  userinfo: {
+    borderWidth: moderateScale(1),
+    borderColor: "rgba(193,153,69,0.5)",
+    borderRadius: moderateScale(12),
+    padding: moderateScale(12),
+    marginBottom: verticalScale(18),
+    flexDirection: "column",
+    justifyContent: "space-between",
+    width: "100%",
   },
   userBox: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    width: "85%",
-    paddingVertical: 10,
-    borderBottomWidth: 0.5,
-    borderColor: "rgba(193,153,69,0.5)",
+    marginBottom: verticalScale(8),
   },
-  userinfo: {
-    borderWidth: 1,
-    borderColor: "rgba(193,153,69,0.5)",
-    marginBottom: 20,
-    borderRadius: 20,
-    padding: 20,
-    marginHorizontal: 10,
+  userboximgcontain: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(50) / 2,
+    backgroundColor: "#C199454D",
+    marginRight: moderateScale(8),
   },
-  avatar: { width: 40, height: 40 },
-  userName: { fontWeight: "700", fontSize: 20, color: "black" },
-  userId: { fontSize: 12, color: "#777" },
-  amountLabel: {
-    fontSize: 12,
+  avatar: {
+    width: scale(34),
+    height: scale(34),
+    borderRadius: scale(34) / 2,
+  },
+  userName: {
+    fontWeight: "700",
+    fontSize: moderateScale(20),
+    color: "#000",
+    maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
+  },
+  userId: {
+    fontSize: moderateScale(12),
     color: "#777",
-    textAlign: "left",
-    marginRight: 10,
+  },
+  amountLabel: {
+    fontSize: moderateScale(13),
+    fontWeight: "600",
+    color: "#777",
+    marginBottom: verticalScale(4),
+  },
+  amountRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  currencyText: {
+    fontSize: moderateScale(10),
+    fontWeight: "700",
+    color: "#000",
+    marginRight: scale(4),
+  },
+  amountValueRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  amountText: {
+    fontSize: moderateScale(16),
+    fontWeight: "700",
+    color: "#C19945",
+  },
+  amountIcon: {
+    marginLeft: scale(4),
   },
   actionRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    width: "85%",
-    height: 50,
-    borderTopWidth: 0.5,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(193,153,69,0.5)",
-    gap: 10,
+    marginTop: verticalScale(10),
+    paddingTop: verticalScale(8),
   },
   actionBtn: {
     flex: 1,
     alignItems: "center",
-    paddingVertical: 10,
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 4,
+    paddingVertical: verticalScale(6),
+    flexDirection:"row",
+    justifyContent:"center",
+    gap:moderateScale(10)
   },
   actionText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "black",
+    fontSize: moderateScale(11),
+    fontWeight: "700",
+    color: "#444",
+    marginTop: verticalScale(4),
   },
+  separator: {
+    width: StyleSheet.hairlineWidth,
+    height: "60%",
+    backgroundColor: "black",
+  },
+iconcontainer: {
+  backgroundColor: "#C199454D",
+  width: scale(35),       // ensures it's square
+  height: scale(35),
+  borderRadius: scale(35) / 2,  // makes it a perfect circle
+  alignItems: "center",   // vertically center any children
+  justifyContent: "center"// horizontally center
+},
   doneBtn: {
     backgroundColor: "#C19945",
     width: "100%",
-    paddingVertical: 12,
-    borderRadius: 8,
+    paddingVertical: verticalScale(12),
+    borderRadius: moderateScale(10),
     alignItems: "center",
+    marginTop: verticalScale(12),
   },
   doneBtnText: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: moderateScale(16),
     fontWeight: "700",
   },
-  Image: { width: 80, height: 80, resizeMode: "contain" },
-  iconcontainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    width: 35,
-    height: 35,
-    borderRadius: 50,
-    backgroundColor: "rgba(193, 153, 69, 0.4)",
-  },
-  userboximgcontain: {
-    alignItems: "center",
-    justifyContent: "center",
-    width: 55,
-    height: 55,
-    borderRadius: 50,
-    backgroundColor: "rgba(193, 153, 69, 0.4)",
-    marginRight: 6,
-  },
-  amountRow: {
-  flexDirection: "row",
-  alignItems: "flex-end",
-},
-currencyText: {
-  fontSize: 12,
-  color: "black",
-},
-amountValueRow: {
-  flexDirection: "row",
-  alignItems: "center",
-},
-amountText: {
-  fontSize: 22,
-  color: "#C19945",
-  fontWeight: "600",
-},
-amountIcon: {
-  marginLeft: 2,
-},
 });
 
 // delete stylesheet
@@ -704,33 +755,33 @@ const deleteModalStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  container: {
+    container: {
     width: "90%",
     backgroundColor: "#fff",
-    borderRadius: 16,
+    borderRadius: moderateScale(16),
     alignItems: "center",
-    padding:10,
-    paddingBottom: 25,
+    padding: moderateScale(20),          // scaled
+    paddingBottom: moderateScale(25),    // scaled
   },
   Image: { 
-    width: 80, 
-    height: 80, 
+    width: scale(60),                    // scaled
+    height: scale(60),                   // scaled
     resizeMode: "contain", 
-    marginBottom: 10 
+    marginBottom: verticalScale(10),     // scaled
   },
   title: {
-    fontSize: 24,
+    fontSize: moderateScale(20),
     fontWeight: "700",
     color: "#222",
-    marginBottom: 12,
+    marginBottom: verticalScale(20),     // scaled
     textAlign: "center",
   },
   userinfo: {
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     borderColor: "rgba(193,153,69,0.5)",
-    marginBottom: 20,
-    borderRadius: 10,
-    padding: 10,
+    marginBottom: verticalScale(20),
+    borderRadius: moderateScale(10),
+    padding: moderateScale(10),
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -740,63 +791,63 @@ const deleteModalStyles = StyleSheet.create({
   userboximgcontain: {
     alignItems: "center",
     justifyContent: "center",
-    width: 55,
-    height: 55,
-    borderRadius: 50,
+    width: scale(55),
+    height: scale(55),
+    borderRadius: scale(55) / 2,
     backgroundColor: "rgba(193, 153, 69, 0.4)",
-    marginRight: 6,
+    marginRight: moderateScale(6),
   },
   avatar: { 
-    width: 40, 
-    height: 40 
+    width: scale(40), 
+    height: scale(40) 
   },
   userName: { 
     fontWeight: "700", 
-    fontSize: 18, 
+    fontSize: moderateScale(18),         // scaled
     color: "black" 
-
   },
   userId: { 
-    fontSize: 12, 
+    fontSize: moderateScale(12),         // scaled
     color: "#777" 
-
   },
-  doneBtnNO: {
-    backgroundColor: "red",
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 8,
+    doneBtnNO: {
+    backgroundColor: "#D51212",
+    width: "45%",
+    paddingVertical: verticalScale(12),  // scaled
+    borderRadius: moderateScale(8),      // scaled
     alignItems: "center",
-    width:"30%"
   },
     doneBtnYES: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 8,
+    backgroundColor: "#fff",
+    borderColor: "#0A8E0E",
+    borderWidth: moderateScale(1),
+    width: "45%",
+    paddingVertical: verticalScale(12),  // scaled
+    borderRadius: moderateScale(8),      // scaled
     alignItems: "center",
-    borderWidth:2, 
-    borderColor:"#0A8E0E",
-    width:"30%"
   },
   doneBtnTextNO: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: moderateScale(16),         // scaled
     fontWeight: "700",
-    textAlign:"center",
+    textAlign: "center",
   },
-    doneBtnTextYES: {
+  doneBtnTextYES: {
     color: "#0A8E0E",
-    fontSize: 16,
+    fontSize: moderateScale(16),         // scaled
     fontWeight: "700",
-    textAlign:"center",
+    textAlign: "center",
   },
+
   buttonsRow: {
   flexDirection: "row",
-  marginTop: 10,
+  marginTop: verticalScale(10),
   width:"90%",
-  gap:25,
+  gap:moderateScale(25),
 },
 });
+
+
 
 const deleteSuccessStyles = StyleSheet.create({
   overlay: {
@@ -805,44 +856,44 @@ const deleteSuccessStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  container: {
+    container: {
     width: "90%",
     backgroundColor: "#fff",
-    borderRadius: 16,
+    borderRadius: moderateScale(16),
     alignItems: "center",
-    padding: 20,
-    paddingBottom: 25,
+    padding: moderateScale(20),
+    paddingBottom: moderateScale(25),
   },
   Image: {
-    width: 80,
-    height: 80,
-    resizeMode: "contain",
-    marginBottom: 10,
-  },
+  width: scale(60),
+  height: scale(60),
+  resizeMode: "contain",
+  marginBottom: verticalScale(10),
+},
   title: {
-    fontSize: 24,
+    fontSize: moderateScale(22),
     fontWeight: "800",
     color: "#000",
-    marginBottom: 6,
+    marginBottom: verticalScale(6),
     textAlign: "center",
   },
   subtitle1: {
-    fontSize: 16,
+    fontSize: moderateScale(14),
     color: "#555",
     textAlign: "center",
   },
-    subtitle2: {
-    fontSize: 16,
+  subtitle2: {
+    fontSize: moderateScale(14),
     color: "#555",
-    marginBottom: 20,
+    marginBottom: verticalScale(20),
     textAlign: "center",
   },
   userinfo: {
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     borderColor: "rgba(193,153,69,0.5)",
-    marginBottom: 20,
-    borderRadius: 10,
-    padding: 10,
+    marginBottom: verticalScale(20),
+    borderRadius:  moderateScale(10),
+    padding: moderateScale(10),
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -851,39 +902,37 @@ const deleteSuccessStyles = StyleSheet.create({
   userboximgcontain: {
     alignItems: "center",
     justifyContent: "center",
-    width: 55,
-    height: 55,
-    borderRadius: 50,
+    width: scale(55),
+    height: scale(55),
+    borderRadius: scale(55) / 2,
     backgroundColor: "rgba(193, 153, 69, 0.4)",
-    marginRight: 6,
+    marginRight: moderateScale(6),
   },
   avatar: {
-    width: 40,
-    height: 40,
+    width: scale(40),
+    height: scale(40),
   },
-  userName: {
+    userName: {
     fontWeight: "700",
-    fontSize: 18,
+    fontSize: moderateScale(18), // scaled
     color: "black",
   },
   userId: {
-    fontSize: 12,
+    fontSize: moderateScale(12), // scaled
     color: "#777",
   },
   doneBtn: {
     backgroundColor: "#C19945",
     width: "90%",
-    paddingVertical: 12,
-    borderRadius: 8,
+    paddingVertical: verticalScale(12), // scaled
+    borderRadius: moderateScale(8),     // scaled
     alignItems: "center",
   },
   doneBtnText: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: moderateScale(16),
     fontWeight: "700",
   },
 });
-
-
 
 export { AppContext, AppProvider };

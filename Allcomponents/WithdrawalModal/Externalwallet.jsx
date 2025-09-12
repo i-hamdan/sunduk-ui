@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 15,
     backgroundColor:"white",
-    color:"black"
+    color:"rgba(193, 153, 69, 0.5)"
   },
   transferBtn: {
     backgroundColor: "#C19945",

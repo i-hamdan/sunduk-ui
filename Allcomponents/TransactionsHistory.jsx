@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import {
   ArrowUp02Icon,
   ArrowDown02Icon,
   MessageQuestionIcon,
+ CancelCircleIcon
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -30,7 +31,8 @@ import hajjimg from "../assets/addpotimages/hajjimg.png";
 import eduactionimg from "../assets/addpotimages/eduactionimg.png";
 import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
-import defaultimg from "../assets/addpotimages/potimg.png";
+import potimg from "../assets/addpotimages/potimg.png";
+import { AppContext } from "./ContextApi";
 
 // ================== Pot Mapping ==================
 const potIcons = {
@@ -42,7 +44,8 @@ const potIcons = {
   hajj: hajjimg,
   education: eduactionimg,
   mainWallet: walletimg,
-  external:userimg
+  external:userimg,
+  pot:potimg
 };
 
 // ================== Component ==================
@@ -50,6 +53,9 @@ const HistoryScreen = () => {
   const navigation = useNavigation();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
+
+
+const{BACKEND_URL}=useContext(AppContext)
 
   // ================== Fetch ==================
   const fetchTransactions = async () => {
@@ -60,11 +66,10 @@ const HistoryScreen = () => {
       const uuid = userData?.uuid;
       if (!uuid) return;
 
-      const backendUrl =
-        process.env.EXPO_PUBLIC_BACKEND_URL ||
-        "https://3e3caa0ca697.ngrok-free.app";
+    
+      
 
-      const res = await fetch(`${backendUrl}/api/sunduk-service/wallet`, {
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -103,81 +108,124 @@ console.log(transactions);
   };
 
   // ================== Render Transaction ==================
-  const renderItem = ({ item }) => {
-    const isCredit = item.transactionType === "CREDIT";
-    const topLine = isCredit ? "Received From" : "Paid To";
+ const renderItem = ({ item }) => {
+  const isCredit = item.transactionType === "CREDIT";
+  const topLine = isCredit ? "Received From" : "Paid To";
 
-    // Use backend icons directly
-    const externalLabel = isCredit ? item.fromWallet : item.toWallet;
-    const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+  // Use backend icons directly
+  const externalLabel = isCredit ? item.fromWallet : item.toWallet;
+  const selfLabel = isCredit ? item.toWallet : item.fromWallet;
 
-    const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
-    const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
+  const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
+  const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
 
-    return (
-      <View style={styles.card}>
-        {/* Left Big Icon */}
-        <View style={styles.leftIconWrapper}>
-          <Image source={externalIcon} style={styles.icon} />
+  // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
+  const isFailed = item.status === "FAILED";
+
+  return (
+    <View style={styles.card}>
+      {/* Left Big Icon */}
+      <View style={styles.leftIconWrapper}>
+        <Image source={externalIcon} style={styles.icon} />
+      </View>
+
+      {/* Middle Info */}
+      <View style={{ flex: 1 }}>
+        <Text style={styles.description}>{topLine}</Text>
+        <Text
+          style={{
+            fontWeight: "700",
+            fontSize: RFValue(12),
+            color: "#333",
+          }}
+        >
+          {externalLabel || "Unknown"}
+        </Text>
+        <Text style={styles.date}>{item.date || item.dateTime || ""}</Text>
+      </View>
+
+      {/* Right Side */}
+      <View style={{ alignItems: "flex-end" }}>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Text style={styles.amount}>
+            <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
+            {Number(item.amount || 0).toLocaleString()}
+          </Text>
+        {isFailed ? "":
+          <HugeiconsIcon
+            icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
+            size={scale(16)}
+            color={isCredit ? "green" : "red"}
+          />
+        }   
         </View>
 
-        {/* Middle Info */}
-        <View style={{ flex: 1 }}>
-          <Text style={styles.description}>{topLine}</Text>
-          <Text
+        {/* Show self label */}
+        {selfLabel ? (
+          <View
             style={{
-              fontWeight: "700",
-              fontSize: RFValue(12),
-              color: "#333",
+              flexDirection: "row",
+              alignItems: "center",
+              marginTop: 4,
             }}
           >
-            {externalLabel || "Unknown"}
-          </Text>
-          <Text style={styles.date}>{item.date || item.dateTime || ""}</Text>
-        </View>
-
-        {/* Right Side */}
-        <View style={{ alignItems: "flex-end" }}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text style={styles.amount}>
-              <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
-              {Number(item.amount || 0).toLocaleString()}
-            </Text>
-            <HugeiconsIcon
-              icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-              size={scale(16)}
-              color={isCredit ? "green" : "red"}
-            />
-          </View>
-
-          {selfLabel ? (
-            <View
+            <Text
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                marginTop: 4,
+                fontSize: RFValue(10),
+                color: "rgba(0, 0, 0, 0.46)",
+                fontWeight: "600",
+                marginRight: 4,
               }}
             >
-              <Text
-                style={{
-                  fontSize: RFValue(10),
-                  color: "rgba(0, 0, 0, 0.46)",
-                  fontWeight: "600",
-                  marginRight: 4,
-                }}
-              >
-                {selfLabel}
-              </Text>
-              <Image
-                source={selfIcon}
-                style={{ width: scale(24), height: scale(24) }}
-              />
-            </View>
-          ) : null}
-        </View>
+              {selfLabel}
+            </Text>
+            <Image
+              source={selfIcon}
+              style={{ width: scale(24), height: scale(24) }}
+            />
+          </View>
+        ) : null}
+
+        {/* Show Failed tag if transaction failed */}
+        {isFailed && (
+          <View
+            style={{
+              color: "red",
+              fontSize: RFValue(10),
+              fontWeight: "700",
+              marginTop: 4,
+              flexDirection:"row",
+              gap:scale(4)
+            }}
+          >
+            <Text style={{
+               color: "red",
+              fontSize: RFValue(10),
+              fontWeight: "700",
+              marginTop: 4,
+              flexDirection:"row",
+              gap:scale(5)
+            }} >
+            Failed  
+            </Text>
+             <View style={{
+              color: "red",
+              fontSize: RFValue(10),
+              fontWeight: "700",
+              marginTop: 4,
+              flexDirection:"row",
+              gap:scale(5)
+            }}>
+
+           <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+          </View>
+          </View>
+         
+        )}
       </View>
-    );
-  };
+    </View>
+  );
+};
 
   // ================== Loader ==================
   if (loading) {
@@ -253,6 +301,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#C19945",
   },
+  
   card: {
     flexDirection: "row",
     backgroundColor: "white",

@@ -1,22 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Keyboard,StatusBar,Dimensions } from 'react-native';
+import { View, Text, Keyboard,StatusBar,Dimensions,Image,StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import Home from './Allcomponents/Home';
+import Home from './Allcomponents/More';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import Addpot from './Allcomponents/Addpot';
-import PotsDetails from './Allcomponents/PotsDetails';
-import Pot from './Allcomponents/Pot';
-import HomeScreen from './Allcomponents/HomeScreen';
+import Addpot from './Allcomponents/Potsection/Addpot';
+import PotsDetails from './Allcomponents/Potsection/PotsDetails';
+import Pot from './Allcomponents/Potsection/Pot';
+import HomeScreen from './Allcomponents/Dashboardmodal/HomeScreen';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import Login from './Allcomponents/Login';
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import Login from './Allcomponents/Logininterface/Login';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TransactionsHistory from './Allcomponents/TransactionsHistory';
 import CurrencyConverter from './Allcomponents/CurrencyConvertor';
-
-
+import Paytomobile from "./Allcomponents/Paytomobile"
 // Import free icons
 import {
   HomeIcon,
@@ -25,6 +25,16 @@ import {
   MoreHorizontalIcon,
   MoneyBag01Icon
 } from '@hugeicons/core-free-icons';
+
+// import images
+import currency from "./assets/NavigationBar/Currency.png";
+import home from "./assets/NavigationBar/Home.png";
+import more from "./assets/NavigationBar/More.png";
+import payment from "./assets/NavigationBar/Payment.png";
+import pots from "./assets/NavigationBar/Pots.png";
+import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
+import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
+
 
 
 const Stack = createNativeStackNavigator();
@@ -93,12 +103,12 @@ function PotsStack() {
       <PotsStackNav.Screen name="PotsMain" component={Pot} />
       <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
       <PotsStackNav.Screen name="Addpot" component={Addpot} />
+      {/* <PotsStackNav.Screen name="CurrencyConverter" component={Addpot} /> */}
       <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
     </PotsStackNav.Navigator>
     </>
   );
 }
-
 
 
 
@@ -113,29 +123,29 @@ function MainTabs() {
         tabBarStyle: {
           borderTopWidth: 0,
           elevation: 5,
-          height: 60 + insets.bottom,  // ✅ dynamic height (safe area ke liye)
+          height: 70 + insets.bottom,  // ✅ dynamic height (safe area ke liye)
           paddingBottom: insets.bottom > 0 ? insets.bottom - 4 : 6, // ✅ avoid cut
           backgroundColor: '#fff', // (optional: white bg to match app)
         },
         tabBarIcon: ({ focused }) => {
-          let IconComponent;
-          if (route.name === 'Home') IconComponent = HomeIcon;
-          else if (route.name === 'Pots') IconComponent = MoneyBag01Icon;
-          else if (route.name === 'Analytics') IconComponent = Analytics01Icon;
-          else if (route.name === 'Payment') IconComponent = ArrowReloadHorizontalIcon;
-          else if (route.name === 'More') IconComponent = MoreHorizontalIcon;
+          let Logo;
+          if (route.name === 'Home') Logo = home;
+          else if (route.name === 'Pots') Logo = pots;
+          else if (route.name === 'Currency') Logo = currency;
+          else if (route.name === 'Payment') Logo = payment;
+          else if (route.name === 'More') Logo = more;
 
-          if (!IconComponent) return null;
+          if (!Logo) return null;
 
           return (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start'}}>
               {/* Golden line indicator */}
               {focused && !keyboardVisibleRef.current && (
                 <View
                   style={{
                     position: 'absolute',
                     top: -6,
-                    width: 40,
+                    width: 45,
                     height: 3,
                     backgroundColor: '#C7A348',
                     borderRadius: 2,
@@ -143,13 +153,19 @@ function MainTabs() {
                 />
               )}
 
-              <View style={{ justifyContent: 'center', marginTop: 16, alignItems: 'center' }}>
-                <HugeiconsIcon
+              <View style={{ justifyContent: 'center', marginTop: 20, alignItems: 'center' }}>
+                {/* <HugeiconsIcon
                   icon={IconComponent}
                   size={26}
                   color={focused ? '#C7A348' : 'gray'}
                   strokeWidth={focused ? 2.5 : 1.5}
-                />
+                /> */}
+                  <View
+                    style={[styles.option, { backgroundColor: focused ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
+                  >
+                    <Image source={Logo} style={styles.Image} />
+                  </View>
+
                 <Text
                   style={{
                     fontSize: 14,
@@ -174,14 +190,13 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Analytics" component={Home} />
+      <Tab.Screen name="Currency" component={CurrencyConverter} />
       <Tab.Screen name="Pots" component={PotsStack} />
-      <Tab.Screen name="Payment" component={CurrencyConverter} />
+      <Tab.Screen name="Payment" component={Home} />
       <Tab.Screen name="More" component={Home} />
     </Tab.Navigator>
-  );
+  );
 }
-
 
 
 
@@ -191,13 +206,23 @@ function MainTabs() {
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
       <NavigationContainer linking={linking}>
-          <Stack.Navigator screenOptions={{ headerShown: false }} >
-            
+          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='SplashScreen'>
+                        
+            <Stack.Screen name="SplashScreen" component={SplashScreen} />
+
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
 
             {/* Ye Tab.Navigator tumhara main app hoga */}
             <Stack.Screen name="MainTabs" component={MainTabs} />
+<Stack.Screen 
+  name="PotTransactionHistory" 
+  component={PotTransactionHistory} 
+/>
+<Stack.Screen 
+  name="Paytomobile" 
+  component={Paytomobile} 
+/>
 
           </Stack.Navigator>
       </NavigationContainer>
@@ -207,3 +232,20 @@ function MainTabs() {
 }
 
 export default App;
+
+const styles = StyleSheet.create({
+  option: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: moderateScale(10),
+    borderColor: 'rgba(199, 163, 72, 0.5)',
+    borderRadius: 50,
+    maxWidth: scale(34),
+    maxHeight: scale(34),
+  },
+  Image: { 
+    width: scale(30),
+    height: scale(30), 
+    resizeMode: 'contain' 
+  },
+})

@@ -23,7 +23,7 @@
 // const BACKEND_URL = 'https://3e3caa0ca697.ngrok-free.app/api/sunduk-service';
 
 // const Login = () => {
-//   const { setUserData } = useContext(AppContext); 
+//   const { setUserData } = useContext(AppContext);   //  safe context usage
 //   const navigation = useNavigation();
 
 //   // 🔹 Google Login Flow
@@ -98,7 +98,7 @@
 //     });
 
 //     console.log(' Session cookie set successfully');
-//     navigation.navigate('MainTabs');
+//     navigation.navigate('MainTabs',{screen:'HomeScreen'});  // Navigate to MainTabs after login
 //   } catch (error) {
 //     console.error(' Error handling deep link:', error);
 //     Alert.alert('Error', 'Failed to complete login process');
@@ -106,12 +106,17 @@
 // };
 
 
-//   // 🔹 Add Deep Link Listener
+//   // 🔹 Add Deep Link Listener - Only for Login URLs
 //   useEffect(() => {
-//     const listener = Linking.addEventListener('url', handleDeepLink);
+//     const listener = Linking.addEventListener('url', (event) => {
+//       // Only handle login-related deep links
+//       if (event.url.includes('login-success') || event.url.includes('sessionId') || event.url.includes('JSESSIONID')) {
+//         handleDeepLink(event);
+//       }
+//     });
 
 //     Linking.getInitialURL().then((url) => {
-//       if (url) {
+//       if (url && (url.includes('login-success') || url.includes('sessionId') || url.includes('JSESSIONID'))) {
 //         handleDeepLink({ url });
 //       }
 //     });
@@ -205,24 +210,24 @@
 //   buttonText: { color: '#fff', fontSize: width * 0.045, fontWeight: 'bold' },
 // });
 
-// export default Login;
+// export default Login;
 
 
 
 
-
-
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   ScrollView,
   Dimensions,
-  SafeAreaView,
   StyleSheet,
   Alert,
   Linking,
+  StatusBar,
+  TextInput,
+  Image,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -231,18 +236,31 @@ import CookieManager from '@react-native-cookies/cookies';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { useContext } from 'react';
-import {AppContext} from './ContextApi'
+import {AppContext} from '../ContextApi'
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import { Tick02Icon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
+import sunduklogo from '../../assets/sunduqlogo.png';
+  
+
+// Responsive libs
+import { RFValue } from 'react-native-responsive-fontsize';
+import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
-const BACKEND_URL = 'https://3e3caa0ca697.ngrok-free.app/api/sunduk-service';
+// const BACKEND_URL = 'https://3e3caa0ca697.ngrok-free.app/api/sunduk-service';
 
 const Login = () => {
-  const { setUserData } = useContext(AppContext);   //  safe context usage
+  const { setUserData,BACKEND_URL } = useContext(AppContext);   //  safe context usage
   const navigation = useNavigation();
+  
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
 
   // 🔹 Google Login Flow
   const googleLogin = async () => {
-    const loginUrl =`${BACKEND_URL}/oauth2/authorization/google`;
+    const loginUrl =`${BACKEND_URL}/api/sunduk-service/oauth2/authorization/google`;
     const redirectUrl = 'islamicbank://login-success';
 
     try {
@@ -272,7 +290,6 @@ const Login = () => {
   };
 
   // 🔹 Deep Link Handler
-  // 🔹 Deep Link Handler
 const handleDeepLink = async ({ url }) => {
   try {
     console.log(' Deep Link Received:', url);
@@ -300,10 +317,10 @@ const handleDeepLink = async ({ url }) => {
     }
 
     //  Set Cookie Globally
-    await CookieManager.set('https://3e3caa0ca697.ngrok-free.app', {
+    await CookieManager.set(`https://622077d4d560.ngrok-free.app`, {
       name: 'JSESSIONID',
       value: jsessionid,
-      domain: '3e3caa0ca697.ngrok-free.app',
+      domain: '622077d4d560.ngrok-free.app',
       path: '/',
       version: '1',
       secure: true,
@@ -318,6 +335,8 @@ const handleDeepLink = async ({ url }) => {
     Alert.alert('Error', 'Failed to complete login process');
   }
 };
+
+
 
 
   // 🔹 Add Deep Link Listener - Only for Login URLs
@@ -341,59 +360,92 @@ const handleDeepLink = async ({ url }) => {
   }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.textContainer}>
-          <Text style={styles.heading}>Your Digital Islamic Wallet</Text>
-          <Text style={styles.subHeading}>
-            Seamless, secure, and smart payments made easy
-          </Text>
+        <SafeAreaView style={styles.loginContainer}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+
+      <ScrollView contentContainerStyle={styles.loginContent}>
+        <View style={styles.loginHeader}>
+          <Image
+            source={sunduklogo}
+            style={{ width: scale(84), height: scale(84), resizeMode: 'contain' }}
+          />
         </View>
 
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={googleLogin}
-            style={{ marginBottom: 15 }}
-          >
-            <LinearGradient
-              colors={['#D4A852', '#AD7C20']}
-              start={{ x: 0.2, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.linearButton}
+        <Text style={styles.loginTitle}>Sign in to your{'\n'}Account</Text>
+        <Text style={styles.loginSubtitle}>
+          Enter your email and password to log in
+        </Text>
+
+        <View style={styles.formContainer}>
+          <Text style={styles.label}>Email</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter your email"
+            placeholderTextColor="#C1994566"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+
+          <Text style={[styles.label, { marginTop: verticalScale(20) }]}>
+            Password
+          </Text>
+
+          <View style={styles.inputContainer}>
+            <TextInput
+              style={styles.inputField}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              placeholder="Enter your password"
+              placeholderTextColor="#C1994566"
+            />
+            <HugeiconsIcon icon={ViewOffSlashIcon} size={moderateScale(24)} color="#C1994566" />
+          </View>
+
+          <View style={styles.rememberForgotContainer}>
+            <TouchableOpacity
+              style={styles.rememberContainer}
+              onPress={() => setRememberMe(!rememberMe)}
             >
-              <Text style={styles.buttonText}>Login with Google</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+              <View
+                style={[styles.checkbox, rememberMe && styles.checkboxChecked]}
+              >
+                {rememberMe && (
+                  <HugeiconsIcon icon={Tick02Icon} size={moderateScale(14)} color="#fff" />
+                )}
+              </View>
+              <Text style={styles.rememberText}>Remember me</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity>
+              <Text style={styles.forgotText}>Forgot Password?</Text>
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => navigation.navigate('Loginscreen')}
-            style={{ marginBottom: 15 }}
+            style={styles.loginButton}
           >
-            <LinearGradient
-              colors={['#D4A852', '#AD7C20']}
-              start={{ x: 0.2, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.linearButton}
-            >
-              <Text style={styles.buttonText}>Log in</Text>
-            </LinearGradient>
+            <Text style={styles.loginButtonText}>Log In</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => Alert.alert('Quick Login pressed')} // ✅ fixed crash
-            style={styles.quickLoginButton}
-          >
-            <Text style={styles.buttonText}>Quick Login</Text>
-            <Text style={{ color: '#fff', marginLeft: 8, fontSize: width * 0.05 }}>
-              {'→'}
-            </Text>
+          <Text style={styles.orText}>Or</Text>
+
+          <TouchableOpacity style={styles.googleButton} onPress={googleLogin}>
+            <Image
+              source={{ uri: 'https://www.google.com/favicon.ico' }}
+              style={styles.googleIcon}
+            />
+            <Text style={styles.googleButtonText}>Continue with Google</Text>
           </TouchableOpacity>
+
+          <View style={styles.signUpContainer}>
+            <Text style={styles.signUpText}>Don't have an account? </Text>
+            <TouchableOpacity>
+              <Text style={styles.signUpLink}>Sign Up</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -401,41 +453,146 @@ const handleDeepLink = async ({ url }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  scrollContainer: { paddingBottom: 50, alignItems: 'center' },
-  textContainer: { width: width * 0.9, marginTop: 50 },
-  heading: { fontSize: width * 0.09, fontWeight: '800', color: '#000' },
-  subHeading: { fontSize: width * 0.045, color: '#6B7280', marginTop: 8 },
-  buttonContainer: { width: width * 0.9, marginTop: 35 },
-  linearButton: {
-    height: width * 0.14,
-    borderRadius: 10,
+  loginContainer: {
+    flex: 1,
+
+ paddingTop: verticalScale(0),  },
+  loginContent:{
+    flexGrow: 1,
+    paddingHorizontal: scale(20),
+    paddingTop: verticalScale(10),
+  },
+  loginHeader: {
+    marginBottom: verticalScale(10),
+  },
+  loginTitle: {
+    fontSize: RFValue(32),
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: verticalScale(4),
+  },
+  loginSubtitle: {
+    fontSize: RFValue(14),
+    color: '#666',
+    marginBottom: verticalScale(20),
+  },
+  formContainer: {
+    flex: 1,
+  },
+  label: {
+    fontSize: RFValue(14),
+    color: '#000000',
+    fontWeight: '500',
+  },
+  input: {
+    // flex: 1,
+    borderWidth: 1,
+    borderColor: '#C199454D',
+    borderRadius: moderateScale(12),
+    paddingHorizontal: moderateScale(12),
+    padding: moderateScale(12),
+    fontSize: RFValue(14),
+    color: '#C19945',
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#C199454D',
+    borderRadius: moderateScale(12),
+    paddingHorizontal: moderateScale(12),
+    padding: moderateScale(2),
+    marginTop: verticalScale(5),
+  },
+  inputField: {
+    flex: 1,
+    fontSize: RFValue(14),
+    color: '#C19945',
+  },
+  rememberForgotContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: verticalScale(15),
+    marginBottom: verticalScale(25),
+  },
+  rememberContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  checkbox: {
+    width: scale(18),
+    height: scale(18),
+    borderWidth: 1,
+    borderColor: '#999',
+    borderRadius: moderateScale(3),
+    marginRight: scale(8),
     justifyContent: 'center',
     alignItems: 'center',
   },
-  quickLoginButton: {
-    backgroundColor: 'black',
-    height: width * 0.14,
-    borderRadius: 10,
+  checkboxChecked: {
+    backgroundColor: '#C19945',
+    borderColor: '#C19945',
+  },
+  rememberText: {
+    fontSize: RFValue(14),
+    color: '#666',
+  },
+  forgotText: {
+    fontSize: RFValue(14),
+    color: '#C19945',
+  },
+  loginButton: {
+    backgroundColor: '#C19945',
+    borderRadius: moderateScale(12),
+    padding: moderateScale(12),
+    alignItems: 'center',
+  },
+  loginButtonText: {
+    color: '#FFF',
+    fontSize: RFValue(14),
+    fontWeight: '500',
+  },
+  orText: {
+    textAlign: 'center',
+    color: '#999',
+    marginVertical: verticalScale(20),
+    fontSize: RFValue(12),
+  },
+  googleButton: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderColor: '#C199454D',
+    borderRadius: moderateScale(12),
+    padding: moderateScale(12),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  googleIcon: {
+    width: scale(20),
+    height: scale(20),
+    marginRight: scale(10),
+  },
+  googleButtonText: {
+    fontSize: RFValue(16),
+    color: '#333',
+    fontWeight: '500',
+  },
+  signUpContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    alignItems: 'center',
+    marginTop: verticalScale(30),
   },
-  buttonText: { color: '#fff', fontSize: width * 0.045, fontWeight: 'bold' },
+  signUpText: {
+    color: '#666',
+    fontSize: RFValue(12),
+    fontWeight: '500',
+  },
+  signUpLink: {
+    color: '#C19945',
+    fontSize: RFValue(12),
+    fontWeight: '600',
+  },
 });
 
 export default Login;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
