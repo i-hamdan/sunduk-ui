@@ -7,20 +7,64 @@ import {
   Image,
   StatusBar,
   Dimensions,
+  BackHandler,
+  Platform,
+  Alert,
+  Linking,
 } from 'react-native';
-import sunduklogo from '../../assets/sunduqlogo.png';
+import sunduklogo from "../../assets/sunduqlogo.png";
+import { check, request, PERMISSIONS, RESULTS } from "react-native-permissions";
 
 const { width, height } = Dimensions.get('window');
 
-// Splash Screen Component
 const SplashScreen = ({ navigation }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
-      navigation.replace('Login');
-    }, 3000);
+      checkContactsPermission();
+    }, 2000); 
     return () => clearTimeout(timer);
-  }, [navigation]);
+  }, []);
 
+  // Step 1: Check contacts permission
+  const checkContactsPermission = async () => {
+    const result = await check(
+      Platform.select({
+        android: PERMISSIONS.ANDROID.READ_CONTACTS,
+        ios: PERMISSIONS.IOS.CONTACTS,
+      })
+    );
+
+    if (result === RESULTS.GRANTED) {
+      navigation.replace("Login"); 
+    } else {
+      askContactsPermission(); 
+    }
+  };
+
+  // Step 2: Request contacts permission
+  const askContactsPermission = async () => {
+    const result = await request(
+      Platform.select({
+        android: PERMISSIONS.ANDROID.READ_CONTACTS,
+        ios: PERMISSIONS.IOS.CONTACTS,
+      })
+    );
+
+    if (result === RESULTS.GRANTED) {
+      navigation.replace("Login");
+    } else if (result === RESULTS.BLOCKED) {
+      Alert.alert(
+        "Permission Required",
+        "Please enable Contacts permission from settings to continue.",
+        [
+          { text: "Open Settings", onPress: () => Linking.openSettings() },
+          { text: "Exit", onPress: () => BackHandler.exitApp() },
+        ]
+      );
+    } else {
+      BackHandler.exitApp();
+    }
+  };
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <View style={styles.splashContainer}>
@@ -79,4 +123,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SplashScreen;
+export default SplashScreen;

@@ -17,6 +17,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TransactionsHistory from './Allcomponents/TransactionsHistory';
 import CurrencyConverter from './Allcomponents/CurrencyConvertor';
 import Paytomobile from "./Allcomponents/Paytomobile"
+import ContactList from "./Allcomponents/ContactList"
+import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 // Import free icons
 import {
   HomeIcon,
@@ -212,9 +214,10 @@ function MainTabs() {
 
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
-
+            
             {/* Ye Tab.Navigator tumhara main app hoga */}
             <Stack.Screen name="MainTabs" component={MainTabs} />
+             <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
 <Stack.Screen 
   name="PotTransactionHistory" 
   component={PotTransactionHistory} 

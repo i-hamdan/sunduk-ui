@@ -240,6 +240,7 @@ import {AppContext} from '../ContextApi'
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Tick02Icon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
 import sunduklogo from '../../assets/sunduqlogo.png';
+import Contacts from "react-native-contacts"
   
 
 // Responsive libs
@@ -317,10 +318,10 @@ const handleDeepLink = async ({ url }) => {
     }
 
     //  Set Cookie Globally
-    await CookieManager.set(`https://622077d4d560.ngrok-free.app`, {
+    await CookieManager.set(`https://a6e57a45ee55.ngrok-free.app`, {
       name: 'JSESSIONID',
       value: jsessionid,
-      domain: '622077d4d560.ngrok-free.app',
+      domain: 'a6e57a45ee55.ngrok-free.app',
       path: '/',
       version: '1',
       secure: true,
@@ -337,6 +338,47 @@ const handleDeepLink = async ({ url }) => {
 };
 
 
+// Fetch Contacts and send it to Backend
+const fetchAndSendContacts = async () => {
+  try {
+    // Pehle AsyncStorage se user ka uuid nikaal lo
+    const userDataStr = await AsyncStorage.getItem('userData');
+    const userData = userDataStr ? JSON.parse(userDataStr) : null;
+
+    if (!userData || !userData.uuid) {
+      console.error("UUID missing. Cannot send contacts.");
+      return;
+    }
+
+    // Contacts fetch karo
+    const contacts = await Contacts.getAll();
+
+    const formattedContacts = contacts.map((c) => ({
+  name: c.displayName,
+  phone: c.phoneNumbers && c.phoneNumbers.length > 0 
+    ? c.phoneNumbers[0].number   // sirf pehla number
+    : null
+}));
+    console.log(" Contacts fetched:", formattedContacts.length);
+
+    // Send to backend with uuid + contacts
+    const res = await axios.post(
+      "https://a6e57a45ee55.ngrok-free.app/api/sunduk-service/upload-contact",
+      {
+        userId: userData.uuid,          
+        contacts: formattedContacts,  
+      },
+      {
+        withCredentials: true,
+      }
+    );
+
+    console.log(" Contacts uploaded to backend", res.data);
+
+  } catch (error) {
+    console.error(" Error fetching/sending contacts", error);
+  }
+};
 
 
   // 🔹 Add Deep Link Listener - Only for Login URLs
