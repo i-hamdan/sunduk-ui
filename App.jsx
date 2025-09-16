@@ -19,6 +19,8 @@ import CurrencyConverter from './Allcomponents/CurrencyConvertor';
 import Paytomobile from "./Allcomponents/Paytomobile"
 import ContactList from "./Allcomponents/ContactList"
 import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
+import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
+
 // Import free icons
 import {
   HomeIcon,
@@ -36,7 +38,7 @@ import payment from "./assets/NavigationBar/Payment.png";
 import pots from "./assets/NavigationBar/Pots.png";
 import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
 import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
-
+import TransactionDetailsScreen from './Allcomponents/TransactionDetail/TransactionDetailsScreen';
 
 
 const Stack = createNativeStackNavigator();
@@ -105,8 +107,8 @@ function PotsStack() {
       <PotsStackNav.Screen name="PotsMain" component={Pot} />
       <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
       <PotsStackNav.Screen name="Addpot" component={Addpot} />
-      {/* <PotsStackNav.Screen name="CurrencyConverter" component={Addpot} /> */}
       <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
+      <PotsStackNav.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
     </PotsStackNav.Navigator>
     </>
   );
@@ -207,7 +209,7 @@ function MainTabs() {
 
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
-      <NavigationContainer linking={linking}>
+      <NavigationContainer linking={linking} ref={navigationRef} >
           <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='SplashScreen'>
                         
             <Stack.Screen name="SplashScreen" component={SplashScreen} />

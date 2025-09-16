@@ -109,6 +109,7 @@ console.log(transactions);
 
   // ================== Render Transaction ==================
  const renderItem = ({ item }) => {
+  
   const isCredit = item.transactionType === "CREDIT";
   const topLine = isCredit ? "Received From" : "Paid To";
 
@@ -122,8 +123,32 @@ console.log(transactions);
   // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
   const isFailed = item.status === "FAILED";
 
+const handlePress = () => {
+  console.log("Navigating to details with:", {
+    status: item.status,
+    sourceId: item.fromWalletId,
+    targetId: item.toWalletId,
+    transactionGroupId: item.transactionId,
+  });
+
+  navigation.navigate("TransactionDetailsScreen", {
+    data: {
+      name: externalLabel || "Unknown",
+      walletId: item.toWalletId || item.fromWalletId,
+      amount: item.amount,
+      date: item.date || item.dateTime,
+      transactionGroupId: item.transactionId, 
+      sourceTransactionId: item.fromWalletId, 
+      targetTransactionId: item.toWalletId,   
+      uniqueReceipt: item.uniqueReceipt,
+    },
+    pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+    status: item.status === "FAILED" ? "failed" : "success",
+  });
+};
+  
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={handlePress}>
       {/* Left Big Icon */}
       <View style={styles.leftIconWrapper}>
         <Image source={externalIcon} style={styles.icon} />
@@ -223,7 +248,7 @@ console.log(transactions);
          
         )}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

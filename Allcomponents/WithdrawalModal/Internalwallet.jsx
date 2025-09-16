@@ -31,7 +31,10 @@ const Internalwallet = ({ visible, onClose, pot }) => {
     name: pot.name,
     img: pot.img,
     date: new Date().toLocaleString(),
-    message: "Insufficient balance in source pot"
+    message: "Insufficient balance in source pot",
+    transactionGroupId: null,
+    sourceTransactionId: null,
+    targetTransactionId: null,
   });
   resetModal();
   return;
@@ -70,6 +73,14 @@ const Internalwallet = ({ visible, onClose, pot }) => {
       });
 
       const data = await response.json();
+
+    // Extract IDs from backend response
+    const {
+      transactionGroupId,
+      sourceTransactionId,
+      targetTransactionId,
+    } = data;
+
 console.log("Wallet transfer response:", data);
 console.log("Response status:", response.status);
 console.log("Response OK?:", response.ok);
@@ -81,6 +92,9 @@ console.log("API response data:", data);
                  name: pot.name,
                  img: pot.img,
                  date: formatDate(new Date()),   // 👈 use formatted date
+                  transactionGroupId,
+                  sourceTransactionId,
+                  targetTransactionId,
                });
                handleClose();
       } else {
@@ -90,7 +104,10 @@ console.log("API response data:", data);
              name: pot.name,
              img: pot.img,
              date: formatDate(new Date()), 
-             message: data.message || "Transfer failed"
+             message: data.message || "Transfer failed",
+                               transactionGroupId,
+                  sourceTransactionId,
+                  targetTransactionId,
            });
            resetModal();
       }

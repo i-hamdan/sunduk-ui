@@ -554,11 +554,9 @@ renderItem={({ item }) => {
   const isCredit = item.transactionType === "CREDIT";
   const topLine = isCredit ? "Received From" : "Payment To";
 
-  // Labels
   const externalLabel = isCredit ? item.fromWallet : item.toWallet;
   const selfLabel = isCredit ? item.toWallet : item.fromWallet;
 
-  // Helper: normalize and pick icon
   const potIcons = {
     car: carimg,
     home: Homeimg,
@@ -570,7 +568,7 @@ renderItem={({ item }) => {
     mainwallet: Walletimg,
     wallet: Walletimg,
     external: userimg,
-    pot:potimg,
+    pot: potimg,
   };
 
   const getIcon = (name) => {
@@ -581,10 +579,36 @@ renderItem={({ item }) => {
 
   const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
   const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
- const isFailed = item.status === "FAILED";
+  const isFailed = item.status === "FAILED";
 
   return (
-    <View style={styles.txnCard}>
+    <TouchableOpacity
+      style={styles.txnCard}
+      onPress={() => {
+        // Debug log
+        console.log("Navigating to details with:", {
+          status: item.status,
+          sourceId: item.fromWalletId,
+          targetId: item.toWalletId,
+          transactionGroupId: item.transactionId,
+        });
+        navigation.navigate("TransactionDetailsScreen", {
+          data: {
+            name: externalLabel || "Unknown",
+            walletId: item.toWalletId || item.fromWalletId,
+            amount: item.amount,
+            date: item.date,
+            transactionGroupId: item.transactionId,
+            sourceTransactionId: item.fromWalletId,
+            targetTransactionId: item.toWalletId,
+            // pass any other fields you need:
+            uniqueReceipt: item.uniqueReceipt, // optional
+          },
+          pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+          status: isFailed ? "failed" : "success",
+        });
+      }}
+    >
       {/* Left Icon */}
       <View style={styles.txnLeftIconWrapper}>
         <Image source={externalIcon} style={styles.txnIconBig} />
@@ -596,9 +620,7 @@ renderItem={({ item }) => {
         <Text style={{ fontWeight: "700", fontSize: RFValue(12), color: "#333" }}>
           {externalLabel || "Unknown"}
         </Text>
-        <Text style={styles.txnDate}>
-       {item.date}
-        </Text>
+        <Text style={styles.txnDate}>{item.date}</Text>
       </View>
 
       {/* Right */}
@@ -608,69 +630,35 @@ renderItem={({ item }) => {
             <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
             {Number(item.amount || 0).toLocaleString()}
           </Text>
-       {isFailed ? "":
-                          <HugeiconsIcon
-                            icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-                            size={scale(16)}
-                            color={isCredit ? "green" : "red"}
-                          />
-                        } 
+          {!isFailed && (
+            <HugeiconsIcon
+              icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
+              size={scale(16)}
+              color={isCredit ? "green" : "red"}
+            />
+          )}
         </View>
-        {selfLabel ? (
+        {selfLabel && (
           <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-            <Text
-              style={{
-                fontSize: RFValue(10),
-                color: "rgba(0, 0, 0, 0.46)",
-                fontWeight: "600",
-                marginRight: 4,
-              }}
-            >
+            <Text style={{ fontSize: RFValue(10), color: "rgba(0, 0, 0, 0.46)", fontWeight: "600", marginRight: 4 }}>
               {selfLabel}
             </Text>
             <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
           </View>
-        ) : null}
-         {isFailed && (
-          <View
-            style={{
-              color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(4),
-              justifyContent:"flex-end",
-              
-            }}
-          >
-            <Text style={{
-               color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(5)
-            }} >
-            Failed  
+        )}
+        {isFailed && (
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+            <Text style={{ color: "red", fontSize: RFValue(10), fontWeight: "700", marginRight: 4 }}>
+              Failed
             </Text>
-             <View style={{
-              color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(5)
-            }}>
-           <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+            <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
           </View>
-          </View>
-         
         )}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }}
+
 
 />
 

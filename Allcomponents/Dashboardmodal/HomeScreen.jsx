@@ -471,7 +471,32 @@ const handleRefresh = async () => {
   const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
  const isFailed = item.status === "FAILED";
   return (
-    <View style={styles.txnCard}>
+    <TouchableOpacity style={styles.txnCard} 
+  onPress={() => {
+    console.log("Navigating to details with:", {
+      status: item.status,
+      sourceId: item.fromWalletId,
+      targetId: item.toWalletId,
+      transactionGroupId: item.transactionId,
+    });
+
+    navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
+      screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+      params: {
+      data: {
+        name: externalLabel || "Unknown",
+        walletId: item.toWalletId || item.fromWalletId,
+        amount: item.amount,
+        date: item.date || item.dateTime,
+        transactionGroupId: item.transactionId,   
+        sourceTransactionId: item.fromWalletId,   
+        targetTransactionId: item.toWalletId,     
+      },
+      pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+      status: item.status === "FAILED" ? "failed" : "success",
+      cameFromHome: true, 
+    }});
+  }}>
       <View style={styles.txnLeftIconWrapper}>
         <Image source={externalIcon} style={styles.txnIconBig} />
       </View>
@@ -551,7 +576,7 @@ const handleRefresh = async () => {
          
         )}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }}
 

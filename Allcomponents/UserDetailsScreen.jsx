@@ -19,7 +19,7 @@ import {
 import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 
-// Wallet image
+// Wallet image - Make sure to have a local image named 'Wallet.png' in this path
 import WalletImg from "../assets/addpotimages/Wallet.png";
 
 const UserDetailsScreen = () => {
@@ -27,7 +27,6 @@ const UserDetailsScreen = () => {
   const route = useRoute();
   const { userData, transactions = [] } = route.params || {};
 
-  // Get initials for avatar
   const getInitials = (name) => {
     if (!name) return "";
     const words = name.trim().split(" ");
@@ -37,24 +36,25 @@ const UserDetailsScreen = () => {
     return first + last;
   };
 
-  // Render transaction card
   const renderTransactionItem = ({ item }) => {
     const isPaid = item.transactionType === "DEBIT";
-    const amountColor = isPaid ? "#D32F2F" : "#388E3C"; // red/green
+    const amountColor = isPaid ? "#E53935" : "#2E7D32"; // Red for debit, Green for credit
     const arrowIcon = isPaid ? ArrowUp02Icon : ArrowDown02Icon;
 
     return (
       <View style={styles.transactionCard}>
         {/* Left Icon */}
-        <Image source={WalletImg} style={styles.transactionIcon} />
+        <View style={isPaid ? styles.transactionIconContainerPaid : styles.transactionIconContainerReceived}>
+          <Image source={WalletImg} style={styles.transactionIcon} />
+        </View>
 
         {/* Middle Info */}
-        <View style={{ flex: 1, marginLeft: scale(10) }}>
+        <View style={{ flex: 1, marginLeft: scale(12) }}>
           <Text style={styles.transactionTitle}>
-            {isPaid ? "Paid To" : "Received From"}
+            {item.title || (isPaid ? "Paid To" : "Received From")}
           </Text>
           <Text style={styles.transactionSubtitle}>
-            {item.toWallet || item.fromWallet || "Wallet"}
+            {item.to || item.from || "Wallet"}
           </Text>
           <Text style={styles.transactionDate}>
             {item.date || "22 July 2025"}
@@ -62,10 +62,11 @@ const UserDetailsScreen = () => {
         </View>
 
         {/* Right Info */}
-        <View style={{ alignItems: "flex-end", justifyContent: "space-between" }}>
+        <View style={{ alignItems: "flex-end" }}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text style={[styles.transactionAmount, { color: amountColor }]}>
-              AED {item.amount || "280"}
+            <Text style={[styles.amount]}>
+                  <Text style={{ color: "black", fontSize: scale(9) }}>AED </Text>
+                  {item.amount || "280"}
             </Text>
             <HugeiconsIcon
               icon={arrowIcon}
@@ -76,13 +77,49 @@ const UserDetailsScreen = () => {
           </View>
           <View style={styles.avatarSmall}>
             <Text style={styles.avatarSmallText}>
-              {getInitials(userData?.name)}
+              {getInitials(item.name || "AH")}
             </Text>
           </View>
         </View>
       </View>
     );
   };
+
+  // Dummy data for preview, in a real app this would come from route.params
+  const dummyUserData = {
+    name: "Abdullah Ahmed",
+    phone: "9893834317",
+  };
+
+  const dummyTransactions = [
+    {
+      title: "Paid to",
+      to: "Wallet",
+      date: "22 July 2025",
+      amount: "280",
+      transactionType: "DEBIT",
+      name: "Abdullah Ahmed",
+    },
+    {
+      title: "Received from",
+      from: "Wallet",
+      date: "22 July 2025",
+      amount: "500",
+      transactionType: "CREDIT",
+      name: "Abdullah Ahmed",
+    },
+    {
+      title: "Paid To",
+      to: "Card",
+      date: "18 July 2025",
+      amount: "500",
+      transactionType: "DEBIT",
+      name: "Abdullah Ahmed",
+    },
+  ];
+
+  const userToDisplay = userData || dummyUserData;
+  const transactionsToDisplay = transactions.length > 0 ? transactions : dummyTransactions;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -95,41 +132,43 @@ const UserDetailsScreen = () => {
       </View>
 
       {/* User Card */}
-      <View style={styles.userCard}>
-        {/* Avatar + Name/Phone in row */}
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{getInitials(userData?.name)}</Text>
+      <View style={styles.contentWrapper}>
+        <View style={styles.userCard}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {getInitials(userToDisplay.name)}
+              </Text>
+            </View>
+            <View>
+              <Text style={styles.name}>{userToDisplay.name}</Text>
+              <Text style={styles.phone}>{userToDisplay.phone}</Text>
+            </View>
           </View>
-          <View>
-            <Text style={styles.name}>{userData?.name}</Text>
-            <Text style={styles.phone}>{userData?.phone}</Text>
-          </View>
+
+          <TouchableOpacity style={styles.sendMoneyButton}>
+            <Text style={styles.sendMoneyText}>Send Money</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Send Money Button */}
-        <TouchableOpacity style={styles.sendMoneyButton}>
-          <Text style={styles.sendMoneyText}>Send Money</Text>
-        </TouchableOpacity>
-      </View>
+        {/* Recent Transactions */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Recent Transaction</Text>
+          <TouchableOpacity>
+            <Text style={styles.viewAll}>View All</Text>
+          </TouchableOpacity>
+        </View>
 
-      {/* Recent Transactions */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Recent Transaction</Text>
-        <TouchableOpacity>
-          <Text style={styles.viewAll}>View All</Text>
-        </TouchableOpacity>
+        <FlatList
+          data={transactionsToDisplay.slice(0, 3)}
+          keyExtractor={(item, index) => String(index)}
+          renderItem={renderTransactionItem}
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>No recent transactions</Text>
+          }
+          contentContainerStyle={{ paddingBottom: verticalScale(20) }}
+        />
       </View>
-
-      <FlatList
-        data={transactions.slice(0, 3)} // Show only 3 recent
-        keyExtractor={(item, index) => String(index)}
-        renderItem={renderTransactionItem}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>No recent transactions</Text>
-        }
-        contentContainerStyle={{ paddingBottom: verticalScale(20) }}
-      />
     </SafeAreaView>
   );
 };
@@ -139,24 +178,45 @@ export default UserDetailsScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
-    paddingHorizontal: scale(15),
-
-
+    backgroundColor: "white", // Light background as seen in the screenshot
   },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: verticalScale(15),
+  amount: {
+    fontSize: RFValue(14),
+    fontWeight: "500",
+    color: "black",
+  },
+header: {
+
+width: "100%",
+flexDirection: "row",
+justifyContent: "space-between",
+alignItems: "center",
+marginBottom: verticalScale(3), // Adjusted for better spacing
+marginTop: verticalScale(30), // Added top margin to align with the top of the screen
+backgroundColor: "#fff",
+paddingHorizontal: scale(10),
+paddingVertical: verticalScale(13),
+// Shadow properties for iOS
+shadowColor: "gray",
+shadowOffset: { width: 0, height: 2 },
+shadowOpacity: 0.05,
+shadowRadius: 3,
+// Elevation for Android shadow
+elevation: 8,
+
+},
+  contentWrapper: {
+    paddingHorizontal: scale(15),
+    flex: 1, // Ensures the content takes up the remaining space
   },
   userCard: {
     backgroundColor: "#fff",
     borderRadius: scale(12),
     padding: scale(15),
-    marginVertical: verticalScale(10),
+    marginBottom: verticalScale(20), // Increased gap
     borderWidth: 1,
-    borderColor: "rgba(193, 153, 69, 0.15)", // soft gold border
+    borderColor: "rgba(193, 153, 69, 0.25)",
+    marginTop: verticalScale(6), // Added margin to separate from header
   },
   avatar: {
     width: scale(55),
@@ -173,41 +233,42 @@ const styles = StyleSheet.create({
     fontSize: RFValue(16),
   },
   name: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(15),
     fontWeight: "600",
     color: "#000",
   },
   phone: {
     fontSize: RFValue(12),
-    color: "#444",
+    color: "#666",
+    marginTop: 2,
   },
   sendMoneyButton: {
-    marginTop: verticalScale(12),
-    backgroundColor: "#2E7D32",
+    marginTop: verticalScale(14),
+    backgroundColor: "rgba(10, 128, 14, 0.76)",
     borderRadius: scale(6),
     paddingVertical: scale(8),
-    paddingHorizontal: scale(16),
+    paddingHorizontal: scale(18),
     alignSelf: "flex-start",
   },
   sendMoneyText: {
     color: "#fff",
     fontWeight: "600",
-    fontSize: RFValue(13),
+    fontSize: RFValue(10),
   },
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginVertical: verticalScale(12),
+    marginVertical: verticalScale(6), // Increased gap
   },
   sectionTitle: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(14),
     fontWeight: "600",
     color: "#000",
   },
   viewAll: {
-    fontSize: RFValue(13),
-    color: "#000",
+    fontSize: RFValue(12),
+    color: "#444",
   },
   transactionCard: {
     flexDirection: "row",
@@ -217,21 +278,46 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(10),
     backgroundColor: "#fff",
     borderWidth: 1,
-    borderColor: "rgba(193, 153, 69, 0.15)",
+    borderColor: "rgba(193, 153, 69, 0.2)",
+    paddingHorizontal: scale(15),
+  },
+  transactionIconContainerPaid: { // Container for paid transactions
+ width: scale(50),
+    height: scale(50),
+    borderRadius: scale(25),
+    backgroundColor: "rgba(193, 153, 69, 0.3)",
+    borderColor: "rgba(193, 153, 69, 0.3)",
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(12),
+  },
+  transactionIconContainerReceived: { // Container for received transactions
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(25), // Rounded corners
+    backgroundColor: "white", // Light green background
+    justifyContent: "center",
+    borderColor: "rgba(193, 153, 69, 0.3)",
+    borderWidth: 1,
+    alignItems: "center",
+    marginRight: scale(12),
   },
   transactionIcon: {
-    width: scale(40),
-    height: scale(40),
+    width: scale(34), // Adjusted icon size to fit container
+    height: scale(34),
     resizeMode: "contain",
   },
   transactionTitle: {
     fontSize: RFValue(12),
-    fontWeight: "500",
-    color: "#000",
+    // fontWeight: "400",
+      color: "gray",
+
   },
   transactionSubtitle: {
     fontSize: RFValue(12),
-    color: "gray",
+    color: "black",
+    fontWeight:"600"
   },
   transactionDate: {
     fontSize: RFValue(10),
@@ -240,12 +326,12 @@ const styles = StyleSheet.create({
   },
   transactionAmount: {
     fontSize: RFValue(14),
-    fontWeight: "600",
+    fontWeight: "700",
   },
   avatarSmall: {
-    width: scale(26),
-    height: scale(26),
-    borderRadius: scale(26),
+    width: scale(24),
+    height: scale(24),
+    borderRadius: scale(24),
     backgroundColor: "#C7A348",
     justifyContent: "center",
     alignItems: "center",
@@ -254,11 +340,11 @@ const styles = StyleSheet.create({
   avatarSmallText: {
     color: "#fff",
     fontWeight: "700",
-    fontSize: RFValue(11),
+    fontSize: RFValue(10),
   },
   emptyText: {
     textAlign: "center",
     color: "gray",
-    marginTop: verticalScale(10),
-  },
+    marginTop: verticalScale(12),
+  },
 });

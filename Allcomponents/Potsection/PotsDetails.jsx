@@ -470,7 +470,28 @@ function PotsDetails({ route }) {
     const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
 
     return (
-      <View key={index} style={styles.txnCard}>
+      <TouchableOpacity key={index}
+        style={styles.txnCard}
+        onPress={() =>{
+          console.log("Navigating to details with:", {
+      status: item.status,
+      sourceId: item.fromWalletId,
+      targetId: item.toWalletId,
+    });
+          Navigation.navigate("TransactionDetailsScreen", {
+            data: {
+              name: externalLabel || "Unknown",
+              walletId: pot.id,
+              amount: item.amount,
+              date: item.date,
+                  transactionGroupId: item.transactionId,
+                  sourceTransactionId: item.fromWalletId,
+                  targetTransactionId: item.toWalletId,
+            },
+            status: item.status?.toLowerCase() === "failed" ? "failed" : "success",
+            pot: pot,
+          })}
+        }>
         <View style={styles.txnLeftIconWrapper}>
           <Image source={externalIcon} style={styles.txnIconBig} />
         </View>
@@ -501,7 +522,7 @@ function PotsDetails({ route }) {
             </View>
           ) : null}
         </View>
-      </View>
+      </TouchableOpacity>
     );
   })
 ) : (

@@ -22,7 +22,7 @@ import {
   ArrowDown02Icon,
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import * as RootNavigation from './RootNavigation'
 
 const AppContext = createContext();
 const { width, height } = Dimensions.get("window");
@@ -40,7 +40,7 @@ const AppProvider = (props) => {
   const [pots, setPots] = useState([]);
 
 
-const BACKEND_URL= "https://a6e57a45ee55.ngrok-free.app"
+const BACKEND_URL= "https://47c1dd2026b0.ngrok-free.app"
 
 
   // 🔹 Global modal states
@@ -141,7 +141,8 @@ const Success = () => (
   <Modal transparent visible={successVisible} animationType="slide">
     <Pressable style={styles.overlay} onPress={hideSuccess}>
       {modalData && (
-        <Pressable style={styles.container}>
+        <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}       // Prevent overlay press
+        >
           {/* ✅ Success Icon */}
           <View style={styles.iconWrapper}>
             <Image style={styles.Image} source={Successfull} />
@@ -214,7 +215,20 @@ const Success = () => (
 
             {/* ✅ Actions */}
             <View style={styles.actionRow}>
-              <TouchableOpacity style={styles.actionBtn}>
+              <TouchableOpacity style={styles.actionBtn} 
+              onPress={() => {
+               if (RootNavigation.navigationRef?.isReady()) {
+                 RootNavigation.navigate('Pots', {
+                  screen: 'TransactionDetailsScreen',
+                  params: {
+                    data: modalData,
+                    pot: selectedToPot,
+                    status: 'success',
+                  },
+                });
+                hideSuccess()
+               }
+            }}>
                 <View style={styles.iconcontainer}>
                   <HugeiconsIcon
                     icon={NoteIcon}
