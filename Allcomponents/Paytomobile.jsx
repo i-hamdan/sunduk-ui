@@ -118,6 +118,59 @@ const HistoryScreen = () => {
     const isPaid = item.transactionType === "DEBIT";
     const amountColor = isPaid ? "red" : "green";
 
+const downloadAndOpenReceipt = async () => {
+  try {
+    const fileName = `receipt_${data?.transactionGroupId || Date.now()}.html`;
+
+    const dirs = RNBlobUtil.fs.dirs;
+    const path =
+      Platform.OS === "android"
+        ? `${dirs.DownloadDir}/${fileName}`
+        : `${dirs.DocumentDir}/${fileName}`;
+
+    const receiptHtml = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8" />
+        <title>Payment Receipt</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 20px; color:#333; }
+          .header { text-align:center; margin-bottom:20px; }
+          .title { font-size:20px; font-weight:700; color:#007ACC; }
+          .row { margin:8px 0; }
+          .label { font-weight:600; }
+          .footer { margin-top:20px; text-align:center; font-size:12px; color:#555; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div class="title">Payment Receipt</div>
+        </div>
+
+        <div class="row"><span class="label">Transaction ID:</span> ${data?.transactionGroupId}</div>
+        <div class="row"><span class="label">Amount:</span> AED ${data?.amount}</div>
+        <div class="row"><span class="label">Date:</span> ${data?.date}</div>
+        <div class="row"><span class="label">Status:</span> ✅ SUCCESS</div>
+
+        <div class="footer">Thank you for using Sunduk Pay!</div>
+      </body>
+      </html>
+    `;
+
+    await RNBlobUtil.fs.writeFile(path, receiptHtml, "utf8");
+
+    if (Platform.OS === "android") {
+      RNBlobUtil.android.actionViewIntent(path, "text/html");
+    } else {
+      await Linking.openURL(`file://${path}`);
+    }
+  } catch (err) {
+    console.error("Open File Error:", err);
+    Alert.alert("❌ Failed", "Could not save/open receipt.");
+  }
+}
+
     return (
       <TouchableOpacity
         style={styles.transactionCard}

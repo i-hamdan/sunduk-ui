@@ -40,7 +40,7 @@ const AppProvider = (props) => {
   const [pots, setPots] = useState([]);
 
 
-const BACKEND_URL= "https://47c1dd2026b0.ngrok-free.app"
+const BACKEND_URL= "https://37e415f06458.ngrok-free.app"
 
 
   // 🔹 Global modal states

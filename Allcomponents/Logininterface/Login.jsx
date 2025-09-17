@@ -318,10 +318,10 @@ const handleDeepLink = async ({ url }) => {
     }
 
     //  Set Cookie Globally
-    await CookieManager.set(`https://47c1dd2026b0.ngrok-free.app`, {
+    await CookieManager.set(`${BACKEND_URL}`, {
       name: 'JSESSIONID',
       value: jsessionid,
-      domain: '47c1dd2026b0.ngrok-free.app',
+      domain: '37e415f06458.ngrok-free.app',
       path: '/',
       version: '1',
       secure: true,
@@ -363,7 +363,7 @@ const fetchAndSendContacts = async () => {
 
     // Send to backend with uuid + contacts
     const res = await axios.post(
-      "https://47c1dd2026b0.ngrok-free.app/api/sunduk-service/upload-contact",
+      `${BACKEND_URL}/api/sunduk-service/upload-contact`,
       {
         userId: userData.uuid,          
         contacts: formattedContacts,  

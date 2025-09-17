@@ -1,13 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- 🌍 Internet access -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- READ CONTACTS permission (runtime)  -->
+    <!-- 📇 Contacts (runtime request still needed if you use it) -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
-    <!-- Camera -->
+    <!-- 📷 Camera -->
     <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- 📂 Storage permissions (legacy for Android < 10 only) -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+
+    <!-- 📱 Android 13+ scoped storage -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
 
     <application
         android:name=".MainApplication"
@@ -24,11 +39,9 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
-            android:exported="true"
-           android:imeOptions="flagNoExtractUi"
-           android:importantForAutofill="noExcludeDescendants"
-            >
-            <!-- Deep linking for OAuth and login redirect -->
+            android:exported="true">
+
+            <!-- 🔗 Deep linking for OAuth and login redirect -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -45,13 +58,11 @@
                 <data android:scheme="islamicbank" android:host="payment-failed" />
             </intent-filter>
 
-            <!-- Launcher intent -->
+            <!-- 🚀 Launcher intent -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
         </activity>
     </application>
-
 </manifest>
