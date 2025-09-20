@@ -38,9 +38,12 @@ const AppProvider = (props) => {
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
   const [walletBalance, setWalletBalance] = useState(0);
   const [pots, setPots] = useState([]);
+  const [walletId, setWalletId] = useState(null);      // ✅ Add walletId
+  const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
 
 
-const BACKEND_URL= "https://47c1dd2026b0.ngrok-free.app"
+const BACKEND_URL= "https://0a505deb08ef.ngrok-free.app"
+const Domain_URL= "0a505deb08ef.ngrok-free.app"
 
 
   // 🔹 Global modal states
@@ -52,6 +55,11 @@ const BACKEND_URL= "https://47c1dd2026b0.ngrok-free.app"
   const [deleteVisible, setDeleteVisible] = useState(false); 
 const [deleteSuccessVisible, setDeleteSuccessVisible] = useState(false);
 const [deleteFailedVisible, setDeleteFailedVisible] = useState(false);
+  const [filters, setFilters] = useState({
+    paymentMethod: null,
+    transactionType: null,
+  });
+
 
   // 🔹 Global functions to trigger modals
   const showSuccess = (data, pot) => {
@@ -278,7 +286,8 @@ const Success = () => (
  <Modal transparent visible={failedVisible} animationType="slide">
     <Pressable style={styles.overlay} onPress={hideFailed}>
       {modalData && (
-        <Pressable style={styles.container}>
+        <Pressable style={styles.container}  onPress={(e) => e.stopPropagation()}       // Prevent overlay press 
+        >
           {/* ✅ Success Icon */}
           <View style={styles.iconWrapper}>
             <Image style={styles.Image} source={Failedimg} />
@@ -351,7 +360,20 @@ const Success = () => (
 
             {/* ✅ Actions */}
             <View style={styles.actionRow}>
-              <TouchableOpacity style={styles.actionBtn}>
+              <TouchableOpacity style={styles.actionBtn}                         
+              onPress={() => {
+               if (RootNavigation.navigationRef?.isReady()) {
+                 RootNavigation.navigate('Pots', {
+                  screen: 'TransactionDetailsScreen',
+                  params: {
+                    data: modalData,
+                    pot: selectedToPot,
+                    status: 'failed',
+                  },
+                });
+                hideFailed()
+               }
+            }}>
                 <View style={styles.iconcontainer}>
                   <HugeiconsIcon
                     icon={NoteIcon}
@@ -590,7 +612,14 @@ const DeleteFailed = () => (
         showDelete,
         showDeleteSuccess,
         showDeleteFailed,
-        BACKEND_URL
+        BACKEND_URL,
+        Domain_URL,
+        filters, 
+        setFilters,
+        walletId,          // Expose walletId
+        setWalletId,
+        mainWalletId,      // Expose mainWalletId
+        setMainWalletId,
       }}
     >
       {props.children}
@@ -858,6 +887,7 @@ const deleteModalStyles = StyleSheet.create({
   marginTop: verticalScale(10),
   width:"90%",
   gap:moderateScale(25),
+  justifyContent:"space-between"
 },
 });
 

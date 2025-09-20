@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
+import { useFocusEffect, CommonActions } from "@react-navigation/native";
 import {
   View,
   Text,
@@ -21,14 +22,11 @@ import {
   ArrowRight01Icon,
   Copy02Icon,
 } from "@hugeicons/core-free-icons";
-
 import payagain from "../../assets/TransactionDetailimages/payagain.png";
 import ReceiptDownload from "../../assets/TransactionDetailimages/ReceiptDownload.png";
 import shareReceipt from "../../assets/TransactionDetailimages/shareReceipt.png";
 import viewHistory from "../../assets/TransactionDetailimages/viewHistory.png";
-
-// image
-import wallet from '../../assets/addpotimages/Wallet.png'
+import { RFValue } from "react-native-responsive-fontsize";
 
 const { width, height } = Dimensions.get("window");
 const scale = (size) => (width / 375) * size;
@@ -37,28 +35,46 @@ const moderateScale = (size, factor = 0.5) =>
   size + (scale(size) - size) * factor;
 
 export default function TransactionDetailsScreen({ route, navigation }) {
-  const { data, pot, status } = route.params;
-  const [showDetails, setShowDetails] = useState(false);
+  const { data, status } = route.params;
   const cameFromHome = route.params?.cameFromHome;
+  const [showDetails, setShowDetails] = useState(false);
 
-  const titleText = status === "success" ? "Transaction Successful" : "Transaction Failed";
+console.log(data.moneytransfertype,'moneytransfertype')
+
+  
+  useFocusEffect(
+    useCallback(() => {
+      return () => setShowDetails(false);
+    }, [])
+  );
+
+  const titleText =
+    status === "success" ? "Transaction Successful" : "Transaction Failed";
   const headerColor = status === "success" ? "#2E7D32" : "#C62828";
-  const arrowIcon = status === "success" ? ArrowDown02Icon : ArrowUp02Icon;
-  const FailedTitle = status === "success" ? "Note : No money has left your account for this payment.":""
+  const FailedTitle =
+    status === "success"
+      ? null
+      : "Note : No money has left your account for this payment.";
+
+
 
   return (
-    <ScrollView>
+    <ScrollView style={{ flex: 1, backgroundColor: "#f9f9f9" }}>
       <StatusBar barStyle="light-content" backgroundColor={headerColor} />
       {/* HEADER */}
       <View style={[styles.headerBar, { backgroundColor: headerColor }]}>
         <TouchableOpacity
-          onPress={() =>{ 
-                if (cameFromHome) {
-                  // 👈 Go back to the Home tab
-                  navigation.navigate('MainTabs', { screen: 'Home' });
-                } else {
-                  navigation.goBack();
-                }
+          onPress={() => {
+            if (cameFromHome) {
+              navigation.dispatch(
+                CommonActions.navigate({
+                  name: "MainTabs",
+                  params: { screen: "Home" },
+                })
+              );
+            } else {
+              navigation.goBack();
+            }
           }}
           style={styles.headerBackBtn}
         >
@@ -72,124 +88,140 @@ export default function TransactionDetailsScreen({ route, navigation }) {
       </View>
 
       <View style={styles.container}>
-        {/* === MAIN CARD CONTAINER === */}
+        {/* MAIN CARD */}
         <View style={styles.mainCard}>
-
-          {/* Failed Title */}
-          { FailedTitle &&
-            <View style={styles.paidToSection}>
-              <Text style={{}}>{FailedTitle}</Text>
-          </View>
-           }
-
-          {/* === Paid To Section === */}
-          <View style={styles.paidToSection}>
-            <Text style={styles.paidToLabel}>{status === "success"? "Paid to":"Payment tO"}</Text>
-            <View style={styles.paidToRow}>
-              <View style={styles.iconCircleLg}>
-                <Image
-                  source={
-                    data?.img
-                      ? typeof data.img === "string"
-                        ? { uri: data.img }
-                        : data.img
-                      : require("../../assets/addpotimages/merchantlogo.png")
-                  }
-                  style={styles.iconImageLg}
-                />
-              </View>
-              <View style={{ flex: 1,marginRight:moderateScale(10)}}>
-                <Text style={styles.paidToName}>
-                  { data?.name || ""}
-                </Text>
-                <Text style={styles.paidToId}>{data?.targetTransactionId}</Text>
-              </View>
-              <View style={{ alignItems: "flex-end" }}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <Text style={styles.amount}>AED {data?.amount}</Text>
-                  <HugeiconsIcon
-                    icon={arrowIcon}
-                    size={scale(16)}
-                    color={status === "success" ? "green" : "red"}
-                    style={{ marginLeft: scale(4) }}
-                  />
-                </View>
-                <View style={{flexDirection:"row",alignItems:"center"}}>
-                <Text style={styles.walletText}>My Wallet</Text>
-                <Image style={styles.Image} source={wallet}/>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {/* SEPARATOR LINE */}
-          <View style={styles.separator} />
-
-          {/* === Payment Details Section === */}
-          <TouchableOpacity
-            style={[styles.detailsToggle,{ borderBottomWidth:showDetails==false ?moderateScale(0.5):0,borderColor:showDetails==false ?"#C199454D":"",}]}
-            onPress={() => setShowDetails(!showDetails)}
-          >
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <HugeiconsIcon icon={NoteIcon} size={scale(20)} color="#000" />
-              <Text style={styles.detailsToggleText}>Payment Details</Text>
-            </View>
-            {showDetails ? (
-              <HugeiconsIcon icon={ArrowUp01Icon} size={scale(20)} color="#000" />
-            ) : (
-              <HugeiconsIcon icon={ArrowDown01Icon} size={scale(20)} color="#000" />
-            )}
-          </TouchableOpacity>
-
-          {showDetails && (
-            <View style={styles.detailsBox}>
-              <View style={styles.detailRow}>
-                <View>
-                <Text style={styles.detailLabel}>Transaction Id</Text>
-                <Text style={[styles.detailValue,{width:scale(230)}]}>{data?.transactionGroupId}</Text>
-                </View>
-                    <HugeiconsIcon
-                     icon={Copy02Icon}
-                     size={24}
-                     color="#000000"
-                     strokeWidth={1.5}
-                   />
-              </View>
-              <View style={styles.detailRow}>
-                <View>
-                <Text style={styles.detailLabel}>Sent From</Text>
-                <View style={{flexDirection:"row",alignItems:"center",gap:moderateScale(10),marginTop:verticalScale(12),marginBottom:verticalScale(16)}}>
-                  <View style={styles.iconcontainer}>
-                    <Image source={wallet} style={styles.Image} />
-                  </View>
-                 <View>
-                  <Text style={[styles.detailValue,{fontWeight:"700"}]}>My Wallet</Text>
-                   <Text style={[styles.detailLabel,{width:scale(230)}]}>{data?.sourceTransactionId}</Text>
-                </View> 
-                </View>
-                </View>
-              </View>
-              <View style={styles.detailRow}>
-                <View>
-                <Text style={styles.detailLabel}>Unique Transaction Receipt</Text>
-                <Text style={[styles.detailValue,{width:scale(230)}]}>{data?.uniqueReceipt}</Text>
-                </View>
-                    <HugeiconsIcon
-                     icon={Copy02Icon}
-                     size={24}
-                     color="#000000"
-                     strokeWidth={1.5}
-                   />
-             </View>
+          {FailedTitle && (
+            <View style={styles.failedSection}>
+              <Text style={styles.failedText}>{FailedTitle}</Text>
             </View>
           )}
+
+{/* === RECEIVED FROM AND Paid To SECTION === */}
+<Text style={styles.paidToLabel}>
+  {data.moneytransfertype === "Received From" ? "Received from" : "Paid To"}
+</Text>
+
+<View style={styles.paidToRow}>
+  
+  {/* Sender Icon */}
+  <View style={styles.iconCircleLg}>
+    <Image
+      source={
+        data?.leftsideImage
+          ? typeof data.leftsideImage === "string"
+            ? { uri: data.leftsideImage }
+            : data.leftsideImage
+          : require("../../assets/addpotimages/merchantlogo.png")
+      }
+      style={styles.iconImageLg}
+    />
+  </View>
+
+
+
+  <View style={{ flex: 1, marginRight: moderateScale(10) }}>
+    <Text style={styles.paidToId}>{data.leftsideId}</Text>
+    <Text style={styles.paidToName}>{data.leftsideLabel}</Text>
+    <Text style={styles.paidToId}>{data?.paymentMethod || "unknown"}</Text>
+  </View>
+
+
+  <View style={{ alignItems: "flex-end" }}>
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <Text style={styles.amount}>AED {data?.amount}</Text>
+      <HugeiconsIcon
+        icon={data.moneytransfertype === "Received From" ?ArrowDown02Icon:ArrowUp02Icon}
+        size={scale(16)}
+        color={data.moneytransfertype === "Received From" ?"green":"red"}
+        style={{ marginLeft: scale(4) }}
+      />
+    </View>
+    <View>
+    <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+      <Text style={styles.walletText}>{data.rightsideLabel}</Text>
+      <Image style={styles.Image} source={data.rightsideImage} />
+    </View>
+    {/* failed */}
+    </View>
+  </View>
+</View>
+
+<View style={styles.separator} />
+
+{/* === PAYMENT DETAILS === */}
+<TouchableOpacity
+  style={[
+    styles.detailsToggle,
+    { borderBottomWidth: showDetails ? 0 : moderateScale(0.5) , borderColor: showDetails ? "transparent" : "#C199454D" },
+  ]}
+  onPress={() => setShowDetails(!showDetails)}
+>
+  <View style={{ flexDirection: "row", alignItems: "center" }}>
+    <HugeiconsIcon icon={NoteIcon} size={scale(20)} color="#000" />
+    <Text style={styles.detailsToggleText}>Payment Details</Text>
+  </View>
+  <HugeiconsIcon
+    icon={showDetails ? ArrowUp01Icon : ArrowDown01Icon}
+    size={scale(20)}
+    color="#000"
+  />
+</TouchableOpacity>
+
+{showDetails && (
+  <View style={styles.detailsBox}>
+    {/* Transaction Id */}
+    <View style={styles.detailRow}>
+      <View>
+        <Text style={styles.detailLabel}>Transaction Id</Text>
+        <Text style={[styles.detailValue, { width: scale(230) }]}>
+          {data?.transactionGroupId}
+        </Text>
+      </View>
+      <HugeiconsIcon icon={Copy02Icon} size={24} color="#000" />
+    </View>
+
+    {/* sent from and Credited To */}
+    <View style={styles.detailRow}>
+      <View>
+        <Text style={styles.detailLabel}>{data.moneytransfertype === "Received From" ?"Credited To":"Sent from"}</Text>
+        <View style={styles.sentFromRow}>
+          <View style={styles.iconcontainer}>
+            <Image source={data.rightsideImage} style={styles.Image} />
+          </View>
+          <View>
+            <Text style={[styles.detailValue, { fontWeight: "700" }]}>
+              {data.rightsideLabel}
+            </Text>
+            <Text style={[styles.detailLabel, { width: scale(230) }]}>
+              {data.rightsideId}
+            </Text>
+          </View>
+        </View>
+      </View>
+    </View>
+
+    {/* Unique Receipt */}
+    <View style={styles.detailRow}>
+      <View>
+        <Text style={styles.detailLabel}>Unique Transaction Receipt</Text>
+        <Text style={[styles.detailValue, { width: scale(230) }]}>
+          {data?.uniqueReceipt}
+        </Text>
+      </View>
+      <HugeiconsIcon icon={Copy02Icon} size={24} color="#000" />
+    </View>
+  </View>
+)}
         </View>
 
         {/* ACTION BUTTONS */}
         <View style={styles.iconActionsRow}>
-          {[{img:payagain,text:"Pay\nAgain"},{img:ReceiptDownload,text:"Receipt\nDownload"},
-            {img:viewHistory,text:"View\nHistory"},{img:shareReceipt,text:"Share\nReceipt"}]
-            .map((item,i)=>(
+          {[
+            { img: payagain, text: "Pay\nAgain" },
+            { img: ReceiptDownload, text: "Receipt\nDownload" },
+            { img: viewHistory, text: "View\nHistory" },
+            { img: shareReceipt, text: "Share\nReceipt" },
+          ].map((item, i) => (
             <TouchableOpacity key={i} style={styles.iconActionBtn}>
               <View style={styles.iconcontainer}>
                 <Image source={item.img} style={styles.Image} />
@@ -201,7 +233,11 @@ export default function TransactionDetailsScreen({ route, navigation }) {
 
         {/* SUPPORT */}
         <TouchableOpacity style={styles.supportBtn}>
-          <HugeiconsIcon icon={MessageQuestionIcon} size={scale(22)} color="#000" />
+          <HugeiconsIcon
+            icon={MessageQuestionIcon}
+            size={scale(22)}
+            color="#000"
+          />
           <Text style={styles.supportBtnText}>Contact Sunduk Pay Support</Text>
           <HugeiconsIcon icon={ArrowRight01Icon} size={scale(22)} color="#000" />
         </TouchableOpacity>
@@ -216,28 +252,20 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     minHeight: height,
   },
-
   headerBar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     padding: moderateScale(12),
-    paddingTop:verticalScale(30)
+    paddingTop: verticalScale(30),
   },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-  },
+  headerCenter: { flex: 1, alignItems: "center" },
   headerTitle: {
     color: "#fff",
     fontSize: moderateScale(18),
     fontWeight: "700",
   },
-  headerDate: {
-    color: "#eee",
-    fontSize: moderateScale(12),
-  },
-
+  headerDate: { color: "#eee", fontSize: moderateScale(12) },
   mainCard: {
     borderWidth: moderateScale(1),
     borderColor: "#C199454D",
@@ -245,70 +273,63 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     paddingVertical: verticalScale(12),
     paddingHorizontal: moderateScale(14),
-    marginBottom: verticalScale(16),
-    marginTop: verticalScale(16),
+    marginVertical: verticalScale(16),
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 3,
   },
-
-  paidToSection: {
-    marginBottom: verticalScale(6),
-  },
-  paidToLabel: {
-    fontSize: moderateScale(13),
-    color: "#777",
+  failedSection: {
+    paddingVertical: verticalScale(10),
+    borderBottomWidth: moderateScale(1),
+    borderColor: "#C199454D",
     marginBottom: verticalScale(8),
   },
-  paidToRow: {
-    flexDirection: "row",
-    alignItems: "center",
+  failedText: {
+    fontSize: moderateScale(14),
+    color: "black",
+    fontWeight: "600",
+    textAlign: "center",
+    paddingBottom: moderateScale(10),
   },
-
+  paidToSection: { marginBottom: verticalScale(6) },
+  paidToLabel: { fontSize: moderateScale(13), color: "#777", marginBottom: 8 },
+  paidToRow: { flexDirection: "row", alignItems: "center" },
   iconCircleLg: {
-    width: scale(42),
-    height: scale(42),
-    borderRadius: scale(21),
+    width: scale(48),
+    height: scale(48),
+    borderRadius: scale(24),
     backgroundColor: "#EAD9B8",
     alignItems: "center",
     justifyContent: "center",
     marginRight: moderateScale(10),
   },
-  iconImageLg: {
-    width: scale(28),
-    height: scale(28),
-    resizeMode: "contain",
-  },
-
+  iconImageLg: { width: scale(34), height: scale(34), resizeMode: "contain" },
   paidToName: {
     fontSize: moderateScale(15),
     fontWeight: "700",
     color: "#000",
   },
-  paidToId: {
-    fontSize: moderateScale(12),
-    color: "#999",
-    marginTop: verticalScale(2),
+  paidToId: { fontSize: moderateScale(12), color: "#999", marginTop: 2 },
+  amount: { fontSize: moderateScale(15), fontWeight: "700", color: "#000" },
+  walletText: { fontSize: moderateScale(11), color: "#777" },
+  failedTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 4,
+    gap: scale(4),
   },
-
-  amount: {
-    fontSize: moderateScale(15),
-    fontWeight: "700",
-    color: "#000",
-  },
-  walletText: {
-    fontSize: moderateScale(11),
-    color: "#777",
-  },
-
+  failedTagText: { color: "red", fontSize: RFValue(10), fontWeight: "700" },
   separator: {
     height: verticalScale(1),
     backgroundColor: "#C199454D",
     marginVertical: verticalScale(10),
   },
-
   detailsToggle: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical:verticalScale(12),
+    paddingVertical: verticalScale(12),
   },
   detailsToggleText: {
     fontSize: moderateScale(16),
@@ -318,32 +339,29 @@ const styles = StyleSheet.create({
   },
   detailsBox: {
     marginTop: verticalScale(8),
+    borderBottomWidth: moderateScale(0.5),
+    borderColor: "#C199454D",
   },
-
   detailRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: verticalScale(4),
+    paddingVertical: verticalScale(6),
   },
-  detailLabel: {
-    fontSize: moderateScale(13),
-    color: "#777",
+  detailLabel: { fontSize: moderateScale(13), color: "#777" },
+  detailValue: { fontSize: moderateScale(14), fontWeight: "600", color: "#000" },
+  sentFromRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: moderateScale(10),
+    marginTop: verticalScale(12),
+    marginBottom: verticalScale(16),
   },
-  detailValue: {
-    fontSize: moderateScale(14),
-    fontWeight: "600",
-    color: "#000",
-  },
-
   iconActionsRow: {
     flexDirection: "row",
     justifyContent: "space-around",
     marginBottom: verticalScale(18),
   },
-  iconActionBtn: {
-    alignItems: "center",
-    width: scale(70),
-  },
+  iconActionBtn: { alignItems: "center", width: scale(70) },
   iconcontainer: {
     backgroundColor: "#EAD9B8",
     width: scale(44),
@@ -352,18 +370,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  Image: {
-    width: scale(26),
-    height: scale(26),
-    resizeMode: "contain",
-  },
+  Image: { width: scale(30), height: scale(30), resizeMode: "contain" },
   iconActionText: {
     fontSize: moderateScale(12),
     color: "#444",
     textAlign: "center",
     marginTop: verticalScale(4),
   },
-
   supportBtn: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -372,10 +385,23 @@ const styles = StyleSheet.create({
     borderColor: "#C199454D",
     padding: moderateScale(12),
     borderRadius: moderateScale(10),
+    backgroundColor: "#fafafa",
   },
   supportBtnText: {
     fontSize: moderateScale(14),
     fontWeight: "500",
     color: "#333",
-  },
-}); 
+  },
+});
+
+
+
+
+
+
+
+
+
+
+
+

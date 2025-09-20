@@ -93,8 +93,16 @@ console.log("API response data:", data);
                  img: pot.img,
                  date: formatDate(new Date()),   // 👈 use formatted date
                   transactionGroupId,
-                  sourceTransactionId,
-                  targetTransactionId,
+                  moneytransfertype: "Payment To",
+                  paymentMethod: "Internal",
+                  // target
+                  leftsideLabel: "My Wallet", 
+                  leftsideImage: wallet,
+                  leftsideId: pot.mainWalletId,
+                  // source
+                  rightsideLabel: pot.name,  
+                  rightsideImage: pot.img,
+                  rightsideId: pot.id,
                });
                handleClose();
       } else {
@@ -105,9 +113,17 @@ console.log("API response data:", data);
              img: pot.img,
              date: formatDate(new Date()), 
              message: data.message || "Transfer failed",
-                               transactionGroupId,
-                  sourceTransactionId,
-                  targetTransactionId,
+              transactionGroupId,
+              moneytransfertype: "Payment To",
+              paymentMethod: "Internal",
+              // target
+              leftsideLabel: "My Wallet", 
+              leftsideImage: wallet,
+              leftsideId: pot.mainWalletId,
+              // source
+              rightsideLabel: pot.name,  
+              rightsideImage: pot.img,
+              rightsideId: pot.id,
            });
            resetModal();
       }

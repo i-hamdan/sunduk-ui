@@ -9,7 +9,6 @@ import {
   ActivityIndicator,
   SafeAreaView,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   ArrowLeft02Icon,
@@ -33,6 +32,7 @@ import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
 import { AppContext } from "./ContextApi";
+import { useNavigation, useRoute, CommonActions, useFocusEffect } from "@react-navigation/native";
 
 // ================== Pot Mapping ==================
 const potIcons = {
@@ -50,17 +50,39 @@ const potIcons = {
 
 // ================== Component ==================
 const HistoryScreen = () => {
+  const route = useRoute();  // import { useRoute } from "@react-navigation/native"
+const cameFromHome = route.params?.cameFromHome || false;
+
+
   const navigation = useNavigation();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false); 
 
 
-const{BACKEND_URL}=useContext(AppContext)
+const{BACKEND_URL, filters,setFilters}=useContext(AppContext)
+
+
+  // ================== Refresh Handler ==================
+  const handleRefresh = async () => {
+    setRefreshing(true);
+
+    // reset filters before fetching
+    setFilters({
+      transactionType: null,
+      paymentMethod: null,
+    });
+
+    await fetchTransactions(); // re-fetch all transactions
+    setRefreshing(false);
+  };
+
 
   // ================== Fetch ==================
   const fetchTransactions = async () => {
     try {
       setLoading(true);
+      setTransactions([]); // clear old transactions before fetching
       const storedUser = await AsyncStorage.getItem("userData");
       const userData = storedUser ? JSON.parse(storedUser) : null;
       const uuid = userData?.uuid;
@@ -76,8 +98,10 @@ const{BACKEND_URL}=useContext(AppContext)
         body: JSON.stringify({
           requestType: "FETCH_TRANSACTIONS",
           uuid,
+          transactionType:filters?.transactionType || null,
+          paymentMethod:filters?.paymentMethod || null,
           page: "0",
-          size: "20",
+          size: "100",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -90,6 +114,7 @@ const{BACKEND_URL}=useContext(AppContext)
       }
     } catch (err) {
       console.error("Error fetching transactions:", err);
+      setTransactions([]); // clear old transactions before fetching
     } finally {
       setLoading(false);
     }
@@ -97,7 +122,7 @@ const{BACKEND_URL}=useContext(AppContext)
 
   useEffect(() => {
     fetchTransactions();
-  }, []);
+  }, [filters]);    // re-fetch when filters change
 console.log(transactions);
 
   // ================== Helper: Get icon ==================
@@ -123,9 +148,29 @@ console.log(transactions);
   // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
   const isFailed = item.status === "FAILED";
 
+  // ✅ Decide payment method text
+  let paymentText = null
+
+if(item.transactionLevel === "EXTERNAL"){
+  if(item.paymentMethod=="PHONE_NUMBER"){
+    paymentText = "Mobile"
+  }else if(item.paymentMethod=="CARD"){
+    paymentText = "Card"
+  }else{
+    paymentText= item.paymentMethod
+  }
+}else{
+  paymentText="Internal"
+}
+
+
+
 const handlePress = () => {
+  const walletId = item.toWalletId || item.fromWalletId;
+  
   console.log("Navigating to details with:", {
     status: item.status,
+    walletId: walletId,  
     sourceId: item.fromWalletId,
     targetId: item.toWalletId,
     transactionGroupId: item.transactionId,
@@ -136,6 +181,7 @@ const handlePress = () => {
       name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
       amount: item.amount,
+       walletId: walletId,
       date: item.date || item.dateTime,
       transactionGroupId: item.transactionId, 
       sourceTransactionId: item.fromWalletId, 
@@ -146,7 +192,7 @@ const handlePress = () => {
     status: item.status === "FAILED" ? "failed" : "success",
   });
 };
-  
+
   return (
     <TouchableOpacity style={styles.card} onPress={handlePress}>
       {/* Left Big Icon */}
@@ -211,6 +257,20 @@ const handlePress = () => {
           </View>
         ) : null}
 
+        {/* Payment method */}
+        <Text
+          style={{
+            fontSize: RFValue(10),
+            color: isFailed ? "red" : "gray",
+            marginTop: 4,
+            fontWeight: "600",
+            paddingRight:scale(5)
+          }}
+        >
+          {isFailed ? "" : paymentText}
+        </Text>
+
+
         {/* Show Failed tag if transaction failed */}
         {isFailed && (
           <View
@@ -260,20 +320,34 @@ const handlePress = () => {
         style={{ flex: 1, justifyContent: "center" }}
       />
     );
-  }
-
+  } 
+    
   // ================== Main ==================
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity 
+          onPress={() => {
+            if (cameFromHome) {
+              navigation.dispatch(
+                CommonActions.navigate({
+                  name: "MainTabs",
+                  params: { screen: "Home" },
+                })
+              );
+            } else {
+              navigation.goBack();
+            }
+          }}>
           <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
         </TouchableOpacity>
 
         <Text style={styles.title}>History</Text>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={()=>{
+          navigation.navigate("FilterScreen")
+        }}>
           <HugeiconsIcon
             icon={MessageQuestionIcon}
             size={22}
@@ -293,6 +367,8 @@ const handlePress = () => {
             No transactions found
           </Text>
         }
+        refreshing={refreshing} 
+        onRefresh={handleRefresh}  
       />
     </SafeAreaView>
   );

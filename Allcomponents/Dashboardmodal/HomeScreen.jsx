@@ -424,7 +424,7 @@ const handleRefresh = async () => {
             {/* Transaction History */}
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Recent Transactions</Text>
-              <TouchableOpacity onPress={() => navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" } })}>
+              <TouchableOpacity onPress={() => navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" },cameFromHome: true, })}>
                 <Text style={styles.viewAll}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -470,6 +470,24 @@ const handleRefresh = async () => {
   const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
   const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
  const isFailed = item.status === "FAILED";
+
+
+   // ✅ Decide payment method text
+  let paymentText = null
+
+if(item.transactionLevel === "EXTERNAL"){
+  if(item.paymentMethod=="PHONE_NUMBER"){
+    paymentText = "Mobile"
+  }else if(item.paymentMethod=="CARD"){
+    paymentText = "Card"
+  }else{
+    paymentText= item.paymentMethod
+  }
+}else{
+  paymentText="Internal"
+}
+
+
   return (
     <TouchableOpacity style={styles.txnCard} 
   onPress={() => {
@@ -489,8 +507,14 @@ const handleRefresh = async () => {
         amount: item.amount,
         date: item.date || item.dateTime,
         transactionGroupId: item.transactionId,   
-        sourceTransactionId: item.fromWalletId,   
-        targetTransactionId: item.toWalletId,     
+        moneytransfertype:topLine,
+        paymentMethod: paymentText,
+        leftsideLabel:externalLabel,
+        leftsideImage:externalIcon,
+        leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
+        rightsideLabel:selfLabel,
+        rightsideImage:selfIcon,
+        rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
       },
       pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
       status: item.status === "FAILED" ? "failed" : "success",
@@ -539,6 +563,21 @@ const handleRefresh = async () => {
             <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
           </View>
         ) : null}
+
+                {/* Payment method */}
+                <Text
+                  style={{
+                    fontSize: RFValue(10),
+                    color: isFailed ? "red" : "gray",
+                    marginTop: 4,
+                    fontWeight: "600",
+                    paddingRight:scale(5)
+                  }}
+                >
+                  {isFailed ? "" : paymentText}
+                </Text>
+
+                
          {isFailed && (
           <View
             style={{
@@ -579,9 +618,8 @@ const handleRefresh = async () => {
     </TouchableOpacity>
   );
 }}
-
-              />
-            )}
+/>
+)}
           </View>
         </ScrollView>
       )}

@@ -490,7 +490,7 @@ function PotsDetails({ route }) {
             },
             status: item.status?.toLowerCase() === "failed" ? "failed" : "success",
             pot: pot,
-          })}
+          })} 
         }>
         <View style={styles.txnLeftIconWrapper}>
           <Image source={externalIcon} style={styles.txnIconBig} />

@@ -39,6 +39,7 @@ import pots from "./assets/NavigationBar/Pots.png";
 import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
 import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
 import TransactionDetailsScreen from './Allcomponents/TransactionDetail/TransactionDetailsScreen';
+import FilterScreen from './Allcomponents/FilterScreen';
 
 
 const Stack = createNativeStackNavigator();
@@ -103,12 +104,13 @@ function PotsStack() {
         barStyle="dark-content"   // options: "light-content", "dark-content"
         backgroundColor="#fff" // background color of status bar (Android only)
       />
-    <PotsStackNav.Navigator screenOptions={{ headerShown: false }} >
+    <PotsStackNav.Navigator screenOptions={{ headerShown: false }} initialRouteName='PotsMain'>
       <PotsStackNav.Screen name="PotsMain" component={Pot} />
       <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
       <PotsStackNav.Screen name="Addpot" component={Addpot} />
       <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
       <PotsStackNav.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
+      <PotsStackNav.Screen name="FilterScreen" component={FilterScreen} />
     </PotsStackNav.Navigator>
     </>
   );
@@ -195,11 +197,28 @@ function MainTabs() {
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Currency" component={CurrencyConverter} />
-      <Tab.Screen name="Pots" component={PotsStack} />
+      <Tab.Screen name="Pots" component={PotsStack} 
+         listeners={({ navigation }) => ({
+    tabPress: (e) => {
+      // Prevent default behavior
+      e.preventDefault();                  // stops the tab from restoring its last screen.
+
+      // Reset the Pots stack to its initial route (PotsMain)
+      navigation.reset({                   // clears the stack inside Pots and sets it back to the initial route (PotsMain).
+        index: 0,
+        routes: [{ name: 'PotsMain' }],
+      });
+
+      // Then navigate to Pots tab again
+      navigation.navigate("Pots", {                         // Then we manually navigate back to Pots, so the tab is active with its initial screen.
+        screen: "PotsMain",                                 // 👈 target the nested stack
+      });         
+    },
+  })}/>
       <Tab.Screen name="Payment" component={Home} />
       <Tab.Screen name="More" component={Home} />
     </Tab.Navigator>
-  );
+  );
 }
 
 
