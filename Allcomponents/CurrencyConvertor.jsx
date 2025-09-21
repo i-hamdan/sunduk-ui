@@ -24,6 +24,7 @@ import {
 import axios from "axios";
 import CookieManager from "@react-native-cookies/cookies";
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
+import { RFValue } from "react-native-responsive-fontsize";
 import { AppContext } from "./ContextApi";
 // Images
 import swap from "../assets/CurrencyConverter/Swap.png";
@@ -39,6 +40,11 @@ import OMR from "../assets/CurrencyConverter/oman.png";
 import JPY from "../assets/CurrencyConverter/Japan.png";
 
 const { height: screenHeight, width: screenWidth } = Dimensions.get("window");
+
+// Responsive breakpoints
+const isSmallScreen = screenWidth < 360;
+const isMediumScreen = screenWidth >= 360 && screenWidth < 400;
+const isLargeScreen = screenWidth >= 400;
 
 // Backend URL - consistent with other components
 
@@ -57,7 +63,7 @@ const currencies = [
 
 export default function CurrencyConverter() {
 
-let {BACKEND_URL}=useContext(AppContext)
+  let { BACKEND_URL } = useContext(AppContext)
   // Set default currencies: INR to AED as requested
   const [selectedFrom, setSelectedFrom] = useState(currencies[0]); // INR
   const [selectedTo, setSelectedTo] = useState(currencies[2]); // AED
@@ -72,13 +78,24 @@ let {BACKEND_URL}=useContext(AppContext)
   const [labels, setLabels] = useState([]);
   const [chartData, setChartData] = useState([]);
   const [selectedRange, setSelectedRange] = useState("WEEK");
-  
+
   // Loading states
   const [isLoadingConversion, setIsLoadingConversion] = useState(false);
   const [isLoadingChart, setIsLoadingChart] = useState(false);
 
   // Cache for chart data
   const [chartCache, setChartCache] = useState({});
+
+
+
+  // universal responsive height
+  const getChartHeight = () => {
+    if (screenHeight < 650) return verticalScale(220);   // very small phones
+    if (screenHeight < 800) return verticalScale(260);   // normal phones
+    if (screenHeight < 1000) return verticalScale(300);  // large phones
+    return verticalScale(350);                           // tablets
+  };
+
 
   // Get session when app starts
   useEffect(() => {
@@ -124,7 +141,7 @@ let {BACKEND_URL}=useContext(AppContext)
       }, {
         headers: { 'Cookie': `JSESSIONID=${sessionId}` }
       });
-      
+
       if (response.data?.convertedAmount) {
         setConvertedAmount(response.data.finalAmount.toFixed(2));
       }
@@ -136,7 +153,7 @@ let {BACKEND_URL}=useContext(AppContext)
 
   const loadChart = async (period) => {
     const cacheKey = `${selectedFrom.code}-${selectedTo.code}-${period}`;
-    
+
     // Check cache first
     if (chartCache[cacheKey]) {
       const data = chartCache[cacheKey];
@@ -145,9 +162,9 @@ let {BACKEND_URL}=useContext(AppContext)
       setSelectedRange(period);
       return;
     }
-    
+
     setIsLoadingChart(true);
-    
+
     try {
       const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/convert`, {
         fromCurrency: selectedFrom.code,
@@ -157,23 +174,23 @@ let {BACKEND_URL}=useContext(AppContext)
       }, {
         headers: { 'Cookie': `JSESSIONID=${sessionId}` }
       });
-      
+
       // Get the right data based on period
       let rates = null;
       if (period === 'WEEK') rates = response.data?.weeklyRates;
       if (period === 'MONTH') rates = response.data?.monthlyRates;
       if (period === 'YEAR') rates = response.data?.yearlyRates;
-      
+
       if (rates && rates.length > 0) {
         const labels = rates.map(item => item.day || item.dayMonth || item.month).filter(Boolean);
         const values = rates.map(item => item.value).filter(val => val !== undefined);
-        
+
         // Save to cache
-        setChartCache(prev => ({ 
-          ...prev, 
+        setChartCache(prev => ({
+          ...prev,
           [cacheKey]: { labels, chartData: values }
         }));
-        
+
         setLabels(labels);
         setChartData(values);
         setSelectedRange(period);
@@ -181,7 +198,7 @@ let {BACKEND_URL}=useContext(AppContext)
     } catch (err) {
       console.log("Chart failed");
     }
-    
+
     setIsLoadingChart(false);
   };
   const changeTab = (period) => {
@@ -195,14 +212,14 @@ let {BACKEND_URL}=useContext(AppContext)
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>Currency Converter</Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 15 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: scale(15) }}>
             <TouchableOpacity>
-              <HugeiconsIcon icon={Settings01Icon} size={22} color="black" />
+              <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} color="black" />
             </TouchableOpacity>
             <TouchableOpacity>
               <HugeiconsIcon
                 icon={MessageQuestionIcon}
-                size={22}
+                size={moderateScale(20)}
                 color="#C19945"
               />
             </TouchableOpacity>
@@ -210,7 +227,7 @@ let {BACKEND_URL}=useContext(AppContext)
         </View>
 
         {/* Amount Card */}
-        <View style={{ paddingHorizontal: screenWidth * 0.05, paddingBottom: 10 }}>
+        <View style={{ paddingHorizontal: moderateScale(12) }}>
           <View
             style={{
               backgroundColor: "#fff",
@@ -221,23 +238,23 @@ let {BACKEND_URL}=useContext(AppContext)
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              marginTop: 14,
+              marginTop: 4,
             }}
           >
             {/* From */}
             <View>
-              <Text style={{ fontSize: 16, fontWeight: "500", color: "#000" }}>
+              <Text style={{ fontSize: RFValue(14), fontWeight: "500", color: "#000" }}>
                 Amount
               </Text>
               <TouchableOpacity
-                style={{ flexDirection: "row", alignItems: "center", marginVertical: 6 }}
+                style={{ flexDirection: "row", alignItems: "center", marginVertical: verticalScale(6) }}
                 onPress={() => setFromCurrency(!fromCurrency)}
               >
-                <Image source={selectedFrom.flag} style={{ width: 38, height: 38 }} />
-                <Text style={{ marginLeft: 8, fontSize: 15, color: "#000", fontWeight: "500" }}>
+                <Image source={selectedFrom.flag} style={{ width: scale(32), height: scale(32) }} />
+                <Text style={{ marginLeft: scale(8), fontSize: RFValue(13), color: "#000", fontWeight: "500" }}>
                   {selectedFrom.code}
                 </Text>
-                <HugeiconsIcon icon={ArrowDown01Icon} size={16} color="black" />
+                <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(14)} color="black" />
               </TouchableOpacity>
               {fromCurrency && (
                 <FlatList
@@ -254,21 +271,21 @@ let {BACKEND_URL}=useContext(AppContext)
                         style={{
                           flexDirection: "row",
                           alignItems: "center",
-                          paddingVertical: 6,
-                          paddingHorizontal: 8,
-                          borderRadius: 8,
+                          paddingVertical: verticalScale(6),
+                          paddingHorizontal: scale(8),
+                          borderRadius: moderateScale(8),
                           borderWidth: isSelected ? 1 : 0,
                           borderColor: "#C19945",
-                          marginVertical: 2,
+                          marginVertical: verticalScale(2),
                         }}
                         onPress={() => {
                           setSelectedFrom(item);
                           setFromCurrency(false);
                         }}
                       >
-                        <Image source={item.flag} style={{ width: 24, height: 24, borderRadius: 12 }} />
-                        <Text style={{ marginLeft: 8, color: "#000" }}>{item.code}</Text>
-                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={18} color="black" />}
+                        <Image source={item.flag} style={{ width: scale(20), height: scale(20), borderRadius: scale(10) }} />
+                        <Text style={{ marginLeft: scale(8), color: "#000", fontSize: RFValue(12) }}>{item.code}</Text>
+                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(16)} color="black" />}
                       </TouchableOpacity>
                     );
                   }}
@@ -297,8 +314,8 @@ let {BACKEND_URL}=useContext(AppContext)
                   fontSize: moderateScale(13),
                   paddingHorizontal: scale(8),
                   paddingVertical: verticalScale(4),
-                  height: verticalScale(40),
-                  textAlign:'center',
+                  height: verticalScale(35),
+                  textAlign: 'center',
                   width: screenWidth * 0.25,
                   color: "#000",
                 }}
@@ -383,17 +400,17 @@ let {BACKEND_URL}=useContext(AppContext)
                     borderRadius: 10,
                     paddingHorizontal: scale(8),
                     paddingVertical: verticalScale(4),
-                    height: verticalScale(40),
-                    textAlign:'center',
+                    height: verticalScale(35),
+                    textAlign: 'center',
                     width: screenWidth * 0.25,
                     color: "#000",
                     fontSize: moderateScale(13),
                   }}
                 />
                 {isLoadingConversion && (
-                  <ActivityIndicator 
-                    size="small" 
-                    color="#C19945" 
+                  <ActivityIndicator
+                    size="small"
+                    color="#C19945"
                     style={{
                       position: 'absolute',
                       right: scale(8),
@@ -440,9 +457,9 @@ let {BACKEND_URL}=useContext(AppContext)
                 </Text>
               </View>
             ) : chartData.length > 0 ? (
-              <ScrollView 
-                style={{ paddingVertical: verticalScale(8) }} 
-                horizontal 
+              <ScrollView
+                style={{ paddingVertical: verticalScale(8)}}
+                horizontal
                 showsHorizontalScrollIndicator={true}
               >
                 <LineChart
@@ -450,15 +467,15 @@ let {BACKEND_URL}=useContext(AppContext)
                     labels: labels,
                     datasets: [{ data: chartData }],
                   }}
-                  width={Math.max(screenWidth * 0.9, chartData.length * scale(80))}
-                  height={screenHeight < 700 ? verticalScale(240) : verticalScale(300)}
+                  width={Math.max(screenWidth * 0.9, chartData.length * scale(70))}
+                  height={getChartHeight()}
                   withVerticalLines={false}
                   chartConfig={{
                     backgroundGradientFrom: "#fff",
                     backgroundGradientTo: "#fff",
                     decimalPlaces: 2,
                     color: (o = 1) => `rgba(210,167,86,${o})`,
-                    labelColor: (o = 1) => `rgba(0,0,0,${o})` ,
+                    labelColor: (o = 1) => `rgba(0,0,0,${o})`,
                     propsForDots: {
                       r: scale(4),
                       strokeWidth: scale(2),
@@ -557,7 +574,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     marginTop: Platform.OS === "ios" ? 10 : 5,
     paddingHorizontal: 10,
-    paddingVertical: 15,
+    paddingVertical: 10,
     backgroundColor: "#fff",
 
     ...Platform.select({
@@ -604,6 +621,6 @@ const styles = StyleSheet.create({
     height: screenHeight < 700 ? 250 : 320,
     justifyContent: "center",
     alignItems: "center",
-    zIndex: -999,
-  },
+    zIndex: -999,
+  },
 });

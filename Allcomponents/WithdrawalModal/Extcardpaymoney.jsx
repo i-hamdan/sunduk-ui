@@ -31,7 +31,7 @@ const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * fact
 
 const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
 
-  const { userData, showSuccess, showFailed,BACKEND_URL } = useContext(AppContext);
+  const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [loading, setLoading] = useState(false);
@@ -44,60 +44,61 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
 
   const uuid = userData?.uuid;
 
-const handleTransfer = async () => {
-  if (!amount) {
-    Alert.alert("Error", "Please enter an amount");
-    return;
-  }
-  try {
-    setLoading(true);
-    if (!uuid) {
-      Alert.alert("Error", "User not found. Please login again.");
+  const handleTransfer = async () => {
+    if (!amount) {
+      Alert.alert("Error", "Please enter an amount");
       return;
     }
-
-    const payload = {
-      uuid,
-      requestType: "TRANSFER_MONEY",
-      amount: Number(amount),
-      sourceWalletId: pot.id,
-      remark,
-      targetWalletId:'wallet123'
-    };
-    console.log("Transfer payload:", payload);
-    console.log("API URL:",` ${BACKEND_URL}/api/sunduk-service/wallet`);
-    
-    const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
-    console.log("Axios Response:", response.status, response.data);
-
-    if (response.status === 200) {
-      // Get cookies after successful API call
-      const cookies = await CookieManager.get(BACKEND_URL);
-      console.log("Cookies:", cookies);
-      
-      if (cookies?.stripe_checkout_url?.value) {
-        console.log("Stripe URL from cookie:", cookies.stripe_checkout_url.value);
-        setStripeUrl(cookies.stripe_checkout_url.value);
-        setShowWebView(true);
-      } else {
-        Alert.alert("Error", "No Stripe URL found in cookies");
-      }
-    } else {
-      console.error("Transfer failed:", response.status, response.data);
-      Alert.alert("Error", response.data?.message || `Transfer failed (${response.status})`);
-    }
-  } catch (error) {
-    console.error('Transfer error:', error);
-    Alert.alert("Error", "Something went wrong. Please try again.");
-  } finally {
-    setLoading(false);
-  }
-};
-
-const fetchLatestTransaction = async (uuid) => {
     try {
-        console.log('Starting fetchLatestTransaction with UUID:', uuid);
-        const payload = {
+      setLoading(true);
+      if (!uuid) {
+        Alert.alert("Error", "User not found. Please login again.");
+        return;
+      }
+
+      const payload = {
+        uuid,
+        requestType: "TRANSFER_MONEY",
+        amount: Number(amount),
+        sourceWalletId: pot.id,
+        remark,
+        targetWalletId: 'wallet123'
+      };
+      console.log("Transfer payload:", payload);
+      console.log("API URL:", ` ${BACKEND_URL}/api/sunduk-service/wallet`);
+
+      const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+      console.log("Axios Response:", response.status, response.data);
+
+      if (response.status === 200) {
+        // Get cookies after successful API call
+        const cookies = await CookieManager.get(BACKEND_URL);
+        console.log("Cookies:", cookies);
+
+        if (cookies?.stripe_checkout_url?.value) {
+          console.log("Stripe URL from cookie:", cookies.stripe_checkout_url.value);
+          setStripeUrl(cookies.stripe_checkout_url.value);
+          onClose();
+          setShowWebView(true);
+        } else {
+          Alert.alert("Error", "No Stripe URL found in cookies");
+        }
+      } else {
+        console.error("Transfer failed:", response.status, response.data);
+        Alert.alert("Error", response.data?.message || `Transfer failed (${response.status})`);
+      }
+    } catch (error) {
+      console.error('Transfer error:', error);
+      Alert.alert("Error", "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchLatestTransaction = async (uuid) => {
+    try {
+      console.log('Starting fetchLatestTransaction with UUID:', uuid);
+      const payload = {
         uuid,
         requestType: "FETCH_TRANSACTIONS",
         page: "0",
@@ -107,18 +108,18 @@ const fetchLatestTransaction = async (uuid) => {
       };
 
       console.log('Sending payload:', payload);
-      const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload , { withCredentials: true });
+      const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
       console.log('API Response Data:', res.data);
-      
+
       if (res.data?.transactionHistory && res.data.transactionHistory.length > 0) {
         const Transaction = res.data.transactionHistory[0];
-        
+
         // Format transaction data for modal
         const formattedData = {
           name: Transaction.fullName,
-          walletId:` ${Transaction.fromWalletId }`,
+          walletId: ` ${Transaction.fromWalletId}`,
           amount: Transaction.amount ? Transaction.amount.toLocaleString() : amount,
-            date: formatDate(new Date()),   // 👈 use formatted date,
+          date: formatDate(new Date()),   // 👈 use formatted date,
 
           transactionId: Transaction.transactionId,
         };
@@ -137,20 +138,20 @@ const fetchLatestTransaction = async (uuid) => {
     }
   };
 
-const formatDate = (date) => {
-  const options = { day: 'numeric', month: 'long', year: 'numeric' };
-  const formattedDate = date.toLocaleDateString('en-GB', options); 
-  const formattedTime = date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-  return `${formattedDate} at ${formattedTime}`;
-};
+  const formatDate = (date) => {
+    const options = { day: 'numeric', month: 'long', year: 'numeric' };
+    const formattedDate = date.toLocaleDateString('en-GB', options);
+    const formattedTime = date.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    return `${formattedDate} at ${formattedTime}`;
+  };
 
 
 
 
-// Handle deep links
+  // Handle deep links
   const handleDeepLink = useCallback(async (url) => {
     console.log('PayMoneyModal Deep Link:', url);
 
@@ -160,7 +161,7 @@ const formatDate = (date) => {
       return;
     }
 
-    if (url.startsWith('islamicbank://payment-success')) {      
+    if (url.startsWith('islamicbank://payment-success')) {
       setShowWebView(false);
       setPaymentStatus("success"); // Set immediately to prevent duplicates
       console.log('Fetching transaction for UUID:', uuid);
@@ -174,7 +175,7 @@ const formatDate = (date) => {
       setRemark("");
       onSuccess && onSuccess(); // Call onSuccess to refresh wallet balance
       onClose();
-    } else if (url.startsWith('islamicbank://payment-failed')) {      
+    } else if (url.startsWith('islamicbank://payment-failed')) {
       setShowWebView(false);
       setPaymentStatus("failed"); // Set immediately to prevent duplicates
       console.log('Fetching transaction for UUID:', uuid);
@@ -183,7 +184,7 @@ const formatDate = (date) => {
         setTransactionData(latest);
         showFailed(latest, pot); // Use Context API's showFailed
       }
-      
+
       setAmount("");
       setRemark("");
       onClose();
@@ -193,7 +194,7 @@ const formatDate = (date) => {
   // Deep link listener - Only for payment URLs and only when WebView is visible
   useEffect(() => {
     if (!showWebView) return; // Only listen when WebView is active
-    
+
     const linkingListener = Linking.addEventListener('url', (event) => {
       // Only handle payment-related deep links when WebView is showing
       if (event.url.startsWith('islamicbank://payment-success') || event.url.startsWith('islamicbank://payment-failed')) {
@@ -210,109 +211,140 @@ const formatDate = (date) => {
     return () => linkingListener.remove();
   }, [handleDeepLink, showWebView]);
 
-  
-  return (
-<SafeAreaView>
-    <Modal
-      transparent
-      visible={visible}
-      animationType="fade"
-      onRequestClose={() => onClose()}
-    >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Send Money</Text>
-            <TouchableOpacity onPress={onClose}>
-              <Text style={styles.closeBtn}>✕</Text>
-            </TouchableOpacity>
-          </View>
 
-          <View style={styles.walletInfoBox}>
-            <Image source={pot.img} style={styles.walletInfoIcon} />
-            <View>
+  return (
+    <SafeAreaView>
+      <Modal
+        transparent
+        visible={visible}
+        animationType="fade"
+        onRequestClose={() => onClose()}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Send Money</Text>
+              <TouchableOpacity onPress={onClose}>
+                <Text style={styles.closeBtn}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* <View style={styles.walletInfoBox}>
+              <Image source={pot.img} style={styles.walletInfoIcon} />
+              <View>
+                <Text style={styles.walletToText}>From</Text>
+                <Text style={styles.walletName}>{pot.name}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", }}>
+                  <Text style={{ fontSize: moderateScale(10), color: 'gray', fontWeight: '500' }}>AED</Text>
+                  <Text style={styles.walletBalance}>{Number(pot.saved || 0).toLocaleString()}</Text>
+                </View>
+              </View>
+            </View> */}
+
+
+            <View style={styles.walletInfoBox}>
+            {/* "To" Label */}
+            <View style={{ marginBottom: moderateScale(60), marginRight: scale(0) }}>
               <Text style={styles.walletToText}>From</Text>
-              <Text style={styles.walletName}>{pot.name}</Text>
-              <Text style={styles.walletBalance}>AED {Number(pot.saved || 0).toLocaleString()}</Text>
+            </View>
+          
+            {/* Wallet Icon */}
+            <Image source={pot ? pot.img : WalletImg} style={styles.walletInfoIcon} />
+          
+            {/* Wallet Name and Balance */}
+            <View style={{ flex: 1 }}>
+              <Text style={styles.walletName}>{pot ? pot.name : 'My Wallet'}</Text>
+          
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  marginTop: scale(0),
+                }}
+              >
+                <Text style={{ fontSize: moderateScale(10), color: 'gray', fontWeight: '500' }}>AED</Text>
+                 <Text style={styles.walletBalance}> {Number(pot.saved || 0).toLocaleString()}</Text>
+
+              </View>
             </View>
           </View>
 
-          <View>
-            <Text style={{ fontSize: moderateScale(12), fontWeight: "500", color: "black" }}>
-              Amount
-            </Text>
-            <TextInput
-              placeholder="Enter your amount you want transfer"
-              placeholderTextColor="#C1994566"
-              style={styles.input}
-              keyboardType="numeric"
-              value={amount}
-              onChangeText={setAmount}
-            />
+            <View>
+              <Text style={{ fontSize: moderateScale(14), fontWeight: "500", color: "black" }}>
+                Amount
+              </Text>
+              <TextInput
+                placeholder="Enter your amount you want transfer"
+                placeholderTextColor="#C1994566"
+                style={styles.input}
+                keyboardType="numeric"
+                value={amount}
+                onChangeText={setAmount}
+              />
+            </View>
+
+            <View>
+              <Text style={{ fontSize: moderateScale(14), fontWeight: "500", color: "black" }}>
+                Remark
+              </Text>
+              <TextInput
+                placeholder="Enter your remark"
+                placeholderTextColor="#C1994566"
+                style={styles.input}
+                value={remark}
+                onChangeText={setRemark}
+              />
+            </View>
+
+            <TouchableOpacity
+              style={styles.transferBtn}
+              onPress={handleTransfer}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={styles.transferText}>Transfer</Text>
+              )}
+            </TouchableOpacity>
+
           </View>
+        </View>
+      </Modal>
 
-          <View>
-            <Text style={{ fontSize: moderateScale(12), fontWeight: "500", color: "black" }}>
-              Remark
-            </Text>
-            <TextInput
-              placeholder="Enter your remark"
-              placeholderTextColor="#C1994566"
-              style={styles.input}
-              value={remark}
-              onChangeText={setRemark}
-            />
+      {/* Stripe WebView Modal */}
+      <Modal
+        visible={showWebView}
+        animationType="slide"
+        onRequestClose={() => setShowWebView(false)}
+      >
+        <SafeAreaView style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 15, backgroundColor: '#f8f8f8' }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Payment</Text>
+            <TouchableOpacity onPress={() => setShowWebView(false)}>
+              <Text style={{ fontSize: 18, color: 'red' }}>✕</Text>
+            </TouchableOpacity>
           </View>
+          {stripeUrl ? (
+            <WebView
+              source={{ uri: stripeUrl }}
+              onShouldStartLoadWithRequest={(request) => {
+                console.log('WebView request:', request.url);
+                if (request.url.startsWith('islamicbank://')) {
+                  Linking.openURL(request.url).catch(err => {
+                    console.error('Failed to open deep link:', err);
+                  });
+                  return false;
+                }
+                return true;
+              }}
+            />
+          ) : null}
+        </SafeAreaView>
+      </Modal>
 
-          <TouchableOpacity
-            style={styles.transferBtn}
-            onPress={handleTransfer}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text style={styles.transferText}>Transfer</Text>
-            )}
-          </TouchableOpacity>
-        
-        </View>
-      </View>
-    </Modal>
 
-    {/* Stripe WebView Modal */}
-    <Modal
-      visible={showWebView}
-      animationType="slide"
-      onRequestClose={() => setShowWebView(false)}
-    >
-      <SafeAreaView style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 15, backgroundColor: '#f8f8f8' }}>
-          <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Payment</Text>
-          <TouchableOpacity onPress={() => setShowWebView(false)}>
-            <Text style={{ fontSize: 18, color: 'red' }}>✕</Text>
-          </TouchableOpacity>
-        </View>
-        {stripeUrl ? (
-          <WebView
-        source={{ uri: stripeUrl }}
-        onShouldStartLoadWithRequest={(request) => {
-          console.log('WebView request:', request.url);
-          if (request.url.startsWith('islamicbank://')) {
-            Linking.openURL(request.url).catch(err => {
-              console.error('Failed to open deep link:', err);
-            });
-            return false; 
-          }
-          return true; 
-        }}
-      />
-        ) : null}
-      </SafeAreaView>
-    </Modal>
-
-    
-    {/* Context API handles Success and Failed modals */}
+      {/* Context API handles Success and Failed modals */}
 
     </SafeAreaView>
   );
@@ -347,34 +379,57 @@ const styles = StyleSheet.create({
   closeBtn: { fontSize: moderateScale(20), fontWeight: "500", color: "red" },
 
   walletInfoBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#C199454D",
-    borderRadius: moderateScale(10),
-    padding: scale(12),
-    marginBottom: verticalScale(20),
-    backgroundColor: "#fff",
-  },
-  walletInfoIcon: {
-    width: scale(32),
-    height: scale(32),
-    marginRight: scale(10),
-    resizeMode: "contain",
-  },
-  walletToText: { fontSize: moderateScale(12), color: "#000", fontWeight:'500' },
-  walletName: { fontSize: moderateScale(16), fontWeight: "500", color: "#000", marginTop: verticalScale(2) },
-  walletBalance: { fontSize: moderateScale(14), color: "#888", marginTop: verticalScale(2) },
+  flexDirection: "row",
+  alignItems: "center",
+  borderWidth: 1,
+  borderColor: "#C199454D",
+  borderRadius: moderateScale(10),
+  padding: scale(4),
+  marginBottom: verticalScale(20),
+  backgroundColor: "#fff",
+},
+
+walletInfoIcon: {
+  width: scale(42),
+  height: scale(42),
+  marginRight: scale(7),
+  resizeMode: "contain",
+  marginTop:scale(13),
+},
+
+walletToText: {
+  fontSize: moderateScale(12),
+  color: "#000",
+  fontWeight: '500',
+},
+
+walletName: {
+  fontSize: moderateScale(16),
+  fontWeight: "500",
+  color: "#000",
+  marginBottom: scale(0),
+  marginTop:scale(20),
+
+},
+
+walletBalance: {
+  fontSize: moderateScale(14),
+  color: "#C19945",
+  fontWeight: '500',
+},
+
 
   input: {
     borderWidth: 1,
     borderColor: "#C199454D",
     borderRadius: moderateScale(10),
-    padding: scale(12),
+    // padding: scale(10),
     marginBottom: verticalScale(15),
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(12),
     color: "#C19945",
     minHeight: verticalScale(45),
+    fontFamily: 'Poppins-Regular',
+    paddingHorizontal: verticalScale(24)
   },
 
   transferBtn: {
@@ -384,5 +439,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  transferText: { fontWeight: "500", color: "#fff", fontSize: moderateScale(15), textAlign:"center"},
+  transferText: { fontWeight: "500", color: "#fff", fontSize: moderateScale(15), textAlign: "center" },
 });

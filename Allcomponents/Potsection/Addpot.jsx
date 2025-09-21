@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { RFValue } from 'react-native-responsive-fontsize';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { verticalScale, scale } from 'react-native-size-matters';
 
 // Images
 import potimg from "../../assets/addpotimages/potimg.png";
@@ -38,6 +39,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { CommonActions } from '@react-navigation/native';
 import { AppContext } from '../ContextApi';
+import { moderateScale } from 'react-native-size-matters';
 const { width } = Dimensions.get('window');
 
 function AddPot({route}) {
@@ -46,6 +48,7 @@ const {BACKEND_URL}=useContext(AppContext)
 
   const [date, setDate] = useState(new Date());
   const [showPicker, setShowPicker] = useState(false);
+  const [isDateSelected, setIsDateSelected] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState(0);
   const [potName, setPotName] = useState('');
   const [targetAmount, setTargetAmount] = useState('');
@@ -85,14 +88,17 @@ const {BACKEND_URL}=useContext(AppContext)
 
   const onChange = (event, selectedDate) => {
     setShowPicker(Platform.OS === 'ios');
-    if (selectedDate) setDate(selectedDate);
+    if (selectedDate) {
+      setDate(selectedDate);
+      setIsDateSelected(true); // Mark that user has selected a date
+    }
   };
 
   // ---------------------------
   // Create Pot Logic (From Component 2)
   // ---------------------------
   const handleCreatePot = async () => {
-    if (!potName.trim() || !targetAmount.trim() || !date) {
+    if (!potName.trim() || !targetAmount.trim() || !isDateSelected) {
       Alert.alert('Missing Fields', 'Please fill all fields before creating a pot.');
       return;
     }
@@ -172,14 +178,14 @@ const {BACKEND_URL}=useContext(AppContext)
       >
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 30 }}>
           {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity onPress={handleBack}>
-              <HugeiconsIcon icon={ArrowLeft02Icon} size={RFValue(22)} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={RFValue(20)} color="rgba(193, 153, 69, 0.8)" />
-            </TouchableOpacity>
-          </View>
+                <View style={styles.header}>
+                  <TouchableOpacity onPress={handleBack}>
+                    <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
+                  </TouchableOpacity>
+                  <TouchableOpacity>
+                    <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="rgba(193,153,69,0.8)" />
+                  </TouchableOpacity>
+                </View>
 
           <View style={styles.scrollContent}>
             {/* Heading */}
@@ -222,9 +228,13 @@ const {BACKEND_URL}=useContext(AppContext)
                 <View style={styles.datePicker}>
                   <TextInput
                     editable={false}
-                    style={styles.dateText}
-                    value={date.toLocaleDateString()}
-                    placeholder="Enter your target date"
+                    style={[styles.dateText, !isDateSelected && styles.placeholderText]}
+                    value={
+                      isDateSelected
+                      ? date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
+                      : ""
+                    }
+                    placeholder="Select your target date"
                     placeholderTextColor="#C1994566"
                   />
                   <HugeiconsIcon icon={Calendar03Icon} color="#C19945" size={RFValue(24)} />
@@ -306,32 +316,35 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   scrollContent: {
     alignItems: 'center',
-    paddingHorizontal: '5%',
+    paddingHorizontal: moderateScale(16),
   },
   header: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: '5%',
-    paddingVertical: RFValue(10),
-    backgroundColor: '#fff',
-    shadowColor: 'gray',
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: verticalScale(8),
+    marginTop: verticalScale(3),
+    backgroundColor: "#fff",
+    paddingHorizontal: scale(6),
+    paddingVertical: verticalScale(13),
+    shadowColor: "gray",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
     elevation: 8,
   },
   heading: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(24),
     fontWeight: '600',
     color: '#1A1C1E',
     textAlign: 'left',
     width: '100%',
+    marginTop: moderateScale(8),
   },
   subHeading: {
-    fontSize: RFValue(12),
-    fontWeight: '500',
+    fontSize: RFValue(11),
+    fontWeight: '400',
     color: '#6C7278',
     marginTop: 5,
     marginBottom: 20,
@@ -340,22 +353,24 @@ const styles = StyleSheet.create({
   },
   inputGroup: {
     width: '100%',
-    marginBottom: RFValue(15),
+    marginBottom: RFValue(10),
   },
   label: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#000',
     fontWeight: '500',
-    marginBottom: RFValue(5),
   },
   input: {
     borderWidth: 1.5,
     borderRadius: RFValue(10),
-    paddingHorizontal: RFValue(12),
-    paddingVertical: RFValue(8),
+    paddingHorizontal: RFValue(20),
+    paddingVertical: RFValue(10),
     borderColor: '#C199454D',
     color: "#C19945",
     fontSize: RFValue(14),
+    fontFamily: 'Poppins-Regular',
+    alignItems:'center',
+    paddingBottom: RFValue(5)
   },
   datePicker: {
     flexDirection: 'row',
@@ -363,7 +378,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.5,
     borderRadius: RFValue(10),
-    paddingHorizontal: RFValue(10),
+    paddingHorizontal: RFValue(20),
     borderColor: '#C199454D',
     height: RFValue(45),
   },
@@ -371,13 +386,18 @@ const styles = StyleSheet.create({
     color: '#C19945',
     fontSize: RFValue(14),
     flex: 1,
+    fontFamily: 'Poppins-Regular',
+    paddingBottom: RFValue(5)
+  },
+  placeholderText: {
+    color: '#C1994566',
   },
   chooseHeader: {
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: RFValue(30),
+    marginTop: RFValue(25),
     marginBottom: RFValue(10),
   },
   iconContainer: {
@@ -413,7 +433,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     width: '100%',
-    marginTop: RFValue(20),
+    // marginTop: RFValue(2),
   },
   buttonText: {
     color: '#fff',

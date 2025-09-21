@@ -159,7 +159,7 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
             </View>
 
             {/* Amount Input */}
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Amount</Text>
+            <Text style={{ fontWeight: '500', color:'black'}}>Amount</Text>
             <TextInput
               disableFullscreenUI={true}
               placeholder="Enter your amount"
@@ -172,7 +172,7 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
             />          
 
             {/* Remark Input */}
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Remark</Text>
+            <Text style={{ fontWeight: '500', color:'black' }}>Remark</Text>
             <TextInput
               disableFullscreenUI={true}
               placeholder="Enter your remark"
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(193, 153, 69, 0.5)",
     borderRadius: 10,
     padding: 12,
-    marginBottom: 20,
+    marginBottom: 18,
     fontSize: 14,
     paddingHorizontal: 20,
     color:"rgba(193, 153, 69, 0.5)",

@@ -321,7 +321,7 @@ const handleDeepLink = async ({ url }) => {
     await CookieManager.set(`${BACKEND_URL}`, {
       name: 'JSESSIONID',
       value: jsessionid,
-      domain: '37e415f06458.ngrok-free.app',
+      domain: '0a505deb08ef.ngrok-free.app',
       path: '/',
       version: '1',
       secure: true,
@@ -330,6 +330,7 @@ const handleDeepLink = async ({ url }) => {
     });
 
     console.log(' Session cookie set successfully');
+    fetchAndSendContacts();
     navigation.navigate('MainTabs',{screen:'HomeScreen'});  // Navigate to MainTabs after login
   } catch (error) {
     console.error(' Error handling deep link:', error);
@@ -409,7 +410,7 @@ const fetchAndSendContacts = async () => {
         <View style={styles.loginHeader}>
           <Image
             source={sunduklogo}
-            style={{ width: scale(84), height: scale(84), resizeMode: 'contain' }}
+            style={{ width: scale(85), height: scale(85), resizeMode: 'contain' }}
           />
         </View>
 
@@ -430,7 +431,7 @@ const fetchAndSendContacts = async () => {
             autoCapitalize="none"
           />
 
-          <Text style={[styles.label, { marginTop: verticalScale(20) }]}>
+          <Text style={[styles.label, { marginTop: verticalScale(10) }]}>
             Password
           </Text>
 
@@ -472,7 +473,11 @@ const fetchAndSendContacts = async () => {
             <Text style={styles.loginButtonText}>Log In</Text>
           </TouchableOpacity>
 
-          <Text style={styles.orText}>Or</Text>
+          <View style={styles.orContainer}>
+  <View style={styles.line} />
+  <Text style={styles.orText}>Or</Text>
+  <View style={styles.line} />
+</View>
 
           <TouchableOpacity style={styles.googleButton} onPress={googleLogin}>
             <Image
@@ -497,8 +502,9 @@ const fetchAndSendContacts = async () => {
 const styles = StyleSheet.create({
   loginContainer: {
     flex: 1,
-
- paddingTop: verticalScale(0),  },
+    paddingTop: verticalScale(0), 
+    backgroundColor:'#fff',
+  },
   loginContent:{
     flexGrow: 1,
     paddingHorizontal: scale(20),
@@ -514,27 +520,28 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(4),
   },
   loginSubtitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(11),
     color: '#666',
+    fontWeight: '500',
     marginBottom: verticalScale(20),
   },
   formContainer: {
     flex: 1,
   },
   label: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#000000',
     fontWeight: '500',
   },
   input: {
-    // flex: 1,
     borderWidth: 1,
     borderColor: '#C199454D',
     borderRadius: moderateScale(12),
-    paddingHorizontal: moderateScale(12),
-    padding: moderateScale(12),
+    paddingHorizontal: verticalScale(24),
+    padding: moderateScale(11),
     fontSize: RFValue(14),
     color: '#C19945',
+    fontFamily: 'Poppins-Regular'
   },
   inputContainer: {
     flexDirection: 'row',
@@ -542,14 +549,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C199454D',
     borderRadius: moderateScale(12),
-    paddingHorizontal: moderateScale(12),
-    padding: moderateScale(2),
-    marginTop: verticalScale(5),
+    paddingHorizontal: verticalScale(12),
   },
   inputField: {
     flex: 1,
     fontSize: RFValue(14),
     color: '#C19945',
+    fontFamily: 'Poppins-Regular',
+    paddingHorizontal: verticalScale(12),
   },
   rememberForgotContainer: {
     flexDirection: 'row',
@@ -563,9 +570,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   checkbox: {
-    width: scale(18),
-    height: scale(18),
-    borderWidth: 1,
+    width: scale(14),
+    height: scale(14),
+    borderWidth: 2,
     borderColor: '#999',
     borderRadius: moderateScale(3),
     marginRight: scale(8),
@@ -577,12 +584,14 @@ const styles = StyleSheet.create({
     borderColor: '#C19945',
   },
   rememberText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#666',
+    fontWeight: '500',
   },
   forgotText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#C19945',
+    fontWeight: '600'
   },
   loginButton: {
     backgroundColor: '#C19945',
@@ -595,12 +604,23 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: '500',
   },
-  orText: {
-    textAlign: 'center',
-    color: '#999',
-    marginVertical: verticalScale(20),
-    fontSize: RFValue(12),
-  },
+  orContainer: {
+  flexDirection: "row",
+  alignItems: "center",
+  marginVertical: 20,
+},
+line: {
+  flex: 1,
+  height: 1,
+  backgroundColor: "#ccc", 
+},
+orText: {
+  marginHorizontal: 10,
+  fontSize: 14,
+  fontWeight: "500",
+  color: "#6C7278", 
+},
+
   googleButton: {
     flexDirection: 'row',
     borderWidth: 1,
@@ -611,19 +631,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   googleIcon: {
-    width: scale(20),
-    height: scale(20),
+    width: scale(27),
+    height: scale(27),
     marginRight: scale(10),
   },
   googleButtonText: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     color: '#333',
     fontWeight: '500',
+    marginTop: RFValue(4),
   },
   signUpContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: verticalScale(30),
+    marginTop: verticalScale(12),
   },
   signUpText: {
     color: '#666',

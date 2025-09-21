@@ -10,7 +10,7 @@ import {
   StatusBar,
   ActivityIndicator,
   FlatList,
-    RefreshControl,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -80,6 +80,7 @@ export default function HomeScreen() {
   const [potCount, setPotCount] = useState(0);
   const [transactions, setTransactions] = useState([]);
   const [txnLoading, setTxnLoading] = useState(true);
+  const [selected, setSelected] = useState("Addpot");
 
   const navigation = useNavigation();
   const uuid = userData?.uuid;
@@ -145,18 +146,18 @@ export default function HomeScreen() {
   }, [uuid]);
 
   const isNewUser = Number(walletBalance) === 0 && potCount === 0;
-const [refreshing, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
-const handleRefresh = async () => {
-  setRefreshing(true);
-  await fetchWallet();
-  await fetchTransactions();
-  setRefreshing(false);
-};
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await fetchWallet();
+    await fetchTransactions();
+    setRefreshing(false);
+  };
 
   return (
-    <SafeAreaView style={styles.safeArea} 
-    
+    <SafeAreaView style={styles.safeArea}
+
     >
       <StatusBar backgroundColor="#fff" barStyle="dark-content" />
 
@@ -164,14 +165,14 @@ const handleRefresh = async () => {
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.emptyContentContainer}
-                   refreshControl={
-    <RefreshControl
-      refreshing={refreshing}
-      onRefresh={handleRefresh}
-      colors={["#C19945"]}
-      tintColor="#C19945"
-    />
-  }
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={["#C19945"]}
+              tintColor="#C19945"
+            />
+          }
         >
           {/* Header (no negative margin) */}
           <View style={[styles.header, { marginBottom: verticalScale(12) }]}>
@@ -192,11 +193,11 @@ const handleRefresh = async () => {
             </View>
           </View>
 
-          {/* Welcome + Transfer */}
-          <View style={{ marginBottom: verticalScale(28), paddingHorizontal: scale(0) }}>
+          {/* Welcome + Transfer  {userData.fullName?.split(" ")[0]}*/}
+          <View style={{ marginBottom: verticalScale(28), paddingHorizontal: scale(18) }}>
             <View style={styles.headerRow}>
-              <Text style={styles.welcome}>Welcome {userData.fullName?.split(" ")[0]}</Text>
-              <TouchableOpacity  
+              <Text style={styles.welcome}>Welcome </Text>
+              <TouchableOpacity
                 style={styles.addMoneyBtn}
                 onPress={() => setWalletActionVisible(true)}
               >
@@ -207,7 +208,7 @@ const handleRefresh = async () => {
 
           {/* Cards */}
 
-          <View style={{ gap: scale(10), width: "100%", paddingHorizontal: scale(18),flexDirection:"row"}}>
+          <View style={{ gap: scale(10), width: "100%", paddingHorizontal: scale(18), flexDirection: "row" }}>
             <View style={[styles.card, styles.walletCard, { borderWidth: 1, borderColor: '#C199454D', width: '100%', marginBottom: verticalScale(12) }]}>
               <View style={styles.cardTopContent}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -226,7 +227,7 @@ const handleRefresh = async () => {
               <View style={styles.cardBottomContent}>
                 <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                   <Text style={styles.seeDetailsWhite}>See details</Text>
-                  <HugeiconsIcon icon={ArrowRight02Icon} size={moderateScale(18)} color="#888" style={styles.detailsArrow} />
+                  <HugeiconsIcon icon={ArrowRight02Icon} size={moderateScale(20)} color="#888" style={styles.detailsArrow} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -240,16 +241,19 @@ const handleRefresh = async () => {
                   </View>
                   <Text style={styles.potCountText}>{potCount}/20</Text>
                 </View>
-                <Text style={{ color: 'black', fontWeight: "700" }}>No Pots Yet</Text>
-                <Text style={{ fontSize: moderateScale(11), color: "#888", marginTop: verticalScale(1) }}>
+                <Text style={{ color: 'black', fontWeight: "600", fontSize: moderateScale(11) }}>No Pots Yet</Text>
+                <Text style={{ fontSize: moderateScale(9), color: "#888" }}>
                   Save today achieve tomorrow
                 </Text>
               </View>
 
               <View style={styles.cardBottomContent}>
-                <Text style={{ fontSize: moderateScale(12), color: "gray" }}>
-                  Create your first pot →
-                </Text>
+                <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                  <Text style={{ fontSize: moderateScale(12), color: "gray", fontWeight: '500' }}>
+                    Create your first pot
+                  </Text>
+                  <HugeiconsIcon icon={ArrowRight02Icon} size={moderateScale(20)} color="#888" style={styles.detailsArrow} />
+                </TouchableOpacity>
               </View>
             </View>
           </View>
@@ -260,31 +264,61 @@ const handleRefresh = async () => {
               <View style={styles.actionsRow}>
                 <TouchableOpacity style={styles.action} activeOpacity={0.7}
                   onPress={() => navigation.navigate("Pots", { screen: "Addpot", params: { from: "HomeScreen" } })}>
-                  <View style={styles.actionIconContainer}>
+                  <View style={[
+                    styles.actionIconContainer,
+                    { backgroundColor: selected === "Addpot" ? "#C199454D" : "#fff" },
+                  ]}>
                     <Image source={AddPotImg} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Add{"\n"}Pots</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.action} activeOpacity={0.7}
-                  onPress={() => navigation.navigate("Currency")}>
-                  <View style={styles.actionIconContainer}>
+                  onPress={() => {
+                    setSelected("Currency")
+                    navigation.navigate("Currency")
+                  }}>
+                  <View style={[
+                    styles.actionIconContainer,
+                    { backgroundColor: selected === "Currency" ? "#C199454D" : "#fff" },
+                  ]}>
                     <Image source={CurrencyImg} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Currency{"\n"}Converter</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.action} activeOpacity={0.7}>
-                  <View style={styles.actionIconContainer}>
+                <TouchableOpacity style={styles.action} activeOpacity={0.7}
+                  onPress={() => {
+                    setSelected('QR')
+                    navigation.navigate("QRscreen")
+                  }}
+                >
+                  <View style={[
+                    styles.actionIconContainer,
+                    { backgroundColor: selected === "QR" ? "#C199454D" : "#fff" },
+                  ]}>
                     <Image source={ScanQRImg} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Scan{"\n"}QR</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.action} activeOpacity={0.7}>
-                  <View style={styles.actionIconContainer}>
+                <TouchableOpacity style={styles.action} activeOpacity={0.7}
+                  onPress={() => setSelected('Bank')}
+                >
+                  <View style={[
+                    styles.actionIconContainer,
+                    { backgroundColor: selected === "Bank" ? "#C199454D" : "#fff" },
+                  ]}>
                     <Image source={BankImg} style={styles.actionImg} />
                   </View>
-                  <Text style={styles.actionText}>Bank{"\n"}transfer</Text>
+                  <Text style={styles.actionText}>Bank{"\n"}Transfer</Text>
                 </TouchableOpacity>
               </View>
+            </View>
+
+            {/*Empty Transaction History */}
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Recent Transactions</Text>
+              <TouchableOpacity onPress={() => navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" } })}>
+                <Text style={styles.viewAll}>View All</Text>
+              </TouchableOpacity>
             </View>
 
             {/* Empty transactions message - now in normal flow (centered) */}
@@ -296,14 +330,14 @@ const handleRefresh = async () => {
         </ScrollView>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.contentContainer}
-         refreshControl={
-    <RefreshControl
-      refreshing={refreshing}
-      onRefresh={handleRefresh}
-      colors={["#C19945"]}
-      tintColor="#C19945"
-    />
-  }>
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={["#C19945"]}
+              tintColor="#C19945"
+            />
+          }>
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity>
@@ -339,7 +373,7 @@ const handleRefresh = async () => {
                   <Text style={styles.subLabelWhite}>Balance</Text>
                   <View style={styles.amountRow}>
                     <Text style={styles.aedText}>AED</Text>
-                    <Text style={styles.balanceWhite}>{walletBalance}</Text>
+                    <Text style={styles.balanceWhite}>{walletBalance.toLocaleString("en-US")}</Text>
                     <TouchableOpacity style={{ marginLeft: 10 }}>
                       <HugeiconsIcon icon={ViewOffSlashIcon} size={moderateScale(20)} color="#fff" />
                     </TouchableOpacity>
@@ -360,12 +394,15 @@ const handleRefresh = async () => {
                       <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
                       <Text style={styles.cardTitle}>Pots</Text>
                     </View>
-                    <Text style={styles.potCountText}>{potCount}/20</Text>
+                    <Text style={styles.potCountText}>
+                      <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
+                      <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
+                    </Text>
                   </View>
                   <Text style={styles.subLabel}>Total Savings</Text>
                   <View style={styles.amountRow}>
                     <Text style={styles.aedTextDark}>AED</Text>
-                    <Text style={styles.balance}>{totalPotBalance}</Text>
+                    <Text style={styles.balance}>{totalPotBalance.toLocaleString("en-US")}</Text>
                     <TouchableOpacity style={{ marginLeft: 10 }}>
                       <HugeiconsIcon icon={ViewOffSlashIcon} size={moderateScale(20)} color="#000" />
                     </TouchableOpacity>
@@ -375,7 +412,12 @@ const handleRefresh = async () => {
                 <View>
                   <View style={styles.cardcreateContent}>
                     <Text style={{ fontSize: moderateScale(12), color: "gray" }}>
-                      {potCount == 0 ? "Create your port →" :
+                      {potCount == 0 ? (
+                        <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                          <Text style={styles.seeDetailsWhite}>Create your pot </Text>
+                          <HugeiconsIcon icon={ArrowRight02Icon} size={moderateScale(18)} color="#888" style={styles.detailsArrow} />
+                        </TouchableOpacity>
+                      ) : (
                         <View style={styles.cardBottomContent}>
                           <View style={[styles.dotContainer, { marginBottom: 0 }]}>
                             <View style={[styles.dot, styles.activeDot]} />
@@ -383,6 +425,7 @@ const handleRefresh = async () => {
                             <View style={styles.dot} />
                           </View>
                         </View>
+                      )
                       }
                     </Text>
                   </View>
@@ -395,28 +438,50 @@ const handleRefresh = async () => {
               <View style={styles.actionsRow}>
                 <TouchableOpacity style={styles.action} activeOpacity={0.7}
                   onPress={() => navigation.navigate("Pots", { screen: "Addpot", params: { from: "HomeScreen" } })}>
-                  <View style={styles.actionIconContainer}>
+                  <View style={[
+                    styles.actionIconContainer,
+                    { backgroundColor: selected === "Addpot" ? "#C199454D" : "#fff" },
+                  ]}>
                     <Image source={AddPotImg} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Add{"\n"}Pots</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.action} activeOpacity={0.7} onPress={() => navigation.navigate("Currency")}>
-                  <View style={styles.actionIconContainer}>
+                <TouchableOpacity style={styles.action} activeOpacity={0.7} onPress={() => {
+                  setSelected('Currency')
+                  navigation.navigate("Currency")
+                }}>
+                  <View style={[
+                    styles.actionIconContainer,
+                    { backgroundColor: selected === "Currency" ? "#C199454D" : "#fff" },
+                  ]}>
                     <Image source={CurrencyImg} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Currency{"\n"}Converter</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.action} activeOpacity={0.7}>
-                  <View style={styles.actionIconContainer}>
+                <TouchableOpacity style={styles.action} activeOpacity={0.7}
+                  onPress={() => {
+                    setSelected('QR')
+                    navigation.navigate("QRscreen")
+                  }}
+                >
+                  <View style={[
+                    styles.actionIconContainer,
+                    { backgroundColor: selected === "QR" ? "#C199454D" : "#fff" },
+                  ]}>
                     <Image source={ScanQRImg} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Scan{"\n"}QR</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.action} activeOpacity={0.7}>
-                  <View style={styles.actionIconContainer}>
+                <TouchableOpacity style={styles.action} activeOpacity={0.7}
+                  onPress={() => setSelected('Bank')}
+                >
+                  <View style={[
+                    styles.actionIconContainer,
+                    { backgroundColor: selected === "Bank" ? "#C199454D" : "#fff" },
+                  ]}>
                     <Image source={BankImg} style={styles.actionImg} />
                   </View>
-                  <Text style={styles.actionText}>Bank{"\n"}transfer</Text>
+                  <Text style={styles.actionText}>Bank{"\n"}Transfer</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -432,153 +497,154 @@ const handleRefresh = async () => {
             {txnLoading ? (
               <ActivityIndicator size="small" style={{ marginTop: 10 }} />
             ) : transactions.length === 0 ? (
-                <View style={styles.emptyTransactionsWrapper}>
-              <Image style={styles.notyetimg} source={notyetimg} />
-              <Text style={styles.emptyTransactionsText}>You don’t have transaction yet</Text>
-            </View>
+              <View style={styles.emptyTransactionsWrapper}>
+                <Image style={styles.notyetimg} source={notyetimg} />
+                <Text style={styles.emptyTransactionsText}>You don’t have transaction yet</Text>
+              </View>
             ) : (
               <FlatList
                 scrollEnabled={false}
                 data={transactions.slice(0, 2)}
                 keyExtractor={(item, index) => item.transactionId?.toString() || index.toString()}
-              renderItem={({ item }) => {
-  const isCredit = item.transactionType === "CREDIT";
-  const topLine = isCredit ? "Received From" : "Payment To";
-  const externalLabel = isCredit ? item.fromWallet : item.toWallet;
-  const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+                renderItem={({ item }) => {
+                  const isCredit = item.transactionType === "CREDIT";
+                  const topLine = isCredit ? "Received From" : "Payment To";
+                  const externalLabel = isCredit ? item.fromWallet : item.toWallet;
+                  const selfLabel = isCredit ? item.toWallet : item.fromWallet;
 
-  const potIcons = {
-    car: carimg,
-    home: Homeimg,
-    aeroplane: aeroplaneimg,
-    vacation: aeroplaneimg,
-    emergency: emergencyimg,
-    hajj: hajjimg,
-    education: eduactionimg,
-    mainwallet: WalletImg,
-    wallet: WalletImg,
-    external: merchantlogo,
-    default: PotsImg,
-  };
+                  const potIcons = {
+                    car: carimg,
+                    home: Homeimg,
+                    aeroplane: aeroplaneimg,
+                    vacation: aeroplaneimg,
+                    emergency: emergencyimg,
+                    hajj: hajjimg,
+                    education: eduactionimg,
+                    mainwallet: WalletImg,
+                    wallet: WalletImg,
+                    external: merchantlogo,
+                    default: PotsImg,
+                  };
 
-  const getIcon = (name) => {
-    if (!name) return potIcons.default;
-    const key = name.toLowerCase().replace(/\s/g, "");
-    return potIcons[key] || potIcons.default;
-  };
+                  const getIcon = (name) => {
+                    if (!name) return potIcons.default;
+                    const key = name.toLowerCase().replace(/\s/g, "");
+                    return potIcons[key] || potIcons.default;
+                  };
 
-  const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
-  const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
- const isFailed = item.status === "FAILED";
-  return (
-    <TouchableOpacity style={styles.txnCard} 
-  onPress={() => {
-    console.log("Navigating to details with:", {
-      status: item.status,
-      sourceId: item.fromWalletId,
-      targetId: item.toWalletId,
-      transactionGroupId: item.transactionId,
-    });
+                  const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
+                  const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
+                  const isFailed = item.status === "FAILED";
+                  return (
+                    <TouchableOpacity style={styles.txnCard}
+                      onPress={() => {
+                        console.log("Navigating to details with:", {
+                          status: item.status,
+                          sourceId: item.fromWalletId,
+                          targetId: item.toWalletId,
+                          transactionGroupId: item.transactionId,
+                        });
 
-    navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
-      screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
-      params: {
-      data: {
-        name: externalLabel || "Unknown",
-        walletId: item.toWalletId || item.fromWalletId,
-        amount: item.amount,
-        date: item.date || item.dateTime,
-        transactionGroupId: item.transactionId,   
-        sourceTransactionId: item.fromWalletId,   
-        targetTransactionId: item.toWalletId,     
-      },
-      pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
-      status: item.status === "FAILED" ? "failed" : "success",
-      cameFromHome: true, 
-    }});
-  }}>
-      <View style={styles.txnLeftIconWrapper}>
-        <Image source={externalIcon} style={styles.txnIconBig} />
-      </View>
+                        navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
+                          screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+                          params: {
+                            data: {
+                              name: externalLabel || "Unknown",
+                              walletId: item.toWalletId || item.fromWalletId,
+                              amount: item.amount,
+                              date: item.date || item.dateTime,
+                              transactionGroupId: item.transactionId,
+                              sourceTransactionId: item.fromWalletId,
+                              targetTransactionId: item.toWalletId,
+                            },
+                            pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+                            status: item.status === "FAILED" ? "failed" : "success",
+                            cameFromHome: true,
+                          }
+                        });
+                      }}>
+                      <View style={styles.txnLeftIconWrapper}>
+                        <Image source={externalIcon} style={styles.txnIconBig} />
+                      </View>
 
-      <View style={{ flex: 1 }}>
-        <Text style={styles.txnDescription}>{topLine}</Text>
-        <Text style={{ fontWeight: "700", fontSize: RFValue(12), color: "#333" }}>
-          {externalLabel || "Unknown"}
-        </Text>
-        
-        <Text style={styles.txnDate}>{item.date}</Text>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.txnDescription}>{topLine}</Text>
+                        <Text style={{ fontWeight: "700", fontSize: RFValue(12), color: "#333" }}>
+                          {externalLabel || "Unknown"}
+                        </Text>
 
-        {/* Failed Badge */}
-        {/* {item.status === "FAILED" && (
+                        <Text style={styles.txnDate}>{item.date}</Text>
+
+                        {/* Failed Badge */}
+                        {/* {item.status === "FAILED" && (
           <Text style={styles.failedBadge}>Failed</Text>
         )} */}
-          {/* Show Failed tag if transaction failed */}
-       
-      </View>
+                        {/* Show Failed tag if transaction failed */}
 
-      <View style={{ alignItems: "flex-end" }}>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Text style={styles.txnAmount}>
-            <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
-            {Number(item.amount || 0).toLocaleString()}
-          </Text>
-              {isFailed ? "":
-                    <HugeiconsIcon
-                      icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-                      size={scale(16)}
-                      color={isCredit ? "green" : "red"}
-                    />
-                  } 
-        </View>
-        {selfLabel ? (
-          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-            <Text style={{ fontSize: RFValue(10), color: "rgba(0, 0, 0, 0.46)", fontWeight: "600", marginRight: 4 }}>
-              {selfLabel}
-            </Text>
-            <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
-          </View>
-        ) : null}
-         {isFailed && (
-          <View
-            style={{
-              color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(4),
-              justifyContent:"flex-end",
-              
-            }}
-          >
-            <Text style={{
-               color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(5)
-            }} >
-            Failed  
-            </Text>
-             <View style={{
-              color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(5)
-            }}>
-           <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
-          </View>
-          </View>
-         
-        )}
-      </View>
-    </TouchableOpacity>
-  );
-}}
+                      </View>
+
+                      <View style={{ alignItems: "flex-end" }}>
+                        <View style={{ flexDirection: "row", alignItems: "center" }}>
+                          <Text style={styles.txnAmount}>
+                            <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
+                            {Number(item.amount || 0).toLocaleString("en-US")}
+                          </Text>
+                          {isFailed ? "" :
+                            <HugeiconsIcon
+                              icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
+                              size={scale(20)}
+                              color={isCredit ? "green" : "red"}
+                            />
+                          }
+                        </View>
+                        {selfLabel ? (
+                          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+                            <Text style={{ fontSize: RFValue(10), color: "rgba(0, 0, 0, 0.46)", fontWeight: "400", marginRight: 4 }}>
+                              {selfLabel}
+                            </Text>
+                            <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
+                          </View>
+                        ) : null}
+                        {isFailed && (
+                          <View
+                            style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(4),
+                              justifyContent: "flex-end",
+
+                            }}
+                          >
+                            <Text style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(5)
+                            }} >
+                              Failed
+                            </Text>
+                            <View style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(5)
+                            }}>
+                              <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+                            </View>
+                          </View>
+
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  );
+                }}
 
               />
             )}
@@ -661,7 +727,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#fff",
-    paddingHorizontal:scale(5)
+    // paddingHorizontal:scale(2)
   },
   // Content containers
   emptyContentContainer: {
@@ -670,18 +736,18 @@ const styles = StyleSheet.create({
     paddingTop: 0,
   },
   failedBadge: {
-  marginTop: 4,
-  color: "red",
-  fontWeight: "700",
-  fontSize: RFValue(10),
-},
+    marginTop: 4,
+    color: "red",
+    fontWeight: "700",
+    fontSize: RFValue(10),
+  },
 
   contentContainer: {
     flexGrow: 1,
     paddingBottom: verticalScale(10),
   },
 
- header: {
+  header: {
     width: "100%",
     flexDirection: "row",
     justifyContent: "space-between",
@@ -701,7 +767,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     // small spacing
-    columnGap: 8, // some RN versions ignore gap; kept for readability
+    columnGap: verticalScale(16), // some RN versions ignore gap; kept for readability
   },
   headerRow: {
     flexDirection: "row",
@@ -709,14 +775,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: verticalScale(8),
   },
-  welcome: { fontSize: moderateScale(22), fontWeight: "500", color: "#000" },
+  welcome: { fontSize: moderateScale(24), fontWeight: "500", color: "#000" },
   addMoneyBtn: {
     backgroundColor: "#C19945",
-    paddingVertical: verticalScale(6),
+    paddingVertical: verticalScale(8),
     paddingHorizontal: scale(14),
     borderRadius: moderateScale(12),
   },
-  addMoneyText: { fontWeight: "600", color: "white", fontSize: moderateScale(13) },
+  addMoneyText: { fontWeight: "500", color: "white", fontSize: moderateScale(12) },
 
   cardRow: {
     flexDirection: isSmallScreen ? "column" : "row",
@@ -728,7 +794,7 @@ const styles = StyleSheet.create({
     flex: isSmallScreen ? 0 : 1,
     borderRadius: moderateScale(16),
     width: isSmallScreen ? '100%' : scale(170),
-    height: verticalScale(150),
+    height: verticalScale(160),
     overflow: 'hidden',
     marginBottom: isSmallScreen ? verticalScale(10) : 0,
     shadowColor: "#000",
@@ -742,22 +808,26 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: scale(15),
     justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#C199454D',
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14
   },
   cardBottomContent: {
     height: verticalScale(40),
     backgroundColor: '#fff',
     justifyContent: 'center',
-    paddingHorizontal: scale(15),
-    borderTopWidth: 1,
-    borderColor: '#C19945',
+    paddingHorizontal: scale(11),
+    // borderTopWidth: 1,
+    // borderColor: '#C19945',
   },
-  cardcreateContent:{
+  cardcreateContent: {
     height: verticalScale(40),
     backgroundColor: '#fff',
     justifyContent: 'center',
-    paddingHorizontal: scale(15),
-    borderTopWidth: 1,
-    borderColor: '#C19945',
+    paddingHorizontal: scale(34),
+    // borderTopWidth: 1,
+    // borderColor: '#C19945',
   },
   amountRow: {
     flexDirection: 'row',
@@ -765,9 +835,9 @@ const styles = StyleSheet.create({
   },
   aedText: {
     fontSize: moderateScale(9),
-    color: 'white',
+    color: '#fff',
     marginRight: scale(2),
-    fontWeight: '500',
+    fontWeight: '400',
   },
   aedTextDark: {
     fontSize: moderateScale(9),
@@ -780,7 +850,7 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  notyetimg:{
+  notyetimg: {
     width: scale(50),
     height: scale(50),
     resizeMode: "contain",
@@ -790,7 +860,7 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(70),
   },
   emptyTransactionsText: {
-    fontSize: moderateScale(16),
+    fontSize: moderateScale(18),
     fontWeight: "600",
     color: "rgba(0, 0, 0, 0.46)",
     marginTop: verticalScale(8),
@@ -807,7 +877,7 @@ const styles = StyleSheet.create({
     height: scale(6),
     borderRadius: scale(3),
     backgroundColor: '#ddd',
-    marginHorizontal: scale(4),
+    marginHorizontal: scale(8),
   },
   activeDot: {
     backgroundColor: '#C19945',
@@ -823,8 +893,8 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: moderateScale(18), fontWeight: "500", color: "#000" },
   subLabelWhite: { fontSize: moderateScale(11), color: "#f2f2f2", marginTop: verticalScale(3) },
   subLabel: { fontSize: moderateScale(11), color: "#888", marginTop: verticalScale(3) },
-  balance: { fontSize: moderateScale(14), fontWeight: "500", color: "#000" },
-  balanceWhite: { fontSize: moderateScale(14), fontWeight: "500", color: "#fff" },
+  balance: { fontSize: moderateScale(15), fontWeight: "500", color: "#000" },
+  balanceWhite: { fontSize: moderateScale(15), fontWeight: "500", color: "#fff" },
   subText: { fontSize: moderateScale(12), color: "#888" },
   potCountText: { fontSize: moderateScale(12), fontWeight: "600", color: "#C19945" },
   seeDetailsWhite: { color: "#888", fontWeight: "500", fontSize: moderateScale(12) },
@@ -889,12 +959,12 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(15),
   },
   sectionTitle: {
-    fontSize: moderateScale(18),
+    fontSize: moderateScale(16),
     fontWeight: "500",
     color: "#000",
   },
   viewAll: {
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(12),
     fontWeight: "400",
     color: "black",
   },

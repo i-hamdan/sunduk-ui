@@ -33,6 +33,7 @@ import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
 import { AppContext } from "./ContextApi";
+import { moderateScale } from "react-native-size-matters";
 
 // ================== Pot Mapping ==================
 const potIcons = {
@@ -268,7 +269,7 @@ const handlePress = () => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(24)} />
         </TouchableOpacity>
 
         <Text style={styles.title}>History</Text>
@@ -307,25 +308,33 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: verticalScale(30),
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(10),
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 4,
-  },
-  title: {
-    fontSize: RFValue(16),
-    fontWeight: "700",
-    color: "#C19945",
-  },
+      width: "100%",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 2,
+      marginTop: Platform.OS === "ios" ? 10 : 5,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      backgroundColor: "#fff",
+  
+      ...Platform.select({
+        ios: {
+          shadowColor: "gray",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 3,
+        },
+        android: {
+          elevation: 6,
+        },
+      }),
+    },
+    title: {
+      fontSize: moderateScale(24),
+      fontWeight: "500",
+      color: "#C19945",
+    },
   
   card: {
     flexDirection: "row",

@@ -18,6 +18,7 @@ import TransactionsHistory from './Allcomponents/TransactionsHistory';
 import CurrencyConverter from './Allcomponents/CurrencyConvertor';
 import Paytomobile from "./Allcomponents/Paytomobile"
 import ContactList from "./Allcomponents/ContactList"
+import QRScannerScreen from './Allcomponents/QRscanner';
 import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
 
@@ -70,6 +71,7 @@ const linking = {
           },
           Payment: 'payment',
           More: 'more',
+          QRScannerScreen: 'QRscreen',
         },
       },
       Pot: 'pot/:id',
@@ -109,6 +111,7 @@ function PotsStack() {
       <PotsStackNav.Screen name="Addpot" component={Addpot} />
       <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
       <PotsStackNav.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
+      <PotsStackNav.Screen name="QRscreen" component={QRScannerScreen} />
     </PotsStackNav.Navigator>
     </>
   );
@@ -210,9 +213,12 @@ function MainTabs() {
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
       <NavigationContainer linking={linking} ref={navigationRef} >
-          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='SplashScreen'>
+          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='MainTabs'>
                         
             <Stack.Screen name="SplashScreen" component={SplashScreen} />
+            <Stack.Screen name='HomeScreen' component={HomeScreen}/>
+
+            <Stack.Screen name='QRscreen' component={QRScannerScreen}/>
 
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
