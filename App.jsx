@@ -168,7 +168,9 @@ function MainTabs() {
                   strokeWidth={focused ? 2.5 : 1.5}
                 /> */}
                   <View
-                    style={[styles.option, { backgroundColor: focused ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
+                    style={[styles.option, { backgroundColor: focused ? 'rgba(193, 153, 69, 0.3)' : 'transparent',
+                      borderWidth: focused ? 1 : 0,
+                     }]}
                   >
                     <Image source={Logo} style={styles.Image} />
                   </View>
@@ -176,7 +178,7 @@ function MainTabs() {
                 <Text
                   style={{
                     fontSize: 14,
-                    fontWeight: focused ? '900' : '600',
+                    fontWeight: focused ? '600' : '400',
                     color: focused ? '#C7A348' : 'gray',
                     marginTop: 3,
                     textAlign: 'center',
@@ -213,7 +215,7 @@ function MainTabs() {
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
       <NavigationContainer linking={linking} ref={navigationRef} >
-          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='MainTabs'>
+          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='SplashScreen'>
                         
             <Stack.Screen name="SplashScreen" component={SplashScreen} />
             <Stack.Screen name='HomeScreen' component={HomeScreen}/>

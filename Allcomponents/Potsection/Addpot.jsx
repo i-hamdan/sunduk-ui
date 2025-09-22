@@ -58,7 +58,7 @@ const {BACKEND_URL}=useContext(AppContext)
   const navigation = useNavigation();
 
   // Icon list with keys for backend
-  const icons = [potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg];
+  const icons = [potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg,emergencyimg,aeroplaneimg,carimg,hajjimg];
   const iconKeys = ["pot", "car", "home", "aeroplane", "emergency", "hajj", "education"];
 
 // Handle Go Back
@@ -69,19 +69,19 @@ const {BACKEND_URL}=useContext(AppContext)
   if (from === "HomeScreen") {
     navigation.dispatch(
       CommonActions.reset({
-        index: 0, // Top screen
+        index: 0, 
         routes: [
           {
-            name: "MainTabs", // Your Tab navigator
+            name: "MainTabs", 
             params: {
-              screen: "HomeScreen", // Tab ke andar ka screen
+              screen: "HomeScreen", 
             },
           },
         ],
       })
     );
   } else {
-    navigation.goBack(); // Default back
+    navigation.goBack(); 
   }
 };
 
@@ -102,19 +102,18 @@ const {BACKEND_URL}=useContext(AppContext)
       Alert.alert('Missing Fields', 'Please fill all fields before creating a pot.');
       return;
     }
-
+  
     try {
       // Get UUID from AsyncStorage
       const storedUser = await AsyncStorage.getItem('userData');
       const userData = storedUser ? JSON.parse(storedUser) : null;
       const uuid = userData?.uuid;
-
+  
       if (!uuid) {
         Alert.alert("Error", "User UUID not found. Please login again.");
         return;
       }
-
-
+  
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -128,14 +127,28 @@ const {BACKEND_URL}=useContext(AppContext)
           icon: iconKeys[selectedIcon] || "pot",
         }),
       });
-
+  
       const data = await res.json();
       console.log("Create Pot Response:", data);
-
+  
       if (res.ok) {
-        Alert.alert("Pot Created", "Your saving pot has been created successfully!", [
-          { text: "OK", onPress: () => navigation.navigate("MainTabs") },
-        ]);
+        // Show alert first
+        Alert.alert(
+          "Pot Created",
+          "Your saving pot has been created successfully!",
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                // Navigate to PotsMain after user clicks OK
+                navigation.reset({
+                  index: 0,
+                  routes: [{ name: "PotsMain" }],
+                });
+              },
+            },
+          ]
+        );
       } else {
         Alert.alert("Error", data?.message || "Failed to create pot");
       }
@@ -144,6 +157,8 @@ const {BACKEND_URL}=useContext(AppContext)
       Alert.alert("Error", "Something went wrong. Please try again.");
     }
   };
+  
+  
 
   // Split icons into pages for horizontal scrolling
   const groupIcons = (iconsArr) => {
@@ -165,6 +180,20 @@ const {BACKEND_URL}=useContext(AppContext)
   const onScrollEnd = (e) => {
     const page = Math.round(e.nativeEvent.contentOffset.x / width);
     setCurrentPage(page);
+  };
+
+
+  const formatDate = (date) => {
+    const months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+  
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+  
+    return `${day} ${month} ${year}`;
   };
 
   // ---------------------------
@@ -226,17 +255,27 @@ const {BACKEND_URL}=useContext(AppContext)
               <Text style={styles.label}>Target Date</Text>
               <Pressable onPress={() => setShowPicker(true)}>
                 <View style={styles.datePicker}>
-                  <TextInput
+                  {/* <TextInput
                     editable={false}
                     style={[styles.dateText, !isDateSelected && styles.placeholderText]}
                     value={
                       isDateSelected
-                      ? date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
-                      : ""
+    ? date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
+    : ""
+
                     }
                     placeholder="Select your target date"
                     placeholderTextColor="#C1994566"
-                  />
+                  /> */}
+
+<TextInput
+  editable={false}
+  style={[styles.dateText, !isDateSelected && styles.placeholderText]}
+  value={isDateSelected ? formatDate(date) : ""}
+  placeholder="Enter your target date"
+  placeholderTextColor="#C1994566"
+/>
+
                   <HugeiconsIcon icon={Calendar03Icon} color="#C19945" size={RFValue(24)} />
                 </View>
               </Pressable>
@@ -356,7 +395,7 @@ const styles = StyleSheet.create({
     marginBottom: RFValue(10),
   },
   label: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(14),
     color: '#000',
     fontWeight: '500',
   },
@@ -378,9 +417,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.5,
     borderRadius: RFValue(10),
-    paddingHorizontal: RFValue(20),
+    paddingHorizontal: RFValue(15),
     borderColor: '#C199454D',
     height: RFValue(45),
+    fontSize: RFValue(14)
   },
   dateText: {
     color: '#C19945',
@@ -404,6 +444,8 @@ const styles = StyleSheet.create({
     height: (width / 4 - 20) * 2 + 20,
     width: '100%',
     marginBottom: RFValue(15),
+    // marginLeft: RFValue(24)
+    width: RFValue(300)
   },
   iconPage: {
     width: width - 40,

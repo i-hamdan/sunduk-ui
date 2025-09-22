@@ -18,6 +18,7 @@ import {
   ArrowUp02Icon,
   ArrowDown02Icon,
   ViewOffSlashIcon,
+  ViewIcon,
   ArrowRight02Icon,
   Menu07Icon,
   SearchIcon,
@@ -31,6 +32,8 @@ import AddMoneyModal from '../DepositModal/Extcardaddmoney';
 import WalletActionModal from './WalletActionModal';
 import WalletTransactionModal from './WalletTransactionModal';
 import PayMoneyModal from '../WithdrawalModal/Extcardpaymoney';
+import DepositInternalpot from '../DepositModal/DepositInternalpot';
+import Internalpot from '../WithdrawalModal/Internalpot';
 import { useNavigation } from "@react-navigation/native";
 
 // Import images
@@ -81,6 +84,11 @@ export default function HomeScreen() {
   const [transactions, setTransactions] = useState([]);
   const [txnLoading, setTxnLoading] = useState(true);
   const [selected, setSelected] = useState("Addpot");
+  const [showDepositInternalPotModal, setShowDepositInternalPotModal] = useState(false);
+  const [showWithdrawalInternalPotModal, setShowWithdrawalInternalPotModal] = useState(false);
+  const [pots, setPots] = useState([]);
+  const [showBalance, setShowBalance] = useState(true);
+  const [showPotBalance, setShowPotBalance] = useState(true);
 
   const navigation = useNavigation();
   const uuid = userData?.uuid;
@@ -94,12 +102,14 @@ export default function HomeScreen() {
         setWalletBalance(res.data.balance || "0");
       }
       if (res.data.subWallets && Array.isArray(res.data.subWallets)) {
-        const totalSubWalletBalance = res.data.subWallets.reduce(
+        const subWallets = res.data.subWallets;
+        const totalSubWalletBalance = subWallets.reduce(
           (sum, w) => sum + (Number(w.balance) || 0),
           0
         );
-        setPotCount(res.data.subWallets.length);
+        setPotCount(subWallets.length);
         setTotalPotBalance(totalSubWalletBalance);
+        setPots(subWallets.map(p => ({...p, id: p.subWalletId, saved: p.balance, name: p.subWalletName, goal: p.targetBalance})));
       } else {
         // optional: don't alert on every load, but kept as original behavior
         // alert("No wallet found");
@@ -193,10 +203,10 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* Welcome + Transfer  {userData.fullName?.split(" ")[0]}*/}
+          {/* Welcome + Transfer */}
           <View style={{ marginBottom: verticalScale(28), paddingHorizontal: scale(18) }}>
             <View style={styles.headerRow}>
-              <Text style={styles.welcome}>Welcome </Text>
+              <Text style={styles.welcome}>Welcome {userData.fullName?.split(" ")[0]}</Text>
               <TouchableOpacity
                 style={styles.addMoneyBtn}
                 onPress={() => setWalletActionVisible(true)}
@@ -373,16 +383,16 @@ export default function HomeScreen() {
                   <Text style={styles.subLabelWhite}>Balance</Text>
                   <View style={styles.amountRow}>
                     <Text style={styles.aedText}>AED</Text>
-                    <Text style={styles.balanceWhite}>{walletBalance.toLocaleString("en-US")}</Text>
-                    <TouchableOpacity style={{ marginLeft: 10 }}>
-                      <HugeiconsIcon icon={ViewOffSlashIcon} size={moderateScale(20)} color="#fff" />
+                    <Text style={styles.balanceWhite}>{showBalance ? walletBalance.toLocaleString("en-US") : "•••••"}</Text>
+                    <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowBalance(!showBalance)}>
+                      <HugeiconsIcon icon={showBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#fff" />
                     </TouchableOpacity>
                   </View>
                 </View>
                 <View style={styles.cardBottomContent}>
                   <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                     <Text style={styles.seeDetailsWhite}>See details</Text>
-                    <HugeiconsIcon icon={ArrowRight02Icon} size={moderateScale(18)} color="#888" style={styles.detailsArrow} />
+                    <HugeiconsIcon icon={ArrowRight02Icon} size={moderateScale(22)} color="#888" style={styles.detailsArrow} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -402,9 +412,9 @@ export default function HomeScreen() {
                   <Text style={styles.subLabel}>Total Savings</Text>
                   <View style={styles.amountRow}>
                     <Text style={styles.aedTextDark}>AED</Text>
-                    <Text style={styles.balance}>{totalPotBalance.toLocaleString("en-US")}</Text>
-                    <TouchableOpacity style={{ marginLeft: 10 }}>
-                      <HugeiconsIcon icon={ViewOffSlashIcon} size={moderateScale(20)} color="#000" />
+                    <Text style={styles.balance}>{showPotBalance ? totalPotBalance.toLocaleString("en-US") : "•••••"}</Text>
+                    <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
+                      <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -535,33 +545,54 @@ export default function HomeScreen() {
                   const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
                   const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
                   const isFailed = item.status === "FAILED";
+
+                  // ✅ Decide payment method text
+                  let paymentText = null
+
+                  if (item.transactionLevel === "EXTERNAL") {
+                    if (item.paymentMethod == "PHONE_NUMBER") {
+                      paymentText = "Mobile"
+                    } else if (item.paymentMethod == "CARD") {
+                      paymentText = "Card"
+                    } else {
+                      paymentText = item.paymentMethod
+                    }
+                  } else {
+                    paymentText = "Internal"
+                  }
+
                   return (
                     <TouchableOpacity style={styles.txnCard}
                       onPress={() => {
-                        console.log("Navigating to details with:", {
+                        console.log("Navigating to transactiondetails from home with:", {
                           status: item.status,
                           sourceId: item.fromWalletId,
                           targetId: item.toWalletId,
                           transactionGroupId: item.transactionId,
                         });
-
+                    
                         navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
                           screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
                           params: {
-                            data: {
-                              name: externalLabel || "Unknown",
-                              walletId: item.toWalletId || item.fromWalletId,
-                              amount: item.amount,
-                              date: item.date || item.dateTime,
-                              transactionGroupId: item.transactionId,
-                              sourceTransactionId: item.fromWalletId,
-                              targetTransactionId: item.toWalletId,
-                            },
-                            pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
-                            status: item.status === "FAILED" ? "failed" : "success",
-                            cameFromHome: true,
-                          }
-                        });
+                          data: {
+                            name: externalLabel || "Unknown",
+                            walletId: item.toWalletId || item.fromWalletId,
+                            amount: item.amount,
+                            date: item.date || item.dateTime,
+                            transactionGroupId: item.transactionId,   
+                            moneytransfertype:topLine,
+                            paymentMethod: paymentText,
+                            leftsideLabel:externalLabel,
+                            leftsideImage:externalIcon,
+                            leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
+                            rightsideLabel:selfLabel,
+                            rightsideImage:selfIcon,
+                            rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
+                          },
+                          pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+                          status: item.status === "FAILED" ? "failed" : "success",
+                          cameFromHome: true, 
+                        }});
                       }}>
                       <View style={styles.txnLeftIconWrapper}>
                         <Image source={externalIcon} style={styles.txnIconBig} />
@@ -605,6 +636,22 @@ export default function HomeScreen() {
                             <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
                           </View>
                         ) : null}
+
+                        {/* Payment method */}
+                        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                          <Text
+                            style={{
+                              fontSize: RFValue(10),
+                              color: isFailed ? "red" : "gray",
+                              marginTop: 4,
+                              fontWeight: "400",
+                              marginRight: scale(4),
+                            }}
+                          >
+                            {isFailed ? "" : paymentText}
+                          </Text>
+                        </View>
+
                         {isFailed && (
                           <View
                             style={{
@@ -676,6 +723,11 @@ export default function HomeScreen() {
         mode={transactionMode}
         onPotSelect={() => {
           setWalletTransactionVisible(false);
+          if (transactionMode === 'add') {
+            setShowDepositInternalPotModal(true);
+          } else if (transactionMode === 'send') {
+            setShowWithdrawalInternalPotModal(true);
+          }
         }}
         onBankSelect={() => {
           setWalletTransactionVisible(false);
@@ -717,6 +769,38 @@ export default function HomeScreen() {
         }}
         onReject={() => {
           setExternalCardVisible(false);
+        }}
+      />
+
+      <DepositInternalpot
+        visible={showDepositInternalPotModal}
+        onClose={() => setShowDepositInternalPotModal(false)}
+        pot={{
+          id: mainWalletId,
+          name: "My Wallet",
+          saved: walletBalance,
+          img: WalletImg
+        }}
+        potsList={pots}
+        onSuccess={() => {
+          setShowDepositInternalPotModal(false);
+          handleRefresh();
+        }}
+      />
+
+      <Internalpot
+        visible={showWithdrawalInternalPotModal}
+        onClose={() => setShowWithdrawalInternalPotModal(false)}
+        pot={{
+          id: mainWalletId,
+          name: "My Wallet",
+          saved: walletBalance,
+          img: WalletImg
+        }}
+        potsList={pots}
+        onSuccess={() => {
+          setShowWithdrawalInternalPotModal(false);
+          handleRefresh();
         }}
       />
     </SafeAreaView>
@@ -794,7 +878,7 @@ const styles = StyleSheet.create({
     flex: isSmallScreen ? 0 : 1,
     borderRadius: moderateScale(16),
     width: isSmallScreen ? '100%' : scale(170),
-    height: verticalScale(160),
+    height: verticalScale(150),
     overflow: 'hidden',
     marginBottom: isSmallScreen ? verticalScale(10) : 0,
     shadowColor: "#000",
@@ -814,7 +898,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 14
   },
   cardBottomContent: {
-    height: verticalScale(40),
+    height: verticalScale(32),
     backgroundColor: '#fff',
     justifyContent: 'center',
     paddingHorizontal: scale(11),
@@ -822,10 +906,11 @@ const styles = StyleSheet.create({
     // borderColor: '#C19945',
   },
   cardcreateContent: {
-    height: verticalScale(40),
+    height: verticalScale(32),
     backgroundColor: '#fff',
     justifyContent: 'center',
-    paddingHorizontal: scale(34),
+    paddingHorizontal: scale(11),
+    alignItems:'center'
     // borderTopWidth: 1,
     // borderColor: '#C19945',
   },
@@ -837,12 +922,15 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(9),
     color: '#fff',
     marginRight: scale(2),
+    marginTop: scale(2),
     fontWeight: '400',
+    opacity: 0.5,
   },
   aedTextDark: {
     fontSize: moderateScale(9),
     color: '#00000075',
     marginRight: scale(2),
+    marginTop: scale(2),
     fontWeight: '500',
   },
   detailsArrow: {
@@ -891,8 +979,8 @@ const styles = StyleSheet.create({
   },
   cardTitleWhite: { fontSize: moderateScale(18), fontWeight: "500", color: "#fff" },
   cardTitle: { fontSize: moderateScale(18), fontWeight: "500", color: "#000" },
-  subLabelWhite: { fontSize: moderateScale(11), color: "#f2f2f2", marginTop: verticalScale(3) },
-  subLabel: { fontSize: moderateScale(11), color: "#888", marginTop: verticalScale(3) },
+  subLabelWhite: { fontSize: moderateScale(12), color: "#fff", marginTop: verticalScale(3) },
+  subLabel: { fontSize: moderateScale(12), color: "#888", marginTop: verticalScale(3) },
   balance: { fontSize: moderateScale(15), fontWeight: "500", color: "#000" },
   balanceWhite: { fontSize: moderateScale(15), fontWeight: "500", color: "#fff" },
   subText: { fontSize: moderateScale(12), color: "#888" },

@@ -13,6 +13,7 @@ const Internalwallet = ({ visible, onClose, pot }) => {
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isTransferring, setIsTransferring] = useState(false);
+  const [mainWalletBalance, setMainWalletBalance] = useState(0);
 
 
   const handleTransfer = async () => {
@@ -140,6 +141,37 @@ const formatDate = (date) => {
     onClose();
   };
 
+  React.useEffect(() => {
+    const fetchWalletBalance = async () => {
+      try {
+        const storedUser = await AsyncStorage.getItem("userData");
+        const userData = storedUser ? JSON.parse(storedUser) : null;
+        const uuid = userData?.uuid;
+        if (!uuid) return;
+
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ requestType: "FETCH_WALLET", uuid }),
+        });
+        const data = await res.json();
+        if (res.ok && data && data.balance) {
+          setMainWalletBalance(data.balance);
+        } else {
+          setMainWalletBalance(0);
+        }
+      } catch (error) {
+        console.error("Failed to fetch wallet balance", error);
+        setMainWalletBalance(0);
+      }
+    };
+
+    if (visible) {
+      fetchWalletBalance();
+    }
+  }, [visible, BACKEND_URL]);
+
 
 
   return (
@@ -154,7 +186,7 @@ const formatDate = (date) => {
           <View style={styles.modalContent}>
             {/* Header */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Withdrawal</Text>
+              <Text style={styles.modalTitle}>Send Money</Text>
               <TouchableOpacity onPress={() => onClose()}>
                 <Text style={styles.closeBtn}>✕</Text>
               </TouchableOpacity>
@@ -185,7 +217,8 @@ const formatDate = (date) => {
                   <View>
                     <Text style={styles.walletName}>My Wallet</Text>
                     <Text style={styles.walletBalance}>
-                      <Text style={styles.AEDstyle}>AED</Text> —
+                      <Text style={styles.AEDstyle}>AED </Text>
+                      {Number(mainWalletBalance || 0).toLocaleString()}
                     </Text>
                   </View>
                 </View>
@@ -193,7 +226,7 @@ const formatDate = (date) => {
             </View>
 
             {/* Amount Input */}
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Amount</Text>
+            <Text style={{ fontWeight: '500' , color: 'black' }}>Amount</Text>
             <TextInput
               disableFullscreenUI={true}
               placeholder="Enter your amount"
@@ -206,7 +239,7 @@ const formatDate = (date) => {
             />
 
             {/* Remark */}
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Remark</Text>
+            <Text style={{ fontWeight: '500' , color: 'black'}}>Remark</Text>
             <TextInput
               disableFullscreenUI={true}
               placeholder="Enter your remark"
@@ -245,7 +278,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalContent: {
-    width: "90%",
+    width: "98%",
     backgroundColor: "#fff",
     borderRadius: 12,
     padding: 20,
@@ -257,7 +290,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "600",
     color: "black",
   },
   closeBtn: {
@@ -275,7 +308,7 @@ const styles = StyleSheet.create({
   },
   smallLabel: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#444",
   },
   walletBox: {
@@ -290,13 +323,12 @@ const styles = StyleSheet.create({
   },
   walletName: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#000",
   },
   walletBalance: {
     fontSize: 12,
     color: "#C19945",
-    marginTop: 2,
   },
   AEDstyle: {
     fontSize: 9,

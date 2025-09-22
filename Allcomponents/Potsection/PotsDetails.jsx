@@ -390,7 +390,7 @@ function PotsDetails({ route }) {
 {/* Balance + Progress */}
 <View style={[styles.balanceSection, { marginTop: 20 }]}>
   {/* Balance Label */}
-  <Text style={[styles.balanceLabel, { fontSize: width < 400 ? 14 : 16 }]}>
+  <Text style={styles.balanceLabel}>
     Balance
   </Text>
 
@@ -477,6 +477,22 @@ function PotsDetails({ route }) {
 
     const externalLabel = isCredit ? item.fromWallet : item.toWallet;
     const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+    const isFailed = item.status === "FAILED";
+
+    // ✅ Decide payment method text
+  let paymentText = null
+
+  if(item.transactionLevel === "EXTERNAL"){
+    if(item.paymentMethod=="PHONE_NUMBER"){
+      paymentText = "Mobile"
+    }else if(item.paymentMethod=="CARD"){
+      paymentText = "Card"
+    }else{
+      paymentText= item.paymentMethod
+    }
+  }else{
+    paymentText="Internal"
+  }
 
     const potIcons = {
       car: carimg,
@@ -552,6 +568,58 @@ function PotsDetails({ route }) {
               <Image source={selfIcon} style={styles.txnPotIcon} />
             </View>
           ) : null}
+
+          {/* Payment method */}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                          <Text
+                            style={{
+                              fontSize: RFValue(10),
+                              color: isFailed ? "red" : "gray",
+                              marginTop: 4,
+                              fontWeight: "400",
+                              marginRight: scale(4),
+                            }}
+                          >
+                            {isFailed ? "" : paymentText}
+                          </Text>
+                        </View>
+
+       {isFailed && (
+                          <View
+                            style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(4),
+                              justifyContent: "flex-end",
+
+                            }}
+                          >
+                            <Text style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(5)
+                            }} >
+                              Failed
+                            </Text>
+                            <View style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(5)
+                            }}>
+                              <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+                            </View>
+                          </View>
+
+                        )}
         </View>
       </TouchableOpacity>
     );
@@ -917,7 +985,7 @@ txnPotIcon: {
     fontSize:scale(18),
     // marginTop: verticalScale(20)
    },
-  balanceAmount: { color: '#000', fontWeight: '600',},
+  balanceAmount: { color: '#000', fontWeight: '500', fontSize: scale(18)},
   progressBarContainer: {
     width: '100%',
     height: 6,
@@ -1007,7 +1075,7 @@ txnPotIcon: {
   closeBtn: { fontSize: moderateScale(24), fontWeight: '600', color: 'red' },
   sectionTitle: {
     fontSize: moderateScale(16),
-    fontWeight: '700',
+    fontWeight: '600',
     marginTop: verticalScale(10),
     marginBottom: verticalScale(10),
     paddingHorizontal: scale(12),

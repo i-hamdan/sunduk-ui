@@ -242,32 +242,28 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
             </View> */}
 
 
-            <View style={styles.walletInfoBox}>
-            {/* "To" Label */}
-            <View style={{ marginBottom: moderateScale(60), marginRight: scale(0) }}>
-              <Text style={styles.walletToText}>From</Text>
-            </View>
-          
-            {/* Wallet Icon */}
-            <Image source={pot ? pot.img : WalletImg} style={styles.walletInfoIcon} />
-          
-            {/* Wallet Name and Balance */}
-            <View style={{ flex: 1 }}>
-              <Text style={styles.walletName}>{pot ? pot.name : 'My Wallet'}</Text>
-          
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  marginTop: scale(0),
-                }}
-              >
-                <Text style={{ fontSize: moderateScale(10), color: 'gray', fontWeight: '500' }}>AED</Text>
-                 <Text style={styles.walletBalance}> {Number(pot.saved || 0).toLocaleString()}</Text>
+<View style={styles.walletInfoBox}>
+  {/* "To" Label */}
+  <Text style={styles.walletToText}>From</Text>
 
-              </View>
-            </View>
-          </View>
+  {/* Row: Wallet Icon + Details */}
+  <View style={{ flexDirection: "row", alignItems: "center", marginTop: scale(8) }}>
+    {/* Wallet Icon */}
+    <Image source={pot ? pot.img : WalletImg} style={styles.walletInfoIcon} />
+
+    {/* Wallet Name + Balance */}
+    <View style={{ marginLeft: scale(10),}}>
+      <Text style={styles.walletName}>{pot ? pot.name : 'My Wallet'}</Text>
+
+      {/*  Yaha gap diya balance ke upar */}
+      <View style={{ flexDirection: "row", alignItems: "center", }}>
+        <Text style={{ fontSize: moderateScale(10), color: 'gray', fontWeight: '500' }}>AED</Text>
+        <Text style={styles.walletBalance}> {Number(pot.saved || 0).toLocaleString()}</Text>
+    </View>
+      </View>
+
+  </View>
+</View>
 
             <View>
               <Text style={{ fontSize: moderateScale(14), fontWeight: "500", color: "black" }}>
@@ -376,7 +372,7 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(15),
   },
   modalTitle: { fontSize: moderateScale(18), fontWeight: "500", color: "#000" },
-  closeBtn: { fontSize: moderateScale(20), fontWeight: "500", color: "red" },
+  closeBtn: { fontSize: moderateScale(20), fontWeight: "600", color: "red" },
 
   walletInfoBox: {
   flexDirection: "row",
@@ -389,33 +385,37 @@ const styles = StyleSheet.create({
   backgroundColor: "#fff",
 },
 
-walletInfoIcon: {
-  width: scale(42),
-  height: scale(42),
-  marginRight: scale(7),
-  resizeMode: "contain",
-  marginTop:scale(13),
+walletInfoBox: {
+  borderWidth: 1,
+  borderColor: "#C199454D",
+  borderRadius: moderateScale(10),
+  padding: scale(12),
+  marginBottom: verticalScale(10),
+  backgroundColor: "#fff",
 },
 
 walletToText: {
   fontSize: moderateScale(12),
   color: "#000",
-  fontWeight: '500',
+  fontWeight: "600",
+},
+
+walletInfoIcon: {
+  width: scale(42),
+  height: scale(42),
+  resizeMode: "contain",
 },
 
 walletName: {
   fontSize: moderateScale(16),
   fontWeight: "500",
   color: "#000",
-  marginBottom: scale(0),
-  marginTop:scale(20),
-
 },
 
 walletBalance: {
   fontSize: moderateScale(14),
   color: "#C19945",
-  fontWeight: '500',
+  fontWeight: "500",
 },
 
 

@@ -37,7 +37,7 @@ const handleTransfer = () => {
         <View style={styles.modalContent}>
           {/* Header */}
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Withdrawal</Text>
+            <Text style={styles.modalTitle}>Send Money</Text>
             <TouchableOpacity onPress={() => onClose()}>
               <Text style={styles.closeBtn}>✕</Text>
             </TouchableOpacity>
@@ -60,7 +60,7 @@ const handleTransfer = () => {
 
           {/* To → External Wallet ID */}
           <View style={{ marginTop: 15 }}>
-            <Text style={{ fontWeight: "800", marginBottom: 8,color:"black" }}>To</Text>
+            <Text style={{ fontWeight: "500",color:"black" }}>To</Text>
             <TextInput
               placeholder="Enter external Wallet ID"
               style={styles.input}
@@ -71,8 +71,8 @@ const handleTransfer = () => {
           </View>
 
           {/* Amount Input */}
-          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15,color:"black" }}>
-            Amount   
+          <Text style={{ fontWeight: "500",  color:"black" }}>
+            Amount  
           </Text>
           <TextInput
             placeholder="Enter amount you want to transfer"
@@ -85,7 +85,7 @@ const handleTransfer = () => {
           />
 
           {/* Remark Input */}
-          <Text style={{ fontWeight: "800", marginBottom: 8, marginTop: 15,color:"black" }}>
+          <Text style={{ fontWeight: "500",  color:"black" }}>
             Remark
           </Text>
           <TextInput
@@ -133,21 +133,22 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "600",
     color: "black",
   },
   closeBtn: {
     fontSize: 24,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "red",
   },
   fromToBox: {
     marginBottom: 10,
   },
   smallLabel: {
-    fontWeight: "700",
+    fontWeight: "600",
     marginBottom: 6,
     fontSize: 13,
+    color: 'black'
   },
   walletBox: {
     flexDirection: "row",
@@ -164,15 +165,16 @@ const styles = StyleSheet.create({
     resizeMode: "contain",
   },
   walletName: {
-    fontWeight: "700",
+    fontWeight: "600",
     fontSize: 15,
+    color: 'black'
   },
   walletBalance: {
     fontSize: 14,
     color: "#444",
   },
   AEDstyle: {
-    fontWeight: "800",
+    fontWeight: "500",
     color: "#C19945",
   },
   input: {
@@ -183,7 +185,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 15,
     backgroundColor:"white",
-    color:"rgba(193, 153, 69, 0.5)"
+    color:"#C19945",
+    fontFamily: 'Poppins-Regular',
   },
   transferBtn: {
     backgroundColor: "#C19945",

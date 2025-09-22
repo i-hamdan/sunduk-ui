@@ -6,7 +6,6 @@ import {
   Image,
   Dimensions,
   TextInput,
-  Alert,
   ScrollView,
   FlatList,
   StyleSheet,
@@ -41,13 +40,6 @@ import JPY from "../assets/CurrencyConverter/Japan.png";
 
 const { height: screenHeight, width: screenWidth } = Dimensions.get("window");
 
-// Responsive breakpoints
-const isSmallScreen = screenWidth < 360;
-const isMediumScreen = screenWidth >= 360 && screenWidth < 400;
-const isLargeScreen = screenWidth >= 400;
-
-// Backend URL - consistent with other components
-
 const currencies = [
   { code: "INR", flag: INR },
   { code: "TRY", flag: TRK },
@@ -63,8 +55,8 @@ const currencies = [
 
 export default function CurrencyConverter() {
 
-  let { BACKEND_URL } = useContext(AppContext)
-  // Set default currencies: INR to AED as requested
+  const { BACKEND_URL } = useContext(AppContext);
+  // Set default currencies: INR to AED
   const [selectedFrom, setSelectedFrom] = useState(currencies[0]); // INR
   const [selectedTo, setSelectedTo] = useState(currencies[2]); // AED
   const [fromCurrency, setFromCurrency] = useState(false);
@@ -86,8 +78,6 @@ export default function CurrencyConverter() {
   // Cache for chart data
   const [chartCache, setChartCache] = useState({});
 
-
-
   // universal responsive height
   const getChartHeight = () => {
     if (screenHeight < 650) return verticalScale(220);   // very small phones
@@ -95,7 +85,6 @@ export default function CurrencyConverter() {
     if (screenHeight < 1000) return verticalScale(300);  // large phones
     return verticalScale(350);                           // tablets
   };
-
 
   // Get session when app starts
   useEffect(() => {
@@ -119,6 +108,7 @@ export default function CurrencyConverter() {
       setConvertedAmount("");
     }
   }, [fromAmount, selectedFrom, selectedTo]);
+
   // Simple functions
   const getSession = async () => {
     try {
@@ -231,30 +221,30 @@ export default function CurrencyConverter() {
           <View
             style={{
               backgroundColor: "#fff",
-              borderRadius: 16,
+              borderRadius: moderateScale(16),
               borderWidth: 1,
               borderColor: "#C199454D",
               padding: screenWidth * 0.04,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              marginTop: 4,
+              marginTop: verticalScale(4),
             }}
           >
             {/* From */}
             <View>
-              <Text style={{ fontSize: RFValue(14), fontWeight: "500", color: "#000" }}>
+              <Text style={{ fontSize: RFValue(16), fontWeight: "500", color: "#000" }}>
                 Amount
               </Text>
               <TouchableOpacity
                 style={{ flexDirection: "row", alignItems: "center", marginVertical: verticalScale(6) }}
                 onPress={() => setFromCurrency(!fromCurrency)}
               >
-                <Image source={selectedFrom.flag} style={{ width: scale(32), height: scale(32) }} />
-                <Text style={{ marginLeft: scale(8), fontSize: RFValue(13), color: "#000", fontWeight: "500" }}>
+                <Image source={selectedFrom.flag} style={{ width: scale(38), height: scale(38) }} />
+                <Text style={{ marginLeft: scale(8), fontSize: RFValue(15), color: "#000", fontWeight: "500" }}>
                   {selectedFrom.code}
                 </Text>
-                <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(14)} color="black" />
+                <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(18)} color="black" strokeWidth={2} />
               </TouchableOpacity>
               {fromCurrency && (
                 <FlatList
@@ -283,9 +273,9 @@ export default function CurrencyConverter() {
                           setFromCurrency(false);
                         }}
                       >
-                        <Image source={item.flag} style={{ width: scale(20), height: scale(20), borderRadius: scale(10) }} />
-                        <Text style={{ marginLeft: scale(8), color: "#000", fontSize: RFValue(12) }}>{item.code}</Text>
-                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(16)} color="black" />}
+                        <Image source={item.flag} style={{ width: scale(24), height: scale(24), borderRadius: scale(12) }} />
+                        <Text style={{ marginLeft: scale(8), color: "#000", }}>{item.code}</Text>
+                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(18)} color="black" />}
                       </TouchableOpacity>
                     );
                   }}
@@ -294,9 +284,9 @@ export default function CurrencyConverter() {
                     backgroundColor: "white",
                     borderWidth: 1,
                     borderColor: "#C199454D",
-                    borderRadius: 8,
-                    padding: 4,
-                    top: 30,
+                    borderRadius: moderateScale(8),
+                    padding: scale(4),
+                    top: verticalScale(30),
                     width: screenWidth * 0.30,
                     zIndex: 9999,
                     elevation: 10,
@@ -310,8 +300,8 @@ export default function CurrencyConverter() {
                 style={{
                   borderWidth: 1,
                   borderColor: "#C199454D",
-                  borderRadius: 10,
-                  fontSize: moderateScale(13),
+                  borderRadius: moderateScale(10),
+                  fontSize: RFValue(13),
                   paddingHorizontal: scale(8),
                   paddingVertical: verticalScale(4),
                   height: verticalScale(35),
@@ -324,23 +314,23 @@ export default function CurrencyConverter() {
 
             {/* Swap */}
             <View style={{ justifyContent: "center", alignItems: "center" }}>
-              <Image source={swap} style={{ width: 36, height: 36 }} />
+              <Image source={swap} style={{ width: scale(36), height: scale(36) }} />
             </View>
 
             {/* To */}
             <View>
-              <Text style={{ fontSize: 16, color: "#000", fontWeight: "500" }}>
+              <Text style={{ fontSize: RFValue(16), color: "#000", fontWeight: "500" }}>
                 Equivalent
               </Text>
               <TouchableOpacity
-                style={{ flexDirection: "row", alignItems: "center", marginVertical: 6 }}
+                style={{ flexDirection: "row", alignItems: "center", marginVertical: verticalScale(6) }}
                 onPress={() => setToCurrency(!toCurrency)}
               >
-                <Image source={selectedTo.flag} style={{ width: 38, height: 38 }} />
-                <Text style={{ marginLeft: 8, fontSize: 15, color: "#000", fontWeight: "500" }}>
+                <Image source={selectedTo.flag} style={{ width: scale(38), height: scale(38) }} />
+                <Text style={{ marginLeft: scale(8), fontSize: RFValue(15), color: "#000", fontWeight: "500" }}>
                   {selectedTo.code}
                 </Text>
-                <HugeiconsIcon icon={ArrowDown01Icon} size={18} color="black" />
+                <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(18)} color="black" strokeWidth={2} />
               </TouchableOpacity>
 
               {toCurrency && (
@@ -358,21 +348,21 @@ export default function CurrencyConverter() {
                         style={{
                           flexDirection: "row",
                           alignItems: "center",
-                          paddingVertical: 6,
-                          paddingHorizontal: 8,
-                          borderRadius: 8,
+                          paddingVertical: verticalScale(6),
+                          paddingHorizontal: scale(8),
+                          borderRadius: moderateScale(8),
                           borderWidth: isSelected ? 1 : 0,
                           borderColor: "#C19945",
-                          marginVertical: 2,
+                          marginVertical: verticalScale(2),
                         }}
                         onPress={() => {
                           setSelectedTo(item);
                           setToCurrency(false);
                         }}
                       >
-                        <Image source={item.flag} style={{ width: 24, height: 24, borderRadius: 12 }} />
-                        <Text style={{ marginLeft: 8, color: "#000" }}>{item.code}</Text>
-                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={18} color="black" />}
+                        <Image source={item.flag} style={{ width: scale(24), height: scale(24), borderRadius: scale(12) }} />
+                        <Text style={{ marginLeft: scale(8), color: "#000" }}>{item.code}</Text>
+                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(18)} color="black" />}
                       </TouchableOpacity>
                     );
                   }}
@@ -381,9 +371,9 @@ export default function CurrencyConverter() {
                     backgroundColor: "white",
                     borderWidth: 1,
                     borderColor: "#C199454D",
-                    borderRadius: 8,
-                    padding: 4,
-                    top: 30,
+                    borderRadius: moderateScale(8),
+                    padding: scale(4),
+                    top: verticalScale(30),
                     width: screenWidth * 0.30,
                     zIndex: 9999,
                     elevation: 10,
@@ -397,14 +387,14 @@ export default function CurrencyConverter() {
                   style={{
                     borderWidth: 1,
                     borderColor: "#C199454D",
-                    borderRadius: 10,
+                    borderRadius: moderateScale(10),
                     paddingHorizontal: scale(8),
                     paddingVertical: verticalScale(4),
                     height: verticalScale(35),
                     textAlign: 'center',
                     width: screenWidth * 0.25,
                     color: "#000",
-                    fontSize: moderateScale(13),
+                    fontSize: RFValue(13),
                   }}
                 />
                 {isLoadingConversion && (
@@ -437,7 +427,7 @@ export default function CurrencyConverter() {
                 <Text
                   style={{
                     color: selectedRange === label ? "#C19945" : "#888",
-                    fontSize: moderateScale(14),
+                    fontSize: RFValue(14),
                     fontWeight: "500",
                   }}
                 >
@@ -452,7 +442,7 @@ export default function CurrencyConverter() {
             {isLoadingChart ? (
               <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
                 <ActivityIndicator size="large" color="#C19945" />
-                <Text style={{ marginTop: 10, color: "#888", fontSize: moderateScale(14) }}>
+                <Text style={{ marginTop: verticalScale(10), color: "#888", fontSize: RFValue(14) }}>
                   Loading chart data...
                 </Text>
               </View>
@@ -488,10 +478,10 @@ export default function CurrencyConverter() {
               </ScrollView>
             ) : (
               <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ textAlign: "center", color: "#888", fontSize: moderateScale(14) }}>
+                <Text style={{ textAlign: "center", color: "#888", fontSize: RFValue(14) }}>
                   No chart data available
                 </Text>
-                <Text style={{ textAlign: "center", color: "#999", fontSize: moderateScale(12), marginTop: 5 }}>
+                <Text style={{ textAlign: "center", color: "#999", fontSize: RFValue(12), marginTop: verticalScale(5) }}>
                   Please check your connection and try again
                 </Text>
               </View>
@@ -499,13 +489,13 @@ export default function CurrencyConverter() {
           </View>
 
           {/* Favourites */}
-          <View style={{ marginTop: 25, marginBottom: 50 }}>
+          <View style={{ marginTop: verticalScale(25), marginBottom: verticalScale(50) }}>
             <Text
               style={{
-                fontSize: 15,
+                fontSize: RFValue(15),
                 fontWeight: "500",
                 color: "#000",
-                marginBottom: 10,
+                marginBottom: verticalScale(10),
               }}
             >
               Favourite
@@ -514,7 +504,7 @@ export default function CurrencyConverter() {
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
-                gap: 15,
+                gap: scale(15),
               }}
             >
               {[
@@ -538,9 +528,9 @@ export default function CurrencyConverter() {
                     alignItems: "center",
                     borderWidth: 1,
                     borderColor: "#C199454D",
-                    borderRadius: 12,
-                    paddingVertical: 10,
-                    paddingHorizontal: 14,
+                    borderRadius: moderateScale(12),
+                    paddingVertical: verticalScale(10),
+                    paddingHorizontal: scale(14),
                     backgroundColor: "#fff",
                     width: screenWidth * 0.42,
                     justifyContent: "space-between",
@@ -548,12 +538,12 @@ export default function CurrencyConverter() {
                 >
                   <Image
                     source={pair.from.flag}
-                    style={{ width: 30, height: 30, borderRadius: 14 }}
+                    style={{ width: scale(30), height: scale(30), borderRadius: scale(14) }}
                   />
-                  <Image source={swap} style={{ width: 26, height: 26 }} />
+                  <Image source={swap} style={{ width: scale(26), height: scale(26) }} />
                   <Image
                     source={pair.to.flag}
-                    style={{ width: 30, height: 30, borderRadius: 14 }}
+                    style={{ width: scale(30), height: scale(30), borderRadius: scale(14) }}
                   />
                 </TouchableOpacity>
               ))}
@@ -571,10 +561,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 15,
-    marginTop: Platform.OS === "ios" ? 10 : 5,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
+    marginBottom: verticalScale(15),
+    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(10),
     backgroundColor: "#fff",
 
     ...Platform.select({
@@ -590,21 +580,21 @@ const styles = StyleSheet.create({
     }),
   },
   title: {
-    fontSize: 22,
+    fontSize: RFValue(22),
     fontWeight: "500",
     color: "#C19945",
   },
   tabs: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 20,
-    paddingHorizontal: 20,
+    marginTop: verticalScale(20),
+    paddingHorizontal: scale(20),
     zIndex: -999,
   },
   tab: {
-    borderRadius: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
+    borderRadius: moderateScale(8),
+    paddingVertical: verticalScale(6),
+    paddingHorizontal: scale(14),
     borderWidth: 1,
     borderColor: "#fff",
   },
@@ -614,11 +604,11 @@ const styles = StyleSheet.create({
   chartContainer: {
     borderColor: "#C199454D",
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: moderateScale(16),
     backgroundColor: "#fff",
-    marginTop: 16,
-    paddingVertical: 10,
-    height: screenHeight < 700 ? 250 : 320,
+    marginTop: verticalScale(16),
+    paddingVertical: verticalScale(10),
+    height: screenHeight < 700 ? verticalScale(250) : verticalScale(320),
     justifyContent: "center",
     alignItems: "center",
     zIndex: -999,

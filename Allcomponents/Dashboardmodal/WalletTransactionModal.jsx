@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -26,6 +26,12 @@ const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * fact
 
 export default function WalletTransactionModal({ visible, onClose, onPotSelect, onBankSelect, onCardSelect, onUsersSelect, walletBalance, mode }) {
   const [selectedOption, setSelectedOption] = useState(null);
+
+  useEffect(() => {
+    if (visible) {
+      setSelectedOption(null);
+    }
+  }, [visible]);
   return (
     <Modal
       visible={visible}
@@ -62,10 +68,7 @@ export default function WalletTransactionModal({ visible, onClose, onPotSelect, 
                 styles.optionCard,
                 selectedOption === 'pot' && styles.selectedCard
               ]}
-              onPress={() => {
-                setSelectedOption('pot');
-                onPotSelect();
-              }}
+              onPress={onPotSelect}
             >
               <Image source={PotImg} style={styles.optionIcon} />
               <Text style={styles.optionText}>Pot</Text>
@@ -76,10 +79,7 @@ export default function WalletTransactionModal({ visible, onClose, onPotSelect, 
                 styles.optionCard,
                 selectedOption === 'bank' && styles.selectedCard
               ]}
-              onPress={() => {
-                setSelectedOption('bank');
-                onBankSelect();
-              }}
+              onPress={onBankSelect}
             >
               <Image source={BankImg} style={styles.optionIcon} />
               <Text style={styles.optionText}>Bank</Text>
@@ -90,10 +90,7 @@ export default function WalletTransactionModal({ visible, onClose, onPotSelect, 
                 styles.optionCard,
                 selectedOption === 'cards' && styles.selectedCard
               ]}
-              onPress={() => {
-                setSelectedOption('cards');
-                onCardSelect();
-              }}
+              onPress={onCardSelect}
             >
               <Image source={CardImg} style={styles.optionIcon} />
               <Text style={styles.optionText}>Cards</Text>
@@ -106,10 +103,7 @@ export default function WalletTransactionModal({ visible, onClose, onPotSelect, 
                   styles.optionCard,
                   selectedOption === 'users' && styles.selectedCard
                 ]}
-                onPress={() => {
-                  setSelectedOption('users');
-                  onUsersSelect && onUsersSelect();
-                }}
+                onPress={onUsersSelect}
               >
                 <Image source={UsersImg} style={styles.optionIcon} />
                 <Text style={styles.optionText}>Users</Text>

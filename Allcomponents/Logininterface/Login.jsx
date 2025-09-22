@@ -321,7 +321,7 @@ const handleDeepLink = async ({ url }) => {
     await CookieManager.set(`${BACKEND_URL}`, {
       name: 'JSESSIONID',
       value: jsessionid,
-      domain: '0a505deb08ef.ngrok-free.app',
+      domain: '1ade22207b22.ngrok-free.app',
       path: '/',
       version: '1',
       secure: true,

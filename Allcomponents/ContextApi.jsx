@@ -40,7 +40,7 @@ const AppProvider = (props) => {
   const [pots, setPots] = useState([]);
 
 
-  const BACKEND_URL = "https://0a505deb08ef.ngrok-free.app"
+  const BACKEND_URL = "https://1ade22207b22.ngrok-free.app"
 
 
   // 🔹 Global modal states
@@ -170,8 +170,7 @@ const AppProvider = (props) => {
                   </View>
                   <View>
                     <Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-                      {selectedToPot?.name?.slice(0, 8) || modalData?.name?.slice(0, 8) || ""}
-                      {selectedToPot?.name || modalData?.name ? ".." : ""}
+                    {selectedToPot?.name || modalData?.name || ""}
                     </Text>
                     <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
@@ -307,7 +306,7 @@ const AppProvider = (props) => {
                   </View>
                   <View>
                     <Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-                      {selectedToPot?.name || modalData?.name || ""}
+                    {selectedToPot?.name || modalData?.name || ""}
                     </Text>
                     <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
@@ -420,12 +419,19 @@ const AppProvider = (props) => {
                   </Text>
                 </View>
               </View>
-              <View>
-                <Text style={{ fontWeight: "700", color: "#777" }}>Amount</Text>
-                <Text style={{ fontWeight: "700", color: "black" }}>
-                  AED <Text style={{ fontWeight: "700", color: "#C19945" }}>{modalData?.amount ? String(modalData.amount).slice(0, 8) : "00"}</Text>
-                </Text>
-              </View>
+              <View style={{ marginTop: scale(2) }}>
+  <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
+  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
+      AED
+    </Text>
+    <Text style={{ fontWeight: "500", color: "#C19945", fontSize: scale(14) }}>
+      {modalData?.amount != null 
+        ? Number(modalData.amount).toLocaleString().slice(0, 8) 
+        : "0"}
+    </Text>
+  </View>
+</View>
 
             </View>
 
@@ -454,67 +460,78 @@ const AppProvider = (props) => {
   );
 
   // 🔹 Delete Success Modal
-  const DeleteSuccess = () => (
-    <Modal transparent visible={deleteSuccessVisible} animationType="slide">
-      <Pressable style={deleteSuccessStyles.overlay} onPress={hideDeleteSuccess}>
-        {modalData && (
-          <Pressable style={deleteSuccessStyles.container}>
-            {/* Success Icon */}
-            <Image source={Successfull} style={deleteSuccessStyles.Image} />
-
-            {/* Title */}
-            <Text style={deleteSuccessStyles.title}>Deleted Successfully</Text>
-            <Text style={deleteSuccessStyles.subtitle1}>
-              Your selected Pot has been deleted
-            </Text>
-            <Text style={deleteSuccessStyles.subtitle2}>
-              successfully from the system.
-            </Text>
-
-            {/* Info Box */}
-            <View style={deleteSuccessStyles.userinfo}>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <View style={deleteSuccessStyles.userboximgcontain}>
-                  <Image
-                    source={modalData?.img}
-                    style={deleteSuccessStyles.avatar}
-                  />
+  const DeleteSuccess = () => {
+    // Function to truncate text if longer than 9 chars
+    const truncateName = (name) => {
+      if (!name) return "";
+      return name.length > 9 ? name.slice(0, 9) + "..." : name;
+    };
+  
+    return (
+      <Modal transparent visible={deleteSuccessVisible} animationType="slide">
+        <Pressable style={deleteSuccessStyles.overlay} onPress={hideDeleteSuccess}>
+          {modalData && (
+            <Pressable style={deleteSuccessStyles.container}>
+              {/* Success Icon */}
+              <Image source={Successfull} style={deleteSuccessStyles.Image} />
+  
+              {/* Title */}
+              <Text style={deleteSuccessStyles.title}>Deleted Successfully</Text>
+              <Text style={deleteSuccessStyles.subtitle1}>
+                Your selected Pot has been deleted
+              </Text>
+              <Text style={deleteSuccessStyles.subtitle2}>
+                successfully from the system.
+              </Text>
+  
+              {/* Info Box */}
+              <View style={deleteSuccessStyles.userinfo}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View style={deleteSuccessStyles.userboximgcontain}>
+                    <Image
+                      source={modalData?.img}
+                      style={deleteSuccessStyles.avatar}
+                    />
+                  </View>
+                  <View>
+                    {/* Pot Name with truncation */}
+                    <Text style={deleteSuccessStyles.userName}>
+                      {truncateName(modalData?.name)}
+                    </Text>
+                    <Text style={deleteSuccessStyles.userId}>
+                      {modalData?.id?.slice(0, 10)}
+                      {modalData?.id ? "..." : ""}
+                    </Text>
+                  </View>
                 </View>
-                <View>
-                  <Text style={deleteSuccessStyles.userName}>{modalData?.name}</Text>
-                  <Text style={deleteSuccessStyles.userId}>
-                    {modalData?.id?.slice(0, 10)}
-                    {modalData?.id ? "..." : ""}
-                  </Text>
+  
+                <View style={{ marginTop: scale(2) }}>
+                  <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
+                      AED
+                    </Text>
+                    <Text style={{ fontWeight: "500", color: "#C19945", fontSize: scale(14) }}>
+                      {modalData?.amount ? Number(modalData.amount).toLocaleString().slice(0, 8) : "00"}
+                    </Text>
+                  </View>
                 </View>
               </View>
-
-              <View>
-                <Text style={{ fontWeight: "700", color: "#777" }}>Amount</Text>
-                <Text style={{ fontWeight: "700", color: "black" }}>
-                  AED{" "}
-                  <Text style={{ fontWeight: "700", color: "#C19945" }}>
-                    {modalData?.amount
-                      ? String(modalData.amount).slice(0, 8)
-                      : "0.00"}
-                  </Text>
-                </Text>
-              </View>
-            </View>
-
-            {/* Done Button */}
-            <TouchableOpacity
-              style={deleteSuccessStyles.doneBtn}
-              onPress={hideDeleteSuccess}
-            >
-              <Text style={deleteSuccessStyles.doneBtnText}>Done</Text>
-            </TouchableOpacity>
-          </Pressable>
-        )}
-      </Pressable>
-    </Modal>
-  );
-
+  
+              {/* Done Button */}
+              <TouchableOpacity
+                style={deleteSuccessStyles.doneBtn}
+                onPress={hideDeleteSuccess}
+              >
+                <Text style={deleteSuccessStyles.doneBtnText}>Done</Text>
+              </TouchableOpacity>
+            </Pressable>
+          )}
+        </Pressable>
+      </Modal>
+    );
+  };
+  
 
   // 🔹 Delete Failed Modal
   const DeleteFailed = () => (
@@ -527,13 +544,10 @@ const AppProvider = (props) => {
 
             {/* Title */}
             <Text style={deleteSuccessStyles.title}>Deletion Failed</Text>
-            <Text style={deleteSuccessStyles.subtitle1}>
-              Because it still contains a balance. Please
-            </Text>
             <Text style={deleteSuccessStyles.subtitle2}>
-              transfer or withdraw the fund first.
+              Because it still contains a balance. Please transfer or withdraw the fund first.
             </Text>
-
+          
             {/* Info Box */}
             <View style={deleteSuccessStyles.userinfo}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -632,7 +646,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: moderateScale(26),
-    fontWeight: "700",
+    fontWeight: "500",
     color: "#000",
     marginBottom: verticalScale(4),
     textAlign: "center",
@@ -674,7 +688,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(34) / 2,
   },
   userName: {
-    fontWeight: "700",
+    fontWeight: "600",
     fontSize: moderateScale(20),
     color: "#000",
     maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
@@ -695,7 +709,7 @@ const styles = StyleSheet.create({
   },
   currencyText: {
     fontSize: moderateScale(10),
-    fontWeight: "700",
+    fontWeight: "500",
     color: "#000",
     marginRight: scale(4),
   },
@@ -705,7 +719,7 @@ const styles = StyleSheet.create({
   },
   amountText: {
     fontSize: moderateScale(16),
-    fontWeight: "700",
+    fontWeight: "500",
     color: "#C19945",
   },
   amountIcon: {
@@ -730,7 +744,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: moderateScale(11),
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#444",
     marginTop: verticalScale(4),
   },
@@ -786,7 +800,7 @@ const deleteModalStyles = StyleSheet.create({
   },
   title: {
     fontSize: moderateScale(20),
-    fontWeight: "700",
+    fontWeight: "500",
     color: "#222",
     marginBottom: verticalScale(20),     // scaled
     textAlign: "center",
@@ -817,7 +831,7 @@ const deleteModalStyles = StyleSheet.create({
     height: scale(40)
   },
   userName: {
-    fontWeight: "700",
+    fontWeight: "600",
     fontSize: moderateScale(18),         // scaled
     color: "black"
   },
@@ -827,7 +841,7 @@ const deleteModalStyles = StyleSheet.create({
   },
   doneBtnNO: {
     backgroundColor: "#D51212",
-    width: "45%",
+    width: "50%",
     paddingVertical: verticalScale(12),  // scaled
     borderRadius: moderateScale(8),      // scaled
     alignItems: "center",
@@ -836,21 +850,22 @@ const deleteModalStyles = StyleSheet.create({
     backgroundColor: "#fff",
     borderColor: "#0A8E0E",
     borderWidth: moderateScale(1),
-    width: "45%",
+    width: "50%",
     paddingVertical: verticalScale(12),  // scaled
     borderRadius: moderateScale(8),      // scaled
     alignItems: "center",
+    // paddingHorizontal: moderateScale(6)
   },
   doneBtnTextNO: {
     color: "#fff",
     fontSize: moderateScale(16),         // scaled
-    fontWeight: "700",
+    fontWeight: "500",
     textAlign: "center",
   },
   doneBtnTextYES: {
     color: "#0A8E0E",
     fontSize: moderateScale(16),         // scaled
-    fontWeight: "700",
+    fontWeight: "500",
     textAlign: "center",
   },
 
@@ -858,7 +873,8 @@ const deleteModalStyles = StyleSheet.create({
     flexDirection: "row",
     marginTop: verticalScale(10),
     width: "90%",
-    gap: moderateScale(25),
+    gap: moderateScale(10),
+    height: scale(6)
   },
 });
 
@@ -887,7 +903,7 @@ const deleteSuccessStyles = StyleSheet.create({
   },
   title: {
     fontSize: moderateScale(22),
-    fontWeight: "800",
+    fontWeight: "600",
     color: "#000",
     marginBottom: verticalScale(6),
     textAlign: "center",

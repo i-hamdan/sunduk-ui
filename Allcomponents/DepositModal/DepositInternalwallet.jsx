@@ -10,10 +10,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 const DepositInternalwallet = ({ visible, onClose, pot,}) => {
 
-  const {showSuccess,showFailed,BACKEND_URL} = useContext(AppContext); 
+  const {showSuccess, showFailed, BACKEND_URL} = useContext(AppContext); 
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isDepositing, setIsDepositing] = useState(false);
+  const [mainWalletBalance, setMainWalletBalance] = useState(0);
+
 
   const handleDeposit = async () => {
     if (!amount || parseFloat(amount) <= 0) {
@@ -107,6 +109,55 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
     onClose();
   };
 
+  React.useEffect(() => {
+    const fetchWalletBalance = async () => {
+      try {
+        const storedUser = await AsyncStorage.getItem("userData");
+        const userData = storedUser ? JSON.parse(storedUser) : null;
+        const uuid = userData?.uuid;
+        if (!uuid) return;
+
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ requestType: "FETCH_WALLET", uuid }),
+        });
+        const data = await res.json();
+        if (res.ok && data && data.balance) {
+          setMainWalletBalance(data.balance);
+        } else {
+          setMainWalletBalance(0); // Fallback to 0 if fetch fails
+        }
+      } catch (error) {
+        console.error("Failed to fetch wallet balance", error);
+        setMainWalletBalance(0); // Fallback to 0 on error
+      }
+    };
+
+    if (visible) {
+      fetchWalletBalance();
+    }
+  }, [visible, BACKEND_URL]);
+  
+
+  const calculateWalletBalance = (transactions, walletId) => {
+    if (!transactions || !Array.isArray(transactions)) return 0;
+  
+    return transactions
+      .filter(tx => tx.toWalletId === walletId || tx.fromWalletId === walletId)
+      .reduce((total, tx) => {
+        if (tx.toWalletId === walletId) {
+          return total + tx.amount;
+        } else if (tx.fromWalletId === walletId) {
+          return total - tx.amount;
+        } else {
+          return total;
+        }
+      }, 0);
+  };
+  
+
 
   return (
     <SafeAreaView>
@@ -120,7 +171,7 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
           <View style={styles.modalContent}>
             {/* Header */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Deposit</Text>
+              <Text style={styles.modalTitle}>Add Money</Text>
               <TouchableOpacity onPress={() => onClose()}>
                 <Text style={styles.closeBtn}>✕</Text>
               </TouchableOpacity>
@@ -136,8 +187,10 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
                   <View>
                     <Text style={styles.walletName}>My Wallet</Text>
                     <Text style={styles.walletBalance}>
-                      <Text style={styles.AEDstyle}>AED </Text> —
-                    </Text>
+  <Text style={styles.AEDstyle}>AED </Text>
+  {Number(mainWalletBalance || 0).toLocaleString()}
+</Text>
+
                   </View>
                 </View>
               </View>
@@ -190,7 +243,7 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
               disabled={isDepositing}
             >
               <Text style={styles.transferBtnText}>
-                {isDepositing ? "Depositing..." : "Deposit"}
+                {isDepositing ? "Adding..." : "Add Money"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -211,7 +264,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalContent: {
-    width: "90%",
+    width: "98%",
     backgroundColor: "#fff",
     borderRadius: 12,
     padding: 20,
@@ -223,7 +276,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "600",
     color: "black",
   },
   closeBtn: {
@@ -241,7 +294,7 @@ const styles = StyleSheet.create({
   },
   smallLabel: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#444",
   },
   walletBox: {
@@ -256,7 +309,7 @@ const styles = StyleSheet.create({
   },
   walletName: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#000",
   },
   walletBalance: {
@@ -276,7 +329,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     fontSize: 14,
     paddingHorizontal: 20,
-    color:"rgba(193, 153, 69, 0.5)",
+    color:"#C19945",
   },
   transferBtn: {
     backgroundColor: "#C19945",
@@ -286,7 +339,7 @@ const styles = StyleSheet.create({
   },
   transferBtnText: {
     color: "#fff",
-    fontWeight: "600",
+    fontWeight: "500",
     fontSize: 16,
   },
 });

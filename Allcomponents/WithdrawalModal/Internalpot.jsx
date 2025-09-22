@@ -157,7 +157,7 @@ const formatDate = (date) => {
           <Pressable style={styles.modalContent} onPress={() => setShowPotDropdown(false)}>
             {/* Header */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Transfer Between Pots</Text>
+              <Text style={styles.modalTitle}>Send Money</Text>
               <TouchableOpacity onPress={handleClose}>
                 <Text style={styles.closeBtn}>✕</Text>
               </TouchableOpacity>
@@ -258,7 +258,7 @@ const formatDate = (date) => {
                 placeholderTextColor={"rgba(193, 153, 69, 0.3)"}
               />
 
-              <Text style={styles.label}>Remark (Optional)</Text>
+              <Text style={styles.label}>Remark</Text>
               <TextInput 
                 disableFullscreenUI={true} 
                 placeholder="Enter transfer remark"  
@@ -301,7 +301,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalContent: {
-    width: "90%",
+    width: "100%",
+    maxHeight: '90%',
     backgroundColor: "#fff",
     borderRadius: 12,
     padding: 15,
@@ -313,7 +314,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "600",
     color: "black",
   },
   closeBtn: {
@@ -327,11 +328,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(193, 153, 69, 0.3)",
     borderRadius: 10,
-    padding: 10,
+    padding: 2,
+    height: 80,
   },
   smallLabel: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#444",
   },
   walletBox: {
@@ -346,13 +348,12 @@ const styles = StyleSheet.create({
   },
   walletName: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#000",
   },
   walletBalance: {
     fontSize: 12,
     color: "#C19945",
-    marginTop: 2,
   },
   AEDstyle: {
     fontSize: 9,
@@ -364,8 +365,8 @@ const styles = StyleSheet.create({
   },
   selectText: {
     color: "black",
-    fontWeight: "700",
-    marginLeft: 8,
+    fontWeight: "600",
+    marginLeft: 0,
   },
   dropdownList: {
     position: "absolute",
@@ -397,7 +398,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontSize: 14,
     paddingHorizontal: 20,
-    color:"rgba(193, 153, 69, 0.5)"
+    color:"#C19945"
   },
   transferBtn: {
     backgroundColor: "#C19945",
@@ -407,12 +408,11 @@ const styles = StyleSheet.create({
   },
   transferBtnText: {
     color: "#fff",
-    fontWeight: "600",
+    fontWeight: "500",
     fontSize: 16,
   },
   label: {
-    fontWeight: "800",
-    marginBottom: 8,
+    fontWeight: "500",
     color: "#000",
   },
 });

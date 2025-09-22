@@ -636,7 +636,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
               >
                 {/* Header */}
                 <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>Deposit</Text>
+                  <Text style={styles.modalTitle}>Add Money</Text>
                   <TouchableOpacity onPress={onClose}>
                     <Text style={styles.closeBtn}>✕</Text>
                   </TouchableOpacity>
@@ -770,7 +770,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                   disabled={isDepositing}
                 >
                   <Text style={styles.transferBtnText}>
-                    {isDepositing ? "Depositing..." : "Deposit"}
+                    {isDepositing ? "Adding..." : "Add Money"}
                   </Text>
                 </TouchableOpacity>
               </ScrollView>
@@ -793,7 +793,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
   },
   modalContent: {
-    width: "100%",
+    width: "98%",
     maxHeight: "90%",
     backgroundColor: "#fff",
     borderRadius: moderateScale(12),
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: RFValue(18),
-    fontWeight: "800",
+    fontWeight: "600",
     color: "black",
   },
   closeBtn: {
@@ -825,14 +825,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(193, 153, 69, 0.3)",
     borderRadius: moderateScale(10),
-    padding: moderateScale(2),
-    height: scale(70),
+    padding: moderateScale(4),
+    height: scale(80),
     width: verticalScale(100),
     zIndex: 1000,
   },
   smallLabel: {
     fontSize: RFValue(12),
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#444",
   },
   walletBox: {
@@ -858,7 +858,7 @@ const styles = StyleSheet.create({
   },
   walletName: {
     fontSize: RFValue(14),
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#000",
   },
   walletBalance: {
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
   },
   transferBtnText: {
     color: "#fff",
-    fontWeight: "600",
+    fontWeight: "500",
     fontSize: RFValue(15),
   },
   label: {
