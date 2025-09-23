@@ -39,7 +39,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
   const [paymentStatus, setPaymentStatus] = useState(null);
   const [transactionData, setTransactionData] = useState(null);
   const [isTransferLoading, setIsTransferLoading] = useState(false);
-  const { userData, showSuccess, showFailed,BACKEND_URL } = useContext(AppContext);
+  const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
 
   // Debug logging
   console.log('AddMoneyModal Props:', {
@@ -57,7 +57,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
     if (!amount) return Alert.alert("Error", "Enter amount");
     if (!walletId) return Alert.alert("Error", "No target wallet");
 
-    try {   
+    try {
       setIsTransferLoading(true);
       const payload = {
         uuid,
@@ -75,15 +75,15 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
         setPaymentUrl(cookies.stripe_checkout_url.value);
         onClose(); // Close deposit modal        
       } else {
-          showFailed(
-      { amount, date: new Date().toISOString(), name: "Add Money", remark: "Checkout URL not found" },
-      pot
-    )   // Alert.alert("Error", "No checkout URL found");
+        showFailed(
+          { amount, date: new Date().toISOString(), name: "Add Money", remark: "Checkout URL not found" },
+          pot
+        )   // Alert.alert("Error", "No checkout URL found");
       }
     } catch (e) {
       console.error(e);
       Alert.alert("Error", "Transfer failed");
-      
+
     } finally {
       setIsTransferLoading(false);
     }
@@ -100,17 +100,17 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
         sortBy: "dateTime",
         sortDirection: "desc"
       };
-      
+
       const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
       console.log('Latest transaction response:', response.data);
-      
+
       if (response.data?.transactionHistory && response.data.transactionHistory.length > 0) {
         const latestTransaction = response.data.transactionHistory[0];
         const data = {
           amount: latestTransaction.amount,
           name: latestTransaction.fullName,
           walletId: latestTransaction.mainWalletId,
-           date: formatDate(new Date()),   // 👈 use formatted date,
+          date: formatDate(new Date()),   // 👈 use formatted date,
 
           remark: latestTransaction.description || 'Deposit'
         };
@@ -124,27 +124,55 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
     }
   };
 
+// new formatDate helper (better)
 
- const formatDate = (date) => {
-  const options = { day: 'numeric', month: 'long', year: 'numeric' };
-  const formattedDate = date.toLocaleDateString('en-GB', options); 
-  const formattedTime = date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-  return `${formattedDate} at ${formattedTime}`;
-}; 
+function padZero(n) {
+  return n < 10 ? `0${n}` : `${n}`;
+}
+
+const formatDate = (dateInput) => {
+  const d = typeof dateInput === "string" || typeof dateInput === "number"
+    ? new Date(dateInput)
+    : dateInput;
+
+  if (!(d instanceof Date) || isNaN(d.getTime())) {
+    return "";
+  }
+
+  const day = d.getDate();
+  const monthIndex = d.getMonth(); // 0-11
+  const year = d.getFullYear();
+
+  const hour = d.getHours();
+  const minute = d.getMinutes();
+
+  // Month names array
+  const monthNames = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+
+  const monthName = monthNames[monthIndex];
+
+  // Convert to 12‐hour with AM/PM
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  const ampm = hour >= 12 ? "PM" : "AM";
+  const minuteP = padZero(minute);
+
+  return `${day} ${monthName} ${year} at ${hour12}:${minuteP} ${ampm}`;
+};
+
   // Success Handler
   const handlePaymentSuccess = useCallback(async () => {
     try {
       console.log('Starting payment success flow...');
-      
+
       // Prevent multiple calls
       if (paymentStatus === "success") {
         console.log('Payment success already handled, skipping...');
         return;
       }
-      
+
       setPaymentUrl(null);      // close webview
       if (!uuid) {
         console.error('No UUID available for transaction fetch');
@@ -172,7 +200,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
       }
     } catch (error) {
       console.error('Error in payment success flow:', error);
-    } 
+    }
   }, [uuid, onWalletRefresh, showSuccess, pot, amount]);
 
   // Failure Handler
@@ -195,24 +223,24 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
 
   // Add deep link listener - Only when WebView is active
   useEffect(() => {
-      if (!paymentUrl) return; // Only listen when WebView is showing
-      
-      const linkingListener = Linking.addEventListener('url', (event) => {
-        // Only handle payment-related deep links when WebView is showing
-        if (event.url.startsWith('islamicbank://payment-success') || event.url.startsWith('islamicbank://payment-failed')) {
-          handleDeepLink(event.url);
-        }
-      });
-  
-      Linking.getInitialURL().then((url) => {
-        if (url && (url.startsWith('islamicbank://payment-success') || url.startsWith('islamicbank://payment-failed'))) {
-          handleDeepLink(url);
-        }
-      });
-  
-      return () => linkingListener.remove();
-    }, [handleDeepLink, paymentUrl]);
-  
+    if (!paymentUrl) return; // Only listen when WebView is showing
+
+    const linkingListener = Linking.addEventListener('url', (event) => {
+      // Only handle payment-related deep links when WebView is showing
+      if (event.url.startsWith('islamicbank://payment-success') || event.url.startsWith('islamicbank://payment-failed')) {
+        handleDeepLink(event.url);
+      }
+    });
+
+    Linking.getInitialURL().then((url) => {
+      if (url && (url.startsWith('islamicbank://payment-success') || url.startsWith('islamicbank://payment-failed'))) {
+        handleDeepLink(url);
+      }
+    });
+
+    return () => linkingListener.remove();
+  }, [handleDeepLink, paymentUrl]);
+
   // Close all modals and reset state
   const handleCloseAll = () => {
     setPaymentUrl(null);
@@ -241,17 +269,43 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
               </TouchableOpacity>
             </View>
 
-            <View style={styles.walletInfoBox}>
+            {/* <View style={styles.walletInfoBox}>
               <Image source={pot ? pot.img : WalletImg} style={styles.walletInfoIcon} />
               <View>
                 <Text style={styles.walletToText}>To</Text>
                 <Text style={styles.walletName}>{pot ? pot.name : 'My Wallet'}</Text>
-                <Text style={styles.walletBalance}>AED {walletBalance}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", }}>
+                  <Text style={{ fontSize: moderateScale(10), color: 'gray', fontWeight: '500' }}>AED</Text>
+                  <Text style={styles.walletBalance}>{walletBalance}</Text>
+                </View>
               </View>
-            </View>
+            </View> */}
 
+
+<View style={styles.walletInfoBox}>
+  {/* "To" Label */}
+  <Text style={styles.walletToText}>To</Text>
+
+  {/* Row: Wallet Icon + Details */}
+  <View style={{ flexDirection: "row", alignItems: "center", marginTop: scale(8) }}>
+    {/* Wallet Icon */}
+    <Image source={pot ? pot.img : WalletImg} style={styles.walletInfoIcon} />
+
+    {/* Wallet Name + Balance */}
+    <View style={{ marginLeft: scale(10),}}>
+      <Text style={styles.walletName}>{pot ? pot.name : 'My Wallet'}</Text>
+
+      {/*  Yaha gap diya balance ke upar */}
+      <View style={{ flexDirection: "row", alignItems: "center", }}>
+        <Text style={{ fontSize: moderateScale(10), color: 'gray', fontWeight: '500' }}>AED</Text>
+        <Text style={styles.walletBalance}> {walletBalance}</Text>
+    </View>
+      </View>
+
+  </View>
+</View>
             <View>
-              <Text style={{ fontSize: 12, fontWeight: "500", color: "black" }}>
+              <Text style={{ fontSize: 14, fontWeight: "500", color: "black" }}>
                 Amount
               </Text>
               <TextInput
@@ -265,7 +319,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
             </View>
 
             <View>
-              <Text style={{ fontSize: 12, fontWeight: "500", color: "black" }}>
+              <Text style={{ fontSize: 14, fontWeight: "500", color: "black" }}>
                 Remark
               </Text>
               <TextInput
@@ -305,7 +359,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
             <WebView
               source={{ uri: paymentUrl }}
               onShouldStartLoadWithRequest={(request) => {
-                console.log('WebView request:', request.url);    
+                console.log('WebView request:', request.url);
                 // Allow deep links to be handled by the system
                 if (request.url.startsWith('islamicbank://')) {
                   console.log('Deep link detected, redirecting to system');
@@ -349,37 +403,53 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(15),
   },
   modalTitle: { fontSize: moderateScale(18), fontWeight: "500", color: "#000" },
-  closeBtn: { fontSize: moderateScale(20), fontWeight: "500", color: "red" },
+  closeBtn: { fontSize: moderateScale(20), fontWeight: "600", color: "red" },
 
   walletInfoBox: {
-    flexDirection: "row",
-    alignItems: "center",
     borderWidth: 1,
     borderColor: "#C199454D",
     borderRadius: moderateScale(10),
     padding: scale(12),
-    marginBottom: verticalScale(20),
+    marginBottom: verticalScale(10),
     backgroundColor: "#fff",
   },
+  
+  walletToText: {
+    fontSize: moderateScale(12),
+    color: "#000",
+    fontWeight: "600",
+  },
+  
   walletInfoIcon: {
-    width: scale(32),
-    height: scale(32),
-    marginRight: scale(10),
+    width: scale(42),
+    height: scale(42),
     resizeMode: "contain",
   },
-  walletToText: { fontSize: moderateScale(12), color: "#000", fontWeight:'500' },
-  walletName: { fontSize: moderateScale(16), fontWeight: "500", color: "#000", marginTop: verticalScale(2) },
-  walletBalance: { fontSize: moderateScale(14), color: "#888", marginTop: verticalScale(2) },
+  
+  walletName: {
+    fontSize: moderateScale(16),
+    fontWeight: "500",
+    color: "#000",
+  },
+  
+  walletBalance: {
+    fontSize: moderateScale(14),
+    color: "#C19945",
+    fontWeight: "500",
+  },
+  
 
   input: {
     borderWidth: 1,
     borderColor: "#C199454D",
     borderRadius: moderateScale(10),
-    padding: scale(12),
+    // padding: scale(10),
     marginBottom: verticalScale(15),
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(12),
     color: "#C19945",
     minHeight: verticalScale(45),
+    fontFamily: 'Poppins-Regular',
+    paddingHorizontal: verticalScale(24)
   },
 
   transferBtn: {
@@ -389,6 +459,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  transferText: { fontWeight: "500", color: "#fff", fontSize: moderateScale(15), textAlign: "center" },
+  transferText: { fontWeight: "500", color: "#fff", fontSize: moderateScale(15), textAlign: "center" },
 });
 

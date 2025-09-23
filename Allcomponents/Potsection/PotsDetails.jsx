@@ -294,6 +294,7 @@ function PotsDetails({ route }) {
       </View>
 
       {/* Pot Card */}
+      <View style={{paddingHorizontal:moderateScale(12)}}>
       <View style={[styles.potCard, { minHeight: width < 400 ? 250 : 300 }]}>
         <View style={styles.potHeader}>
          <View
@@ -331,67 +332,97 @@ function PotsDetails({ route }) {
           </View>
         </View>
 
-        {/* Goal + Date */}
-        <View style={styles.goalRow}>
-          <View>
-            <View style={styles.goalHeader}>
-              <Text style={styles.goalLabel}>Goal</Text>
-              <HugeiconsIcon icon={Pen01Icon} size={12} color="#A0A0A0" style={{ marginLeft: 4 }} />
-            </View>
-            <TouchableOpacity onPress={() => setEditGoal(true)}>
-              {editGoal ? (
-                <TextInput
-                  value={String(goal)}
-                  onChangeText={setGoal}
-                  onBlur={() => { setEditGoal(false); updatePotGoal(); }}
-                  style={[styles.goalInput, { fontSize: width < 400 ? 14 : 16 }]}
-                  keyboardType="numeric"
-                />
-              ) : (
-                <Text style={[styles.goalText, { fontSize: width < 400 ? 14 : 16 }]}>
-                  <Text style={styles.currencyText}>AED<Text style={styles.goal} className="text-xl font-semibold">{Number(goal || 0).toLocaleString()} </Text></Text>
-                </Text>
-              )}
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.goalDateContainer}>
-            <View style={styles.goalHeader}>
-              <Text style={styles.goalLabel}>Goal Date</Text>
-              <HugeiconsIcon icon={Pen01Icon} size={12} color="#A0A0A0" style={{ marginLeft: 4 }} />
-            </View>
-            <TouchableOpacity onPress={() => setEditGoalDate(true)}>
-              {editGoalDate ? (
-                <TextInput
-                  value={goalDate}
-                  onChangeText={setGoalDate}
-                  onBlur={() => setEditGoalDate(false)}
-                  style={[styles.goalDateInput, { fontSize: width < 400 ? 14 : 16 }]}
-                />
-              ) : (
-                <Text style={[styles.goalDateText, { fontSize: width < 400 ? 14 : 16 }]}>{goalDate}</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Balance + Progress */}
-       {/* Balance + Progress */}
-<View style={styles.balanceSection}>
-  <Text style={[styles.balanceLabel, { fontSize: width < 400 ? 15 : 18 }]}>Balance</Text>
-  <Text style={[styles.balanceAmount, { fontSize: width < 400 ? 18 : 22 }]}>
-    AED {Number(pot.saved || 0).toLocaleString()}
-  </Text>
-
-  <View className="items-end">
-    <Text style={styles.progressText}>{progressPct.toFixed(1)}%</Text>
+        {/* Goal + Goal Date */}
+<View style={[styles.goalRow, { marginTop: 16 }]}>
+  {/* Goal */}
+  <View>
+    <View style={styles.goalHeader}>
+      <Text style={styles.goalLabel}>Goal</Text>
+      <HugeiconsIcon icon={Pen01Icon} size={12} color="#A0A0A0" strokeWidth={3} />
+    </View>
+    <TouchableOpacity onPress={() => setEditGoal(true)}>
+      {editGoal ? (
+        <TextInput
+          value={String(goal)}
+          onChangeText={setGoal}
+          onBlur={() => { setEditGoal(false); updatePotGoal(); }}
+          keyboardType="numeric"
+          style={[
+            styles.goalInput,
+            { fontSize: width < 400 ? 14 : 16 }
+          ]}
+        />
+      ) : (
+        <Text style={[styles.goalText, { fontSize: width < 400 ? 16 : 18 }]}>
+          <Text style={{ color: "black", fontSize: 12 }}>AED </Text>
+          {Number(goal || 0).toLocaleString()}
+        </Text>
+      )}
+    </TouchableOpacity>
   </View>
 
-  <View style={styles.progressBarContainer}>
-    {/* FIXED WIDTH */}
-    <View style={[styles.progressBar, { width: `${progressPct}%` }]} />
+  {/* Goal Date */}
+  <View style={{ alignItems: "flex-end" }}>
+    <View style={styles.goalHeader}>
+      <Text style={styles.goalLabel}>Goal Date</Text>
+      <HugeiconsIcon icon={Pen01Icon} size={12} color="#A0A0A0" strokeWidth={3} />
+    </View>
+    <TouchableOpacity onPress={() => setEditGoalDate(true)}>
+      {editGoalDate ? (
+        <TextInput
+          value={goalDate}
+          onChangeText={setGoalDate}
+          onBlur={() => setEditGoalDate(false)}
+          style={[
+            styles.goalDateInput,
+            { fontSize: width < 400 ? 14 : 16 }
+          ]}
+        />
+      ) : (
+        <Text style={[styles.goalDateText, { fontSize: width < 400 ? 16 : 18 }]}>
+          {goalDate}
+        </Text>
+      )}
+    </TouchableOpacity>
   </View>
 </View>
+
+{/* Balance + Progress */}
+<View style={[styles.balanceSection, { marginTop: 20 }]}>
+  {/* Balance Label */}
+  <Text style={styles.balanceLabel}>
+    Balance
+  </Text>
+
+  {/* Balance Amount */}
+  <View style={{ flexDirection: "row", alignItems: "center", }}>
+    <Text style={{ fontSize: 12, fontWeight: "500", color: "black", marginRight: 2 }}>
+      AED
+    </Text>
+    <Text style={[styles.balanceAmount, { fontSize: width < 400 ? 20 : 24 }]}>
+      {Number(pot.saved || 0).toLocaleString()}
+    </Text>
+  </View>
+
+  {/* Progress Section */}
+  <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
+    <Text style={[styles.progressText]}>
+      {progressPct.toFixed(1)}%
+    </Text>
+  </View>
+
+  {/* Progress bar */}
+  <View style={[styles.progressBarContainer, { height: 6,}]}>
+    <View
+      style={[
+        styles.progressBar,
+        { width: `${progressPct}%`, height: 6 }
+      ]}
+    />
+  </View>
+</View>
+
+
 
         {/* Withdraw / Deposit Buttons */}
         <View style={styles.buttonRow}>
@@ -422,7 +453,7 @@ function PotsDetails({ route }) {
       {/* Transactions */}
       <View style={styles.transactionsSection}>
         <View style={styles.transactionHeader}>
-          <Text style={[styles.transactionTitle, { fontSize:  width < 400 ? 16 : 18 }]}>Recent Transactions</Text>
+          <Text style={[styles.transactionTitle, { fontSize: moderateScale(16) }]}>Recent Transactions</Text>
       <TouchableOpacity
   onPress={() =>
     Navigation.navigate("PotTransactionHistory", {
@@ -446,6 +477,8 @@ function PotsDetails({ route }) {
 
     const externalLabel = isCredit ? item.fromWallet : item.toWallet;
     const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+    const isFailed = item.status === "FAILED";
+
 
     const potIcons = {
       car: carimg,
@@ -469,29 +502,57 @@ function PotsDetails({ route }) {
     const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
     const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
 
+    // ✅ Decide payment method text
+  let paymentText = null
+
+  if(item.transactionLevel === "EXTERNAL"){
+    if(item.paymentMethod=="PHONE_NUMBER"){
+      paymentText = "Mobile"
+    }else if(item.paymentMethod=="CARD"){
+      paymentText = "Card"
+    }else{
+      paymentText= item.paymentMethod
+    }
+  }else{
+    paymentText="Internal"
+  }
+
+
     return (
       <TouchableOpacity key={index}
         style={styles.txnCard}
         onPress={() =>{
-          console.log("Navigating to details with:", {
-      status: item.status,
-      sourceId: item.fromWalletId,
-      targetId: item.toWalletId,
-    });
-          Navigation.navigate("TransactionDetailsScreen", {
-            data: {
-              name: externalLabel || "Unknown",
-              walletId: pot.id,
-              amount: item.amount,
-              date: item.date,
-                  transactionGroupId: item.transactionId,
-                  sourceTransactionId: item.fromWalletId,
-                  targetTransactionId: item.toWalletId,
-            },
-            status: item.status?.toLowerCase() === "failed" ? "failed" : "success",
-            pot: pot,
-          })} 
-        }>
+      console.log("Navigating to transactiondetails from PotsDetail.jsx with:", {
+       status: item.status,
+       sourceId: item.fromWalletId,
+       targetId: item.toWalletId,
+       transactionGroupId: item.transactionId,
+     });
+ 
+     Navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
+       screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+       params: {
+       data: {
+         name: externalLabel || "Unknown",
+         walletId: item.toWalletId || item.fromWalletId,
+         amount: item.amount,
+         date: item.date || item.dateTime,
+         transactionGroupId: item.transactionId,   
+         moneytransfertype:topLine,
+         paymentMethod: paymentText,
+         leftsideLabel:externalLabel,
+         leftsideImage:externalIcon,
+         leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
+         rightsideLabel:selfLabel,
+         rightsideImage:selfIcon,
+         rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
+       },
+       pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+       status: item.status === "FAILED" ? "failed" : "success",
+       cameFromHome: null, 
+     }});
+      }}>
+        
         <View style={styles.txnLeftIconWrapper}>
           <Image source={externalIcon} style={styles.txnIconBig} />
         </View>
@@ -505,12 +566,12 @@ function PotsDetails({ route }) {
         <View style={{ alignItems: "flex-end" }}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <Text style={styles.txnAmount}>
-              <Text style={{ fontWeight: "500", fontSize: 11 }}>AED</Text>{" "}
+              <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
               {Number(item.amount || 0).toLocaleString()}
             </Text>
             <HugeiconsIcon
               icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-              size={16}
+              size={scale(20)}
               color={isCredit ? "green" : "red"}
             />
           </View>
@@ -521,6 +582,58 @@ function PotsDetails({ route }) {
               <Image source={selfIcon} style={styles.txnPotIcon} />
             </View>
           ) : null}
+
+          {/* Payment method */}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                          <Text
+                            style={{
+                              fontSize: RFValue(10),
+                              color: isFailed ? "red" : "gray",
+                              marginTop: 4,
+                              fontWeight: "400",
+                              marginRight: scale(4),
+                            }}
+                          >
+                            {isFailed ? "" : paymentText}
+                          </Text>
+                        </View>
+
+       {isFailed && (
+                          <View
+                            style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(4),
+                              justifyContent: "flex-end",
+
+                            }}
+                          >
+                            <Text style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(5)
+                            }} >
+                              Failed
+                            </Text>
+                            <View style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(5)
+                            }}>
+                              <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+                            </View>
+                          </View>
+
+                        )}
         </View>
       </TouchableOpacity>
     );
@@ -725,7 +838,7 @@ function PotsDetails({ route }) {
           fetchTransactions();
         }}
       />
-
+    </View>
     </SafeAreaView>
   );
 }
@@ -733,35 +846,29 @@ function PotsDetails({ route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: scale(15),
-    // paddingVertical: verticalScale(20),
     backgroundColor: '#fff',
   },
  header: {
-    width: '100%',
-    // padding:10,
-
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: '3%',
-    paddingVertical: RFValue(12),
-    backgroundColor: '#fff',
-    shadowColor: 'gray',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 8,
-    marginBottom: verticalScale(10),
-     paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(10),
-
-  },
+     width: "100%",
+     flexDirection: "row",
+     justifyContent: "space-between",
+     alignItems: "center",
+     marginBottom: verticalScale(8),
+     marginTop: verticalScale(3),
+     backgroundColor: "#fff",
+     paddingHorizontal: scale(6),
+     paddingVertical: verticalScale(13),
+     shadowColor: "gray",
+     shadowOffset: { width: 0, height: 2 },
+     shadowOpacity: 0.05,
+     shadowRadius: 3,
+     elevation: 8,
+   },
   goal:{
-    color:"rgba(193, 153, 69, 0.9)",
-    // fontWeight: '700',
-
-
+    color:"#C19945",
+    fontWeight:'500',
+    fontSize: scale(14),
+    marginLeft: 2
   },
   txnCard: {
   flexDirection: "row",
@@ -795,7 +902,7 @@ txnIcon: {
 //   color: "rgba(0, 0, 0, 0.46)",
 // },
 txnName: {
-  fontWeight: "700",
+  fontWeight: "600",
   fontSize: RFValue(12),
   color: "#333",
 },
@@ -815,7 +922,7 @@ txnRight: {
 txnPotName: {
   fontSize: RFValue(10),
   color: "rgba(0, 0, 0, 0.46)",
-  fontWeight: "600",
+  fontWeight: "400",
   marginRight: 4,
 },
 txnPotIcon: {
@@ -845,6 +952,7 @@ txnPotIcon: {
   potName: {
     color: '#000',
     fontWeight: '500',
+    fontSize: moderateScale(18)
   },
   createdDate: {
     color: 'rgba(0,0,0,0.5)',
@@ -858,7 +966,7 @@ txnPotIcon: {
     marginTop: verticalScale(16),
   },
   goalHeader: { flexDirection: 'row', alignItems: 'center' },
-  goalLabel: { color: 'rgba(0,0,0,0.5)', fontSize: 12 },
+  goalLabel: { color: '#00000075', fontSize: scale(12), fontWeight: '500', marginRight: scale(2)},
   goalInput: {
     color: '#C19945',
     fontWeight: '500',
@@ -869,8 +977,8 @@ txnPotIcon: {
     paddingVertical: verticalScale(8),
     marginTop: verticalScale(4),
   },
-  goalText: { color: '#C19945', fontWeight: '500', marginTop: verticalScale(4) },
-  currencyText: { color: '#000', fontSize: 10 },
+  goalText: { color: '#C19945', fontWeight: '500', fontSize: scale(14) },
+  currencyText: { color: '#000', fontSize: 10, fontWeight:'500'},
 
   goalDateContainer: { alignItems: 'flex-end' },
   goalDateInput: {
@@ -883,32 +991,33 @@ txnPotIcon: {
     paddingVertical: verticalScale(8),
     marginTop: verticalScale(4),
   },
-  goalDateText: { color: '#000', fontWeight: '500', marginTop: verticalScale(4) },
+  goalDateText: { color: '#000', fontWeight: '500',fonntSize: scale(12)},
 
-  balanceSection: { marginTop: verticalScale(16) },
-  balanceLabel: { color: 'rgba(0,0,0,0.5)',
-    fontWeight:"700"
+  balanceSection: { },
+  balanceLabel: { color: '#00000075',
+    fontWeight:"500",
+    fontSize:scale(18),
+    // marginTop: verticalScale(20)
    },
-  balanceAmount: { color: '#000', fontWeight: '600', marginTop: verticalScale(4) },
+  balanceAmount: { color: '#000', fontWeight: '500', fontSize: scale(18)},
   progressBarContainer: {
     width: '100%',
     height: 6,
     backgroundColor: 'rgba(193, 153, 69, 0.3)',
     borderRadius: 3,
-    marginTop: verticalScale(8),
   },
   progressBar: {
     height: 6,
     backgroundColor: '#C19945',
     borderRadius: 3,
   },
-  progressText: { color: '#C19945', fontSize: 12, marginTop: verticalScale(4) },
+  progressText: { color: '#00000066', fontSize: 12, },
 
   buttonRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: verticalScale(16),
-    gap: scale(8),
+    gap: scale(32),
   },
   withdrawButton: {
     flex: 1,
@@ -923,7 +1032,7 @@ txnPotIcon: {
     flex: 1,
     backgroundColor: 'green',
     borderRadius: 8,
-    paddingVertical: verticalScale(8),
+    paddingVertical: verticalScale(9),
     alignItems: 'center',
   },
   depositButtonText: { color: '#fff', fontWeight: '500' },
@@ -935,8 +1044,8 @@ txnPotIcon: {
     justifyContent: 'space-between',
     marginBottom: verticalScale(16),
   },
-  transactionTitle: { fontWeight: '700', color: '#000' },
-  viewAllText: { fontSize: 15, fontWeight: '700', color: '#000' },
+  transactionTitle: { fontWeight: '500', color: '#000',fontSize: moderateScale(14), },
+  viewAllText: { fontSize: moderateScale(12), fontWeight: '400', color: '#000' },
 
   transactionRow: {
     flexDirection: 'row',
@@ -953,7 +1062,7 @@ txnPotIcon: {
     elevation: 1,
   },
   transactionLeft: { flexDirection: 'row', alignItems: 'center', gap: scale(12) },
-  transactionName: { color: '#000', fontWeight: '700', fontSize:17 },
+  transactionName: { color: '#000', fontWeight: '600', fontSize:17 },
   transactionDate: { color: 'rgba(0,0,0,0.5)', fontSize: 12 },
   transactionRight: { flexDirection: 'row', alignItems: 'center', gap: scale(4) },
   transactionAmount: { fontWeight: '500' },
@@ -976,11 +1085,11 @@ txnPotIcon: {
     marginBottom: verticalScale(15),
     paddingHorizontal: scale(8),
   },
-  modalTitle: { fontSize: moderateScale(18), fontWeight: '800', color: "black" },
-  closeBtn: { fontSize: moderateScale(24), fontWeight: '700', color: 'red' },
+  modalTitle: { fontSize: moderateScale(18), fontWeight: '600', color: "black" },
+  closeBtn: { fontSize: moderateScale(24), fontWeight: '600', color: 'red' },
   sectionTitle: {
     fontSize: moderateScale(16),
-    fontWeight: '700',
+    fontWeight: '600',
     marginTop: verticalScale(10),
     marginBottom: verticalScale(10),
     paddingHorizontal: scale(12),
@@ -1037,7 +1146,7 @@ txnDate: {
   marginTop: 2,
 },
 txnAmount: {
-  fontSize: 20,
+  fontSize: 14,
   fontWeight: "600",
   color: "#000",
 },

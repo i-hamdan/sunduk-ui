@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { RFValue } from 'react-native-responsive-fontsize';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { verticalScale, scale } from 'react-native-size-matters';
 
 // Images
 import potimg from "../../assets/addpotimages/potimg.png";
@@ -38,6 +39,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { CommonActions } from '@react-navigation/native';
 import { AppContext } from '../ContextApi';
+import { moderateScale } from 'react-native-size-matters';
 const { width } = Dimensions.get('window');
 
 function AddPot({route}) {
@@ -46,6 +48,7 @@ const {BACKEND_URL}=useContext(AppContext)
 
   const [date, setDate] = useState(new Date());
   const [showPicker, setShowPicker] = useState(false);
+  const [isDateSelected, setIsDateSelected] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState(0);
   const [potName, setPotName] = useState('');
   const [targetAmount, setTargetAmount] = useState('');
@@ -55,7 +58,7 @@ const {BACKEND_URL}=useContext(AppContext)
   const navigation = useNavigation();
 
   // Icon list with keys for backend
-  const icons = [potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg];
+  const icons = [potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg,emergencyimg,aeroplaneimg,carimg,hajjimg];
   const iconKeys = ["pot", "car", "home", "aeroplane", "emergency", "hajj", "education"];
 
 // Handle Go Back
@@ -66,49 +69,51 @@ const {BACKEND_URL}=useContext(AppContext)
   if (from === "HomeScreen") {
     navigation.dispatch(
       CommonActions.reset({
-        index: 0, // Top screen
+        index: 0, 
         routes: [
           {
-            name: "MainTabs", // Your Tab navigator
+            name: "MainTabs", 
             params: {
-              screen: "HomeScreen", // Tab ke andar ka screen
+              screen: "HomeScreen", 
             },
           },
         ],
       })
     );
   } else {
-    navigation.goBack(); // Default back
+    navigation.goBack(); 
   }
 };
 
 
   const onChange = (event, selectedDate) => {
     setShowPicker(Platform.OS === 'ios');
-    if (selectedDate) setDate(selectedDate);
+    if (selectedDate) {
+      setDate(selectedDate);
+      setIsDateSelected(true); // Mark that user has selected a date
+    }
   };
 
   // ---------------------------
   // Create Pot Logic (From Component 2)
   // ---------------------------
   const handleCreatePot = async () => {
-    if (!potName.trim() || !targetAmount.trim() || !date) {
+    if (!potName.trim() || !targetAmount.trim() || !isDateSelected) {
       Alert.alert('Missing Fields', 'Please fill all fields before creating a pot.');
       return;
     }
-
+  
     try {
       // Get UUID from AsyncStorage
       const storedUser = await AsyncStorage.getItem('userData');
       const userData = storedUser ? JSON.parse(storedUser) : null;
       const uuid = userData?.uuid;
-
+  
       if (!uuid) {
         Alert.alert("Error", "User UUID not found. Please login again.");
         return;
       }
-
-
+  
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -122,14 +127,28 @@ const {BACKEND_URL}=useContext(AppContext)
           icon: iconKeys[selectedIcon] || "pot",
         }),
       });
-
+  
       const data = await res.json();
       console.log("Create Pot Response:", data);
-
+  
       if (res.ok) {
-        Alert.alert("Pot Created", "Your saving pot has been created successfully!", [
-          { text: "OK", onPress: () => navigation.navigate("MainTabs") },
-        ]);
+        // Show alert first
+        Alert.alert(
+          "Pot Created",
+          "Your saving pot has been created successfully!",
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                // Navigate to PotsMain after user clicks OK
+                navigation.reset({
+                  index: 0,
+                  routes: [{ name: "PotsMain" }],
+                });
+              },
+            },
+          ]
+        );
       } else {
         Alert.alert("Error", data?.message || "Failed to create pot");
       }
@@ -138,6 +157,8 @@ const {BACKEND_URL}=useContext(AppContext)
       Alert.alert("Error", "Something went wrong. Please try again.");
     }
   };
+  
+  
 
   // Split icons into pages for horizontal scrolling
   const groupIcons = (iconsArr) => {
@@ -161,6 +182,20 @@ const {BACKEND_URL}=useContext(AppContext)
     setCurrentPage(page);
   };
 
+
+  const formatDate = (date) => {
+    const months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+  
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+  
+    return `${day} ${month} ${year}`;
+  };
+
   // ---------------------------
   // UI (From Component 1)
   // ---------------------------
@@ -172,14 +207,14 @@ const {BACKEND_URL}=useContext(AppContext)
       >
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 30 }}>
           {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity onPress={handleBack}>
-              <HugeiconsIcon icon={ArrowLeft02Icon} size={RFValue(22)} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={RFValue(20)} color="rgba(193, 153, 69, 0.8)" />
-            </TouchableOpacity>
-          </View>
+                <View style={styles.header}>
+                  <TouchableOpacity onPress={handleBack}>
+                    <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
+                  </TouchableOpacity>
+                  <TouchableOpacity>
+                    <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="rgba(193,153,69,0.8)" />
+                  </TouchableOpacity>
+                </View>
 
           <View style={styles.scrollContent}>
             {/* Heading */}
@@ -220,13 +255,27 @@ const {BACKEND_URL}=useContext(AppContext)
               <Text style={styles.label}>Target Date</Text>
               <Pressable onPress={() => setShowPicker(true)}>
                 <View style={styles.datePicker}>
-                  <TextInput
+                  {/* <TextInput
                     editable={false}
-                    style={styles.dateText}
-                    value={date.toLocaleDateString()}
-                    placeholder="Enter your target date"
+                    style={[styles.dateText, !isDateSelected && styles.placeholderText]}
+                    value={
+                      isDateSelected
+    ? date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
+    : ""
+
+                    }
+                    placeholder="Select your target date"
                     placeholderTextColor="#C1994566"
-                  />
+                  /> */}
+
+<TextInput
+  editable={false}
+  style={[styles.dateText, !isDateSelected && styles.placeholderText]}
+  value={isDateSelected ? formatDate(date) : ""}
+  placeholder="Enter your target date"
+  placeholderTextColor="#C1994566"
+/>
+
                   <HugeiconsIcon icon={Calendar03Icon} color="#C19945" size={RFValue(24)} />
                 </View>
               </Pressable>
@@ -306,32 +355,35 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   scrollContent: {
     alignItems: 'center',
-    paddingHorizontal: '5%',
+    paddingHorizontal: moderateScale(16),
   },
   header: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: '5%',
-    paddingVertical: RFValue(10),
-    backgroundColor: '#fff',
-    shadowColor: 'gray',
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: verticalScale(8),
+    marginTop: verticalScale(3),
+    backgroundColor: "#fff",
+    paddingHorizontal: scale(6),
+    paddingVertical: verticalScale(13),
+    shadowColor: "gray",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
     elevation: 8,
   },
   heading: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(24),
     fontWeight: '600',
     color: '#1A1C1E',
     textAlign: 'left',
     width: '100%',
+    marginTop: moderateScale(8),
   },
   subHeading: {
-    fontSize: RFValue(12),
-    fontWeight: '500',
+    fontSize: RFValue(11),
+    fontWeight: '400',
     color: '#6C7278',
     marginTop: 5,
     marginBottom: 20,
@@ -340,22 +392,24 @@ const styles = StyleSheet.create({
   },
   inputGroup: {
     width: '100%',
-    marginBottom: RFValue(15),
+    marginBottom: RFValue(10),
   },
   label: {
     fontSize: RFValue(14),
     color: '#000',
     fontWeight: '500',
-    marginBottom: RFValue(5),
   },
   input: {
     borderWidth: 1.5,
     borderRadius: RFValue(10),
-    paddingHorizontal: RFValue(12),
-    paddingVertical: RFValue(8),
+    paddingHorizontal: RFValue(20),
+    paddingVertical: RFValue(10),
     borderColor: '#C199454D',
     color: "#C19945",
     fontSize: RFValue(14),
+    fontFamily: 'Poppins-Regular',
+    alignItems:'center',
+    paddingBottom: RFValue(5)
   },
   datePicker: {
     flexDirection: 'row',
@@ -363,27 +417,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.5,
     borderRadius: RFValue(10),
-    paddingHorizontal: RFValue(10),
+    paddingHorizontal: RFValue(15),
     borderColor: '#C199454D',
     height: RFValue(45),
+    fontSize: RFValue(14)
   },
   dateText: {
     color: '#C19945',
     fontSize: RFValue(14),
     flex: 1,
+    fontFamily: 'Poppins-Regular',
+    paddingBottom: RFValue(5)
+  },
+  placeholderText: {
+    color: '#C1994566',
   },
   chooseHeader: {
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: RFValue(30),
+    marginTop: RFValue(25),
     marginBottom: RFValue(10),
   },
   iconContainer: {
     height: (width / 4 - 20) * 2 + 20,
     width: '100%',
     marginBottom: RFValue(15),
+    // marginLeft: RFValue(24)
+    width: RFValue(300)
   },
   iconPage: {
     width: width - 40,
@@ -413,7 +475,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     width: '100%',
-    marginTop: RFValue(20),
+    // marginTop: RFValue(2),
   },
   buttonText: {
     color: '#fff',

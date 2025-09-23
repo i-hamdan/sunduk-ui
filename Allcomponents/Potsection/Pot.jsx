@@ -1,3 +1,5 @@
+
+
 import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   View,
@@ -197,7 +199,7 @@ console.log("alltransactions" ,transactions);
   const pages = groupPots(pots);
 
   const onScrollEnd = (e) => {
-    const page = Math.round(e.nativeEvent.contentOffset.x / (width - scale(40)));
+    const page = Math.round(e.nativeEvent.contentOffset.x / (width - scale(24)));
     setCurrentPage(page);
   };
 
@@ -207,7 +209,7 @@ console.log("alltransactions" ,transactions);
     if (nextPage >= pages.length) nextPage = pages.length - 1;
     setCurrentPage(nextPage);
     scrollViewRef.current?.scrollTo({
-      x: (width - scale(40)) * nextPage,
+      x: (width - scale(24)) * nextPage,
       animated: true,
     });
   };
@@ -224,20 +226,22 @@ console.log("alltransactions" ,transactions);
           <Text style={styles.title}>Pots</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: scale(20) }}>
             <TouchableOpacity>
-              <HugeiconsIcon icon={Settings01Icon} size={scale(18)} />
+              <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} />
             </TouchableOpacity>
             <TouchableOpacity>
               <HugeiconsIcon
                 icon={MessageQuestionIcon}
-                size={scale(18)}
+                size={moderateScale(20)}
                 color="rgba(193, 153, 69, 0.8)"
               />
             </TouchableOpacity>
           </View>
         </View>
+        <View style={{paddingHorizontal: scale(12)}}>
         {pots.length === 0 ? (
   <>
     {/* Balance Card */}
+    
     <View style={styles.balanceCard}>
       <View
         style={{
@@ -363,12 +367,12 @@ console.log("alltransactions" ,transactions);
                   AED{" "}
                 </Text>
               
-                {combinedBalance.toLocaleString()}
+                {combinedBalance.toLocaleString("en-US")}
               </Text>
               <Text style={styles.balanceGoal}>
                 <Text style={{ fontSize: RFValue(12), fontWeight: "500", color: "gray" }} >of AED</Text>{" "}
                  {/* <Text style={{ fontSize: RFValue(17), fontWeight: "500", color: "black" }}> */}
-                {combinedGoal.toLocaleString()}
+                {combinedGoal.toLocaleString("en-US")}
 
                 </Text>
               {/* </Text> */}
@@ -384,8 +388,8 @@ console.log("alltransactions" ,transactions);
         {/* Total Pots */}
         <View style={styles.chooseHeader}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: scale(9) }}>
-            <Text style={styles.sectionTitle}>Total Savings Pots</Text>
-            <View style={{ flexDirection: "row", alignItems: "center", }}>
+            <Text style={{fontSize: moderateScale(14), fontWeight: "500", color: "#000", letterSpacing: -0.5, marginLeft: scale(8)}}>Total Savings Pots</Text>
+            <View style={{ flexDirection: "row", alignItems: "center",}}>
             <Text style={styles.sectionCount}>{pots.length}</Text><Text style={styles.sectionTotal}>/ 20</Text>
             </View>
           </View>
@@ -431,12 +435,11 @@ console.log("alltransactions" ,transactions);
             <View
               key={pageIndex}
               style={{
-                width: width - scale(40),
+                width: width - scale(24.7),
                 flexDirection: "row",
                 flexWrap: "wrap",
                 justifyContent: "space-between",
-                margin: scale(2),
-                
+                alignContent: 'flex-start',
               }}
             >
               {page.map((item, index) => {
@@ -504,13 +507,13 @@ console.log("alltransactions" ,transactions);
 
                     <View className="flex-row items-center justify-between">
                       <Text style={styles.potAmount}>
-                        <Text  className="text-xs font-bold text-gray-500">AED</Text>{" "}
-                        {item.saved.toLocaleString()}
+                        <Text  style={{fontSize:9, color:'grey', fontWeight:'400'}}>AED</Text>{" "}
+                        {item.saved}
                       </Text>
                       <Text style={styles.potAmount}>
                         {" "}
-                        <Text className="text-xs font-bold text-gray-500">of AED</Text>{" "}
-                        {item.goal.toLocaleString()}
+                        <Text style={{fontSize:9, color:'grey', fontWeight:'400'}}>of AED</Text>{" "}
+                        {item.goal}
                       </Text>
                     </View>
                     </View>
@@ -581,32 +584,55 @@ renderItem={({ item }) => {
   const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
   const isFailed = item.status === "FAILED";
 
+  // ✅ Decide payment method text
+  let paymentText = null
+
+if(item.transactionLevel === "EXTERNAL"){
+  if(item.paymentMethod=="PHONE_NUMBER"){
+    paymentText = "Mobile"
+  }else if(item.paymentMethod=="CARD"){
+    paymentText = "Card"
+  }else{
+    paymentText= item.paymentMethod
+  }
+}else{
+  paymentText="Internal"
+}
+
+
   return (
     <TouchableOpacity
       style={styles.txnCard}
       onPress={() => {
-        // Debug log
-        console.log("Navigating to details with:", {
-          status: item.status,
-          sourceId: item.fromWalletId,
-          targetId: item.toWalletId,
-          transactionGroupId: item.transactionId,
-        });
-        navigation.navigate("TransactionDetailsScreen", {
-          data: {
-            name: externalLabel || "Unknown",
-            walletId: item.toWalletId || item.fromWalletId,
-            amount: item.amount,
-            date: item.date,
-            transactionGroupId: item.transactionId,
-            sourceTransactionId: item.fromWalletId,
-            targetTransactionId: item.toWalletId,
-            // pass any other fields you need:
-            uniqueReceipt: item.uniqueReceipt, // optional
-          },
-          pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
-          status: isFailed ? "failed" : "success",
-        });
+     console.log("Navigating to transactiondetails from Pot.jsx with:", {
+      status: item.status,
+      sourceId: item.fromWalletId,
+      targetId: item.toWalletId,
+      transactionGroupId: item.transactionId,
+    });
+
+    navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
+      screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+      params: {
+      data: {
+        name: externalLabel || "Unknown",
+        walletId: item.toWalletId || item.fromWalletId,
+        amount: item.amount,
+        date: item.date || item.dateTime,
+        transactionGroupId: item.transactionId,   
+        moneytransfertype:topLine,
+        paymentMethod: paymentText,
+        leftsideLabel:externalLabel,
+        leftsideImage:externalIcon,
+        leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
+        rightsideLabel:selfLabel,
+        rightsideImage:selfIcon,
+        rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
+      },
+      pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+      status: item.status === "FAILED" ? "failed" : "success",
+      cameFromHome: null, 
+    }});
       }}
     >
       {/* Left Icon */}
@@ -627,13 +653,13 @@ renderItem={({ item }) => {
       <View style={{ alignItems: "flex-end" }}>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Text style={styles.txnAmount}>
-            <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
+            <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
             {Number(item.amount || 0).toLocaleString()}
           </Text>
           {!isFailed && (
             <HugeiconsIcon
               icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-              size={scale(16)}
+              size={scale(20)}
               color={isCredit ? "green" : "red"}
             />
           )}
@@ -646,6 +672,20 @@ renderItem={({ item }) => {
             <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
           </View>
         )}
+        {/* Payment method */}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                          <Text
+                            style={{
+                              fontSize: RFValue(10),
+                              color: isFailed ? "red" : "gray",
+                              marginTop: 4,
+                              fontWeight: "400",
+                              marginRight: scale(4),
+                            }}
+                          >
+                            {isFailed ? "" : paymentText}
+                          </Text>
+                        </View>
         {isFailed && (
           <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
             <Text style={{ color: "red", fontSize: RFValue(10), fontWeight: "700", marginRight: 4 }}>
@@ -670,18 +710,45 @@ renderItem={({ item }) => {
 
  </>
 )}
-
+</View>
       </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff", paddingHorizontal: scale(18),
+  container: { flex: 1, backgroundColor: "#fff",
  },
-  title: { fontSize: RFValue(20), fontWeight: "700", color: "#C7A348" },
+  header: {
+      width: "100%",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 15,
+      marginTop: Platform.OS === "ios" ? 10 : 5,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      backgroundColor: "#fff",
+  
+      ...Platform.select({
+        ios: {
+          shadowColor: "gray",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 3,
+        },
+        android: {
+          elevation: 6,
+        },
+      }),
+    },
+  title: {
+    fontSize: moderateScale(24), 
+    fontWeight: "500",
+    color: "#C19945",
+  },
   balanceCard: {
-    paddingTop: moderateScale(8),
+    paddingTop: moderateScale(12),
     paddingLeft: moderateScale(15),
     paddingRight: moderateScale(15),
     paddingBottom: moderateScale(35),
@@ -724,31 +791,32 @@ txnDescription: {
   color: "rgba(0, 0, 0, 0.46)",
 },
 
-  balanceTitle: { fontSize: RFValue(13), color: "black", fontWeight: "700" },
+  balanceTitle: { fontSize: RFValue(16), color: "black", fontWeight: "500" },
   balanceAmount: {
-  fontSize: RFValue(17), 
+  fontSize: RFValue(18), 
   fontWeight: "500",
     color: "black",
     marginTop: verticalScale(6),
   },
   balanceGoal: {
     fontSize: RFValue(17),
-    fontWeight: "500",
+    fontWeight: "400",
     color: "#000",
     marginTop: verticalScale(6),
   },
-  sectionTitle: { fontSize: RFValue(15), fontWeight: "700", color: "#000" },
-  sectionCount: { fontSize: RFValue(20), color: "#C7A348", fontWeight: "700" },
-  sectionTotal: { fontSize: RFValue(20), color: "#C7A348", opacity: 0.4, fontWeight: "700" },
+  sectionTitle: { fontSize: moderateScale(16), fontWeight: "500", color: "#000", letterSpacing: -0.5 },
+  sectionCount: { fontSize: RFValue(20), color: "#C7A348", fontWeight: "600" },
+  sectionTotal: { fontSize: RFValue(20), color: "#C7A348", opacity: 0.4, fontWeight: "600" },
   potCard: {
     backgroundColor: "#fff",
     width: "48%",
-    padding: moderateScale(8),
+    padding: moderateScale(12),
     borderRadius: moderateScale(12),
     marginBottom: verticalScale(12),
     borderWidth: 1,
     borderColor: "rgba(199, 163, 72, 0.5)",
-    gap:2
+    gap:2,
+    minHeight: verticalScale(120)
   },
   potnotyetCard: {
     backgroundColor: "#fff",
@@ -761,8 +829,8 @@ txnDescription: {
     gap:2
   },
   potImage: { width: scale(40), height: scale(40), marginBottom: verticalScale(2) },
-  potTitle: { fontSize: RFValue(12), fontWeight: "800", color: "rgba(0, 0, 0, 0.46)", flexShrink: 1 },
-  potAmount: { fontSize: RFValue(10), fontWeight: "700", color: "#000" },
+  potTitle: { fontSize: RFValue(12), fontWeight: "500", color: "black", flexShrink: 1 },
+  potAmount: { fontSize: RFValue(11), fontWeight: "400", color: "#000" },
   progress: { borderRadius: 5, height: scale(6), marginTop: verticalScale(6), backgroundColor: 'rgba(193, 153, 69, 0.3)', },
   progressText: { fontSize: RFValue(9), color: "#C7A348", marginTop: verticalScale(4) },
   iconWrapper: {
@@ -802,7 +870,7 @@ txnDescription: {
 
   addPot: { alignItems: "center", justifyContent: "center" },
   plusimg:{ height: scale(40), width: scale(40) },
-  viewAll: { fontSize: RFValue(15), fontWeight: "400", color: "black" },
+  viewAll: { fontSize: moderateScale(12), fontWeight: "400", color: "black" },
 
   sectionHeader:{ flexDirection:"row", justifyContent:"space-between", alignItems:"center", marginTop:verticalScale(1),marginBottom:verticalScale(10),marginLeft:verticalScale(6) },
   transactionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: verticalScale(10), borderBottomWidth: 0.5, borderBottomColor: "#eee" },
@@ -822,11 +890,11 @@ txnDescription: {
       marginTop: verticalScale(70),
     },
     emptyTransactionsText: {
-      fontSize: moderateScale(16),
+      fontSize: moderateScale(18),
       fontWeight: "600",
       color: "rgba(0, 0, 0, 0.46)",
       marginTop: verticalScale(8),
     },
 }); 
 
-export default Pot;
+export default Pot;

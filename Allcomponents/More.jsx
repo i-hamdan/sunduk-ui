@@ -121,8 +121,9 @@ const PaymentsScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
+    <ScrollView showsVerticalScrollIndicator={false}>
+
+    {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>Payments</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: scale(20) }}>
@@ -139,7 +140,8 @@ const PaymentsScreen = () => {
         </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+    <View style={styles.container}>
+      
         {/* Search */}
         <View style={styles.searchBar}>
           <HugeiconsIcon icon={Search01Icon} size={24} color="#C7A348" />
@@ -372,8 +374,9 @@ console.log("hellllllll0000",item.toWallet , item.fromWallet);
             />
           )}
         </View>
+        </View>
       </ScrollView>
-    </View>
+    
   );
 };
 
@@ -388,22 +391,33 @@ const styles = StyleSheet.create({
     paddingTop: moderateScale(40),
   },
   header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(8),
-    marginTop: verticalScale(3),
-    backgroundColor: "#fff",
-    paddingHorizontal: scale(6),
-    paddingVertical: verticalScale(6),
-    shadowColor: "gray",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 8,
-  },
-  title: { fontSize: RFValue(20), fontWeight: "700", color: "#C7A348" },
+      width: "100%",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 15,
+      marginTop: Platform.OS === "ios" ? 10 : 5,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      backgroundColor: "#fff",
+  
+      ...Platform.select({
+        ios: {
+          shadowColor: "gray",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 3,
+        },
+        android: {
+          elevation: 6,
+        },
+      }),
+    },
+    title: {
+      fontSize: moderateScale(24),
+      fontWeight: "500",
+      color: "#C19945",
+    },
 
   searchBar: {
     borderWidth: 1,

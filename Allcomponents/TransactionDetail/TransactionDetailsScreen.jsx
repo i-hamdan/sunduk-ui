@@ -9,6 +9,9 @@ import {
   TouchableOpacity,
   Dimensions,
   StatusBar,
+  Alert,
+  Platform,
+  Share,
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -21,7 +24,11 @@ import {
   ArrowLeft02Icon,
   ArrowRight01Icon,
   Copy02Icon,
+  CancelCircleIcon
 } from "@hugeicons/core-free-icons";
+
+import RNBlobUtil from "react-native-blob-util";
+
 import payagain from "../../assets/TransactionDetailimages/payagain.png";
 import ReceiptDownload from "../../assets/TransactionDetailimages/ReceiptDownload.png";
 import shareReceipt from "../../assets/TransactionDetailimages/shareReceipt.png";
@@ -40,7 +47,7 @@ export default function TransactionDetailsScreen({ route, navigation }) {
   const [showDetails, setShowDetails] = useState(false);
 
 console.log(data.moneytransfertype,'moneytransfertype')
-
+  
   
   useFocusEffect(
     useCallback(() => {
@@ -56,6 +63,70 @@ console.log(data.moneytransfertype,'moneytransfertype')
       ? null
       : "Note : No money has left your account for this payment.";
 
+
+  // ✅ Download Receipt Function
+  const downloadReceipt = async () => {
+    if (!data) {
+      Alert.alert("❌ Failed", "No transaction data found.");
+      return;
+    }
+
+    try {
+      const receiptContent = `
+        ===== Sunduk Pay Receipt =====
+
+        Transaction ID: ${data?.transactionGroupId || "N/A"}
+        Amount: AED ${data?.amount || "0.00"}
+        Date: ${data?.date || new Date().toLocaleDateString()}
+        Status: ${status?.toUpperCase() || "UNKNOWN"}
+
+        ==============================
+      `;
+
+      const fileName = `receipt_${data?.transactionGroupId || Date.now()}.txt`;
+
+      // ✅ Save in /Download (Android) or DocumentDir (iOS)
+      const path =
+        Platform.OS === "android"
+          ? `/storage/emulated/0/Download/${fileName}`
+          : `${RNBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
+
+      await RNBlobUtil.fs.writeFile(path, receiptContent, "utf8");
+
+      Alert.alert("✅ Receipt Downloaded", `Saved to: ${path}`);
+    } catch (err) {
+      console.error("Download Error:", err);
+      Alert.alert("❌ Failed", "Could not download receipt.");
+    }
+  };
+
+  // ✅ Share Receipt Function
+  const shareReceiptFn = async () => {
+    if (!data) {
+      Alert.alert("❌ Failed", "No transaction data found.");
+      return;
+    }
+
+    try {
+      const receiptContent = `
+        ===== Sunduk Pay Receipt =====
+
+        Transaction ID: ${data?.transactionGroupId || "N/A"}
+        Amount: AED ${data?.amount || "0.00"}
+        Date: ${data?.date || new Date().toLocaleDateString()}
+        Status: ${status?.toUpperCase() || "UNKNOWN"}
+
+        ==============================
+      `;
+
+      await Share.share({
+        message: receiptContent, // 👈 This works for WhatsApp, Gmail, SMS, Telegram, etc.
+      });
+    } catch (error) {
+      console.error("Share Error:", error);
+      Alert.alert("❌ Failed", "Could not share receipt.");
+    }
+  };
 
 
   return (
@@ -128,7 +199,7 @@ console.log(data.moneytransfertype,'moneytransfertype')
 
   <View style={{ alignItems: "flex-end" }}>
     <View style={{ flexDirection: "row", alignItems: "center" }}>
-      <Text style={styles.amount}>AED {data?.amount}</Text>
+      <Text style={styles.amount}><Text style={{fontSize: moderateScale(9), fontWeight: "500", color: "#000" }}>AED</Text> {data?.amount}</Text>
       <HugeiconsIcon
         icon={data.moneytransfertype === "Received From" ?ArrowDown02Icon:ArrowUp02Icon}
         size={scale(16)}
@@ -141,7 +212,41 @@ console.log(data.moneytransfertype,'moneytransfertype')
       <Text style={styles.walletText}>{data.rightsideLabel}</Text>
       <Image style={styles.Image} source={data.rightsideImage} />
     </View>
-    {/* failed */}
+    {status.toLowerCase() === "failed" && (
+           <View
+             style={{
+               color: "red",
+               fontSize: RFValue(10),
+               fontWeight: "700",
+               marginTop: 4,
+               flexDirection:"row",
+               gap:scale(4)
+             }}
+           >
+             <Text style={{
+                color: "red", 
+               fontSize: RFValue(10),
+               fontWeight: "700",
+               marginTop: 4,
+               flexDirection:"row",
+               gap:scale(5)
+             }} >
+             Failed  
+             </Text>
+              <View style={{
+               color: "red",
+               fontSize: RFValue(10),
+               fontWeight: "700",
+               marginTop: 4,
+               flexDirection:"row",
+               gap:scale(5)
+             }}>
+ 
+            <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+           </View>
+           </View>
+          
+         )}
     </View>
   </View>
 </View>
@@ -217,10 +322,10 @@ console.log(data.moneytransfertype,'moneytransfertype')
         {/* ACTION BUTTONS */}
         <View style={styles.iconActionsRow}>
           {[
-            { img: payagain, text: "Pay\nAgain" },
-            { img: ReceiptDownload, text: "Receipt\nDownload" },
-            { img: viewHistory, text: "View\nHistory" },
-            { img: shareReceipt, text: "Share\nReceipt" },
+            { img: payagain, text: "Pay\nAgain", action: () => {}  } ,
+            { img: ReceiptDownload, text: "Receipt\nDownload", action: downloadReceipt },
+            { img: viewHistory, text: "View\nHistory", action: () => {} },
+            { img: shareReceipt, text: "Share\nReceipt", action: shareReceiptFn },
           ].map((item, i) => (
             <TouchableOpacity key={i} style={styles.iconActionBtn}>
               <View style={styles.iconcontainer}>
@@ -263,7 +368,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: "#fff",
     fontSize: moderateScale(18),
-    fontWeight: "700",
+    fontWeight: "600",
   },
   headerDate: { color: "#eee", fontSize: moderateScale(12) },
   mainCard: {
@@ -393,15 +498,3 @@ const styles = StyleSheet.create({
     color: "#333",
   },
 });
-
-
-
-
-
-
-
-
-
-
-
-

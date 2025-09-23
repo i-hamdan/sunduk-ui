@@ -37,7 +37,7 @@ const handleTransfer = () => {
         <View style={styles.modalContent}>
           {/* Header */}
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Send</Text>
+            <Text style={styles.modalTitle}>Send Money</Text>
             <TouchableOpacity onPress={() => onClose()}>
               <Text style={styles.closeBtn}>✕</Text>
             </TouchableOpacity>
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     padding: 10,  
   },
   smallLabel: {
-    fontWeight: "700",
+    fontWeight: "600",
     marginBottom: 6,
     fontSize: 15,
     color:"black"
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     resizeMode: "contain",
   },
   walletName: {
-    fontWeight: "700",
+    fontWeight: "600",
     fontSize: 15,
     color:"black"
   },
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     color: "#C19945",
   },
   AEDstyle: {
-    fontWeight: "800",
+    fontWeight: "500",
     color: "#444",
   },
   input: {

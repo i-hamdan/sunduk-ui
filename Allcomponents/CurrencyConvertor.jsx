@@ -6,7 +6,6 @@ import {
   Image,
   Dimensions,
   TextInput,
-  Alert,
   ScrollView,
   FlatList,
   StyleSheet,
@@ -24,6 +23,7 @@ import {
 import axios from "axios";
 import CookieManager from "@react-native-cookies/cookies";
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
+import { RFValue } from "react-native-responsive-fontsize";
 import { AppContext } from "./ContextApi";
 // Images
 import swap from "../assets/CurrencyConverter/Swap.png";
@@ -40,8 +40,6 @@ import JPY from "../assets/CurrencyConverter/Japan.png";
 
 const { height: screenHeight, width: screenWidth } = Dimensions.get("window");
 
-// Backend URL - consistent with other components
-
 const currencies = [
   { code: "INR", flag: INR },
   { code: "TRY", flag: TRK },
@@ -57,8 +55,8 @@ const currencies = [
 
 export default function CurrencyConverter() {
 
-let {BACKEND_URL}=useContext(AppContext)
-  // Set default currencies: INR to AED as requested
+  const { BACKEND_URL } = useContext(AppContext);
+  // Set default currencies: INR to AED
   const [selectedFrom, setSelectedFrom] = useState(currencies[0]); // INR
   const [selectedTo, setSelectedTo] = useState(currencies[2]); // AED
   const [fromCurrency, setFromCurrency] = useState(false);
@@ -72,13 +70,21 @@ let {BACKEND_URL}=useContext(AppContext)
   const [labels, setLabels] = useState([]);
   const [chartData, setChartData] = useState([]);
   const [selectedRange, setSelectedRange] = useState("WEEK");
-  
+
   // Loading states
   const [isLoadingConversion, setIsLoadingConversion] = useState(false);
   const [isLoadingChart, setIsLoadingChart] = useState(false);
 
   // Cache for chart data
   const [chartCache, setChartCache] = useState({});
+
+  // universal responsive height
+  const getChartHeight = () => {
+    if (screenHeight < 650) return verticalScale(220);   // very small phones
+    if (screenHeight < 800) return verticalScale(260);   // normal phones
+    if (screenHeight < 1000) return verticalScale(300);  // large phones
+    return verticalScale(350);                           // tablets
+  };
 
   // Get session when app starts
   useEffect(() => {
@@ -102,6 +108,7 @@ let {BACKEND_URL}=useContext(AppContext)
       setConvertedAmount("");
     }
   }, [fromAmount, selectedFrom, selectedTo]);
+
   // Simple functions
   const getSession = async () => {
     try {
@@ -124,7 +131,7 @@ let {BACKEND_URL}=useContext(AppContext)
       }, {
         headers: { 'Cookie': `JSESSIONID=${sessionId}` }
       });
-      
+
       if (response.data?.convertedAmount) {
         setConvertedAmount(response.data.finalAmount.toFixed(2));
       }
@@ -136,7 +143,7 @@ let {BACKEND_URL}=useContext(AppContext)
 
   const loadChart = async (period) => {
     const cacheKey = `${selectedFrom.code}-${selectedTo.code}-${period}`;
-    
+
     // Check cache first
     if (chartCache[cacheKey]) {
       const data = chartCache[cacheKey];
@@ -145,9 +152,9 @@ let {BACKEND_URL}=useContext(AppContext)
       setSelectedRange(period);
       return;
     }
-    
+
     setIsLoadingChart(true);
-    
+
     try {
       const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/convert`, {
         fromCurrency: selectedFrom.code,
@@ -157,23 +164,23 @@ let {BACKEND_URL}=useContext(AppContext)
       }, {
         headers: { 'Cookie': `JSESSIONID=${sessionId}` }
       });
-      
+
       // Get the right data based on period
       let rates = null;
       if (period === 'WEEK') rates = response.data?.weeklyRates;
       if (period === 'MONTH') rates = response.data?.monthlyRates;
       if (period === 'YEAR') rates = response.data?.yearlyRates;
-      
+
       if (rates && rates.length > 0) {
         const labels = rates.map(item => item.day || item.dayMonth || item.month).filter(Boolean);
         const values = rates.map(item => item.value).filter(val => val !== undefined);
-        
+
         // Save to cache
-        setChartCache(prev => ({ 
-          ...prev, 
+        setChartCache(prev => ({
+          ...prev,
           [cacheKey]: { labels, chartData: values }
         }));
-        
+
         setLabels(labels);
         setChartData(values);
         setSelectedRange(period);
@@ -181,7 +188,7 @@ let {BACKEND_URL}=useContext(AppContext)
     } catch (err) {
       console.log("Chart failed");
     }
-    
+
     setIsLoadingChart(false);
   };
   const changeTab = (period) => {
@@ -195,14 +202,14 @@ let {BACKEND_URL}=useContext(AppContext)
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>Currency Converter</Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 15 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: scale(15) }}>
             <TouchableOpacity>
-              <HugeiconsIcon icon={Settings01Icon} size={22} color="black" />
+              <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} color="black" />
             </TouchableOpacity>
             <TouchableOpacity>
               <HugeiconsIcon
                 icon={MessageQuestionIcon}
-                size={22}
+                size={moderateScale(20)}
                 color="#C19945"
               />
             </TouchableOpacity>
@@ -210,34 +217,34 @@ let {BACKEND_URL}=useContext(AppContext)
         </View>
 
         {/* Amount Card */}
-        <View style={{ paddingHorizontal: screenWidth * 0.05, paddingBottom: 10 }}>
+        <View style={{ paddingHorizontal: moderateScale(12) }}>
           <View
             style={{
               backgroundColor: "#fff",
-              borderRadius: 16,
+              borderRadius: moderateScale(16),
               borderWidth: 1,
               borderColor: "#C199454D",
               padding: screenWidth * 0.04,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              marginTop: 14,
+              marginTop: verticalScale(4),
             }}
           >
             {/* From */}
             <View>
-              <Text style={{ fontSize: 16, fontWeight: "500", color: "#000" }}>
+              <Text style={{ fontSize: RFValue(16), fontWeight: "500", color: "#000" }}>
                 Amount
               </Text>
               <TouchableOpacity
-                style={{ flexDirection: "row", alignItems: "center", marginVertical: 6 }}
+                style={{ flexDirection: "row", alignItems: "center", marginVertical: verticalScale(6) }}
                 onPress={() => setFromCurrency(!fromCurrency)}
               >
-                <Image source={selectedFrom.flag} style={{ width: 38, height: 38 }} />
-                <Text style={{ marginLeft: 8, fontSize: 15, color: "#000", fontWeight: "500" }}>
+                <Image source={selectedFrom.flag} style={{ width: scale(38), height: scale(38) }} />
+                <Text style={{ marginLeft: scale(8), fontSize: RFValue(15), color: "#000", fontWeight: "500" }}>
                   {selectedFrom.code}
                 </Text>
-                <HugeiconsIcon icon={ArrowDown01Icon} size={16} color="black" />
+                <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(18)} color="black" strokeWidth={2} />
               </TouchableOpacity>
               {fromCurrency && (
                 <FlatList
@@ -254,21 +261,21 @@ let {BACKEND_URL}=useContext(AppContext)
                         style={{
                           flexDirection: "row",
                           alignItems: "center",
-                          paddingVertical: 6,
-                          paddingHorizontal: 8,
-                          borderRadius: 8,
+                          paddingVertical: verticalScale(6),
+                          paddingHorizontal: scale(8),
+                          borderRadius: moderateScale(8),
                           borderWidth: isSelected ? 1 : 0,
                           borderColor: "#C19945",
-                          marginVertical: 2,
+                          marginVertical: verticalScale(2),
                         }}
                         onPress={() => {
                           setSelectedFrom(item);
                           setFromCurrency(false);
                         }}
                       >
-                        <Image source={item.flag} style={{ width: 24, height: 24, borderRadius: 12 }} />
-                        <Text style={{ marginLeft: 8, color: "#000" }}>{item.code}</Text>
-                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={18} color="black" />}
+                        <Image source={item.flag} style={{ width: scale(24), height: scale(24), borderRadius: scale(12) }} />
+                        <Text style={{ marginLeft: scale(8), color: "#000", }}>{item.code}</Text>
+                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(18)} color="black" />}
                       </TouchableOpacity>
                     );
                   }}
@@ -277,9 +284,9 @@ let {BACKEND_URL}=useContext(AppContext)
                     backgroundColor: "white",
                     borderWidth: 1,
                     borderColor: "#C199454D",
-                    borderRadius: 8,
-                    padding: 4,
-                    top: 30,
+                    borderRadius: moderateScale(8),
+                    padding: scale(4),
+                    top: verticalScale(30),
                     width: screenWidth * 0.30,
                     zIndex: 9999,
                     elevation: 10,
@@ -293,12 +300,12 @@ let {BACKEND_URL}=useContext(AppContext)
                 style={{
                   borderWidth: 1,
                   borderColor: "#C199454D",
-                  borderRadius: 10,
-                  fontSize: moderateScale(13),
+                  borderRadius: moderateScale(10),
+                  fontSize: RFValue(13),
                   paddingHorizontal: scale(8),
                   paddingVertical: verticalScale(4),
-                  height: verticalScale(40),
-                  textAlign:'center',
+                  height: verticalScale(35),
+                  textAlign: 'center',
                   width: screenWidth * 0.25,
                   color: "#000",
                 }}
@@ -307,23 +314,23 @@ let {BACKEND_URL}=useContext(AppContext)
 
             {/* Swap */}
             <View style={{ justifyContent: "center", alignItems: "center" }}>
-              <Image source={swap} style={{ width: 36, height: 36 }} />
+              <Image source={swap} style={{ width: scale(36), height: scale(36) }} />
             </View>
 
             {/* To */}
             <View>
-              <Text style={{ fontSize: 16, color: "#000", fontWeight: "500" }}>
+              <Text style={{ fontSize: RFValue(16), color: "#000", fontWeight: "500" }}>
                 Equivalent
               </Text>
               <TouchableOpacity
-                style={{ flexDirection: "row", alignItems: "center", marginVertical: 6 }}
+                style={{ flexDirection: "row", alignItems: "center", marginVertical: verticalScale(6) }}
                 onPress={() => setToCurrency(!toCurrency)}
               >
-                <Image source={selectedTo.flag} style={{ width: 38, height: 38 }} />
-                <Text style={{ marginLeft: 8, fontSize: 15, color: "#000", fontWeight: "500" }}>
+                <Image source={selectedTo.flag} style={{ width: scale(38), height: scale(38) }} />
+                <Text style={{ marginLeft: scale(8), fontSize: RFValue(15), color: "#000", fontWeight: "500" }}>
                   {selectedTo.code}
                 </Text>
-                <HugeiconsIcon icon={ArrowDown01Icon} size={18} color="black" />
+                <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(18)} color="black" strokeWidth={2} />
               </TouchableOpacity>
 
               {toCurrency && (
@@ -341,21 +348,21 @@ let {BACKEND_URL}=useContext(AppContext)
                         style={{
                           flexDirection: "row",
                           alignItems: "center",
-                          paddingVertical: 6,
-                          paddingHorizontal: 8,
-                          borderRadius: 8,
+                          paddingVertical: verticalScale(6),
+                          paddingHorizontal: scale(8),
+                          borderRadius: moderateScale(8),
                           borderWidth: isSelected ? 1 : 0,
                           borderColor: "#C19945",
-                          marginVertical: 2,
+                          marginVertical: verticalScale(2),
                         }}
                         onPress={() => {
                           setSelectedTo(item);
                           setToCurrency(false);
                         }}
                       >
-                        <Image source={item.flag} style={{ width: 24, height: 24, borderRadius: 12 }} />
-                        <Text style={{ marginLeft: 8, color: "#000" }}>{item.code}</Text>
-                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={18} color="black" />}
+                        <Image source={item.flag} style={{ width: scale(24), height: scale(24), borderRadius: scale(12) }} />
+                        <Text style={{ marginLeft: scale(8), color: "#000" }}>{item.code}</Text>
+                        {isSelected && <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(18)} color="black" />}
                       </TouchableOpacity>
                     );
                   }}
@@ -364,9 +371,9 @@ let {BACKEND_URL}=useContext(AppContext)
                     backgroundColor: "white",
                     borderWidth: 1,
                     borderColor: "#C199454D",
-                    borderRadius: 8,
-                    padding: 4,
-                    top: 30,
+                    borderRadius: moderateScale(8),
+                    padding: scale(4),
+                    top: verticalScale(30),
                     width: screenWidth * 0.30,
                     zIndex: 9999,
                     elevation: 10,
@@ -380,20 +387,20 @@ let {BACKEND_URL}=useContext(AppContext)
                   style={{
                     borderWidth: 1,
                     borderColor: "#C199454D",
-                    borderRadius: 10,
+                    borderRadius: moderateScale(10),
                     paddingHorizontal: scale(8),
                     paddingVertical: verticalScale(4),
-                    height: verticalScale(40),
-                    textAlign:'center',
+                    height: verticalScale(35),
+                    textAlign: 'center',
                     width: screenWidth * 0.25,
                     color: "#000",
-                    fontSize: moderateScale(13),
+                    fontSize: RFValue(13),
                   }}
                 />
                 {isLoadingConversion && (
-                  <ActivityIndicator 
-                    size="small" 
-                    color="#C19945" 
+                  <ActivityIndicator
+                    size="small"
+                    color="#C19945"
                     style={{
                       position: 'absolute',
                       right: scale(8),
@@ -420,7 +427,7 @@ let {BACKEND_URL}=useContext(AppContext)
                 <Text
                   style={{
                     color: selectedRange === label ? "#C19945" : "#888",
-                    fontSize: moderateScale(14),
+                    fontSize: RFValue(14),
                     fontWeight: "500",
                   }}
                 >
@@ -435,30 +442,30 @@ let {BACKEND_URL}=useContext(AppContext)
             {isLoadingChart ? (
               <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
                 <ActivityIndicator size="large" color="#C19945" />
-                <Text style={{ marginTop: 10, color: "#888", fontSize: moderateScale(14) }}>
+                <Text style={{ marginTop: verticalScale(10), color: "#888", fontSize: RFValue(14) }}>
                   Loading chart data...
                 </Text>
               </View>
             ) : chartData.length > 0 ? (
-              <ScrollView 
-                style={{ paddingVertical: verticalScale(8) }} 
-                horizontal 
-                showsHorizontalScrollIndicator={true}
+              <ScrollView
+                style={{ paddingVertical: verticalScale(8)}}
+                horizontal
+                showsHorizontalScrollIndicator={false}
               >
                 <LineChart
                   data={{
                     labels: labels,
                     datasets: [{ data: chartData }],
                   }}
-                  width={Math.max(screenWidth * 0.9, chartData.length * scale(80))}
-                  height={screenHeight < 700 ? verticalScale(240) : verticalScale(300)}
+                  width={Math.max(screenWidth * 0.9, chartData.length * scale(70))}
+                  height={getChartHeight()}
                   withVerticalLines={false}
                   chartConfig={{
                     backgroundGradientFrom: "#fff",
                     backgroundGradientTo: "#fff",
                     decimalPlaces: 2,
                     color: (o = 1) => `rgba(210,167,86,${o})`,
-                    labelColor: (o = 1) => `rgba(0,0,0,${o})` ,
+                    labelColor: (o = 1) => `rgba(0,0,0,${o})`,
                     propsForDots: {
                       r: scale(4),
                       strokeWidth: scale(2),
@@ -471,10 +478,10 @@ let {BACKEND_URL}=useContext(AppContext)
               </ScrollView>
             ) : (
               <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ textAlign: "center", color: "#888", fontSize: moderateScale(14) }}>
+                <Text style={{ textAlign: "center", color: "#888", fontSize: RFValue(14) }}>
                   No chart data available
                 </Text>
-                <Text style={{ textAlign: "center", color: "#999", fontSize: moderateScale(12), marginTop: 5 }}>
+                <Text style={{ textAlign: "center", color: "#999", fontSize: RFValue(12), marginTop: verticalScale(5) }}>
                   Please check your connection and try again
                 </Text>
               </View>
@@ -482,13 +489,13 @@ let {BACKEND_URL}=useContext(AppContext)
           </View>
 
           {/* Favourites */}
-          <View style={{ marginTop: 25, marginBottom: 50 }}>
+          <View style={{ marginTop: verticalScale(25), marginBottom: verticalScale(50) }}>
             <Text
               style={{
-                fontSize: 15,
+                fontSize: RFValue(15),
                 fontWeight: "500",
                 color: "#000",
-                marginBottom: 10,
+                marginBottom: verticalScale(10),
               }}
             >
               Favourite
@@ -497,7 +504,7 @@ let {BACKEND_URL}=useContext(AppContext)
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
-                gap: 15,
+                gap: scale(15),
               }}
             >
               {[
@@ -521,9 +528,9 @@ let {BACKEND_URL}=useContext(AppContext)
                     alignItems: "center",
                     borderWidth: 1,
                     borderColor: "#C199454D",
-                    borderRadius: 12,
-                    paddingVertical: 10,
-                    paddingHorizontal: 14,
+                    borderRadius: moderateScale(12),
+                    paddingVertical: verticalScale(10),
+                    paddingHorizontal: scale(14),
                     backgroundColor: "#fff",
                     width: screenWidth * 0.42,
                     justifyContent: "space-between",
@@ -531,12 +538,12 @@ let {BACKEND_URL}=useContext(AppContext)
                 >
                   <Image
                     source={pair.from.flag}
-                    style={{ width: 30, height: 30, borderRadius: 14 }}
+                    style={{ width: scale(30), height: scale(30), borderRadius: scale(14) }}
                   />
-                  <Image source={swap} style={{ width: 26, height: 26 }} />
+                  <Image source={swap} style={{ width: scale(26), height: scale(26) }} />
                   <Image
                     source={pair.to.flag}
-                    style={{ width: 30, height: 30, borderRadius: 14 }}
+                    style={{ width: scale(30), height: scale(30), borderRadius: scale(14) }}
                   />
                 </TouchableOpacity>
               ))}
@@ -554,10 +561,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 15,
-    marginTop: Platform.OS === "ios" ? 10 : 5,
-    paddingHorizontal: 10,
-    paddingVertical: 15,
+    marginBottom: verticalScale(15),
+    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(10),
     backgroundColor: "#fff",
 
     ...Platform.select({
@@ -573,21 +580,21 @@ const styles = StyleSheet.create({
     }),
   },
   title: {
-    fontSize: 22,
+    fontSize: RFValue(22),
     fontWeight: "500",
     color: "#C19945",
   },
   tabs: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 20,
-    paddingHorizontal: 20,
+    marginTop: verticalScale(20),
+    paddingHorizontal: scale(20),
     zIndex: -999,
   },
   tab: {
-    borderRadius: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
+    borderRadius: moderateScale(8),
+    paddingVertical: verticalScale(6),
+    paddingHorizontal: scale(14),
     borderWidth: 1,
     borderColor: "#fff",
   },
@@ -597,13 +604,13 @@ const styles = StyleSheet.create({
   chartContainer: {
     borderColor: "#C199454D",
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: moderateScale(16),
     backgroundColor: "#fff",
-    marginTop: 16,
-    paddingVertical: 10,
-    height: screenHeight < 700 ? 250 : 320,
+    marginTop: verticalScale(16),
+    paddingVertical: verticalScale(10),
+    height: screenHeight < 700 ? verticalScale(250) : verticalScale(320),
     justifyContent: "center",
     alignItems: "center",
-    zIndex: -999,
-  },
+    zIndex: -999,
+  },
 });

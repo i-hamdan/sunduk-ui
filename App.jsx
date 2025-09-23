@@ -23,6 +23,7 @@ import TransactionsHistory from './Allcomponents/TransactionsHistory';
 import CurrencyConverter from './Allcomponents/CurrencyConvertor';
 import Paytomobile from "./Allcomponents/Paytomobile"
 import ContactList from "./Allcomponents/ContactList"
+import QRScannerScreen from './Allcomponents/QRscanner';
 import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
 
@@ -77,6 +78,7 @@ const linking = {
           },
           Payment: 'payment',
           More: 'more',
+          QRScannerScreen: 'QRscreen',
         },
       },
       Pot: 'pot/:id',
@@ -119,6 +121,7 @@ function PotsStack() {
       <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
       <PotsStackNav.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
       <PotsStackNav.Screen name="FilterScreen" component={FilterScreen} />
+      <PotsStackNav.Screen name="QRscreen" component={QRScannerScreen} />
     </PotsStackNav.Navigator>
     </>
   );
@@ -175,7 +178,9 @@ function MainTabs() {
                   strokeWidth={focused ? 2.5 : 1.5}
                 /> */}
                   <View
-                    style={[styles.option, { backgroundColor: focused ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
+                    style={[styles.option, { backgroundColor: focused ? 'rgba(193, 153, 69, 0.3)' : 'transparent',
+                      borderWidth: focused ? 1 : 0,
+                     }]}
                   >
                     <Image source={Logo} style={styles.Image} />
                   </View>
@@ -183,7 +188,7 @@ function MainTabs() {
                 <Text
                   style={{
                     fontSize: 14,
-                    fontWeight: focused ? '900' : '600',
+                    fontWeight: focused ? '600' : '400',
                     color: focused ? '#C7A348' : 'gray',
                     marginTop: 3,
                     textAlign: 'center',
@@ -206,7 +211,7 @@ function MainTabs() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Currency" component={CurrencyConverter} />
       <Tab.Screen name="Pots" component={PotsStack} 
-         listeners={({ navigation }) => ({
+              listeners={({ navigation }) => ({
     tabPress: (e) => {
       // Prevent default behavior
       e.preventDefault();                  // stops the tab from restoring its last screen.
@@ -240,6 +245,9 @@ function MainTabs() {
           <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='SplashScreen'>
                         
             <Stack.Screen name="SplashScreen" component={SplashScreen} />
+            <Stack.Screen name='HomeScreen' component={HomeScreen}/>
+
+            <Stack.Screen name='QRscreen' component={QRScannerScreen}/>
 
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />

@@ -40,9 +40,12 @@ export default function WalletActionModal({ visible, onClose, walletBalance, onA
 
           <View style={styles.walletInfoBox}>
             <Image source={WalletImg} style={styles.walletInfoIcon} />
-            <View>
+            <View style={{}}>
               <Text style={styles.walletName}>My Wallet</Text>
-              <Text style={styles.walletBalance}>AED {walletBalance}</Text>
+              <View style={{flexDirection: "row", alignItems: "center", alignContent:'center' }}>
+              <Text style={{fontSize: moderateScale(10), color:'gray', fontWeight:'500'}}>AED</Text>
+              <Text style={styles.walletBalance}>{walletBalance}</Text>
+              </View>
             </View>
           </View>
 
@@ -103,22 +106,25 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   walletInfoIcon: {
-    width: scale(50),
-    height: scale(50),
-    marginRight: scale(15),
+    width: scale(64),
+    height: scale(64),
+    marginBottom: scale(7),
     resizeMode: "contain",
   },
   walletName: { 
-    fontSize: moderateScale(16), 
-    fontWeight: "600", 
+    fontSize: moderateScale(18), 
+    fontWeight: "500", 
     color: "#000", 
-    marginTop: verticalScale(2) 
+    marginTop: verticalScale(0),
+    marginBottom: 0, 
+    lineHeight: moderateScale(22)
   },
   walletBalance: { 
-    fontSize: moderateScale(14), 
+    fontSize: moderateScale(16), 
     color: "#C19945", 
     fontWeight: "500",
-    marginTop: verticalScale(2) 
+    alignItems:'center', 
+    marginLeft: moderateScale(2)
   },
 
   buttonContainer: {
@@ -145,11 +151,11 @@ const styles = StyleSheet.create({
   sendMoneyText: { 
     fontWeight: "600", 
     color: "#D51212", 
-    fontSize: moderateScale(14) 
+    fontSize: moderateScale(12) 
   },
   addMoneyText: { 
     fontWeight: "600", 
     color: "#fff", 
-    fontSize: moderateScale(14) 
+    fontSize: moderateScale(12) 
   },
 });

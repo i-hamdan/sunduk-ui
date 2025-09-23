@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -26,6 +26,12 @@ const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * fact
 
 export default function WalletTransactionModal({ visible, onClose, onPotSelect, onBankSelect, onCardSelect, onUsersSelect, walletBalance, mode }) {
   const [selectedOption, setSelectedOption] = useState(null);
+
+  useEffect(() => {
+    if (visible) {
+      setSelectedOption(null);
+    }
+  }, [visible]);
   return (
     <Modal
       visible={visible}
@@ -47,7 +53,10 @@ export default function WalletTransactionModal({ visible, onClose, onPotSelect, 
             <Image source={WalletImg} style={styles.walletInfoIcon} />
             <View>
               <Text style={styles.walletName}>My Wallet</Text>
-              <Text style={styles.walletBalance}>AED {walletBalance}</Text>
+              <View style={{flexDirection: "row", alignItems: "center", }}>
+                            <Text style={{fontSize: moderateScale(10), color:'gray', fontWeight:'500'}}>AED</Text>
+                            <Text style={styles.walletBalance}>{walletBalance}</Text>
+                  </View>
             </View>
           </View>
 
@@ -59,10 +68,7 @@ export default function WalletTransactionModal({ visible, onClose, onPotSelect, 
                 styles.optionCard,
                 selectedOption === 'pot' && styles.selectedCard
               ]}
-              onPress={() => {
-                setSelectedOption('pot');
-                onPotSelect();
-              }}
+              onPress={onPotSelect}
             >
               <Image source={PotImg} style={styles.optionIcon} />
               <Text style={styles.optionText}>Pot</Text>
@@ -73,10 +79,7 @@ export default function WalletTransactionModal({ visible, onClose, onPotSelect, 
                 styles.optionCard,
                 selectedOption === 'bank' && styles.selectedCard
               ]}
-              onPress={() => {
-                setSelectedOption('bank');
-                onBankSelect();
-              }}
+              onPress={onBankSelect}
             >
               <Image source={BankImg} style={styles.optionIcon} />
               <Text style={styles.optionText}>Bank</Text>
@@ -87,10 +90,7 @@ export default function WalletTransactionModal({ visible, onClose, onPotSelect, 
                 styles.optionCard,
                 selectedOption === 'cards' && styles.selectedCard
               ]}
-              onPress={() => {
-                setSelectedOption('cards');
-                onCardSelect();
-              }}
+              onPress={onCardSelect}
             >
               <Image source={CardImg} style={styles.optionIcon} />
               <Text style={styles.optionText}>Cards</Text>
@@ -103,10 +103,7 @@ export default function WalletTransactionModal({ visible, onClose, onPotSelect, 
                   styles.optionCard,
                   selectedOption === 'users' && styles.selectedCard
                 ]}
-                onPress={() => {
-                  setSelectedOption('users');
-                  onUsersSelect && onUsersSelect();
-                }}
+                onPress={onUsersSelect}
               >
                 <Image source={UsersImg} style={styles.optionIcon} />
                 <Text style={styles.optionText}>Users</Text>
@@ -151,43 +148,47 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: moderateScale(10),
     padding: scale(15),
-    marginBottom: verticalScale(20),
+    marginBottom: verticalScale(10),
     backgroundColor: "#fff",
   },
-  walletInfoIcon: {
-    width: scale(50),
-    height: scale(50),
-    marginRight: scale(15),
+   walletInfoIcon: {
+    width: scale(64),
+    height: scale(64),
+    marginBottom: scale(7),
     resizeMode: "contain",
   },
+  walletName: { 
+    fontSize: moderateScale(18), 
+    fontWeight: "500", 
+    color: "#000", 
+    marginTop: verticalScale(0),
+    marginBottom: 0, 
+    lineHeight: moderateScale(22)
+  },
+  walletBalance: { 
+    fontSize: moderateScale(16), 
+    color: "#C19945", 
+    fontWeight: "500",
+    alignItems:'center', 
+    marginLeft: moderateScale(2)
+  },
+
   walletToText: { 
     position: 'absolute',
     top: -10,
-    left: 10,
+    left: 20,
     backgroundColor: '#fff',
     paddingHorizontal: 5,
     fontSize: moderateScale(14), 
     color: "#000", 
     fontWeight:'500' 
   },
-  walletName: { 
-    fontSize: moderateScale(16), 
-    fontWeight: "600", 
-    color: "#000", 
-    marginTop: verticalScale(2) 
-  },
-  walletBalance: { 
-    fontSize: moderateScale(14), 
-    color: "#C19945", 
-    fontWeight: "500",
-    marginTop: verticalScale(2) 
-  },
-
+  
   transactionTitle: {
     fontSize: moderateScale(16),
-    fontWeight: "600",
+    fontWeight: "500",
     color: "#00000075",
-    marginBottom: verticalScale(15),
+    marginBottom: verticalScale(12),
   },
 
   optionsContainer: {
@@ -214,8 +215,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF9E6",
   },
   optionIcon: {
-    width: scale(35),
-    height: scale(35),
+    width: scale(42),
+    height: scale(42),
     marginBottom: verticalScale(8),
     resizeMode: "contain",
   },

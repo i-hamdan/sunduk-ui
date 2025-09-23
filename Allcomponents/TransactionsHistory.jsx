@@ -32,7 +32,7 @@ import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
 import { AppContext } from "./ContextApi";
-import { useNavigation, useRoute, CommonActions, useFocusEffect } from "@react-navigation/native";
+import { moderateScale } from "react-native-size-matters";
 
 // ================== Pot Mapping ==================
 const potIcons = {
@@ -58,7 +58,6 @@ const cameFromHome = route.params?.cameFromHome || false;
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false); 
-
 
 const{BACKEND_URL, filters,setFilters}=useContext(AppContext)
 
@@ -99,7 +98,7 @@ const{BACKEND_URL, filters,setFilters}=useContext(AppContext)
           requestType: "FETCH_TRANSACTIONS",
           uuid,
           transactionType:filters?.transactionType || null,
-          paymentMethod:filters?.paymentMethod || null,
+          paymentMethod:filters?.paymentMethod || null,            
           page: "0",
           size: "100",
           sortBy: "dateTime",
@@ -176,21 +175,30 @@ const handlePress = () => {
     transactionGroupId: item.transactionId,
   });
 
-  navigation.navigate("TransactionDetailsScreen", {
+  navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
+    screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+    params: {
     data: {
       name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
       amount: item.amount,
        walletId: walletId,
       date: item.date || item.dateTime,
-      transactionGroupId: item.transactionId, 
-      sourceTransactionId: item.fromWalletId, 
-      targetTransactionId: item.toWalletId,   
-      uniqueReceipt: item.uniqueReceipt,
+      transactionGroupId: item.transactionId,   
+      moneytransfertype:topLine,
+      paymentMethod: paymentText,
+      leftsideLabel:externalLabel,
+      leftsideImage:externalIcon,
+      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
+      rightsideLabel:selfLabel,
+      rightsideImage:selfIcon,
+      rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
     },
     pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
     status: item.status === "FAILED" ? "failed" : "success",
-  });
+    cameFromHome: null, 
+    }});
+
 };
 
   return (
@@ -219,13 +227,13 @@ const handlePress = () => {
       <View style={{ alignItems: "flex-end" }}>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Text style={styles.amount}>
-            <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
+            <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
             {Number(item.amount || 0).toLocaleString()}
           </Text>
         {isFailed ? "":
           <HugeiconsIcon
             icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-            size={scale(16)}
+            size={scale(20)}
             color={isCredit ? "green" : "red"}
           />
         }   
@@ -258,18 +266,20 @@ const handlePress = () => {
         ) : null}
 
         {/* Payment method */}
-        <Text
-          style={{
-            fontSize: RFValue(10),
-            color: isFailed ? "red" : "gray",
-            marginTop: 4,
-            fontWeight: "600",
-            paddingRight:scale(5)
-          }}
-        >
-          {isFailed ? "" : paymentText}
-        </Text>
-
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                          <Text
+                            style={{
+                              fontSize: RFValue(10),
+                              color: isFailed ? "red" : "gray",
+                              marginTop: 4,
+                              fontWeight: "400",
+                              marginRight: scale(4),
+                            }}
+                          >
+                            {isFailed ? "" : paymentText}
+                          </Text>
+                        </View>
+       
 
         {/* Show Failed tag if transaction failed */}
         {isFailed && (
@@ -368,7 +378,7 @@ const handlePress = () => {
           </Text>
         }
         refreshing={refreshing} 
-        onRefresh={handleRefresh}  
+        onRefresh={handleRefresh}    
       />
     </SafeAreaView>
   );
@@ -383,25 +393,33 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: verticalScale(30),
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(10),
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 4,
-  },
-  title: {
-    fontSize: RFValue(16),
-    fontWeight: "700",
-    color: "#C19945",
-  },
+      width: "100%",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 2,
+      marginTop: Platform.OS === "ios" ? 10 : 5,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      backgroundColor: "#fff",
+  
+      ...Platform.select({
+        ios: {
+          shadowColor: "gray",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 3,
+        },
+        android: {
+          elevation: 6,
+        },
+      }),
+    },
+    title: {
+      fontSize: moderateScale(24),
+      fontWeight: "500",
+      color: "#C19945",
+    },
   
   card: {
     flexDirection: "row",
@@ -426,8 +444,8 @@ const styles = StyleSheet.create({
     borderColor: "rgba(193, 153, 69, 0.3)",
   },
   icon: {
-    width: scale(34),
-    height: scale(34),
+    width: scale(40),
+    height: scale(40),
     resizeMode: "contain",
   },
   description: {

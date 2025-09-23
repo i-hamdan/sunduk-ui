@@ -10,10 +10,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 const DepositInternalwallet = ({ visible, onClose, pot,}) => {
 
-  const {showSuccess,showFailed,BACKEND_URL} = useContext(AppContext); 
+  const {showSuccess, showFailed, BACKEND_URL} = useContext(AppContext); 
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isDepositing, setIsDepositing] = useState(false);
+  const [mainWalletBalance, setMainWalletBalance] = useState(0);
+
 
   const handleDeposit = async () => {
     if (!amount || parseFloat(amount) <= 0) {
@@ -58,14 +60,25 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
       console.log("Deposit response:", data);
 
       if (response.ok && (data.success || data.status === "SUCCESS")) {
-           showSuccess({
-             amount: depositAmount,
-             walletId: pot.id,
-             name: pot.name,
-             img: pot.img,
-             date: formatDate(new Date()), 
-           });
-           handleClose();
+                showSuccess({
+                 amount: depositAmount,
+                 walletId: pot.id,
+                 name: pot.name,
+                 img: pot.img,
+                 date: formatDate(new Date()),   // 👈 use formatted date
+                  transactionGroupId:data.transactionGroupId,
+                  moneytransfertype: "Received From",
+                  paymentMethod: "Internal",
+                  // source
+                  leftsideLabel: "My Wallet", 
+                  leftsideImage: wallet,
+                  leftsideId: pot.mainWalletId,
+                  // target
+                  rightsideLabel: pot.name,  
+                  rightsideImage: pot.img,
+                  rightsideId: pot.id,
+               });
+               handleClose();
       } else {
            showFailed({
              amount: depositAmount,
@@ -73,9 +86,20 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
              name: pot.name,
              img: pot.img,
              date: formatDate(new Date()), 
-             message: data.message || "Transfer failed"
+             message: data.message || "Transfer failed",
+              transactionGroupId:data.transactionGroupId,
+              moneytransfertype: "Received From",
+              paymentMethod: "Internal",
+              // source
+              leftsideLabel: "My Wallet", 
+              leftsideImage: wallet,
+              leftsideId: pot.mainWalletId,
+              // target
+              rightsideLabel: pot.name,  
+              rightsideImage: pot.img,
+              rightsideId: pot.id,
            });
-           resetModal()
+           resetModal();
       }
     } catch (error) {
       console.error("Deposit error:", error);
@@ -87,15 +111,44 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
     }
   };
 
- const formatDate = (date) => {
-  const options = { day: 'numeric', month: 'long', year: 'numeric' };
-  const formattedDate = date.toLocaleDateString('en-GB', options); 
-  const formattedTime = date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-  return `${formattedDate} at ${formattedTime}`;
-}; 
+// new formatDate helper (better)
+
+function padZero(n) {
+  return n < 10 ? `0${n}` : `${n}`;
+}
+
+const formatDate = (dateInput) => {
+  const d = typeof dateInput === "string" || typeof dateInput === "number"
+    ? new Date(dateInput)
+    : dateInput;
+
+  if (!(d instanceof Date) || isNaN(d.getTime())) {
+    return "";
+  }
+
+  const day = d.getDate();
+  const monthIndex = d.getMonth(); // 0-11
+  const year = d.getFullYear();
+
+  const hour = d.getHours();
+  const minute = d.getMinutes();
+
+  // Month names array
+  const monthNames = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+
+  const monthName = monthNames[monthIndex];
+
+  // Convert to 12‐hour with AM/PM
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  const ampm = hour >= 12 ? "PM" : "AM";
+  const minuteP = padZero(minute);
+
+  return `${day} ${monthName} ${year} at ${hour12}:${minuteP} ${ampm}`;
+};
+
 
   const resetModal = () => {
     setAmount("");
@@ -106,6 +159,55 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
     resetModal();
     onClose();
   };
+
+  React.useEffect(() => {
+    const fetchWalletBalance = async () => {
+      try {
+        const storedUser = await AsyncStorage.getItem("userData");
+        const userData = storedUser ? JSON.parse(storedUser) : null;
+        const uuid = userData?.uuid;
+        if (!uuid) return;
+
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ requestType: "FETCH_WALLET", uuid }),
+        });
+        const data = await res.json();
+        if (res.ok && data && data.balance) {
+          setMainWalletBalance(data.balance);
+        } else {
+          setMainWalletBalance(0); // Fallback to 0 if fetch fails
+        }
+      } catch (error) {
+        console.error("Failed to fetch wallet balance", error);
+        setMainWalletBalance(0); // Fallback to 0 on error
+      }
+    };
+
+    if (visible) {
+      fetchWalletBalance();
+    }
+  }, [visible, BACKEND_URL]);
+  
+
+  const calculateWalletBalance = (transactions, walletId) => {
+    if (!transactions || !Array.isArray(transactions)) return 0;
+  
+    return transactions
+      .filter(tx => tx.toWalletId === walletId || tx.fromWalletId === walletId)
+      .reduce((total, tx) => {
+        if (tx.toWalletId === walletId) {
+          return total + tx.amount;
+        } else if (tx.fromWalletId === walletId) {
+          return total - tx.amount;
+        } else {
+          return total;
+        }
+      }, 0);
+  };
+  
 
 
   return (
@@ -120,7 +222,7 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
           <View style={styles.modalContent}>
             {/* Header */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Deposit</Text>
+              <Text style={styles.modalTitle}>Add Money</Text>
               <TouchableOpacity onPress={() => onClose()}>
                 <Text style={styles.closeBtn}>✕</Text>
               </TouchableOpacity>
@@ -136,8 +238,10 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
                   <View>
                     <Text style={styles.walletName}>My Wallet</Text>
                     <Text style={styles.walletBalance}>
-                      <Text style={styles.AEDstyle}>AED </Text> —
-                    </Text>
+  <Text style={styles.AEDstyle}>AED </Text>
+  {Number(mainWalletBalance || 0).toLocaleString()}
+</Text>
+
                   </View>
                 </View>
               </View>
@@ -159,7 +263,7 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
             </View>
 
             {/* Amount Input */}
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Amount</Text>
+            <Text style={{ fontWeight: '500', color:'black'}}>Amount</Text>
             <TextInput
               disableFullscreenUI={true}
               placeholder="Enter your amount"
@@ -172,7 +276,7 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
             />          
 
             {/* Remark Input */}
-            <Text style={{ fontWeight: 800, marginBottom: 8 }}>Remark</Text>
+            <Text style={{ fontWeight: '500', color:'black' }}>Remark</Text>
             <TextInput
               disableFullscreenUI={true}
               placeholder="Enter your remark"
@@ -190,7 +294,7 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
               disabled={isDepositing}
             >
               <Text style={styles.transferBtnText}>
-                {isDepositing ? "Depositing..." : "Deposit"}
+                {isDepositing ? "Adding..." : "Add Money"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -211,7 +315,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalContent: {
-    width: "90%",
+    width: "98%",
     backgroundColor: "#fff",
     borderRadius: 12,
     padding: 20,
@@ -223,7 +327,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "600",
     color: "black",
   },
   closeBtn: {
@@ -241,7 +345,7 @@ const styles = StyleSheet.create({
   },
   smallLabel: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#444",
   },
   walletBox: {
@@ -256,7 +360,7 @@ const styles = StyleSheet.create({
   },
   walletName: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#000",
   },
   walletBalance: {
@@ -273,10 +377,10 @@ const styles = StyleSheet.create({
     borderColor: "rgba(193, 153, 69, 0.5)",
     borderRadius: 10,
     padding: 12,
-    marginBottom: 20,
+    marginBottom: 18,
     fontSize: 14,
     paddingHorizontal: 20,
-    color:"rgba(193, 153, 69, 0.5)",
+    color:"#C19945",
   },
   transferBtn: {
     backgroundColor: "#C19945",
@@ -286,7 +390,7 @@ const styles = StyleSheet.create({
   },
   transferBtnText: {
     color: "#fff",
-    fontWeight: "600",
+    fontWeight: "500",
     fontSize: 16,
   },
 });
