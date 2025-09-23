@@ -60,14 +60,25 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
       console.log("Deposit response:", data);
 
       if (response.ok && (data.success || data.status === "SUCCESS")) {
-           showSuccess({
-             amount: depositAmount,
-             walletId: pot.id,
-             name: pot.name,
-             img: pot.img,
-             date: formatDate(new Date()), 
-           });
-           handleClose();
+                showSuccess({
+                 amount: depositAmount,
+                 walletId: pot.id,
+                 name: pot.name,
+                 img: pot.img,
+                 date: formatDate(new Date()),   // 👈 use formatted date
+                  transactionGroupId:data.transactionGroupId,
+                  moneytransfertype: "Received From",
+                  paymentMethod: "Internal",
+                  // source
+                  leftsideLabel: "My Wallet", 
+                  leftsideImage: wallet,
+                  leftsideId: pot.mainWalletId,
+                  // target
+                  rightsideLabel: pot.name,  
+                  rightsideImage: pot.img,
+                  rightsideId: pot.id,
+               });
+               handleClose();
       } else {
            showFailed({
              amount: depositAmount,
@@ -75,9 +86,20 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
              name: pot.name,
              img: pot.img,
              date: formatDate(new Date()), 
-             message: data.message || "Transfer failed"
+             message: data.message || "Transfer failed",
+              transactionGroupId:data.transactionGroupId,
+              moneytransfertype: "Received From",
+              paymentMethod: "Internal",
+              // source
+              leftsideLabel: "My Wallet", 
+              leftsideImage: wallet,
+              leftsideId: pot.mainWalletId,
+              // target
+              rightsideLabel: pot.name,  
+              rightsideImage: pot.img,
+              rightsideId: pot.id,
            });
-           resetModal()
+           resetModal();
       }
     } catch (error) {
       console.error("Deposit error:", error);
@@ -89,15 +111,44 @@ const DepositInternalwallet = ({ visible, onClose, pot,}) => {
     }
   };
 
- const formatDate = (date) => {
-  const options = { day: 'numeric', month: 'long', year: 'numeric' };
-  const formattedDate = date.toLocaleDateString('en-GB', options); 
-  const formattedTime = date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-  return `${formattedDate} at ${formattedTime}`;
-}; 
+// new formatDate helper (better)
+
+function padZero(n) {
+  return n < 10 ? `0${n}` : `${n}`;
+}
+
+const formatDate = (dateInput) => {
+  const d = typeof dateInput === "string" || typeof dateInput === "number"
+    ? new Date(dateInput)
+    : dateInput;
+
+  if (!(d instanceof Date) || isNaN(d.getTime())) {
+    return "";
+  }
+
+  const day = d.getDate();
+  const monthIndex = d.getMonth(); // 0-11
+  const year = d.getFullYear();
+
+  const hour = d.getHours();
+  const minute = d.getMinutes();
+
+  // Month names array
+  const monthNames = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+
+  const monthName = monthNames[monthIndex];
+
+  // Convert to 12‐hour with AM/PM
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  const ampm = hour >= 12 ? "PM" : "AM";
+  const minuteP = padZero(minute);
+
+  return `${day} ${monthName} ${year} at ${hour12}:${minuteP} ${ampm}`;
+};
+
 
   const resetModal = () => {
     setAmount("");

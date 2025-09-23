@@ -54,9 +54,25 @@ const HistoryScreen = () => {
   const navigation = useNavigation();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false); 
+
+const{BACKEND_URL, filters,setFilters}=useContext(AppContext)
 
 
-const{BACKEND_URL}=useContext(AppContext)
+  // ================== Refresh Handler ==================
+  const handleRefresh = async () => {
+    setRefreshing(true);
+
+    // reset filters before fetching
+    setFilters({
+      transactionType: null,
+      paymentMethod: null,
+    });
+
+    await fetchTransactions(); // re-fetch all transactions
+    setRefreshing(false);
+  };
+
 
   // ================== Fetch ==================
   const fetchTransactions = async () => {
@@ -77,8 +93,10 @@ const{BACKEND_URL}=useContext(AppContext)
         body: JSON.stringify({
           requestType: "FETCH_TRANSACTIONS",
           uuid,
+          transactionType:filters?.transactionType || null,
+          paymentMethod:filters?.paymentMethod || null,            
           page: "0",
-          size: "20",
+          size: "100",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -315,7 +333,9 @@ const handlePress = () => {
 
         <Text style={styles.title}>History</Text>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={()=>{
+          navigation.navigate("FilterScreen")
+        }}>
           <HugeiconsIcon
             icon={MessageQuestionIcon}
             size={22}
@@ -335,6 +355,8 @@ const handlePress = () => {
             No transactions found
           </Text>
         }
+        refreshing={refreshing} 
+        onRefresh={handleRefresh}    
       />
     </SafeAreaView>
   );

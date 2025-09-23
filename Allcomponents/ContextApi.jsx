@@ -38,9 +38,11 @@ const AppProvider = (props) => {
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
   const [walletBalance, setWalletBalance] = useState(0);
   const [pots, setPots] = useState([]);
-
+  const [walletId, setWalletId] = useState(null);      // ✅ Add walletId
+  const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
 
   const BACKEND_URL = "https://1ade22207b22.ngrok-free.app"
+  const Domain_URL= "1ade22207b22.ngrok-free.app"
 
 
   // 🔹 Global modal states
@@ -52,6 +54,11 @@ const AppProvider = (props) => {
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [deleteSuccessVisible, setDeleteSuccessVisible] = useState(false);
   const [deleteFailedVisible, setDeleteFailedVisible] = useState(false);
+  const [filters, setFilters] = useState({
+    paymentMethod: null,
+    transactionType: null,
+  });
+
 
   // 🔹 Global functions to trigger modals
   const showSuccess = (data, pot) => {
@@ -170,7 +177,7 @@ const AppProvider = (props) => {
                   </View>
                   <View>
                     <Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-                    {selectedToPot?.name || modalData?.name || ""}
+                    {selectedToPot?.name || modalData?.name || ""}
                     </Text>
                     <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
@@ -216,19 +223,19 @@ const AppProvider = (props) => {
               {/* ✅ Actions */}
               <View style={styles.actionRow}>
                 <TouchableOpacity style={styles.actionBtn}
-                  onPress={() => {
-                    if (RootNavigation.navigationRef?.isReady()) {
-                      RootNavigation.navigate('Pots', {
-                        screen: 'TransactionDetailsScreen',
-                        params: {
-                          data: modalData,
-                          pot: selectedToPot,
-                          status: 'success',
-                        },
-                      });
-                      hideSuccess()
-                    }
-                  }}>
+              onPress={() => {
+               if (RootNavigation.navigationRef?.isReady()) {
+                 RootNavigation.navigate('Pots', {
+                  screen: 'TransactionDetailsScreen',
+                  params: {
+                    data: modalData,
+                    pot: selectedToPot,
+                    status: 'success',
+                  },
+                });
+                hideSuccess()
+               }
+            }}>
                   <View style={styles.iconcontainer}>
                     <HugeiconsIcon
                       icon={NoteIcon}
@@ -278,7 +285,8 @@ const AppProvider = (props) => {
     <Modal transparent visible={failedVisible} animationType="slide">
       <Pressable style={styles.overlay} onPress={hideFailed}>
         {modalData && (
-          <Pressable style={styles.container}>
+          <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}       // Prevent overlay press 
+          >
             {/* ✅ Success Icon */}
             <View style={styles.iconWrapper}>
               <Image style={styles.Image} source={Failedimg} />
@@ -351,7 +359,20 @@ const AppProvider = (props) => {
 
               {/* ✅ Actions */}
               <View style={styles.actionRow}>
-                <TouchableOpacity style={styles.actionBtn}>
+                <TouchableOpacity style={styles.actionBtn} 
+               onPress={() => {
+               if (RootNavigation.navigationRef?.isReady()) {
+                 RootNavigation.navigate('Pots', {
+                  screen: 'TransactionDetailsScreen',
+                  params: {
+                    data: modalData,
+                    pot: selectedToPot,
+                    status: 'failed',
+                  },
+                });
+                hideFailed()
+               }
+            }}>
                   <View style={styles.iconcontainer}>
                     <HugeiconsIcon
                       icon={NoteIcon}
@@ -605,7 +626,14 @@ const AppProvider = (props) => {
         showDelete,
         showDeleteSuccess,
         showDeleteFailed,
-        BACKEND_URL
+        BACKEND_URL,
+        Domain_URL,
+        filters, 
+        setFilters,
+        walletId,          // Expose walletId
+        setWalletId,
+        mainWalletId,      // Expose mainWalletId
+        setMainWalletId,
       }}
     >
       {props.children}
@@ -619,6 +647,7 @@ const AppProvider = (props) => {
     </AppContext.Provider>
   );
 };
+
 
 const styles = StyleSheet.create({
   overlay: {
@@ -688,7 +717,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(34) / 2,
   },
   userName: {
-    fontWeight: "600",
+    fontWeight: "700",
     fontSize: moderateScale(20),
     color: "#000",
     maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
@@ -709,7 +738,7 @@ const styles = StyleSheet.create({
   },
   currencyText: {
     fontSize: moderateScale(10),
-    fontWeight: "500",
+    fontWeight: "700",
     color: "#000",
     marginRight: scale(4),
   },
@@ -719,7 +748,7 @@ const styles = StyleSheet.create({
   },
   amountText: {
     fontSize: moderateScale(16),
-    fontWeight: "500",
+    fontWeight: "700",
     color: "#C19945",
   },
   amountIcon: {
@@ -744,7 +773,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: moderateScale(11),
-    fontWeight: "600",
+    fontWeight: "700",
     color: "#444",
     marginTop: verticalScale(4),
   },
@@ -800,7 +829,7 @@ const deleteModalStyles = StyleSheet.create({
   },
   title: {
     fontSize: moderateScale(20),
-    fontWeight: "500",
+    fontWeight: "700",
     color: "#222",
     marginBottom: verticalScale(20),     // scaled
     textAlign: "center",
@@ -831,7 +860,7 @@ const deleteModalStyles = StyleSheet.create({
     height: scale(40)
   },
   userName: {
-    fontWeight: "600",
+    fontWeight: "700",
     fontSize: moderateScale(18),         // scaled
     color: "black"
   },
@@ -841,7 +870,7 @@ const deleteModalStyles = StyleSheet.create({
   },
   doneBtnNO: {
     backgroundColor: "#D51212",
-    width: "50%",
+    width: "45%",
     paddingVertical: verticalScale(12),  // scaled
     borderRadius: moderateScale(8),      // scaled
     alignItems: "center",
@@ -850,22 +879,21 @@ const deleteModalStyles = StyleSheet.create({
     backgroundColor: "#fff",
     borderColor: "#0A8E0E",
     borderWidth: moderateScale(1),
-    width: "50%",
+    width: "45%",
     paddingVertical: verticalScale(12),  // scaled
     borderRadius: moderateScale(8),      // scaled
     alignItems: "center",
-    // paddingHorizontal: moderateScale(6)
   },
   doneBtnTextNO: {
     color: "#fff",
     fontSize: moderateScale(16),         // scaled
-    fontWeight: "500",
+    fontWeight: "700",
     textAlign: "center",
   },
   doneBtnTextYES: {
     color: "#0A8E0E",
     fontSize: moderateScale(16),         // scaled
-    fontWeight: "500",
+    fontWeight: "700",
     textAlign: "center",
   },
 
@@ -873,8 +901,7 @@ const deleteModalStyles = StyleSheet.create({
     flexDirection: "row",
     marginTop: verticalScale(10),
     width: "90%",
-    gap: moderateScale(10),
-    height: scale(6)
+    gap: moderateScale(25),
   },
 });
 
@@ -903,7 +930,7 @@ const deleteSuccessStyles = StyleSheet.create({
   },
   title: {
     fontSize: moderateScale(22),
-    fontWeight: "600",
+    fontWeight: "800",
     color: "#000",
     marginBottom: verticalScale(6),
     textAlign: "center",
@@ -965,5 +992,6 @@ const deleteSuccessStyles = StyleSheet.create({
     fontWeight: "700",
   },
 });
+
 
 export { AppContext, AppProvider };

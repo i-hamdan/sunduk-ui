@@ -450,7 +450,7 @@ export default function CurrencyConverter() {
               <ScrollView
                 style={{ paddingVertical: verticalScale(8)}}
                 horizontal
-                showsHorizontalScrollIndicator={true}
+                showsHorizontalScrollIndicator={false}
               >
                 <LineChart
                   data={{

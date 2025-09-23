@@ -479,20 +479,6 @@ function PotsDetails({ route }) {
     const selfLabel = isCredit ? item.toWallet : item.fromWallet;
     const isFailed = item.status === "FAILED";
 
-    // ✅ Decide payment method text
-  let paymentText = null
-
-  if(item.transactionLevel === "EXTERNAL"){
-    if(item.paymentMethod=="PHONE_NUMBER"){
-      paymentText = "Mobile"
-    }else if(item.paymentMethod=="CARD"){
-      paymentText = "Card"
-    }else{
-      paymentText= item.paymentMethod
-    }
-  }else{
-    paymentText="Internal"
-  }
 
     const potIcons = {
       car: carimg,
@@ -516,29 +502,57 @@ function PotsDetails({ route }) {
     const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
     const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
 
+    // ✅ Decide payment method text
+  let paymentText = null
+
+  if(item.transactionLevel === "EXTERNAL"){
+    if(item.paymentMethod=="PHONE_NUMBER"){
+      paymentText = "Mobile"
+    }else if(item.paymentMethod=="CARD"){
+      paymentText = "Card"
+    }else{
+      paymentText= item.paymentMethod
+    }
+  }else{
+    paymentText="Internal"
+  }
+
+
     return (
       <TouchableOpacity key={index}
         style={styles.txnCard}
         onPress={() =>{
-          console.log("Navigating to details with:", {
-      status: item.status,
-      sourceId: item.fromWalletId,
-      targetId: item.toWalletId,
-    });
-          Navigation.navigate("TransactionDetailsScreen", {
-            data: {
-              name: externalLabel || "Unknown",
-              walletId: pot.id,
-              amount: item.amount,
-              date: item.date,
-                  transactionGroupId: item.transactionId,
-                  sourceTransactionId: item.fromWalletId,
-                  targetTransactionId: item.toWalletId,
-            },
-            status: item.status?.toLowerCase() === "failed" ? "failed" : "success",
-            pot: pot,
-          })}
-        }>
+      console.log("Navigating to transactiondetails from PotsDetail.jsx with:", {
+       status: item.status,
+       sourceId: item.fromWalletId,
+       targetId: item.toWalletId,
+       transactionGroupId: item.transactionId,
+     });
+ 
+     Navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
+       screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+       params: {
+       data: {
+         name: externalLabel || "Unknown",
+         walletId: item.toWalletId || item.fromWalletId,
+         amount: item.amount,
+         date: item.date || item.dateTime,
+         transactionGroupId: item.transactionId,   
+         moneytransfertype:topLine,
+         paymentMethod: paymentText,
+         leftsideLabel:externalLabel,
+         leftsideImage:externalIcon,
+         leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
+         rightsideLabel:selfLabel,
+         rightsideImage:selfIcon,
+         rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
+       },
+       pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+       status: item.status === "FAILED" ? "failed" : "success",
+       cameFromHome: null, 
+     }});
+      }}>
+        
         <View style={styles.txnLeftIconWrapper}>
           <Image source={externalIcon} style={styles.txnIconBig} />
         </View>

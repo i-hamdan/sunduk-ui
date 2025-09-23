@@ -26,18 +26,26 @@ const Internalwallet = ({ visible, onClose, pot }) => {
     const availableBalance = parseFloat(pot.saved) || 0;
 
     if (transferAmount > availableBalance) {
-  showFailed({
-    amount: transferAmount,
-    walletId: pot.id,
-    name: pot.name,
-    img: pot.img,
-    date: new Date().toLocaleString(),
-    message: "Insufficient balance in source pot",
-    transactionGroupId: null,
-    sourceTransactionId: null,
-    targetTransactionId: null,
-  });
-  resetModal();
+           showFailed({
+             amount: transferAmount,
+             walletId: pot.id,
+             name: pot.name,
+             img: pot.img,
+             date: formatDate(new Date()), 
+             message: "Transfer failed",
+              transactionGroupId:"",
+              moneytransfertype: "Payment To",
+              paymentMethod: "Internal",
+              // target
+              leftsideLabel: "My Wallet", 
+              leftsideImage: wallet,
+              leftsideId: pot.mainWalletId,
+              // source
+              rightsideLabel: pot.name,  
+              rightsideImage: pot.img,
+              rightsideId: pot.id,
+           });
+           resetModal();
   return;
     }
     
@@ -87,15 +95,23 @@ console.log("Response status:", response.status);
 console.log("Response OK?:", response.ok);
 console.log("API response data:", data);
       if (response.ok && (data.success || data.status === "SUCCESS")) {
-               showSuccess({
+                showSuccess({
                  amount: transferAmount,
                  walletId: pot.id,
                  name: pot.name,
                  img: pot.img,
                  date: formatDate(new Date()),   // 👈 use formatted date
                   transactionGroupId,
-                  sourceTransactionId,
-                  targetTransactionId,
+                  moneytransfertype: "Payment To",
+                  paymentMethod: "Internal",
+                  // target
+                  leftsideLabel: "My Wallet", 
+                  leftsideImage: wallet,
+                  leftsideId: pot.mainWalletId,
+                  // source
+                  rightsideLabel: pot.name,  
+                  rightsideImage: pot.img,
+                  rightsideId: pot.id,
                });
                handleClose();
       } else {
@@ -106,9 +122,17 @@ console.log("API response data:", data);
              img: pot.img,
              date: formatDate(new Date()), 
              message: data.message || "Transfer failed",
-                               transactionGroupId,
-                  sourceTransactionId,
-                  targetTransactionId,
+              transactionGroupId,
+              moneytransfertype: "Payment To",
+              paymentMethod: "Internal",
+              // target
+              leftsideLabel: "My Wallet", 
+              leftsideImage: wallet,
+              leftsideId: pot.mainWalletId,
+              // source
+              rightsideLabel: pot.name,  
+              rightsideImage: pot.img,
+              rightsideId: pot.id,
            });
            resetModal();
       }
@@ -121,15 +145,44 @@ console.log("API response data:", data);
     } 
   };
 
-const formatDate = (date) => {
-  const options = { day: 'numeric', month: 'long', year: 'numeric' };
-  const formattedDate = date.toLocaleDateString('en-GB', options); 
-  const formattedTime = date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-  return `${formattedDate} at ${formattedTime}`;
+// new formatDate helper (better)
+
+function padZero(n) {
+  return n < 10 ? `0${n}` : `${n}`;
+}
+
+const formatDate = (dateInput) => {
+  const d = typeof dateInput === "string" || typeof dateInput === "number"
+    ? new Date(dateInput)
+    : dateInput;
+
+  if (!(d instanceof Date) || isNaN(d.getTime())) {
+    return "";
+  }
+
+  const day = d.getDate();
+  const monthIndex = d.getMonth(); // 0-11
+  const year = d.getFullYear();
+
+  const hour = d.getHours();
+  const minute = d.getMinutes();
+
+  // Month names array
+  const monthNames = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+
+  const monthName = monthNames[monthIndex];
+
+  // Convert to 12‐hour with AM/PM
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  const ampm = hour >= 12 ? "PM" : "AM";
+  const minuteP = padZero(minute);
+
+  return `${day} ${monthName} ${year} at ${hour12}:${minuteP} ${ampm}`;
 };
+
 
   const resetModal = () => {
     setAmount("");
