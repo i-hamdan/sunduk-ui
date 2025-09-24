@@ -18,6 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import potimg from "../../assets/addpotimages/potimg.png";
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { verticalScale, scale, moderateScale } from "react-native-size-matters";
 
 const Internalpot = ({ visible, onClose, pot, potsList }) => {
    const {showSuccess,showFailed,BACKEND_URL} = useContext(AppContext); 
@@ -233,7 +234,7 @@ const formatDate = (dateInput) => {
                 <View style={styles.walletBox}>
                   <Image source={pot.img} style={styles.walletIcon} />
                   <View>
-                    <Text style={styles.walletName}>{pot.name}</Text>
+                    <Text style={styles.walletName} ellipsizeMode="tail">{pot.name}</Text>
                     <Text style={styles.walletBalance}>
                       <Text style={styles.AEDstyle}>AED</Text> {pot?.saved ? Number(pot.saved).toLocaleString() : "0"}
                     </Text>
@@ -263,9 +264,8 @@ const formatDate = (dateInput) => {
                       <Text style={styles.selectText}>Select the pot</Text>
                       <HugeiconsIcon
                         icon={ArrowDown01Icon}
-                        size={18}
+                        size={16}
                         color="black"
-                        style={{ marginLeft: 4 }}
                       />
                     </View>
                   )}
@@ -291,8 +291,8 @@ const formatDate = (dateInput) => {
                         >
                           <Image source={item.img} style={styles.walletIcon} />
                           <View>
-                            <Text style={styles.walletName}>{item.name}</Text>
-                            <Text style={styles.walletBalance}>
+                            <Text style={styles.walletName} ellipsizeMode="tail">{item.name}</Text>
+                            <Text style={styles.walletBalance} ellipsizeMode="tail">
                               <Text style={styles.AEDstyle}>AED</Text> {item.balance}
                             </Text>
                           </View>
@@ -338,7 +338,7 @@ const formatDate = (dateInput) => {
                 onPress={handleTransfer}
                 disabled={isTransferring}
               >
-                <Text style={styles.transferBtnText}>
+                <Text style={styles.transferText}>
                   {isTransferring ? "Transferring..." : "Transfer"}
                 </Text>
               </TouchableOpacity>
@@ -363,11 +363,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalContent: {
-    width: "100%",
+    width: "95%",
     maxHeight: '90%',
     backgroundColor: "#fff",
     borderRadius: 12,
-    padding: 15,
+    padding: 10
   },
   modalHeader: {
     flexDirection: "row",
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(193, 153, 69, 0.3)",
     borderRadius: 10,
-    padding: 2,
+    padding: 4,
     height: 80,
   },
   smallLabel: {
@@ -427,8 +427,7 @@ const styles = StyleSheet.create({
   },
   selectText: {
     color: "black",
-    fontWeight: "600",
-    marginLeft: 0,
+    fontWeight: "500",
   },
   dropdownList: {
     position: "absolute",
@@ -460,19 +459,17 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontSize: 14,
     paddingHorizontal: 20,
-    color:"#C19945"
+    color:"#C19945",
+    fontFamily: 'Poppins-Regular'
   },
   transferBtn: {
     backgroundColor: "#C19945",
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: verticalScale(12),
+    borderRadius: scale(8),
     alignItems: "center",
+    justifyContent: "center",
   },
-  transferBtnText: {
-    color: "#fff",
-    fontWeight: "500",
-    fontSize: 16,
-  },
+  transferText: { fontWeight: "500", color: "#fff", fontSize: moderateScale(15), textAlign: "center" },
   label: {
     fontWeight: "500",
     color: "#000",

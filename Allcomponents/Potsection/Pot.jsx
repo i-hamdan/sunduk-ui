@@ -1,5 +1,3 @@
-
-
 import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   View,
@@ -643,7 +641,7 @@ if(item.transactionLevel === "EXTERNAL"){
       {/* Middle */}
       <View style={{ flex: 1 }}>
         <Text style={styles.txnDescription}>{topLine}</Text>
-        <Text style={{ fontWeight: "700", fontSize: RFValue(12), color: "#333" }}>
+        <Text style={{ fontWeight: "500", fontSize: RFValue(12), color: "#333" }}>
           {externalLabel || "Unknown"}
         </Text>
         <Text style={styles.txnDate}>{item.date}</Text>
@@ -666,7 +664,7 @@ if(item.transactionLevel === "EXTERNAL"){
         </View>
         {selfLabel && (
           <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-            <Text style={{ fontSize: RFValue(10), color: "rgba(0, 0, 0, 0.46)", fontWeight: "600", marginRight: 4 }}>
+            <Text style={{ fontSize: RFValue(10), color: "rgba(0, 0, 0, 0.46)", fontWeight: "400", marginRight: 4 }}>
               {selfLabel}
             </Text>
             <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
@@ -677,7 +675,7 @@ if(item.transactionLevel === "EXTERNAL"){
                           <Text
                             style={{
                               fontSize: RFValue(10),
-                              color: isFailed ? "red" : "gray",
+                              color: isFailed ? "red" : "#000000",
                               marginTop: 4,
                               fontWeight: "400",
                               marginRight: scale(4),
@@ -796,13 +794,11 @@ txnDescription: {
   fontSize: RFValue(18), 
   fontWeight: "500",
     color: "black",
-    marginTop: verticalScale(6),
   },
   balanceGoal: {
     fontSize: RFValue(17),
     fontWeight: "400",
     color: "#000",
-    marginTop: verticalScale(6),
   },
   sectionTitle: { fontSize: moderateScale(16), fontWeight: "500", color: "#000", letterSpacing: -0.5 },
   sectionCount: { fontSize: RFValue(20), color: "#C7A348", fontWeight: "600" },
@@ -831,7 +827,7 @@ txnDescription: {
   potImage: { width: scale(40), height: scale(40), marginBottom: verticalScale(2) },
   potTitle: { fontSize: RFValue(12), fontWeight: "500", color: "black", flexShrink: 1 },
   potAmount: { fontSize: RFValue(11), fontWeight: "400", color: "#000" },
-  progress: { borderRadius: 5, height: scale(6), marginTop: verticalScale(6), backgroundColor: 'rgba(193, 153, 69, 0.3)', },
+  progress: { borderRadius: 5, height: scale(4), marginTop: verticalScale(6), backgroundColor: 'rgba(193, 153, 69, 0.3)', },
   progressText: { fontSize: RFValue(9), color: "#C7A348", marginTop: verticalScale(4) },
   iconWrapper: {
     width: width / 6 - scale(14),

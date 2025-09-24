@@ -20,6 +20,8 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale } from "react-native-size-matters";
+import { useRoute } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 
 // ================== Pot Images ==================
 import carimg from "../assets/addpotimages/carimg.png";
@@ -252,7 +254,7 @@ const handlePress = () => {
               style={{
                 fontSize: RFValue(10),
                 color: "rgba(0, 0, 0, 0.46)",
-                fontWeight: "600",
+                fontWeight: "400",
                 marginRight: 4,
               }}
             >
@@ -270,7 +272,7 @@ const handlePress = () => {
                           <Text
                             style={{
                               fontSize: RFValue(10),
-                              color: isFailed ? "red" : "gray",
+                              color: isFailed ? "red" : "#000000",
                               marginTop: 4,
                               fontWeight: "400",
                               marginRight: scale(4),

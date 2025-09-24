@@ -58,7 +58,7 @@ const {BACKEND_URL}=useContext(AppContext)
   const navigation = useNavigation();
 
   // Icon list with keys for backend
-  const icons = [potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg,emergencyimg,aeroplaneimg,carimg,hajjimg];
+  const icons = [potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg,];
   const iconKeys = ["pot", "car", "home", "aeroplane", "emergency", "hajj", "education"];
 
 // Handle Go Back

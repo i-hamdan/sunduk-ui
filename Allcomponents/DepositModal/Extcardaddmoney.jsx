@@ -387,14 +387,13 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: scale(20),
   },
   modalContent: {
     backgroundColor: "#fff",
-    width: '100%',
+    width: '95%',
     maxWidth: scale(400),
     borderRadius: moderateScale(12),
-    padding: scale(20),
+    padding: scale(18),
   },
   modalHeader: {
     flexDirection: "row",

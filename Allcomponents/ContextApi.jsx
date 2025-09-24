@@ -1,9 +1,3 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-// import { MaterialIcons } from '@expo/vector-icons';
-
 import React, { createContext, useState, useContext, useEffect } from "react";
 import {
   View,
@@ -49,7 +43,7 @@ const AppProvider = (props) => {
 
 
   const BACKEND_URL = "https://1ade22207b22.ngrok-free.app"
-  const Domain_URL= "1ade22207b22.ngrok-free.app"
+  const Domain_URL = "1ade22207b22.ngrok-free.app"
 
 
   // 🔹 Global modal states
@@ -58,7 +52,7 @@ const AppProvider = (props) => {
   const [modalData, setModalData] = useState(null);
   const [selectedToPot, setSelectedToPot] = useState(null);
   // delete
-  
+
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [deleteSuccessVisible, setDeleteSuccessVisible] = useState(false);
   const [deleteFailedVisible, setDeleteFailedVisible] = useState(false);
@@ -185,7 +179,7 @@ const AppProvider = (props) => {
                   </View>
                   <View>
                     <Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-                    {selectedToPot?.name || modalData?.name || ""}
+                      {selectedToPot?.name || modalData?.name || ""}
                     </Text>
                     <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
@@ -210,16 +204,16 @@ const AppProvider = (props) => {
                       {modalData?.amount && (
                         <HugeiconsIcon
                           icon={
-                            WithdrawalDepositCheck === "Withdrawal"
+                            WithdrawalDepositCheck?.toLowerCase() === "withdrawal"
                               ? ArrowUp02Icon
                               : ArrowDown02Icon
                           }
-                          size={22}
                           color={
-                            WithdrawalDepositCheck === "Withdrawal"
+                            WithdrawalDepositCheck?.toLowerCase() === "withdrawal"
                               ? "red"
                               : "green"
                           }
+                          size={22}
                           style={styles.amountIcon}
                         />
                       )}
@@ -231,19 +225,19 @@ const AppProvider = (props) => {
               {/* ✅ Actions */}
               <View style={styles.actionRow}>
                 <TouchableOpacity style={styles.actionBtn}
-              onPress={() => {
-               if (RootNavigation.navigationRef?.isReady()) {
-                 RootNavigation.navigate('Pots', {
-                  screen: 'TransactionDetailsScreen',
-                  params: {
-                    data: modalData,
-                    pot: selectedToPot,
-                    status: 'success',
-                  },
-                });
-                hideSuccess()
-               }
-            }}>
+                  onPress={() => {
+                    if (RootNavigation.navigationRef?.isReady()) {
+                      RootNavigation.navigate('Pots', {
+                        screen: 'TransactionDetailsScreen',
+                        params: {
+                          data: modalData,
+                          pot: selectedToPot,
+                          status: 'success',
+                        },
+                      });
+                      hideSuccess()
+                    }
+                  }}>
                   <View style={styles.iconcontainer}>
                     <HugeiconsIcon
                       icon={NoteIcon}
@@ -290,15 +284,15 @@ const AppProvider = (props) => {
 
   // 🔹 Failed Modal
   const Failed = () => (
- <Modal transparent visible={failedVisible} animationType="slide">
-    <Pressable style={styles.overlay} onPress={hideFailed}>
-      {modalData && (
-        <Pressable style={styles.container}  onPress={(e) => e.stopPropagation()}       // Prevent overlay press 
-        >
-          {/* ✅ Success Icon */}
-          <View style={styles.iconWrapper}>
-            <Image style={styles.Image} source={Failedimg} />
-          </View>
+    <Modal transparent visible={failedVisible} animationType="slide">
+      <Pressable style={styles.overlay} onPress={hideFailed}>
+        {modalData && (
+          <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}       // Prevent overlay press 
+          >
+            {/* ✅ Success Icon */}
+            <View style={styles.iconWrapper}>
+              <Image style={styles.Image} source={Failedimg} />
+            </View>
 
             {/* ✅ Title & Date */}
             <Text style={styles.title}>Transfer Failed</Text>
@@ -321,9 +315,11 @@ const AppProvider = (props) => {
                     />
                   </View>
                   <View>
-                    <Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-                    {selectedToPot?.name || modalData?.name || ""}
+                    <Text style={styles.userName}>
+                      {((selectedToPot?.name || modalData?.name || "")?.slice(0, 9)) +
+                        ((selectedToPot?.name || modalData?.name || "").length > 9 ? "…" : "")}
                     </Text>
+
                     <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
                       {modalData?.walletId ? "..." : ""}
@@ -367,29 +363,31 @@ const AppProvider = (props) => {
 
               {/* ✅ Actions */}
               <View style={styles.actionRow}>
-                <TouchableOpacity style={styles.actionBtn} 
-               onPress={() => {
-               if (RootNavigation.navigationRef?.isReady()) {
-                 RootNavigation.navigate('Pots', {
-                  screen: 'TransactionDetailsScreen',
-                  params: {
-                    data: modalData,
-                    pot: selectedToPot,
-                    status: 'failed',
-                  },
-                });
-                hideFailed()
-               }
-            }}>
-                  <View style={styles.iconcontainer}>
-                    <HugeiconsIcon
-                      icon={NoteIcon}
-                      size={18}
-                      color="#C19945"
-                      strokeWidth={1.5}
-                    />
+                <TouchableOpacity style={styles.actionBtn}
+                  onPress={() => {
+                    if (RootNavigation.navigationRef?.isReady()) {
+                      RootNavigation.navigate('Pots', {
+                        screen: 'TransactionDetailsScreen',
+                        params: {
+                          data: modalData,
+                          pot: selectedToPot,
+                          status: 'failed',
+                        },
+                      });
+                      hideFailed()
+                    }
+                  }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <View style={styles.iconcontainer}>
+                      <HugeiconsIcon
+                        icon={NoteIcon}
+                        size={18}
+                        color="#C19945"
+                        strokeWidth={1.5}
+                      />
+                    </View>
+                    <Text style={styles.actionText}>View Details</Text>
                   </View>
-                  <Text style={styles.actionText}>View Details</Text>
                 </TouchableOpacity>
 
                 {/* Separator */}
@@ -449,18 +447,18 @@ const AppProvider = (props) => {
                 </View>
               </View>
               <View style={{ marginTop: scale(2) }}>
-  <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
-  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-    <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
-      AED
-    </Text>
-    <Text style={{ fontWeight: "500", color: "#C19945", fontSize: scale(14) }}>
-      {modalData?.amount != null 
-        ? Number(modalData.amount).toLocaleString().slice(0, 8) 
-        : "0"}
-    </Text>
-  </View>
-</View>
+                <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
+                    AED
+                  </Text>
+                  <Text style={{ fontWeight: "500", color: "#C19945", fontSize: scale(14) }}>
+                    {modalData?.amount != null
+                      ? Number(modalData.amount).toLocaleString().slice(0, 8)
+                      : "0"}
+                  </Text>
+                </View>
+              </View>
 
             </View>
 
@@ -495,7 +493,7 @@ const AppProvider = (props) => {
       if (!name) return "";
       return name.length > 9 ? name.slice(0, 9) + "..." : name;
     };
-  
+
     return (
       <Modal transparent visible={deleteSuccessVisible} animationType="slide">
         <Pressable style={deleteSuccessStyles.overlay} onPress={hideDeleteSuccess}>
@@ -503,7 +501,7 @@ const AppProvider = (props) => {
             <Pressable style={deleteSuccessStyles.container}>
               {/* Success Icon */}
               <Image source={Successfull} style={deleteSuccessStyles.Image} />
-  
+
               {/* Title */}
               <Text style={deleteSuccessStyles.title}>Deleted Successfully</Text>
               <Text style={deleteSuccessStyles.subtitle1}>
@@ -512,7 +510,7 @@ const AppProvider = (props) => {
               <Text style={deleteSuccessStyles.subtitle2}>
                 successfully from the system.
               </Text>
-  
+
               {/* Info Box */}
               <View style={deleteSuccessStyles.userinfo}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -533,7 +531,7 @@ const AppProvider = (props) => {
                     </Text>
                   </View>
                 </View>
-  
+
                 <View style={{ marginTop: scale(2) }}>
                   <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -546,7 +544,7 @@ const AppProvider = (props) => {
                   </View>
                 </View>
               </View>
-  
+
               {/* Done Button */}
               <TouchableOpacity
                 style={deleteSuccessStyles.doneBtn}
@@ -560,7 +558,7 @@ const AppProvider = (props) => {
       </Modal>
     );
   };
-  
+
 
   // 🔹 Delete Failed Modal
   const DeleteFailed = () => (
@@ -576,7 +574,7 @@ const AppProvider = (props) => {
             <Text style={deleteSuccessStyles.subtitle2}>
               Because it still contains a balance. Please transfer or withdraw the fund first.
             </Text>
-          
+
             {/* Info Box */}
             <View style={deleteSuccessStyles.userinfo}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -634,7 +632,7 @@ const AppProvider = (props) => {
         showDeleteFailed,
         BACKEND_URL,
         Domain_URL,
-        filters, 
+        filters,
         setFilters,
         walletId,          // Expose walletId
         setWalletId,
@@ -664,7 +662,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
   },
   container: {
-    width: "90%",
+    width: "95%",
     backgroundColor: "#fff",
     borderRadius: moderateScale(16),
     alignItems: "center",
@@ -680,7 +678,7 @@ const styles = StyleSheet.create({
     resizeMode: "contain",
   },
   title: {
-    fontSize: moderateScale(26),
+    fontSize: moderateScale(24),
     fontWeight: "500",
     color: "#000",
     marginBottom: verticalScale(4),
@@ -723,7 +721,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(34) / 2,
   },
   userName: {
-    fontWeight: "700",
+    fontWeight: "500",
     fontSize: moderateScale(20),
     color: "#000",
     maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
@@ -744,7 +742,7 @@ const styles = StyleSheet.create({
   },
   currencyText: {
     fontSize: moderateScale(10),
-    fontWeight: "700",
+    fontWeight: "500",
     color: "#000",
     marginRight: scale(4),
   },
@@ -754,7 +752,7 @@ const styles = StyleSheet.create({
   },
   amountText: {
     fontSize: moderateScale(16),
-    fontWeight: "700",
+    fontWeight: "500",
     color: "#C19945",
   },
   amountIcon: {
@@ -775,11 +773,11 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(6),
     flexDirection: "row",
     justifyContent: "center",
-    gap: moderateScale(10)
+    gap: moderateScale(8)
   },
   actionText: {
     fontSize: moderateScale(11),
-    fontWeight: "700",
+    fontWeight: "400",
     color: "#444",
     marginTop: verticalScale(4),
   },
@@ -807,7 +805,7 @@ const styles = StyleSheet.create({
   doneBtnText: {
     color: "#fff",
     fontSize: moderateScale(16),
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });
 
@@ -978,18 +976,18 @@ const deleteSuccessStyles = StyleSheet.create({
   },
   userName: {
     fontWeight: "700",
-    fontSize: moderateScale(18), 
+    fontSize: moderateScale(18),
     color: "black",
   },
   userId: {
-    fontSize: moderateScale(12), 
+    fontSize: moderateScale(12),
     color: "#777",
   },
   doneBtn: {
     backgroundColor: "#C19945",
     width: "90%",
-    paddingVertical: verticalScale(12), 
-    borderRadius: moderateScale(8),     
+    paddingVertical: verticalScale(12),
+    borderRadius: moderateScale(8),
     alignItems: "center",
   },
   doneBtnText: {

@@ -14,6 +14,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { AppContext } from "../ContextApi";
+import axios from "axios";
 
 // Images
 import potimg from "../../assets/addpotimages/potimg.png";
@@ -236,6 +237,67 @@ function PotsDetails({ route }) {
     }
   };
 
+  
+
+// Update pot goal
+const updatePotGoal = async () => {
+  try {
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+    if (!uuid) return;
+
+    const { data } = await axios.post(
+      `${BACKEND_URL}/api/sunduk-service/wallet`,
+      {
+        requestType: "UPDATE",
+        actionType:"GOAL_AMOUNT",
+        uuid,
+        mainWalletId: pot.mainWalletId,
+        subWalletId: pot.id,
+        targetBalance: Number(goal),
+      },
+      { withCredentials: true }
+    );
+
+    console.log("Goal updated successfully", data);
+
+    // Refresh pots
+    const freshPots = await fetchAllPots();
+    setAllPots(freshPots);
+  } catch (error) {
+    console.error(error);
+    Alert.alert("Error", error?.response?.data?.message || "Something went wrong while updating the goal");
+  }
+};
+
+// Update pot goal date
+const updatePotGoalDate = async () => {
+  try {
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+    if (!uuid) return;
+
+    const { data } = await axios.post(
+      `${BACKEND_URL}/api/sunduk-service/wallet`,
+      {
+        requestType: "UPDATE",
+        actionType:"GOAL_DATE",
+        uuid,
+        mainWalletId: pot.mainWalletId,
+        subWalletId: pot.id,
+        targetDate: goalDate,
+      },
+      { withCredentials: true }
+    );
+
+    console.log("Goal date updated successfully", data);
+  } catch (error) {
+    console.error(error);
+    Alert.alert("Error", error?.response?.data?.message || "Something went wrong while updating the goal date");
+  }
+};
 
   useEffect(() => {
     (async () => {
@@ -372,7 +434,10 @@ function PotsDetails({ route }) {
         <TextInput
           value={goalDate}
           onChangeText={setGoalDate}
-          onBlur={() => setEditGoalDate(false)}
+          onBlur={() => {
+            setEditGoalDate(false);
+            updatePotGoalDate();   
+          }}
           style={[
             styles.goalDateInput,
             { fontSize: width < 400 ? 14 : 16 }
@@ -588,7 +653,7 @@ function PotsDetails({ route }) {
                           <Text
                             style={{
                               fontSize: RFValue(10),
-                              color: isFailed ? "red" : "gray",
+                              color: isFailed ? "red" : "#000000",
                               marginTop: 4,
                               fontWeight: "400",
                               marginRight: scale(4),
@@ -670,8 +735,15 @@ function PotsDetails({ route }) {
                     style={[styles.option, { backgroundColor: InternalselectedIcon === item.Name ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
                     onPress={() => {
                       setInternalSelectedIcon(item.Name);
-                      if (item.Name === "Wallet") setShowInternalWalletModal(true);
-                      if (item.Name === "Pots") setShowInternalPotsModal(true);
+                      if (item.Name === "Wallet") {
+                        setShowWithdrawalModal(false);
+                        setShowInternalWalletModal(true);
+                      }
+                      if (item.Name === "Pots") {
+                        setShowWithdrawalModal(false);
+                        setShowInternalPotsModal(true);
+                      }
+                      
                     }}
                   >
                     <Image source={item.img} style={styles.Image} />
@@ -729,8 +801,14 @@ function PotsDetails({ route }) {
                     style={[styles.option, { backgroundColor: InternalselectedIcon === item.Name ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
                     onPress={() => {
                       setInternalSelectedIcon(item.Name);
-                      if (item.Name === "Wallet") setShowDepositInternalWalletModal(true);
-                      if (item.Name === "Pots") setShowDepositInternalPotsModal(true);
+                      if (item.Name === "Wallet") {
+                        setShowDepositModal(false);            // Close current modal
+                        setShowDepositInternalWalletModal(true); // Open next modal
+                      }
+                      if (item.Name === "Pots") {
+                        setShowDepositModal(false);
+                        setShowDepositInternalPotsModal(true);
+                      }                      
                     }}
                   >
                     <Image source={item.img} style={styles.Image} />
@@ -902,7 +980,7 @@ txnIcon: {
 //   color: "rgba(0, 0, 0, 0.46)",
 // },
 txnName: {
-  fontWeight: "600",
+  fontWeight: "500",
   fontSize: RFValue(12),
   color: "#333",
 },
@@ -1143,7 +1221,6 @@ txnDescription: {
 txnDate: {
   fontSize: 12,
   color: "gray",
-  marginTop: 2,
 },
 txnAmount: {
   fontSize: 14,

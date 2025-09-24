@@ -1,4 +1,3 @@
-
 import React, { useContext, useState, useCallback, useEffect } from "react";
 import {
   View,
@@ -39,6 +38,7 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
   const [stripeUrl, setStripeUrl] = useState("");
   const [paymentStatus, setPaymentStatus] = useState(null); // "success" or "failed"
   const [transactionData, setTransactionData] = useState(null); // latest transaction data
+  const [isTransferring, setIsTransferring] = useState(false);
 
   // const backendUrl = "https://3e3caa0ca697.ngrok-free.app";
 
@@ -245,7 +245,7 @@ const formatDate = (dateInput) => {
       <Modal
         transparent
         visible={visible}
-        animationType="fade"
+        animationType="slide"
         onRequestClose={() => onClose()}
       >
         <View style={styles.modalOverlay}>
@@ -323,12 +323,12 @@ const formatDate = (dateInput) => {
             <TouchableOpacity
               style={styles.transferBtn}
               onPress={handleTransfer}
-              disabled={loading}
+              disabled={isTransferring}
             >
               {loading ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
-                <Text style={styles.transferText}>Transfer</Text>
+                <Text style={styles.transferText}>{isTransferring ? "Transferring..." : "Transfer"}</Text>
               )}
             </TouchableOpacity>
 
@@ -384,14 +384,13 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: scale(20),
   },
   modalContent: {
     backgroundColor: "#fff",
-    width: '100%',
+    width: '95%',
     maxWidth: scale(400),
     borderRadius: moderateScale(12),
-    padding: scale(20),
+    padding: scale(18),
   },
   modalHeader: {
     flexDirection: "row",

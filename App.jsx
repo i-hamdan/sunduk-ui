@@ -11,11 +11,6 @@ import PotsDetails from './Allcomponents/Potsection/PotsDetails';
 import Pot from './Allcomponents/Potsection/Pot';
 import HomeScreen from './Allcomponents/Dashboardmodal/HomeScreen';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import Login from './Allcomponents/Login';
-import ExternalWalletSuccess from './Allcomponents/Externalmodal/ExternalWalletSuccess';
-import ExternalWalletFailed from './Allcomponents/Externalmodal/ExternalWalletFailed';
-
-
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import Login from './Allcomponents/Logininterface/Login';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,7 +30,6 @@ import {
   MoreHorizontalIcon,
   MoneyBag01Icon
 } from '@hugeicons/core-free-icons';
-import AddPot from './Allcomponents/Addpot';
 
 // import images
 import currency from "./assets/NavigationBar/Currency.png";
@@ -82,8 +76,6 @@ const linking = {
         },
       },
       Pot: 'pot/:id',
-      PaymentSuccess: 'payment-success',  
-      PaymentFailed: 'payment-failed',
       PaymentSuccess: 'payment-success',
       PaymentFailed: 'payment-failed'
     },
@@ -114,7 +106,7 @@ function PotsStack() {
         barStyle="dark-content"   // options: "light-content", "dark-content"
         backgroundColor="#fff" // background color of status bar (Android only)
       />
-    <PotsStackNav.Navigator screenOptions={{ headerShown: false }} initialRouteName='PotsMain'>
+    <PotsStackNav.Navigator screenOptions={{ headerShown: false }} >
       <PotsStackNav.Screen name="PotsMain" component={Pot} />
       <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
       <PotsStackNav.Screen name="Addpot" component={Addpot} />
@@ -231,16 +223,16 @@ function MainTabs() {
       <Tab.Screen name="Payment" component={Home} />
       <Tab.Screen name="More" component={Home} />
     </Tab.Navigator>
-  );
+  );
 }
+
+
+
 
   return (
 
     <GestureHandlerRootView style={{ flex: 1 }}> 
     <SafeAreaProvider>
-      <NavigationContainer linking={linking}>
-          <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='Login'>
-            
       <NavigationContainer linking={linking} ref={navigationRef} >
           <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName='SplashScreen'>
                         
@@ -254,7 +246,6 @@ function MainTabs() {
             
             {/* Ye Tab.Navigator tumhara main app hoga */}
             <Stack.Screen name="MainTabs" component={MainTabs} />
-            {/* <Stack.Screen name="Addpot" component={AddPot} /> */}
              <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
 <Stack.Screen 
   name="PotTransactionHistory" 
@@ -264,13 +255,11 @@ function MainTabs() {
   name="Paytomobile" 
   component={Paytomobile} 
 />
+
           </Stack.Navigator>
       </NavigationContainer>
-      </Stack.Navigator>
-      </NavigationContainer>
-      </SafeAreaProvider>
-      </GestureHandlerRootView>
-    
+    </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
