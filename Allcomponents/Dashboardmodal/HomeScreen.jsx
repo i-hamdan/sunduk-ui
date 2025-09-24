@@ -77,7 +77,7 @@ export default function HomeScreen() {
   const [externalCardVisible, setExternalCardVisible] = useState(false);
   const [transactionMode, setTransactionMode] = useState(null);
   const [mainWalletId, setMainWalletId] = useState(null);
-  const { userData, BACKEND_URL, setWithdrawalDepositCheck } = useContext(AppContext);
+  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar } = useContext(AppContext);
   const [walletBalance, setWalletBalance] = useState("0");
   const [totalPotBalance, setTotalPotBalance] = useState(0);
   const [potCount, setPotCount] = useState(0);
@@ -95,6 +95,9 @@ export default function HomeScreen() {
 
   const navigation = useNavigation();
   const uuid = userData?.uuid;
+
+  // this statusbar works in all screens except potstack
+  useAppStatusBar("#ffffff", "dark-content");
 
   const fetchWallet = async () => {
     try {
@@ -217,7 +220,6 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safeArea}
 
     >
-      <StatusBar backgroundColor="#fff" barStyle="dark-content" />
 
       {isNewUser ? (
         <ScrollView
@@ -759,7 +761,8 @@ export default function HomeScreen() {
                           </View>
                         ) : null}
 
-                        {/* Payment method */}
+           {isFailed ? "":
+
                         <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
                           <Text
                             style={{
@@ -773,7 +776,7 @@ export default function HomeScreen() {
                             {isFailed ? "" : paymentText}
                           </Text>
                         </View>
-
+                }
                         {isFailed && (
                           <View
                             style={{

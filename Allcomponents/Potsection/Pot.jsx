@@ -9,6 +9,7 @@ import {
   Dimensions,
   ActivityIndicator,
   FlatList,
+  StatusBar,
 } from "react-native";
 import { ProgressBar } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,10 +24,10 @@ import {
   ArrowRight02Icon,
   CancelCircleIcon
 } from "@hugeicons/core-free-icons";
-import { useNavigation, useIsFocused } from "@react-navigation/native";
+import { useNavigation, useIsFocused, useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import notyetimg from "../../assets/notyet.png";
-
+import { useCallback } from "react";
 // Responsive
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
@@ -83,6 +84,16 @@ const iconMap = {
   pot:potimg
 };
 
+useFocusEffect(
+  useCallback(() => {
+    const timeout = setTimeout(() => {
+      StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+      StatusBar.setBackgroundColor('#ffffff', true);
+    }, 50);
+
+    return () => clearTimeout(timeout);
+  }, [])
+);
 
 // Fetch wallets
 const fetchWallets = async () => {
@@ -670,8 +681,9 @@ if(item.transactionLevel === "EXTERNAL"){
             <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
           </View>
         )}
-        {/* Payment method */}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                  {isFailed ? "":
+
+                        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
                           <Text
                             style={{
                               fontSize: RFValue(10),
@@ -684,6 +696,7 @@ if(item.transactionLevel === "EXTERNAL"){
                             {isFailed ? "" : paymentText}
                           </Text>
                         </View>
+                }
         {isFailed && (
           <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
             <Text style={{ color: "red", fontSize: RFValue(10), fontWeight: "700", marginRight: 4 }}>

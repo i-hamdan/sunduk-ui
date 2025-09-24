@@ -266,8 +266,7 @@ const handlePress = () => {
             />
           </View>
         ) : null}
-
-        {/* Payment method */}
+{isFailed?"":
         <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
                           <Text
                             style={{
@@ -281,7 +280,7 @@ const handlePress = () => {
                             {isFailed ? "" : paymentText}
                           </Text>
                         </View>
-       
+ }
 
         {/* Show Failed tag if transaction failed */}
         {isFailed && (
