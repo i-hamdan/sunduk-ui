@@ -735,8 +735,7 @@ export default function HomeScreen() {
                         {/* Show Failed tag if transaction failed */}
 
                       </View>
-
-                      <View style={{ alignItems: "flex-end" }}>
+  <View style={{ alignItems: "flex-end",}}>
                         <View style={{ flexDirection: "row", alignItems: "center" }}>
                           <Text style={styles.txnAmount}>
                             <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
@@ -758,13 +757,13 @@ export default function HomeScreen() {
                             <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
                           </View>
                         ) : null}
-
-                        {/* Payment method */}
-                        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                       {isFailed ? "":
+                  
+                        <View style={{ flexDirection: 'row', alignItems: 'flex-end'}}>
                           <Text
                             style={{
                               fontSize: RFValue(10),
-                              color: isFailed ? "red" : "#000000",
+                              color: isFailed ? "red" : "gray",
                               marginTop: 4,
                               fontWeight: "400",
                               marginRight: scale(4),
@@ -773,14 +772,13 @@ export default function HomeScreen() {
                             {isFailed ? "" : paymentText}
                           </Text>
                         </View>
-
+                }
                         {isFailed && (
                           <View
                             style={{
                               color: "red",
                               fontSize: RFValue(10),
                               fontWeight: "700",
-                              marginBottom: 4,
                               flexDirection: "row",
                               gap: scale(4),
                               justifyContent: "flex-end",
@@ -942,7 +940,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   safeArea: {
-    flex: 1,
+    // flex: 1,
     backgroundColor: "#fff",
     // paddingHorizontal:scale(2)
   },

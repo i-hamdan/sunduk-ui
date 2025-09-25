@@ -261,13 +261,12 @@ const handlePress = () => {
               {selfLabel}
             </Text>
             <Image
-              source={selfIcon}
+              source={selfIcon}  
               style={{ width: scale(24), height: scale(24) }}
             />
           </View>
         ) : null}
-
-        {/* Payment method */}
+{isFailed?"":
         <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
                           <Text
                             style={{
@@ -281,7 +280,7 @@ const handlePress = () => {
                             {isFailed ? "" : paymentText}
                           </Text>
                         </View>
-       
+ }
 
         {/* Show Failed tag if transaction failed */}
         {isFailed && (
