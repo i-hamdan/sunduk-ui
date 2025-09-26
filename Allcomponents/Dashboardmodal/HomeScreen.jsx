@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useRef } from "react";
+import React, { useState, useContext, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -34,7 +34,7 @@ import WalletTransactionModal from './WalletTransactionModal';
 import PayMoneyModal from '../WithdrawalModal/Extcardpaymoney';
 import DepositInternalpot from '../DepositModal/DepositInternalpot';
 import Internalpot from '../WithdrawalModal/Internalpot';
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, CommonActions } from "@react-navigation/native";
 
 // Import images
 import AddPotImg from "../../assets/addpotimages/plus.png";
@@ -71,13 +71,13 @@ const moderateScale = (size, factor = 0.5) => {
 };
 
 export default function HomeScreen() {
+  const { userData, BACKEND_URL,useAppStatusBar,cameFromHome, setCameFromHome } = useContext(AppContext);
   const [depositVisible, setDepositVisible] = useState(false);
   const [walletActionVisible, setWalletActionVisible] = useState(false);
   const [walletTransactionVisible, setWalletTransactionVisible] = useState(false);
   const [externalCardVisible, setExternalCardVisible] = useState(false);
   const [transactionMode, setTransactionMode] = useState(null);
   const [mainWalletId, setMainWalletId] = useState(null);
-  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar } = useContext(AppContext);
   const [walletBalance, setWalletBalance] = useState("0");
   const [totalPotBalance, setTotalPotBalance] = useState(0);
   const [potCount, setPotCount] = useState(0);
@@ -89,16 +89,15 @@ export default function HomeScreen() {
   const [pots, setPots] = useState([]);
   const [showBalance, setShowBalance] = useState(true);
   const [showPotBalance, setShowPotBalance] = useState(true);
-  const [currentPotIndex, setCurrentPotIndex] = useState(0);
-  const [potCarouselWidth, setPotCarouselWidth] = useState(0);
-  const potScrollRef = useRef(null);
 
   const navigation = useNavigation();
   const uuid = userData?.uuid;
 
   // this statusbar works in all screens except potstack
   useAppStatusBar("#ffffff", "dark-content");
+  
 
+  
   const fetchWallet = async () => {
     try {
       const payload = { uuid, requestType: "FETCH_WALLET" };
@@ -125,14 +124,12 @@ export default function HomeScreen() {
           emergency: emergencyimg,
           hajj: hajjimg,
           education: eduactionimg,
-          wallet: WalletImg,
-          mainwallet: WalletImg,
           default: PotsImg,
         };
 
-        const getIcon = (keyOrName) => {
-          if (!keyOrName) return potIcons.default;
-          const key = String(keyOrName).toLowerCase().replace(/\s/g, "");
+        const getIcon = (name) => {
+          if (!name) return potIcons.default;
+          const key = name.toLowerCase().replace(/\s/g, "");
           return potIcons[key] || potIcons.default;
         };
 
@@ -142,8 +139,7 @@ export default function HomeScreen() {
           saved: p.balance,
           name: p.subWalletName,
           goal: p.targetBalance,
-          // Prefer backend-provided icon key if available (e.g., 'emergency', 'car')
-          img: getIcon(p.subWalletIcon || p.icon || p.walletIcon || p.subWalletName),
+          img: getIcon(p.subWalletName),
         })));
       } else {
         // optional: don't alert on every load, but kept as original behavior
@@ -190,22 +186,6 @@ export default function HomeScreen() {
     }
   }, [uuid]);
 
-  // Auto-slide carousel every 3 seconds
-  useEffect(() => {
-    const totalSlides = (pots?.length || 0) + 1; // 1 aggregate + N pots
-    if (!potCarouselWidth || totalSlides <= 1) return;
-    const interval = setInterval(() => {
-      setCurrentPotIndex((prev) => {
-        const nextIndex = (prev + 1) % totalSlides;
-        if (potScrollRef.current) {
-          potScrollRef.current.scrollTo({ x: nextIndex * potCarouselWidth, animated: true });
-        }
-        return nextIndex;
-      });
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [potCarouselWidth, pots]);
-
   const isNewUser = Number(walletBalance) === 0 && potCount === 0;
   const [refreshing, setRefreshing] = useState(false);
 
@@ -218,9 +198,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}
-
     >
-
       {isNewUser ? (
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -360,7 +338,8 @@ export default function HomeScreen() {
                   <Text style={styles.actionText}>Scan{"\n"}QR</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.action} activeOpacity={0.7}
-                  onPress={() => setSelected('Bank')}
+                  onPress={() =>{ setSelected('Bank')
+                  }}
                 >
                   <View style={[
                     styles.actionIconContainer,
@@ -376,10 +355,14 @@ export default function HomeScreen() {
             {/*Empty Transaction History */}
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Recent Transactions</Text>
-              <TouchableOpacity onPress={() => navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" } })}>
+              <TouchableOpacity onPress={() =>{ 
+                setCameFromHome(true)
+                navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen"} })
+            }}>
                 <Text style={styles.viewAll}>View All</Text>
               </TouchableOpacity>
             </View>
+
 
             {/* Empty transactions message - now in normal flow (centered) */}
             <View style={styles.emptyTransactionsWrapper}>
@@ -433,7 +416,7 @@ export default function HomeScreen() {
                   <Text style={styles.subLabelWhite}>Balance</Text>
                   <View style={styles.amountRow}>
                     <Text style={styles.aedText}>AED</Text>
-                    <Text style={styles.balanceWhite}>{showBalance ? walletBalance.toLocaleString("en-US") : "*****"}</Text>
+                    <Text style={styles.balanceWhite}>{showBalance ? walletBalance.toLocaleString("en-US") : "•••••"}</Text>
                     <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowBalance(!showBalance)}>
                       <HugeiconsIcon icon={showBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#fff" />
                     </TouchableOpacity>
@@ -448,122 +431,48 @@ export default function HomeScreen() {
               </View>
 
               <View style={[styles.card, styles.potsCard]}>
-                {potCount === 0 ? (
-                  <View style={styles.cardTopContent}>
-                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                      <View style={{ flexDirection: "row", alignItems: "center"}}>
-                        <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
-                        <Text style={styles.cardTitle}>Pots</Text>
-                      </View>
-                      <Text style={styles.potCountText}>
-                        <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
-                        <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
-                      </Text>
+                <View style={styles.cardTopContent}>
+                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                      <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                      <Text style={styles.cardTitle}>Pots</Text>
                     </View>
-                    <Text style={{ color: 'black', fontWeight: "600", fontSize: moderateScale(11) }}>No Pots Yet</Text>
-                    <Text style={{ fontSize: moderateScale(9), color: "#888" }}>
-                      Save today achieve tomorrow
+                    <Text style={styles.potCountText}>
+                      <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
+                      <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
                     </Text>
                   </View>
-                ) : (
-                  <View
-                    style={{ flex: 1 }}
-                    onLayout={(e) => setPotCarouselWidth(e.nativeEvent.layout.width)}
-                  >
-                    <ScrollView
-                      ref={potScrollRef}
-                      horizontal
-                      pagingEnabled
-                      showsHorizontalScrollIndicator={false}
-                      snapToInterval={potCarouselWidth || undefined}
-                      snapToAlignment="center"
-                      decelerationRate="normal"
-                      disableIntervalMomentum
-                      scrollEventThrottle={16}
-                      onMomentumScrollEnd={(e) => {
-                        const offsetX = e.nativeEvent.contentOffset.x;
-                        const measuredWidth = e.nativeEvent.layoutMeasurement?.width || potCarouselWidth;
-                        if (!measuredWidth) return;
-                        const totalSlides = (pots?.length || 0) + 1;
-                        const index = Math.round(offsetX / measuredWidth);
-                        const clamped = Math.min(Math.max(index, 0), totalSlides - 1);
-                        setCurrentPotIndex(clamped);
-                      }}
-                    >
-                      {/* Aggregate (old) view as the first slide */}
-                      <View style={[styles.cardTopContent, { width: potCarouselWidth }]}>
-                        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                          <View style={{ flexDirection: "row", alignItems: "center" }}>
-                            <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
-                            <Text style={styles.cardTitle}>Pots</Text>
-                          </View>
-                          <Text style={styles.potCountText}>
-                            <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
-                            <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
-                          </Text>
-                        </View>
-                        <Text style={styles.subLabel}>Total Savings</Text>
-                        <View style={styles.amountRow}>
-                          <Text style={styles.aedTextDark}>AED</Text>
-                          <Text style={styles.balance}>{showPotBalance ? totalPotBalance.toLocaleString("en-US") : "*****"}</Text>
-                          <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
-                            <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-
-                      {/* Individual pot slides */}
-                      {pots.map((item) => {
-                        const name = item.name || 'Pot';
-                        return (
-                          <TouchableOpacity
-                            key={item.id}
-                            activeOpacity={0.85}
-                            onPress={() =>
-                              navigation.navigate('Pots', {
-                                screen: 'PotsDetails',
-                                params: { pot: item, pots },
-                              })
-                            }
-                            style={[styles.cardTopContent, { width: potCarouselWidth }]}
-                          >
-                            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                              <View style={{ flexDirection: "row", alignItems: "center", maxWidth: '75%', flexShrink: 1 }}>
-                                <Image source={item.img || PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
-                                <Text
-                                  style={[styles.cardTitle, { maxWidth: '100%', flexShrink: 1 }]}
-                                  numberOfLines={1}
-                                  ellipsizeMode="tail"
-                                >
-                                  {name}
-                                </Text>
-                              </View>
-                              <Text style={styles.potCountText}>
-                                <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
-                                <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
-                              </Text>
-                            </View>
-                            <Text style={styles.subLabel}>Savings</Text>
-                            <View style={styles.amountRow}>
-                              <Text style={styles.aedTextDark}>AED</Text>
-                              <Text style={styles.balance}>{showPotBalance ? Number(item.saved || 0).toLocaleString("en-US") : "*****"}</Text>
-                              <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
-                                <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
-                              </TouchableOpacity>
-                            </View>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </ScrollView>
-                    <View style={styles.cardBottomContent}>
-                      <View style={[styles.dotContainer, { marginBottom: 0 }]}>
-                        {Array.from({ length: pots.length + 1 }).map((_, idx) => (
-                          <View key={idx} style={[styles.dot, idx === currentPotIndex && styles.activeDot]} />
-                        ))}
-                      </View>
-                    </View>
+                  <Text style={styles.subLabel}>Total Savings</Text>
+                  <View style={styles.amountRow}>
+                    <Text style={styles.aedTextDark}>AED</Text>
+                    <Text style={styles.balance}>{showPotBalance ? totalPotBalance.toLocaleString("en-US") : "•••••"}</Text>
+                    <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
+                      <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
+                    </TouchableOpacity>
                   </View>
-                )}
+                </View>
+
+                <View>
+                  <View style={styles.cardcreateContent}>
+                    <Text style={{ fontSize: moderateScale(12), color: "gray" }}>
+                      {potCount == 0 ? (
+                        <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                          <Text style={styles.seeDetailsWhite}>Create your pot </Text>
+                          <HugeiconsIcon icon={ArrowRight02Icon} size={moderateScale(18)} color="#888" style={styles.detailsArrow} />
+                        </TouchableOpacity>
+                      ) : (
+                        <View style={styles.cardBottomContent}>
+                          <View style={[styles.dotContainer, { marginBottom: 0 }]}>
+                            <View style={[styles.dot, styles.activeDot]} />
+                            <View style={styles.dot} />
+                            <View style={styles.dot} />
+                          </View>
+                        </View>
+                      )
+                      }
+                    </Text>
+                  </View>
+                </View>
               </View>
             </View>
 
@@ -607,7 +516,8 @@ export default function HomeScreen() {
                   <Text style={styles.actionText}>Scan{"\n"}QR</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.action} activeOpacity={0.7}
-                  onPress={() => setSelected('Bank')}
+                  onPress={() => {setSelected('Bank')
+                  }}
                 >
                   <View style={[
                     styles.actionIconContainer,
@@ -623,7 +533,9 @@ export default function HomeScreen() {
             {/* Transaction History */}
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Recent Transactions</Text>
-              <TouchableOpacity onPress={() => navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" },cameFromHome: true, })}>
+              <TouchableOpacity onPress={() => {navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" } })
+            setCameFromHome(true)
+            }}>
                 <Text style={styles.viewAll}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -724,7 +636,7 @@ export default function HomeScreen() {
 
                       <View style={{ flex: 1 }}>
                         <Text style={styles.txnDescription}>{topLine}</Text>
-                        <Text style={{ fontWeight: "500", fontSize: RFValue(12), color: "#333" }}>
+                        <Text style={{ fontWeight: "700", fontSize: RFValue(12), color: "#333" }}>
                           {externalLabel || "Unknown"}
                         </Text>
 
@@ -761,13 +673,12 @@ export default function HomeScreen() {
                           </View>
                         ) : null}
 
-           {isFailed ? "":
-
+                        {/* Payment method */}
                         <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
                           <Text
                             style={{
                               fontSize: RFValue(10),
-                              color: isFailed ? "red" : "#000000",
+                              color: isFailed ? "red" : "gray",
                               marginTop: 4,
                               fontWeight: "400",
                               marginRight: scale(4),
@@ -776,14 +687,14 @@ export default function HomeScreen() {
                             {isFailed ? "" : paymentText}
                           </Text>
                         </View>
-                }
+
                         {isFailed && (
                           <View
                             style={{
                               color: "red",
                               fontSize: RFValue(10),
                               fontWeight: "700",
-                              marginBottom: 4,
+                              marginTop: 4,
                               flexDirection: "row",
                               gap: scale(4),
                               justifyContent: "flex-end",
@@ -832,13 +743,11 @@ export default function HomeScreen() {
         onSendMoney={() => {
           setWalletActionVisible(false);
           setTransactionMode('send');
-          setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
           setWalletTransactionVisible(true);
         }}
         onAddMoney={() => {
           setWalletActionVisible(false);
           setTransactionMode('add');
-          setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
           setWalletTransactionVisible(true);
         }}
       />
@@ -851,28 +760,19 @@ export default function HomeScreen() {
         onPotSelect={() => {
           setWalletTransactionVisible(false);
           if (transactionMode === 'add') {
-            setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
             setShowDepositInternalPotModal(true);
           } else if (transactionMode === 'send') {
-            setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
             setShowWithdrawalInternalPotModal(true);
           }
         }}
         onBankSelect={() => {
           setWalletTransactionVisible(false);
-          if (transactionMode === 'send') {
-            setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
-          } else if (transactionMode === 'add') {
-            setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
-          }
         }}
         onCardSelect={() => {
           setWalletTransactionVisible(false);
           if (transactionMode === 'send') {
-            setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
             setExternalCardVisible(true);
           } else {
-            setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
             setDepositVisible(true);
           }
         }}
@@ -1008,7 +908,7 @@ const styles = StyleSheet.create({
     flexDirection: isSmallScreen ? "column" : "row",
     justifyContent: "space-between",
     marginTop: verticalScale(15),
-    gap: scale(10),
+    gap: scale(6),
   },
   card: {
     flex: isSmallScreen ? 0 : 1,
@@ -1097,17 +997,17 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   dot: {
-    width: scale(4),
-    height: scale(4),
-    borderRadius: scale(2),
-    backgroundColor: '#ddd',
-    marginHorizontal: scale(3),
-  },
-  activeDot: {
-    backgroundColor: '#C19945',
     width: scale(6),
     height: scale(6),
     borderRadius: scale(3),
+    backgroundColor: '#ddd',
+    marginHorizontal: scale(8),
+  },
+  activeDot: {
+    backgroundColor: '#C19945',
+    width: scale(10),
+    height: scale(10),
+    borderRadius: scale(5),
   },
 
   walletCard: {
@@ -1225,10 +1125,12 @@ const styles = StyleSheet.create({
   txnDescription: {
     fontSize: moderateScale(12),
     color: "rgba(0, 0, 0, 0.46)",
+    marginBottom: verticalScale(2),
   },
   txnDate: {
     fontSize: moderateScale(11),
     color: "#888",
+    marginTop: verticalScale(2),
   },
   txnAmount: {
     fontSize: moderateScale(14),

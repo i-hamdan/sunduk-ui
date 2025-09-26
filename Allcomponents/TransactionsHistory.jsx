@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Image,
   ActivityIndicator,
   SafeAreaView,
+  StatusBar
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -20,7 +21,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale } from "react-native-size-matters";
-import { useRoute } from "@react-navigation/native";
+import { CommonActions, useFocusEffect, useRoute } from "@react-navigation/native";
 import { useNavigation } from "@react-navigation/native";
 
 // ================== Pot Images ==================
@@ -53,7 +54,6 @@ const potIcons = {
 // ================== Component ==================
 const HistoryScreen = () => {
   const route = useRoute();  // import { useRoute } from "@react-navigation/native"
-const cameFromHome = route.params?.cameFromHome || false;
 
 
   const navigation = useNavigation();
@@ -61,8 +61,18 @@ const cameFromHome = route.params?.cameFromHome || false;
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false); 
 
-const{BACKEND_URL, filters,setFilters}=useContext(AppContext)
+const{BACKEND_URL, filters,setFilters,cameFromHome, setCameFromHome }=useContext(AppContext)
 
+useFocusEffect(
+  useCallback(() => {
+    const timeout = setTimeout(() => {
+      StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+      StatusBar.setBackgroundColor('#ffffff', true);
+    }, 50);
+
+    return () => clearTimeout(timeout);
+  }, [])
+);
 
   // ================== Refresh Handler ==================
   const handleRefresh = async () => {

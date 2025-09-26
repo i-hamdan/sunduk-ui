@@ -9,6 +9,19 @@ import './global.css'
 import { AppProvider } from './Allcomponents/ContextApi';
 import './GlobalTextOverride.jsx'
 
+// ✅ Add polyfill here
+if (!Array.prototype.findLastIndex) {
+  Array.prototype.findLastIndex = function (predicate, thisArg) {
+    for (let i = this.length - 1; i >= 0; i--) {
+      if (predicate.call(thisArg, this[i], i, this)) {
+        return i;
+      }
+    }
+    return -1;
+  };
+}
+
+
 const RootApp = () => (
   <AppProvider>
     <App />

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Dimensions,
   Alert,
   Linking,
+  StatusBar
 } from "react-native";
 import {
   Camera,
@@ -35,6 +36,7 @@ import {
 
 // Import gallery picker
 import { launchImageLibrary } from "react-native-image-picker";
+import { useFocusEffect } from "@react-navigation/native";
 
 const { width, height } = Dimensions.get("window");
 
@@ -98,6 +100,19 @@ export default function QRScannerScreen({ navigation }) {
   };
 
   if (!device || !hasPermission) return null;
+
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
+
+
 
   return (
     <View style={styles.container}>

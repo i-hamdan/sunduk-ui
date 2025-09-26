@@ -9,7 +9,7 @@ import { useContext, useEffect, useMemo, useState, useCallback } from "react";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { 
   ArrowUp02Icon, ArrowDown02Icon, DeleteThrowIcon, Pen01Icon, 
-  ArrowLeft02Icon, MessageQuestionIcon 
+  ArrowLeft02Icon, MessageQuestionIcon, CancelCircleIcon
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";

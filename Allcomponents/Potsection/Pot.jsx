@@ -56,7 +56,7 @@ const Pot = () => {
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
   const isFocused = useIsFocused();
-const {BACKEND_URL}=useContext(AppContext)
+const {BACKEND_URL,cameFromHome,setCameFromHome}=useContext(AppContext)
   // const icons = [aeroplaneimg, carimg, Homeimg, emergencyimg, hajjimg, eduactionimg];
 
   // Fetch wallets
@@ -334,7 +334,9 @@ console.log("alltransactions" ,transactions);
     {/* Transactions */}
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>Pots Transaction</Text>
-      <TouchableOpacity onPress={() => navigation.navigate("TransactionsHistory")}>
+      <TouchableOpacity onPress={() =>{ navigation.navigate("TransactionsHistory")
+        setCameFromHome(false)
+      }}>
         <Text style={styles.viewAll}>View All</Text>
       </TouchableOpacity>
     </View>
@@ -545,7 +547,9 @@ console.log("alltransactions" ,transactions);
    {/* Transactions */}
 <View style={styles.sectionHeader}>
   <Text style={styles.sectionTitle}>Pot Transactions</Text>
-  <TouchableOpacity onPress={() => navigation.navigate("TransactionsHistory")}>
+  <TouchableOpacity onPress={() =>{ navigation.navigate("TransactionsHistory")
+    setCameFromHome(false)
+  }}>
     <Text style={styles.viewAll}>View All</Text>
   </TouchableOpacity>
 </View>
@@ -713,12 +717,7 @@ if(item.transactionLevel === "EXTERNAL"){
 
 />
 
-
-
-
- 
 )}
-
  </>
 )}
 </View>

@@ -27,6 +27,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
 
 
+
 const AppContext = createContext();
 const { width, height } = Dimensions.get("window");
 
@@ -43,11 +44,11 @@ const AppProvider = (props) => {
   const [pots, setPots] = useState([]);
   const [walletId, setWalletId] = useState(null);      // ✅ Add walletId
   const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
+  const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
+ 
 
-
-
-  const BACKEND_URL = "https://1ade22207b22.ngrok-free.app"
-  const Domain_URL = "1ade22207b22.ngrok-free.app"
+  const BACKEND_URL = "https://4b55535e336b.ngrok-free.app"
+  const Domain_URL = "4b55535e336b.ngrok-free.app"
 
 
   // 🔹 Global modal states
@@ -661,7 +662,9 @@ const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
         setWalletId,
         mainWalletId,      // Expose mainWalletId
         setMainWalletId,
-        useAppStatusBar   // for statusbar
+        useAppStatusBar,   // for statusbar
+        cameFromHome, 
+        setCameFromHome
       }}
     >
       {props.children}
