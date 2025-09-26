@@ -46,8 +46,8 @@ const AppProvider = (props) => {
 
 
 
-  const BACKEND_URL = "https://1ade22207b22.ngrok-free.app"
-  const Domain_URL = "1ade22207b22.ngrok-free.app"
+  const BACKEND_URL = "https://4b55535e336b.ngrok-free.app"
+  const Domain_URL = "4b55535e336b.ngrok-free.app"
 
 
   // 🔹 Global modal states
