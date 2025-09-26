@@ -261,7 +261,7 @@ const handlePress = () => {
               {selfLabel}
             </Text>
             <Image
-              source={selfIcon}
+              source={selfIcon}  
               style={{ width: scale(24), height: scale(24) }}
             />
           </View>

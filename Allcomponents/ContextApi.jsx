@@ -41,8 +41,8 @@ const AppProvider = (props) => {
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
   const [walletBalance, setWalletBalance] = useState(0);
   const [pots, setPots] = useState([]);
-  const [walletId, setWalletId] = useState(null);      // ✅ Add walletId
-  const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
+  const [walletId, setWalletId] = useState(null);      //  Add walletId
+  const [mainWalletId, setMainWalletId] = useState(null); // Add mainWalletId
 
 
 
