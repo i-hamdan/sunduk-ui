@@ -27,6 +27,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
 
 
+
 const AppContext = createContext();
 const { width, height } = Dimensions.get("window");
 
@@ -41,11 +42,10 @@ const AppProvider = (props) => {
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
   const [walletBalance, setWalletBalance] = useState(0);
   const [pots, setPots] = useState([]);
-  const [walletId, setWalletId] = useState(null);      //  Add walletId
-  const [mainWalletId, setMainWalletId] = useState(null); // Add mainWalletId
-
-
-
+  const [walletId, setWalletId] = useState(null);      // ✅ Add walletId
+  const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
+  const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
+ 
   const BACKEND_URL = "https://4b55535e336b.ngrok-free.app"
   const Domain_URL = "4b55535e336b.ngrok-free.app"
 
@@ -486,16 +486,16 @@ const AppProvider = (props) => {
                   />
                 </View>
                 <View>
-                  <Text style={deleteModalStyles.userName}>{modalData?.name}</Text>
+                  <Text style={deleteModalStyles.userName} numberOfLines={1} ellipsizeMode="tail">{modalData?.name}</Text>
                   <Text style={deleteModalStyles.userId}>
                     {modalData?.id?.slice(0, 10)}
-                    {modalData?.id ? "..." : ""}
+                    {modalData?.id?.length > 8  ? "..." : ""}
                   </Text>
                 </View>
               </View>
               <View style={{ marginTop: scale(2) }}>
                 <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center',justifyContent:"flex-end" }}>
                   <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
                     AED
                   </Text>
@@ -574,14 +574,14 @@ const AppProvider = (props) => {
                     </Text>
                     <Text style={deleteSuccessStyles.userId}>
                       {modalData?.id?.slice(0, 10)}
-                      {modalData?.id ? "..." : ""}
+                      {modalData?.id?.length > 8  ? "..." : ""}
                     </Text>
                   </View>
                 </View>
 
                 <View style={{ marginTop: scale(2) }}>
                   <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center',justifyContent:"flex-end" }}>
                     <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
                       AED
                     </Text>
@@ -629,10 +629,10 @@ const AppProvider = (props) => {
                   <Image source={modalData?.img} style={deleteSuccessStyles.avatar} />
                 </View>
                 <View>
-                  <Text style={deleteSuccessStyles.userName}>{modalData?.name}</Text>
+                  <Text style={deleteSuccessStyles.userName} numberOfLines={1} ellipsizeMode="tail">{modalData?.name}</Text>
                   <Text style={deleteSuccessStyles.userId}>
                     {modalData?.id?.slice(0, 10)}
-                    {modalData?.id ? "..." : ""}
+                    {modalData?.id?.length > 8  ? "..." : ""}
                   </Text>
                 </View>
               </View>
@@ -685,7 +685,9 @@ const AppProvider = (props) => {
         setWalletId,
         mainWalletId,      // Expose mainWalletId
         setMainWalletId,
-        useAppStatusBar   // for statusbar
+        useAppStatusBar,   // for statusbar
+        cameFromHome, 
+        setCameFromHome
       }}
     >
       {props.children}
@@ -915,7 +917,8 @@ const deleteModalStyles = StyleSheet.create({
   userName: {
     fontWeight: "700",
     fontSize: moderateScale(18),         // scaled
-    color: "black"
+    color: "black",
+    maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
   },
   userId: {
     fontSize: moderateScale(12),         // scaled
@@ -1027,6 +1030,7 @@ const deleteSuccessStyles = StyleSheet.create({
     fontWeight: "700",
     fontSize: moderateScale(18),
     color: "black",
+    maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
   },
   userId: {
     fontSize: moderateScale(12),

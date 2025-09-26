@@ -78,7 +78,7 @@ export default function HomeScreen() {
   const [externalCardVisible, setExternalCardVisible] = useState(false);
   const [transactionMode, setTransactionMode] = useState(null);
   const [mainWalletId, setMainWalletId] = useState(null);
-  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar } = useContext(AppContext);
+  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar,cameFromHome,setCameFromHome } = useContext(AppContext);
   const [walletBalance, setWalletBalance] = useState("0");
   const [totalPotBalance, setTotalPotBalance] = useState(0);
   const [potCount, setPotCount] = useState(0);
