@@ -96,6 +96,17 @@ export default function HomeScreen() {
   // this statusbar works in all screens except potstack
   useAppStatusBar("#ffffff", "dark-content");
   
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
+
 
   
   const fetchWallet = async () => {

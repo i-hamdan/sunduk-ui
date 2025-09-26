@@ -1,4 +1,4 @@
-import React, { useState, useRef, useContext, useMemo } from 'react';
+import React, { useState, useRef, useContext, useMemo, useCallback } from 'react';
 import {
   View,
   Image,
@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, CommonActions } from '@react-navigation/native';
+import { useNavigation, CommonActions, useFocusEffect } from '@react-navigation/native';
 import { RFValue } from 'react-native-responsive-fontsize';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { verticalScale, scale, moderateScale } from 'react-native-size-matters';
@@ -75,6 +75,20 @@ function AddPot({ route }) {
       navigation.goBack();
     }
   };
+
+  // for status bar
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
+
+
 
   // Handle Pot Name Validation
   const handlePotNameChange = (text) => {
