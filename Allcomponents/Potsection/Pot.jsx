@@ -405,7 +405,7 @@ console.log("alltransactions" ,transactions);
             </View>
           </View>
           {pages.length > 1 && (
-            <View style={{ flexDirection: "row" }}>
+            <View style={{ flexDirection: "row"}}>
               <TouchableOpacity
                 onPress={() => handleArrowPress(-1)}
                 disabled={currentPage === 0}
@@ -816,7 +816,6 @@ txnDescription: {
   sectionCount: { fontSize: RFValue(20), color: "#C7A348", fontWeight: "600" },
   sectionTotal: { fontSize: RFValue(20), color: "#C7A348", opacity: 0.4, fontWeight: "600" },
   potCard: {
-    backgroundColor: "#fff",
     width: "48%",
     padding: moderateScale(12),
     borderRadius: moderateScale(12),

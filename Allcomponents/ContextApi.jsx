@@ -211,7 +211,7 @@ const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
                       </Text>
                       <Text style={styles.userId} >
                         {modalData?.walletId?.slice(0, 10)}
-                        {modalData?.walletId ? "..." : ""}
+                        {modalData?.walletId?.length > 8 ? "..." : ""}
                       </Text>
                     </View>
                   </View>
@@ -348,7 +348,7 @@ const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
                       </Text>
                       <Text style={styles.userId} >
                         {modalData?.walletId?.slice(0, 10)}
-                        {modalData?.walletId ? "..." : ""}
+                        {modalData?.walletId?.length > 8  ? "..." : ""}
                       </Text>
                     </View>
                   </View>
@@ -463,16 +463,16 @@ const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
                   />
                 </View>
                 <View>
-                  <Text style={deleteModalStyles.userName}>{modalData?.name}</Text>
+                  <Text style={deleteModalStyles.userName} numberOfLines={1} ellipsizeMode="tail">{modalData?.name}</Text>
                   <Text style={deleteModalStyles.userId}>
                     {modalData?.id?.slice(0, 10)}
-                    {modalData?.id ? "..." : ""}
+                    {modalData?.id?.length > 8  ? "..." : ""}
                   </Text>
                 </View>
               </View>
               <View style={{ marginTop: scale(2) }}>
                 <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center',justifyContent:"flex-end" }}>
                   <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
                     AED
                   </Text>
@@ -551,14 +551,14 @@ const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
                     </Text>
                     <Text style={deleteSuccessStyles.userId}>
                       {modalData?.id?.slice(0, 10)}
-                      {modalData?.id ? "..." : ""}
+                      {modalData?.id?.length > 8  ? "..." : ""}
                     </Text>
                   </View>
                 </View>
 
                 <View style={{ marginTop: scale(2) }}>
                   <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center',justifyContent:"flex-end" }}>
                     <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
                       AED
                     </Text>
@@ -606,10 +606,10 @@ const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
                   <Image source={modalData?.img} style={deleteSuccessStyles.avatar} />
                 </View>
                 <View>
-                  <Text style={deleteSuccessStyles.userName}>{modalData?.name}</Text>
+                  <Text style={deleteSuccessStyles.userName} numberOfLines={1} ellipsizeMode="tail">{modalData?.name}</Text>
                   <Text style={deleteSuccessStyles.userId}>
                     {modalData?.id?.slice(0, 10)}
-                    {modalData?.id ? "..." : ""}
+                    {modalData?.id?.length > 8  ? "..." : ""}
                   </Text>
                 </View>
               </View>
@@ -894,7 +894,8 @@ const deleteModalStyles = StyleSheet.create({
   userName: {
     fontWeight: "700",
     fontSize: moderateScale(18),         // scaled
-    color: "black"
+    color: "black",
+    maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
   },
   userId: {
     fontSize: moderateScale(12),         // scaled
@@ -1006,6 +1007,7 @@ const deleteSuccessStyles = StyleSheet.create({
     fontWeight: "700",
     fontSize: moderateScale(18),
     color: "black",
+    maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
   },
   userId: {
     fontSize: moderateScale(12),
