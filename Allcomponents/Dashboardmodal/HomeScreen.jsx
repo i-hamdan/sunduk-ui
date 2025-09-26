@@ -77,7 +77,7 @@ export default function HomeScreen() {
   const [externalCardVisible, setExternalCardVisible] = useState(false);
   const [transactionMode, setTransactionMode] = useState(null);
   const [mainWalletId, setMainWalletId] = useState(null);
-  const { userData, BACKEND_URL, setWithdrawalDepositCheck } = useContext(AppContext);
+  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar } = useContext(AppContext);
   const [walletBalance, setWalletBalance] = useState("0");
   const [totalPotBalance, setTotalPotBalance] = useState(0);
   const [potCount, setPotCount] = useState(0);
@@ -95,6 +95,9 @@ export default function HomeScreen() {
 
   const navigation = useNavigation();
   const uuid = userData?.uuid;
+
+  // this statusbar works in all screens except potstack
+  useAppStatusBar("#ffffff", "dark-content");
 
   const fetchWallet = async () => {
     try {
@@ -217,7 +220,6 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safeArea}
 
     >
-      <StatusBar backgroundColor="#fff" barStyle="dark-content" />
 
       {isNewUser ? (
         <ScrollView
@@ -267,7 +269,7 @@ export default function HomeScreen() {
           {/* Cards */}
 
           <View style={{ gap: scale(10), width: "100%", paddingHorizontal: scale(18), flexDirection: "row" }}>
-            <View style={[styles.card, styles.walletCard, { borderWidth: 1, borderColor: '#C199454D', width: '100%', marginBottom: verticalScale(12) }]}>
+            <View style={[styles.card, styles.walletCard, { borderColor: '#C199454D', width: '100%', marginBottom: verticalScale(12) }]}>
               <View style={styles.cardTopContent}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                   <Image source={WalletImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
@@ -297,15 +299,17 @@ export default function HomeScreen() {
                     <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
                     <Text style={styles.cardTitle}>Pots</Text>
                   </View>
-                  <Text style={styles.potCountText}>{potCount}/20</Text>
+                  <Text style={styles.potCountText}>{potCount}
+                     <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
+                  </Text>
                 </View>
-                <Text style={{ color: 'black', fontWeight: "600", fontSize: moderateScale(11) }}>No Pots Yet</Text>
-                <Text style={{ fontSize: moderateScale(9), color: "#888" }}>
+                <Text style={{ color: 'black', fontWeight: "500", fontSize: moderateScale(13) }}>No Pots Yet</Text>
+                <Text style={{ fontSize: moderateScale(11), color: "#888" }}>
                   Save today achieve tomorrow
                 </Text>
               </View>
 
-              <View style={styles.cardBottomContent}>
+              <View style={styles.cardBottomContentright}>
                 <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                   <Text style={{ fontSize: moderateScale(12), color: "gray", fontWeight: '500' }}>
                     Create your first pot
@@ -554,11 +558,29 @@ export default function HomeScreen() {
                       })}
                     </ScrollView>
                     <View style={styles.cardBottomContent}>
-                      <View style={[styles.dotContainer, { marginBottom: 0 }]}>
-                        {Array.from({ length: pots.length + 1 }).map((_, idx) => (
-                          <View key={idx} style={[styles.dot, idx === currentPotIndex && styles.activeDot]} />
-                        ))}
-                      </View>
+                      <View style={styles.dotContainer}>
+                       {[-1, 0, 1].map((offset) => {
+                         const dotIndex = currentPotIndex + offset;
+                     
+                         // agar prev ya next pot exist nahi karta toh us dot ko skip karo
+                         if (dotIndex < 0 || dotIndex >= pots.length + 1) return null;
+                     
+                         const isActive = offset === 0;
+                     
+                         return (
+                           <View
+                             key={dotIndex}
+                             style={[
+                               styles.dot,
+                               isActive && styles.activeDot,
+                               { transform: [{ scale: isActive ? 1.8 : 1 }] }, // ✅ center dot bada
+                             ]}
+                           />
+                         );
+                       })}
+</View>
+
+
                     </View>
                   </View>
                 )}
@@ -757,9 +779,10 @@ export default function HomeScreen() {
                             <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
                           </View>
                         ) : null}
-                       {isFailed ? "":
-                  
-                        <View style={{ flexDirection: 'row', alignItems: 'flex-end'}}>
+
+           {isFailed ? "":
+
+                        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
                           <Text
                             style={{
                               fontSize: RFValue(10),
@@ -1026,10 +1049,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C199454D',
     borderTopLeftRadius: 14,
-    borderTopRightRadius: 14
+    borderTopRightRadius: 14,
   },
   cardBottomContent: {
-    height: verticalScale(32),
+    height: verticalScale(30),
     backgroundColor: '#fff',
     justifyContent: 'center',
     paddingHorizontal: scale(11),
@@ -1037,11 +1060,19 @@ const styles = StyleSheet.create({
     // borderColor: '#C19945',
   },
   cardcreateContent: {
-    height: verticalScale(32),
+    height: verticalScale(30),
     backgroundColor: '#fff',
     justifyContent: 'center',
     paddingHorizontal: scale(11),
     alignItems:'center'
+    // borderTopWidth: 1,
+    // borderColor: '#C19945',
+  },
+  cardBottomContentright:{
+ height: verticalScale(30),
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    paddingHorizontal: scale(11),
     // borderTopWidth: 1,
     // borderColor: '#C19945',
   },
@@ -1084,26 +1115,25 @@ const styles = StyleSheet.create({
     color: "rgba(0, 0, 0, 0.46)",
     marginTop: verticalScale(8),
   },
-
-  dotContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: '100%',
-  },
-  dot: {
-    width: scale(4),
-    height: scale(4),
-    borderRadius: scale(2),
-    backgroundColor: '#ddd',
-    marginHorizontal: scale(3),
-  },
-  activeDot: {
-    backgroundColor: '#C19945',
-    width: scale(6),
-    height: scale(6),
-    borderRadius: scale(3),
-  },
+dotContainer: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  alignItems: 'center',
+  width: '100%',
+},
+dot: {
+  width: scale(4),
+  height: scale(4),
+  borderRadius: scale(2),
+  backgroundColor: '#ddd',
+  marginHorizontal: scale(3),
+},
+activeDot: {
+  backgroundColor: '#C19945',
+  width: scale(6),
+  height: scale(6),
+  borderRadius: scale(3),
+},
 
   walletCard: {
     backgroundColor: "#C19945",
@@ -1115,7 +1145,7 @@ const styles = StyleSheet.create({
   balance: { fontSize: moderateScale(15), fontWeight: "500", color: "#000" },
   balanceWhite: { fontSize: moderateScale(15), fontWeight: "500", color: "#fff" },
   subText: { fontSize: moderateScale(12), color: "#888" },
-  potCountText: { fontSize: moderateScale(12), fontWeight: "600", color: "#C19945" },
+  potCountText: { fontSize: moderateScale(14), fontWeight: "600", color: "#C19945" },
   seeDetailsWhite: { color: "#888", fontWeight: "500", fontSize: moderateScale(12) },
 
   potsCard: {

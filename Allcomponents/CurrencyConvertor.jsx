@@ -55,7 +55,7 @@ const currencies = [
 
 export default function CurrencyConverter() {
 
-  const { BACKEND_URL } = useContext(AppContext);
+  const { BACKEND_URL, useAppStatusBar } = useContext(AppContext);
   // Set default currencies: INR to AED
   const [selectedFrom, setSelectedFrom] = useState(currencies[0]); // INR
   const [selectedTo, setSelectedTo] = useState(currencies[2]); // AED
@@ -75,8 +75,12 @@ export default function CurrencyConverter() {
   const [isLoadingConversion, setIsLoadingConversion] = useState(false);
   const [isLoadingChart, setIsLoadingChart] = useState(false);
 
+
   // Cache for chart data
   const [chartCache, setChartCache] = useState({});
+
+  // this statusbar works in all screens except potstack
+  useAppStatusBar("#ffffff", "dark-content");
 
   // universal responsive height
   const getChartHeight = () => {

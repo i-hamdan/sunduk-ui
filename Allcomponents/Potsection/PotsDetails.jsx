@@ -1,11 +1,11 @@
 import { 
   View, Text, Image, ScrollView, TouchableOpacity, TextInput, 
-  StyleSheet, Modal, Pressable, Alert, FlatList 
+  StyleSheet, Modal, Pressable, Alert, FlatList , StatusBar
 } from "react-native";
 
 import { RFValue } from "react-native-responsive-fontsize";
 import { useWindowDimensions } from "react-native";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState, useCallback } from "react";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { 
   ArrowUp02Icon, ArrowDown02Icon, DeleteThrowIcon, Pen01Icon, 
@@ -15,6 +15,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { AppContext } from "../ContextApi";
 import axios from "axios";
+
 
 // Images
 import potimg from "../../assets/addpotimages/potimg.png";
@@ -30,7 +31,7 @@ import QR from '../../assets/addpotimages/QR.png';
 import card from '../../assets/addpotimages/Card.png';
 import defaultimg from "../../assets/addpotimages/user.png"; // fallback
 
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 // Pot name → icon mapping
 const potIcons = {
@@ -109,6 +110,17 @@ function PotsDetails({ route }) {
     { img: bank, Name: "Bank" },
     { img: card, Name: "Card" },
   ];
+
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
 
   // Safe pot icon lookup
   const getSafePotIcon = (name) => {

@@ -64,11 +64,15 @@ const potIcons = {
 };
 
 const PaymentsScreen = () => {
-  const { BACKEND_URL } = useContext(AppContext);
+  const { BACKEND_URL, useAppStatusBar } = useContext(AppContext);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
 
+
  const navigation = useNavigation();
+
+ // this statusbar works in all screens except potstack
+ useAppStatusBar("#ffffff", "dark-content");
 
 
 
