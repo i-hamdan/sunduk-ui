@@ -15,6 +15,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { AppContext } from "../ContextApi";
 import axios from "axios";
+import DateTimePicker from "@react-native-community/datetimepicker";
+
 
 
 // Images
@@ -66,7 +68,7 @@ function PotsDetails({ route }) {
 
     const {setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed,BACKEND_URL} = useContext(AppContext);   
   const { pot, pots = [] } = route.params || {};
-
+console.log("YE wala Pot",pot);
   if (!pot) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -79,7 +81,8 @@ function PotsDetails({ route }) {
   const Navigation = useNavigation();
 
   const [goal, setGoal] = useState(pot.goal);
-  const [goalDate, setGoalDate] = useState("25 July 2025");
+  const [createdAt, setCreatedAt] = useState(pot.created)
+  const [goalDate, setGoalDate] = useState(pot.goalDate);
   const [transactions, setTransactions] = useState([]);
   const [allPots, setAllPots] = useState([]);
   const [InternalselectedIcon, setInternalSelectedIcon] = useState("Wallet");
@@ -97,6 +100,7 @@ function PotsDetails({ route }) {
   const [showDepositExternalWalletModal, setShowDepositExternalWalletModal] = useState(false);
   const [showDepositExternalCardModal, setShowDepositExternalCardModal] = useState(false);
   const [showAddMoneyModal, setShowAddMoneyModal] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
 
 
   const icons = [aeroplaneimg, carimg, Homeimg, emergencyimg, hajjimg, eduactionimg];
@@ -122,14 +126,6 @@ function PotsDetails({ route }) {
     }, [])
   );
 
-  // Safe pot icon lookup
-  const getSafePotIcon = (name) => {
-    if (!name) return defaultimg;
-    const key = name.toLowerCase().replace(/\s/g, "");
-    return potIcons[key] || defaultimg;
-  };
-
-  const normalizeName = (name) => name ? name.toLowerCase().replace(/\s/g, "") : "";
 
   const deletePot = async () => {
     try {
@@ -283,8 +279,7 @@ const updatePotGoal = async () => {
   }
 };
 
-// Update pot goal date
-const updatePotGoalDate = async () => {
+const updatePotGoalDate = async (backendDate) => {
   try {
     const storedUser = await AsyncStorage.getItem("userData");
     const userData = storedUser ? JSON.parse(storedUser) : null;
@@ -295,11 +290,11 @@ const updatePotGoalDate = async () => {
       `${BACKEND_URL}/api/sunduk-service/wallet`,
       {
         requestType: "UPDATE",
-        actionType:"GOAL_DATE",
+        actionType: "GOAL_DATE",
         uuid,
         mainWalletId: pot.mainWalletId,
         subWalletId: pot.id,
-        targetDate: goalDate,
+        targetDate: backendDate, // ✅ yyyy-MM-dd
       },
       { withCredentials: true }
     );
@@ -307,7 +302,11 @@ const updatePotGoalDate = async () => {
     console.log("Goal date updated successfully", data);
   } catch (error) {
     console.error(error);
-    Alert.alert("Error", error?.response?.data?.message || "Something went wrong while updating the goal date");
+    Alert.alert(
+      "Error",
+      error?.response?.data?.message ||
+        "Something went wrong while updating the goal date"
+    );
   }
 };
 
@@ -350,10 +349,7 @@ const updatePotGoalDate = async () => {
       setShowDepositModal(false); // Close the deposit selection modal first
       setShowAddMoneyModal(true); // Open AddMoneyModal
     }
-
-    // QR/Bank/Card — handle later
   }
-
 
   return (
     <SafeAreaView style={styles.container}>
@@ -394,7 +390,7 @@ const updatePotGoalDate = async () => {
               <View>
                 <Text style={[styles.potName, { fontSize: width < 400 ? 16 : 18 }]}>{pot.name}</Text>
                 <Text style={styles.createdDate}>
-                  Created at: <Text style={styles.dateText}>25 July 2025</Text>
+                  Created at: <Text style={styles.dateText}>{createdAt}</Text>
                 </Text>
               </View>
 
@@ -436,32 +432,59 @@ const updatePotGoalDate = async () => {
   </View>
 
   {/* Goal Date */}
-  <View style={{ alignItems: "flex-end" }}>
-    <View style={styles.goalHeader}>
-      <Text style={styles.goalLabel}>Goal Date</Text>
-      <HugeiconsIcon icon={Pen01Icon} size={12} color="#A0A0A0" strokeWidth={3} />
-    </View>
-    <TouchableOpacity onPress={() => setEditGoalDate(true)}>
-      {editGoalDate ? (
-        <TextInput
-          value={goalDate}
-          onChangeText={setGoalDate}
-          onBlur={() => {
-            setEditGoalDate(false);
-            updatePotGoalDate();   
-          }}
-          style={[
-            styles.goalDateInput,
-            { fontSize: width < 400 ? 14 : 16 }
-          ]}
-        />
-      ) : (
-        <Text style={[styles.goalDateText, { fontSize: width < 400 ? 16 : 18 }]}>
-          {goalDate}
-        </Text>
-      )}
-    </TouchableOpacity>
+<View style={{ alignItems: "flex-end" }}>
+  <View style={styles.goalHeader}>
+    <Text style={styles.goalLabel}>Goal Date</Text>
+    <HugeiconsIcon
+      icon={Pen01Icon}
+      size={12}
+      color="#A0A0A0"
+      strokeWidth={3}
+    />
   </View>
+
+  {/* Tap to open date picker */}
+  <TouchableOpacity onPress={() => setShowPicker(true)}>
+    <Text
+      style={[
+        styles.goalDateText,
+        { fontSize: width < 400 ? 16 : 18 }
+      ]}
+    >
+      {goalDate}
+    </Text>
+  </TouchableOpacity>
+
+  {/* Date Picker */}
+  {showPicker && (
+  <DateTimePicker
+    value={new Date()}
+    mode="date"
+    display={Platform.OS === "ios" ? "spinner" : "default"}
+    minimumDate={new Date()}
+    onChange={(event, selectedDate) => {
+      setShowPicker(false);
+      if (!selectedDate) return;
+
+      // UI format → "2 October 2025"
+      const formattedUI = selectedDate.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+      setGoalDate(formattedUI);
+
+      // Backend format → "2025-10-02"
+      const backendDate = `${selectedDate.getFullYear()}-${String(
+        selectedDate.getMonth() + 1
+      ).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`;
+
+      updatePotGoalDate(backendDate);
+      console.log("Backend:", backendDate);
+    }}
+  />
+)}
+</View>
 </View>
 
 {/* Balance + Progress */}

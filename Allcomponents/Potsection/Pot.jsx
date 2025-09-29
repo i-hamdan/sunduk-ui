@@ -124,6 +124,8 @@ const fetchWallets = async () => {
       data.subWallets.forEach((w) => {
         console.log("Backend Icon:", w.icon, "Normalized:", normalizeIcon(w.icon));
       });
+      console.log("Pots main page",data);
+
 
       // Mapping pots with normalized icon
       const mappedPots = data.subWallets.map((w) => ({
@@ -131,7 +133,9 @@ const fetchWallets = async () => {
         name: w.subWalletName,
         saved: w.balance,
         goal: w.targetBalance,
+        goalDate: w.targetDate,
         progress: w.targetBalance > 0 ? w.balance / w.targetBalance : 0,
+        created: w.createdAt,
         img: iconMap[normalizeIcon(w.icon)] || iconMap.default,
         mainWalletId: data.mainWalletId,
       }));

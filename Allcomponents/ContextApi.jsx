@@ -46,8 +46,8 @@ const AppProvider = (props) => {
   const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
  
-  const BACKEND_URL = "https://4b55535e336b.ngrok-free.app"
-  const Domain_URL = "4b55535e336b.ngrok-free.app"
+  const BACKEND_URL = "https://325c8e97d4ab.ngrok-free.app"
+  const Domain_URL = "325c8e97d4ab.ngrok-free.app"
 
 
   // 🔹 Global modal states
