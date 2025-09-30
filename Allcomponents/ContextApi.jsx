@@ -47,8 +47,8 @@ const AppProvider = (props) => {
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
  
 
-  const BACKEND_URL = "https://4b55535e336b.ngrok-free.app"
-  const Domain_URL = "4b55535e336b.ngrok-free.app"
+  const BACKEND_URL = "https://41f601ff7779.ngrok-free.app"
+  const Domain_URL = "41f601ff7779.ngrok-free.app"
 
 
   // 🔹 Global modal states
@@ -206,9 +206,10 @@ const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
                       />
                     </View>
                     <View>
-                      <Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-                      {selectedToPot?.name || modalData?.name || ""}
-                      </Text>
+<Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
+  {selectedToPot?.name || modalData?.name || ""}
+</Text>
+
                       <Text style={styles.userId} >
                         {modalData?.walletId?.slice(0, 10)}
                         {modalData?.walletId?.length > 8 ? "..." : ""}
@@ -343,9 +344,9 @@ const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
                       />
                     </View>
                     <View>
-                      <Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-                      {selectedToPot?.name || modalData?.name || ""}
-                      </Text>
+<Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
+  {selectedToPot?.name || modalData?.name || ""}
+</Text>
                       <Text style={styles.userId} >
                         {modalData?.walletId?.slice(0, 10)}
                         {modalData?.walletId?.length > 8  ? "..." : ""}

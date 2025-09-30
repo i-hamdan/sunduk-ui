@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useCallback, useContext, useState } from "react";
 import {
   View,
   Text,
@@ -7,10 +7,12 @@ import {
   TextInput,
   StyleSheet,
   Image,
-  ScrollView
+  ScrollView,
+  StatusBar
 } from "react-native";
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
 
 const DepositExternalCard = ({ visible, onClose, pot }) => {
 
@@ -18,6 +20,18 @@ const DepositExternalCard = ({ visible, onClose, pot }) => {
   const [externalAccount, setExternalAccount] = useState("");
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
+
+    // for status bar
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
 
 const handleTransfer = () => {
   // your API / transfer logic here

@@ -12,6 +12,7 @@ import {
   Alert,
   SafeAreaView,
   ActivityIndicator,
+  StatusBar
 } from "react-native";
 import { WebView } from "react-native-webview";
 import { Linking } from "react-native";
@@ -21,6 +22,7 @@ import { AppContext } from "../ContextApi";
 
 // Import images
 import WalletImg from "../../assets/addpotimages/Wallet.png";
+import { useFocusEffect } from "@react-navigation/native";
 
 // Responsive dimensions
 const { width, height } = Dimensions.get("window");
@@ -40,6 +42,18 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
   const [transactionData, setTransactionData] = useState(null);
   const [isTransferLoading, setIsTransferLoading] = useState(false);
   const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+
+    // for status bar
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
 
   // Debug logging
   console.log('AddMoneyModal Props:', {

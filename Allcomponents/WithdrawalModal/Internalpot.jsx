@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useCallback, useContext, useState } from "react";
 import {
   View,
   Text, 
@@ -11,6 +11,7 @@ import {
   Keyboard,
   StyleSheet,
   Alert,
+  StatusBar
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
@@ -19,6 +20,7 @@ import potimg from "../../assets/addpotimages/potimg.png";
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { verticalScale, scale, moderateScale } from "react-native-size-matters";
+import { useFocusEffect } from "@react-navigation/native";
 
 const Internalpot = ({ visible, onClose, pot, potsList }) => {
    const {showSuccess,showFailed,BACKEND_URL} = useContext(AppContext); 
@@ -28,6 +30,17 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
   const [remark, setRemark] = useState("");
   const [isTransferring, setIsTransferring] = useState(false);
 
+  // for status bar
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
 
 
   // Filter out the current pot from the list so user can't transfer to itself

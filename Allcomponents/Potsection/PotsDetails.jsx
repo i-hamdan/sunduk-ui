@@ -613,7 +613,7 @@ const updatePotGoalDate = async () => {
          name: externalLabel || "Unknown",
          walletId: item.toWalletId || item.fromWalletId,
          amount: item.amount,
-         date: item.date || item.dateTime,
+         date: item.dateTime,
          transactionGroupId: item.transactionId,   
          moneytransfertype:topLine,
          paymentMethod: paymentText,
@@ -903,14 +903,6 @@ const updatePotGoalDate = async () => {
         pot={pot}
         walletBalance={pot.saved}
         walletId={pot.id}
-      />
-
-      <AddMoneyModal
-        visible={showDepositExternalCardModal}
-        onClose={() => setShowDepositExternalCardModal(false)}
-        walletBalance={pot.saved}
-        walletId={pot.id}
-        pot={pot}
       />
 
       <AddMoneyModal
