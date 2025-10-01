@@ -908,6 +908,12 @@ export default function HomeScreen() {
         <AddMoneyModal
           visible={depositVisible}
           onClose={() => setDepositVisible(false)}
+          pot={{
+            id: mainWalletId,
+            name: "My Wallet",
+            saved: walletBalance,
+            img: WalletImg
+          }}
           walletBalance={walletBalance}
           walletId={mainWalletId}
           onWalletRefresh={() => {
