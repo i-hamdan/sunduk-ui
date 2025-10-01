@@ -23,7 +23,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as RootNavigation from './RootNavigation'
-import { useFocusEffect } from "@react-navigation/native"; 
+import { useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
 
 
@@ -46,7 +46,6 @@ const AppProvider = (props) => {
   const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
  
-
   const BACKEND_URL = "https://95ed2954d023.ngrok-free.app"
   const Domain_URL = "95ed2954d023.ngrok-free.app"
 
@@ -67,27 +66,27 @@ const AppProvider = (props) => {
   });
 
   // Default app status bar
-const defaultStatusBar = {
-  backgroundColor: "#ffffff",
-  barStyle: "dark-content",
-};
+  const defaultStatusBar = {
+    backgroundColor: "#ffffff",
+    barStyle: "dark-content",
+  };
 
-// for statusbar and this is only work which is not in potstack
-const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
-  useFocusEffect(
-    useCallback(() => {
-      // When screen is focused
-      StatusBar.setBackgroundColor(backgroundColor);
-      StatusBar.setBarStyle(barStyle);
+  // for statusbar and this is only work which is not in potstack
+  const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
+    useFocusEffect(
+      useCallback(() => {
+        // When screen is focused
+        StatusBar.setBackgroundColor(backgroundColor);
+        StatusBar.setBarStyle(barStyle);
 
-      return () => {
-        // When screen is unfocused → reset to default
-        StatusBar.setBackgroundColor(defaultStatusBar.backgroundColor);
-        StatusBar.setBarStyle(defaultStatusBar.barStyle);
-      };
-    }, [backgroundColor, barStyle])
-  );
-};
+        return () => {
+          // When screen is unfocused → reset to default
+          StatusBar.setBackgroundColor(defaultStatusBar.backgroundColor);
+          StatusBar.setBarStyle(defaultStatusBar.barStyle);
+        };
+      }, [backgroundColor, barStyle])
+    );
+  };
 
 
   // 🔹 Global functions to trigger modals
@@ -173,275 +172,298 @@ const useAppStatusBar = (backgroundColor, barStyle = "dark-content") => {
   };
 
 
-    // 🔹 Success Modal
-    const Success = () => (
-      <Modal transparent visible={successVisible} animationType="slide">
-        <Pressable style={styles.overlay} onPress={hideSuccess}>
-          {modalData && (
-            <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}       // Prevent overlay press
-            >
-              {/* ✅ Success Icon */}
-              <View style={styles.iconWrapper}>
-                <Image style={styles.Image} source={Successfull} />
-              </View>
-  
-              {/* ✅ Title & Date */}
-              <Text style={styles.title}>Transfer Successful</Text>
-              <Text style={styles.dateText}>{modalData?.date}</Text>
-  
-              {/* ✅ User Info */}
-              <View style={styles.userinfo}>
-                <View style={styles.userBox}>
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <View style={styles.userboximgcontain}>
-                      <Image
-                        source={
-                          selectedToPot?.img
-                            ? selectedToPot.img
-                            : modalData?.img
-                              ? modalData.img
-                              : require("../assets/addpotimages/user.png")
-                        }
-                        style={styles.avatar}
-                      />
-                    </View>
-                    <View>
-<Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-  {selectedToPot?.name || modalData?.name || ""}
-</Text>
+  // 🔹 Success Modal
+  const Success = () => (
+    <Modal transparent visible={successVisible} animationType="slide">
+      <Pressable style={styles.overlay} onPress={hideSuccess}>
+        {modalData && (
+          <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}       // Prevent overlay press
+          >
+            {/* ✅ Success Icon */}
+            <View style={styles.iconWrapper}>
+              <Image style={styles.Image} source={Successfull} />
+            </View>
 
-                      <Text style={styles.userId} >
-                        {modalData?.walletId?.slice(0, 10)}
-                        {modalData?.walletId?.length > 8 ? "..." : ""}
-                      </Text>
-                    </View>
+            {/* ✅ Title & Date */}
+            <Text style={styles.title}>Transfer Successful</Text>
+            <Text style={styles.dateText}>{modalData?.date}</Text>
+
+            {/* ✅ User Info */}
+            <View style={styles.userinfo}>
+              <View style={styles.userBox}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View style={styles.userboximgcontain}>
+                    <Image
+                      source={
+                        selectedToPot?.img
+                          ? selectedToPot.img
+                          : modalData?.img
+                            ? modalData.img
+                            : require("../assets/addpotimages/user.png")
+                      }
+                      style={styles.avatar}
+                    />
                   </View>
-  
-                  {/* ✅ Amount */}
                   <View>
-                    <Text style={styles.amountLabel}>Amount</Text>
-                    <View style={styles.amountRow}>
-                      <Text style={styles.currencyText}>
-                        {modalData?.amount ? "AED" : ""}
+                    <Text style={styles.userName}
+                    numberOfLines={1}
+                    // ellipsizeMode="tail"
+                    >
+                      {selectedToPot?.name
+                        ? selectedToPot.name.length > 9
+                          ? selectedToPot.name.slice(0, 9) + "..."
+                          : selectedToPot.name
+                        : modalData?.name
+                          ? modalData.name.length > 9
+                            ? modalData.name.slice(0, 9) + "..."
+                            : modalData.name
+                          : ""
+                      }
+                    </Text>
+                    <Text style={styles.userId} >
+                      {modalData?.walletId?.slice(0, 10)}
+                      {modalData?.walletId?.length > 8  ? "..." : ""}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* ✅ Amount */}
+                <View>
+                  <Text style={styles.amountLabel}>Amount</Text>
+                  <View style={styles.amountRow}>
+                    <Text style={styles.currencyText}>
+                      {modalData?.amount ? "AED" : ""}
+                    </Text>
+                    <View style={styles.amountValueRow}>
+                      <Text style={styles.amountText}>
+                        {modalData?.amount
+                          ? String(modalData.amount).slice(0, 8)
+                          : ""}
                       </Text>
-                      <View style={styles.amountValueRow}>
-                        <Text style={styles.amountText}>
-                          {modalData?.amount
-                            ? String(modalData.amount).slice(0, 8)
-                            : ""}
-                        </Text>
-                        {modalData?.amount && (
-                          <HugeiconsIcon
-                            icon={
-                              WithdrawalDepositCheck === "Withdrawal"
-                                ? ArrowUp02Icon
-                                : ArrowDown02Icon
-                            }
-                            size={22}
-                            color={
-                              WithdrawalDepositCheck === "Withdrawal"
-                                ? "red"
-                                : "green"
-                            }
-                            style={styles.amountIcon}
-                          />
-                        )}
-                      </View>
+                      {modalData?.amount && (
+                        <HugeiconsIcon
+                          icon={
+                            WithdrawalDepositCheck === "Withdrawal"
+                              ? ArrowUp02Icon
+                              : ArrowDown02Icon
+                          }
+                          size={22}
+                          color={
+                            WithdrawalDepositCheck === "Withdrawal"
+                              ? "red"
+                              : "green"
+                          }
+                          style={styles.amountIcon}
+                        />
+                      )}
                     </View>
                   </View>
                 </View>
-  
-                {/* ✅ Actions */}
-                <View style={styles.actionRow}>
-                  <TouchableOpacity style={styles.actionBtn}
-                onPress={() => {
-                 if (RootNavigation.navigationRef?.isReady()) {
-                   RootNavigation.navigate('Pots', {
-                    screen: 'TransactionDetailsScreen',
-                    params: {
-                      data: modalData,
-                      pot: selectedToPot,
-                      status: 'success',
-                    },
-                  });
-                  hideSuccess()
-                 }
-              }}>
-                    <View style={styles.iconcontainer}>
-                      <HugeiconsIcon
-                        icon={NoteIcon}
-                        size={18}
-                        color="#C19945"
-                        strokeWidth={1.5}
-                      />
-                    </View>
-                    <Text style={styles.actionText}>View Details</Text>
-                  </TouchableOpacity>
-  
-                  {/* Separator */}
-                  <View style={styles.separator} />
-  
-                  <TouchableOpacity style={styles.actionBtn}>
-                    <View style={styles.iconcontainer}>
-                      <HugeiconsIcon
-                        icon={Share08Icon}
-                        size={18}
-                        color="#C19945"
-                        strokeWidth={1.5}
-                      />
-                    </View>
-                    <Text style={styles.actionText}>Share Receipt</Text>
-                  </TouchableOpacity>
-                </View>
               </View>
-  
-              {/* ✅ Done Button */}
-              <TouchableOpacity style={styles.doneBtn} onPress={hideSuccess}>
-                <Text style={styles.doneBtnText}>Done</Text>
-              </TouchableOpacity>
-            </Pressable>
-          )}
-        </Pressable>
-      </Modal>
-    );
-  
-    // visible failedvisible
-    // onpress hideFailed
-  
-  
-  
-  
-    // 🔹 Failed Modal
-    const Failed = () => (
-      <Modal transparent visible={failedVisible} animationType="slide">
-        <Pressable style={styles.overlay} onPress={hideFailed}>
-          {modalData && (
-            <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}       // Prevent overlay press 
-            >
-              {/* ✅ Success Icon */}
-              <View style={styles.iconWrapper}>
-                <Image style={styles.Image} source={Failedimg} />
-              </View>
-  
-              {/* ✅ Title & Date */}
-              <Text style={styles.title}>Transfer Failed</Text>
-              <Text style={styles.dateText}>{modalData?.date}</Text>
-  
-              {/* ✅ User Info */}
-              <View style={styles.userinfo}>
-                <View style={styles.userBox}>
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <View style={styles.userboximgcontain}>
-                      <Image
-                        source={
-                          selectedToPot?.img
-                            ? selectedToPot.img
-                            : modalData?.img
-                              ? modalData.img
-                              : require("../assets/addpotimages/merchantlogo.png")
-                        }
-                        style={styles.avatar}
-                      />
-                    </View>
-                    <View>
-<Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-  {selectedToPot?.name || modalData?.name || ""}
-</Text>
-                      <Text style={styles.userId} >
-                        {modalData?.walletId?.slice(0, 10)}
-                        {modalData?.walletId?.length > 8  ? "..." : ""}
-                      </Text>
-                    </View>
+
+              {/* ✅ Actions */}
+              <View style={styles.actionRow}>
+                <TouchableOpacity style={styles.actionBtn}
+                  onPress={() => {
+                    if (RootNavigation.navigationRef?.isReady()) {
+                      RootNavigation.navigate('Pots', {
+                        screen: 'TransactionDetailsScreen',
+                        params: {
+                          data: modalData,
+                          pot: selectedToPot,
+                          status: 'success',
+                        },
+                      });
+                      hideSuccess()
+                    }
+                  }}>
+                  <View style={styles.iconcontainer}>
+                    <HugeiconsIcon
+                      icon={NoteIcon}
+                      size={18}
+                      color="#C19945"
+                      strokeWidth={1.5}
+                    />
                   </View>
-  
-                  {/* ✅ Amount */}
+                  <Text style={styles.actionText}>View Details</Text>
+                </TouchableOpacity>
+
+                {/* Separator */}
+                <View style={styles.separator} />
+
+                <TouchableOpacity style={styles.actionBtn}>
+                  <View style={styles.iconcontainer}>
+                    <HugeiconsIcon
+                      icon={Share08Icon}
+                      size={18}
+                      color="#C19945"
+                      strokeWidth={1.5}
+                    />
+                  </View>
+                  <Text style={styles.actionText}>Share Receipt</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* ✅ Done Button */}
+            <TouchableOpacity style={styles.doneBtn} onPress={hideSuccess}>
+              <Text style={styles.doneBtnText}>Done</Text>
+            </TouchableOpacity>
+          </Pressable>
+        )}
+      </Pressable>
+    </Modal>
+  );
+
+  // visible failedvisible
+  // onpress hideFailed
+
+
+
+
+  // 🔹 Failed Modal
+  const Failed = () => (
+    <Modal transparent visible={failedVisible} animationType="slide">
+      <Pressable style={styles.overlay} onPress={hideFailed}>
+        {modalData && (
+          <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}       // Prevent overlay press 
+          >
+            {/* ✅ Success Icon */}
+            <View style={styles.iconWrapper}>
+              <Image style={styles.Image} source={Failedimg} />
+            </View>
+
+            {/* ✅ Title & Date */}
+            <Text style={styles.title}>Transfer Failed</Text>
+            <Text style={styles.dateText}>{modalData?.date}</Text>
+
+            {/* ✅ User Info */}
+            <View style={styles.userinfo}>
+              <View style={styles.userBox}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View style={styles.userboximgcontain}>
+                    <Image
+                      source={
+                        selectedToPot?.img
+                          ? selectedToPot.img
+                          : modalData?.img
+                            ? modalData.img
+                            : require("../assets/addpotimages/user.png")
+                      }
+                      style={styles.avatar}
+                    />
+                  </View>
                   <View>
-                    <Text style={styles.amountLabel}>Amount</Text>
-                    <View style={styles.amountRow}>
-                      <Text style={styles.currencyText}>
-                        {modalData?.amount ? "AED" : ""}
+                    <Text style={styles.userName}
+                    numberOfLines={1}
+                    // ellipsizeMode="tail"
+                    >
+                      {selectedToPot?.name
+                        ? selectedToPot.name.length > 9
+                          ? selectedToPot.name.slice(0, 9) + "..."
+                          : selectedToPot.name
+                        : modalData?.name
+                          ? modalData.name.length > 9
+                            ? modalData.name.slice(0, 9) + "..."
+                            : modalData.name
+                          : ""
+                      }
+                    </Text>
+                    <Text style={styles.userId} >
+                      {modalData?.walletId?.slice(0, 10)}
+                      {modalData?.walletId?.length > 8  ? "..." : ""}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* ✅ Amount */}
+                <View>
+                  <Text style={styles.amountLabel}>Amount</Text>
+                  <View style={styles.amountRow}>
+                    <Text style={styles.currencyText}>
+                      {modalData?.amount ? "AED" : ""}
+                    </Text>
+                    <View style={styles.amountValueRow}>
+                      <Text style={styles.amountText}>
+                        {modalData?.amount
+                          ? String(modalData.amount).slice(0, 8)
+                          : ""}
                       </Text>
-                      <View style={styles.amountValueRow}>
-                        <Text style={styles.amountText}>
-                          {modalData?.amount
-                            ? String(modalData.amount).slice(0, 8)
-                            : ""}
-                        </Text>
-                        {modalData?.amount && (
-                          <HugeiconsIcon
-                            icon={
-                              WithdrawalDepositCheck === "Withdrawal"
-                                ? ArrowUp02Icon
-                                : ArrowDown02Icon
-                            }
-                            size={22}
-                            color={
-                              WithdrawalDepositCheck === "Withdrawal"
-                                ? "red"
-                                : "green"
-                            }
-                            style={styles.amountIcon}
-                          />
-                        )}
-                      </View>
+                      {modalData?.amount && (
+                        <HugeiconsIcon
+                          icon={
+                            WithdrawalDepositCheck === "Withdrawal"
+                              ? ArrowUp02Icon
+                              : ArrowDown02Icon
+                          }
+                          size={22}
+                          color={
+                            WithdrawalDepositCheck === "Withdrawal"
+                              ? "red"
+                              : "green"
+                          }
+                          style={styles.amountIcon}
+                        />
+                      )}
                     </View>
                   </View>
                 </View>
-  
-                {/* ✅ Actions */}
-                <View style={styles.actionRow}>
-                  <TouchableOpacity style={styles.actionBtn} 
-                 onPress={() => {
-                 if (RootNavigation.navigationRef?.isReady()) {
-                   RootNavigation.navigate('Pots', {
-                    screen: 'TransactionDetailsScreen',
-                    params: {
-                      data: modalData,
-                      pot: selectedToPot,
-                      status: 'failed',
-                    },
-                  });
-                  hideFailed()
-                 }
-              }}>
-                    <View style={styles.iconcontainer}>
-                      <HugeiconsIcon
-                        icon={NoteIcon}
-                        size={18}
-                        color="#C19945"
-                        strokeWidth={1.5}
-                      />
-                    </View>
-                    <Text style={styles.actionText}>View Details</Text>
-                  </TouchableOpacity>
-  
-                  {/* Separator */}
-                  <View style={styles.separator} />
-  
-                  <TouchableOpacity style={styles.actionBtn}>
-                    <View style={styles.iconcontainer}>
-                      <HugeiconsIcon
-                        icon={Share08Icon}
-                        size={18}
-                        color="#C19945"
-                        strokeWidth={1.5}
-                      />
-                    </View>
-                    <Text style={styles.actionText}>Share Receipt</Text>
-                  </TouchableOpacity>
-                </View>
               </View>
-  
-              {/* ✅ Done Button */}
-              <TouchableOpacity style={styles.doneBtn} onPress={hideFailed}>
-                <Text style={styles.doneBtnText}>Done</Text>
-              </TouchableOpacity>
-            </Pressable>
-          )}
-        </Pressable>
-      </Modal>
-    );
-  
+
+              {/* ✅ Actions */}
+              <View style={styles.actionRow}>
+                <TouchableOpacity style={styles.actionBtn}
+                  onPress={() => {
+                    if (RootNavigation.navigationRef?.isReady()) {
+                      RootNavigation.navigate('Pots', {
+                        screen: 'TransactionDetailsScreen',
+                        params: {
+                          data: modalData,
+                          pot: selectedToPot,
+                          status: 'failed',
+                        },
+                      });
+                      hideFailed()
+                    }
+                  }}>
+                  <View style={styles.iconcontainer}>
+                    <HugeiconsIcon
+                      icon={NoteIcon}
+                      size={18}
+                      color="#C19945"
+                      strokeWidth={1.5}
+                    />
+                  </View>
+                  <Text style={styles.actionText}>View Details</Text>
+                </TouchableOpacity>
+
+                {/* Separator */}
+                <View style={styles.separator} />
+
+                <TouchableOpacity style={styles.actionBtn}>
+                  <View style={styles.iconcontainer}>
+                    <HugeiconsIcon
+                      icon={Share08Icon}
+                      size={18}
+                      color="#C19945"
+                      strokeWidth={1.5}
+                    />
+                  </View>
+                  <Text style={styles.actionText}>Share Receipt</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* ✅ Done Button */}
+            <TouchableOpacity style={styles.doneBtn} onPress={hideFailed}>
+              <Text style={styles.doneBtnText}>Done</Text>
+            </TouchableOpacity>
+          </Pressable>
+        )}
+      </Pressable>
+    </Modal>
+  );
+
   // 🔹 Delete Modal
   const DeleteModal = () => (
     <Modal transparent visible={deleteVisible} animationType="slide">
@@ -690,7 +712,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
   },
   container: {
-    width: "90%",
+    width: "100%",
     backgroundColor: "#fff",
     borderRadius: moderateScale(16),
     alignItems: "center",

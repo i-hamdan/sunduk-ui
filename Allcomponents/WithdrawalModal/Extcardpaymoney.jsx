@@ -1,4 +1,4 @@
-import React, { useContext, useState, useCallback, useEffect } from "react";
+import React, { useContext, useState, useCallback, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -35,7 +35,7 @@ const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * fact
 const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
 
   const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(null);
   const [remark, setRemark] = useState("");
   const [loading, setLoading] = useState(false);
   const [showWebView, setShowWebView] = useState(false);
@@ -44,7 +44,8 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
   const [transactionData, setTransactionData] = useState(null); // latest transaction data
   const [isTransferring, setIsTransferring] = useState(false);
 
-  // const backendUrl = "https://3e3caa0ca697.ngrok-free.app";
+  const amountRef = useRef("");
+
 
   // for status bar
   useFocusEffect(
@@ -219,7 +220,7 @@ const formatDate = (dateInput) => {
   if (latest) {
     setTransactionData(latest);
     const payload = {
-      amount: amount,
+      amount: amountRef.current,
       walletId: pot.id,
       name: pot.name,
       img: pot.img,
@@ -233,7 +234,7 @@ const formatDate = (dateInput) => {
       leftsideId: pot.id,
       rightsideLabel: "Card_name",
       rightsideImage: cardimg, // put your card img here
-      rightsideId: "externalid",
+      rightsideId: latest.walletId || "externalid",
     };
 
     showSuccess(payload,pot);
@@ -243,6 +244,8 @@ const formatDate = (dateInput) => {
   setRemark("");
   onSuccess && onSuccess();  // Call onSuccess to refresh wallet balance
   onClose();
+
+  
 }
 else if (url.startsWith('islamicbank://payment-failed')) {
   setShowWebView(false);
@@ -253,7 +256,7 @@ else if (url.startsWith('islamicbank://payment-failed')) {
   if (latest) {
     setTransactionData(latest);
     const payload = {
-      amount: amount,
+      amount: amountRef.current,
       walletId: pot.id,
       name: pot.name,
       img: pot.img,
@@ -268,7 +271,7 @@ else if (url.startsWith('islamicbank://payment-failed')) {
       leftsideId: pot.id,
       rightsideLabel: "Card_name",
       rightsideImage:cardimg, 
-      rightsideId: "externalid",
+      rightsideId: latest.walletId || "externalid",
     };
 
     showFailed(payload,pot);
@@ -358,14 +361,17 @@ else if (url.startsWith('islamicbank://payment-failed')) {
               <Text style={{ fontSize: moderateScale(14), fontWeight: "500", color: "black" }}>
                 Amount
               </Text>
-              <TextInput
-                placeholder="Enter your amount you want transfer"
-                placeholderTextColor="#C1994566"
-                style={styles.input}
-                keyboardType="numeric"
-                value={amount}
-                onChangeText={setAmount}
-              />
+                   <TextInput
+                     placeholder="Enter your amount you want transfer"
+                     placeholderTextColor="#C1994566"
+                     style={styles.input}
+                     keyboardType="numeric"
+                     value={amount}
+                       onChangeText={(text) => {
+                         setAmount(text);
+                         amountRef.current = text;  // keep ref updated
+                       }}
+                   />
             </View>
 
             <View>
