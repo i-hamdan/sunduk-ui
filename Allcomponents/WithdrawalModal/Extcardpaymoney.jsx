@@ -213,6 +213,7 @@ const formatDate = (dateInput) => {
   setPaymentStatus("success");       // Set immediately to prevent duplicates
   console.log('Fetching transaction for UUID:', uuid);
 
+
   const latest = await fetchLatestTransaction(uuid);
 
   if (latest) {

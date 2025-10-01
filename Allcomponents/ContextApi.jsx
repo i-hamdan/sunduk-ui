@@ -935,7 +935,8 @@ const deleteModalStyles = StyleSheet.create({
     flexDirection: "row",
     marginTop: verticalScale(10),
     width: "90%",
-    gap: moderateScale(25),
+    // gap: moderateScale(25),
+    justifyContent:"space-between"
   },
 });
 
