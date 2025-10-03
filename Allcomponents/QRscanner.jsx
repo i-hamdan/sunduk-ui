@@ -57,6 +57,17 @@ export default function QRScannerScreen({ navigation }) {
     }
   }, [hasPermission, requestPermission]);
 
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
+
   // Code scanner configuration
   const codeScanner = useCodeScanner({
     codeTypes: ['qr', 'ean-13', 'code-128'],
@@ -101,16 +112,7 @@ export default function QRScannerScreen({ navigation }) {
 
   if (!device || !hasPermission) return null;
 
-  useFocusEffect(
-    useCallback(() => {
-      const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
-        StatusBar.setBackgroundColor('#ffffff', true);
-      }, 50);
   
-      return () => clearTimeout(timeout);
-    }, [])
-  );
 
 
 

@@ -68,7 +68,7 @@ export default function CurrencyConverter() {
   const [sessionId, setSessionId] = useState(null);
 
   const [labels, setLabels] = useState([]);
-  const [chartData, setChartData] = useState([]);
+  const [chartData, setChartData] = useState([]); 
   const [selectedRange, setSelectedRange] = useState("WEEK");
 
   // Loading states
@@ -133,11 +133,14 @@ export default function CurrencyConverter() {
         amount: Number(fromAmount),
         timeSeries: selectedRange
       }, {
-        headers: { 'Cookie': `JSESSIONID=${sessionId}` }
+        headers: { 'Cookie': `JSESSIONID=${sessionId}` },
+        withCredentials: true,
       });
+      console.log(response.data)
 
-      if (response.data?.convertedAmount) {
-        setConvertedAmount(response.data.finalAmount.toFixed(2));
+      if (response.data?.finalAmount) {
+        console.log(response.data.finalAmount)
+        setConvertedAmount(response.data.finalAmount);
       }
     } catch (err) {
       console.log("Convert failed");
