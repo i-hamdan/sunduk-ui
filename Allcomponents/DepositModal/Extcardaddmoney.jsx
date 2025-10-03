@@ -63,6 +63,8 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
     pot: pot ? { id: pot.id, saved: pot.saved, name: pot.name } : null
   });
 
+  const remainingAmount = pot ? Math.max(0, pot.goal - (pot.saved || 0)) : Infinity;
+
   const uuid = userData?.uuid;
   const sourceWalletId = "wallet-001";
 
@@ -70,6 +72,21 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
   const handleTransfer = async () => {
     if (!amount) return Alert.alert("Error", "Enter amount");
     if (!walletId) return Alert.alert("Error", "No target wallet");
+    if (amount <= 0) return Alert.alert("Error", "Amount must be greater than 0");
+
+  // ✅ Prevent adding more than goal
+  if (pot && amount > remainingAmount) {
+    return Alert.alert(
+      "Goal limit exceeded",
+      `You can only add up to ${remainingAmount.toLocaleString()} to this pot.`
+    );
+  }
+  {pot && (
+  <Text style={{ fontSize: 12, color: 'gray', marginBottom: 5 }}>
+    Remaining amount to goal: {remainingAmount.toLocaleString()}
+  </Text>
+)}
+
 
     try {
       setIsTransferLoading(true);
