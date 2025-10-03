@@ -137,7 +137,7 @@ export default function CurrencyConverter() {
       });
 
       if (response.data?.convertedAmount) {
-        setConvertedAmount(response.data.finalAmount.toFixed(2));
+        setConvertedAmount(response.data.finalAmount);
       }
     } catch (err) {
       console.log("Convert failed");
