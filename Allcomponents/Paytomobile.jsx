@@ -9,6 +9,9 @@ import {
   ActivityIndicator,
   SafeAreaView,
   TextInput,
+  PermissionsAndroid,
+  Platform,
+  Alert,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -24,8 +27,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import Contacts from "react-native-contacts";
-
-// Wallet Image
 import WalletImg from "../assets/addpotimages/Wallet.png";
 import { AppContext } from "./ContextApi";
 
@@ -37,16 +38,47 @@ const HistoryScreen = () => {
   const [contacts, setContacts] = useState([]);
   const [filteredContacts, setFilteredContacts] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const [showAllTransactions, setShowAllTransactions] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Fetch Transactions
+  // 🧩 Safe JSON Parse
+  const parseJSON = (value) => {
+    try {
+      return value ? JSON.parse(value) : null;
+    } catch (e) {
+      console.warn("Invalid JSON from AsyncStorage:", e);
+      return null;
+    }
+  };
+
+  // 🧩 Request Contact Permission
+  const requestContactsPermission = async () => {
+    if (Platform.OS === "android") {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
+          {
+            title: "Contacts Permission",
+            message: "App ko contacts access karne ke liye permission chahiye.",
+            buttonNeutral: "Ask Me Later",
+            buttonNegative: "Cancel",
+            buttonPositive: "OK",
+          }
+        );
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
+      } catch (err) {
+        console.warn("Permission error:", err);
+        return false;
+      }
+    } else return true;
+  };
+
+  // 🔁 Fetch Transactions
   const fetchTransactions = async () => {
     try {
       setLoading(true);
       const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const userData = parseJSON(storedUser);
       const uuid = userData?.uuid;
       if (!uuid) return;
 
@@ -75,8 +107,17 @@ const HistoryScreen = () => {
     }
   };
 
-  // Load Contacts
-  const loadContacts = () => {
+  // 🔁 Load Contacts (with permission)
+  const loadContacts = async () => {
+    const hasPermission = await requestContactsPermission();
+    if (!hasPermission) {
+      Alert.alert(
+        "Permission Denied",
+        "Contacts access ke bina search feature kaam nahi karega."
+      );
+      return;
+    }
+
     Contacts.getAll()
       .then((contactsList) => {
         setContacts(contactsList);
@@ -90,20 +131,22 @@ const HistoryScreen = () => {
     loadContacts();
   }, []);
 
-  // Filter Contacts by Search
+  // 🔍 Filter Contacts
   const handleSearch = (text) => {
     setSearchQuery(text);
     if (text.trim() === "") {
       setFilteredContacts(contacts);
     } else {
-      const filtered = contacts.filter((contact) =>
-        contact.displayName.toLowerCase().includes(text.toLowerCase())
+      const filtered = contacts.filter(
+        (contact) =>
+          contact.displayName &&
+          contact.displayName.toLowerCase().includes(text.toLowerCase())
       );
       setFilteredContacts(filtered);
     }
   };
 
-  // Avatar text
+  // 🔤 Avatar Initials
   const getInitials = (name) => {
     if (!name) return "";
     const words = name.trim().split(" ");
@@ -113,63 +156,10 @@ const HistoryScreen = () => {
     return first + last;
   };
 
-  // Transaction Card
+  // 💳 Transaction Card
   const renderTransactionItem = ({ item }) => {
     const isPaid = item.transactionType === "DEBIT";
     const amountColor = isPaid ? "red" : "green";
-
-const downloadAndOpenReceipt = async () => {
-  try {
-    const fileName = `receipt_${data?.transactionGroupId || Date.now()}.html`;
-
-    const dirs = RNBlobUtil.fs.dirs;
-    const path =
-      Platform.OS === "android"
-        ? `${dirs.DownloadDir}/${fileName}`
-        : `${dirs.DocumentDir}/${fileName}`;
-
-    const receiptHtml = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8" />
-        <title>Payment Receipt</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 20px; color:#333; }
-          .header { text-align:center; margin-bottom:20px; }
-          .title { font-size:20px; font-weight:700; color:#007ACC; }
-          .row { margin:8px 0; }
-          .label { font-weight:600; }
-          .footer { margin-top:20px; text-align:center; font-size:12px; color:#555; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <div class="title">Payment Receipt</div>
-        </div>
-
-        <div class="row"><span class="label">Transaction ID:</span> ${data?.transactionGroupId}</div>
-        <div class="row"><span class="label">Amount:</span> AED ${data?.amount}</div>
-        <div class="row"><span class="label">Date:</span> ${data?.date}</div>
-        <div class="row"><span class="label">Status:</span> ✅ SUCCESS</div>
-
-        <div class="footer">Thank you for using Sunduk Pay!</div>
-      </body>
-      </html>
-    `;
-
-    await RNBlobUtil.fs.writeFile(path, receiptHtml, "utf8");
-
-    if (Platform.OS === "android") {
-      RNBlobUtil.android.actionViewIntent(path, "text/html");
-    } else {
-      await Linking.openURL(`file://${path}`);
-    }
-  } catch (err) {
-    console.error("Open File Error:", err);
-    Alert.alert("❌ Failed", "Could not save/open receipt.");
-  }
-}
 
     return (
       <TouchableOpacity
@@ -186,7 +176,7 @@ const downloadAndOpenReceipt = async () => {
         }
       >
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{getInitials(item.name || "Dummy")}</Text>
+          <Text style={styles.avatarText}>{getInitials(item.name || "D")}</Text>
         </View>
 
         <View style={{ flex: 1 }}>
@@ -214,7 +204,7 @@ const downloadAndOpenReceipt = async () => {
     );
   };
 
-  // Contact Card
+  // 👤 Contact Card
   const renderContactItem = ({ item }) => {
     const phoneNumber = item.phoneNumbers?.[0]?.number || "N/A";
 
@@ -278,7 +268,7 @@ const downloadAndOpenReceipt = async () => {
           placeholderTextColor="#C7A348"
           value={searchQuery}
           onChangeText={handleSearch}
-          style={{ flex: 1, color: "#C7A348", marginLeft: 6 }}
+          style={{ flex: 1, color: "#C7A348", marginLeft: scale(6) }}
         />
       </View>
 
@@ -301,13 +291,13 @@ const downloadAndOpenReceipt = async () => {
         ListEmptyComponent={
           <Text style={styles.emptyText}>No transactions found</Text>
         }
+        nestedScrollEnabled={true}
         contentContainerStyle={{
           paddingHorizontal: scale(15),
           paddingBottom: verticalScale(30),
         }}
         ListFooterComponent={
           <>
-            {/* Contacts Section */}
             <View style={[styles.sectionHeader, { marginTop: verticalScale(10) }]}>
               <Text style={styles.sectionTitle}>Your Contacts</Text>
             </View>
@@ -316,6 +306,8 @@ const downloadAndOpenReceipt = async () => {
               data={filteredContacts}
               keyExtractor={(item) => item.recordID}
               renderItem={renderContactItem}
+              nestedScrollEnabled={true}
+              scrollEnabled={false}
               ListEmptyComponent={
                 <Text style={styles.emptyText}>No contacts found</Text>
               }

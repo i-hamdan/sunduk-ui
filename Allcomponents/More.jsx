@@ -45,7 +45,7 @@ import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
 import { useNavigation } from "@react-navigation/native";
-
+import { SafeAreaView } from "react-native-safe-area-context";
 
 
 // ================== Pot Mapping ==================
@@ -125,10 +125,15 @@ const PaymentsScreen = () => {
   };
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false}>
+    // <ScrollView showsVerticalScrollIndicator={false}>
 
+    
+
+    <SafeAreaView style={styles.container}>
     {/* Header */}
-      <View style={styles.header}>
+
+      <View style={{alignItems:"center"}}>
+        <View style={styles.header}>
         <Text style={styles.title}>Payments</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: scale(20) }}>
           <TouchableOpacity>
@@ -144,8 +149,7 @@ const PaymentsScreen = () => {
         </View>
       </View>
 
-    <View style={styles.container}>
-      
+    </View>
         {/* Search */}
         <View style={styles.searchBar}>
           <HugeiconsIcon icon={Search01Icon} size={24} color="#C7A348" />
@@ -378,8 +382,7 @@ console.log("hellllllll0000",item.toWallet , item.fromWallet);
             />
           )}
         </View>
-        </View>
-      </ScrollView>
+        </SafeAreaView>
     
   );
 };
@@ -389,34 +392,27 @@ export default PaymentsScreen;
 // ================== Styles ==================
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: "#fff",
+    // flex: 1,
+    backgroundColor: "white",
     padding: moderateScale(15),
-    paddingTop: moderateScale(40),
+    // paddingTop: moderateScale(40),
   },
-  header: {
-      width: "100%",
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 15,
-      marginTop: Platform.OS === "ios" ? 10 : 5,
-      paddingHorizontal: 10,
-      paddingVertical: 10,
-      backgroundColor: "#fff",
-  
-      ...Platform.select({
-        ios: {
-          shadowColor: "gray",
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.05,
-          shadowRadius: 3,
-        },
-        android: {
-          elevation: 6,
-        },
-      }),
-    },
+   header: {
+    width: "107%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: verticalScale(12),
+    // marginTop: verticalScale(10),
+    backgroundColor: "#fff",
+    paddingHorizontal: scale(6),
+    paddingVertical: verticalScale(6),
+    // shadowColor: "g",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 8,
+  },
     title: {
       fontSize: moderateScale(24),
       fontWeight: "500",
