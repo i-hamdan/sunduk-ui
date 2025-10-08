@@ -550,7 +550,7 @@ console.log("alltransactions" ,transactions);
 } */}
    {/* Transactions */}
 <View style={styles.sectionHeader}>
-  <Text style={styles.sectionTitle}>Pot Transactions</Text>
+  <Text style={styles.sectionTitle}>Recent Transactions</Text>
   <TouchableOpacity onPress={() =>{ navigation.navigate("TransactionsHistory")
     setCameFromHome(false)
   }}>
