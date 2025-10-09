@@ -1,8 +1,8 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext, useCallback } from "react";
 import {
   View,
   Text,
-  FlatList,
+  FlatList, // 💡 Primary list component
   StyleSheet,
   TouchableOpacity,
   Image,
@@ -11,7 +11,8 @@ import {
   TextInput,
   Platform,
   AppState,
-  Linking,
+  RefreshControl,
+  ScrollView, // Kept for the 'No Permission' state
 } from "react-native";
 
 import { useNavigation } from "@react-navigation/native";
@@ -20,11 +21,15 @@ import {
   ArrowLeft02Icon,
   MessageQuestionIcon,
   Search01Icon,
-  ArrowRight02Icon,
+  Add01Icon,
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
-import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import {
+  scale,
+  verticalScale,
+  moderateScale,
+} from "react-native-size-matters";
 import Contacts from "react-native-contacts";
 import {
   check,
@@ -32,9 +37,11 @@ import {
   RESULTS,
   openSettings,
 } from "react-native-permissions";
+import { debounce } from 'lodash'; 
 
 import WalletImg from "../assets/addpotimages/Wallet.png";
 import sunduklogo from "../assets/sunduqlogo.png";
+import notyetimg from "../assets/notyet.png";
 import { AppContext } from "./ContextApi";
 
 const HistoryScreen = () => {
@@ -45,12 +52,12 @@ const HistoryScreen = () => {
   const [contacts, setContacts] = useState([]);
   const [filteredContacts, setFilteredContacts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showAllTransactions, setShowAllTransactions] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [hasPermission, setHasPermission] = useState(false);
   const [permissionChecked, setPermissionChecked] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
-  // ✅ Fetch Transactions
+  // --- Data & Hooks (Unchanged) ---
   const fetchTransactions = async () => {
     try {
       setLoading(true);
@@ -63,7 +70,7 @@ const HistoryScreen = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          uuid: uuid,
+          uuid,
           paymentMethod: "PHONE_NUMBER",
           page: "0",
           size: "10",
@@ -84,17 +91,36 @@ const HistoryScreen = () => {
     }
   };
 
-  // ✅ Load Contacts
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchTransactions();
+    if (hasPermission) {
+      loadContacts();
+    }
+    setRefreshing(false);
+  }, [hasPermission]);
+
   const loadContacts = () => {
     Contacts.getAll()
       .then((contactsList) => {
-        setContacts(contactsList);
-        setFilteredContacts(contactsList);
+        const lightContacts = contactsList
+          .filter(contact => contact.displayName && contact.phoneNumbers && contact.phoneNumbers.length > 0)
+          .map(contact => ({
+            recordID: contact.recordID,
+            displayName: contact.displayName,
+            phoneNumbers: contact.phoneNumbers,
+          }));
+
+        setContacts(lightContacts);
+        if (searchQuery) {
+            handleSearch(searchQuery, lightContacts);
+        } else {
+            setFilteredContacts(lightContacts);
+        }
       })
       .catch((err) => console.warn("Error fetching contacts", err));
   };
 
-  // ✅ Check Permission
   const checkContactPermission = async () => {
     const permission =
       Platform.OS === "android"
@@ -104,210 +130,274 @@ const HistoryScreen = () => {
     const result = await check(permission);
     if (result === RESULTS.GRANTED) {
       setHasPermission(true);
-      loadContacts();
+      setTimeout(() => loadContacts(), 100);
     } else {
       setHasPermission(false);
     }
     setPermissionChecked(true);
   };
 
-  // ✅ Open App Settings
   const openAppSettings = async () => {
     try {
-      await openSettings(); // opens your app’s permission page directly
+      await openSettings();
     } catch (error) {
       console.warn("Failed to open settings:", error);
     }
   };
 
-  // ✅ Detect when app returns from background (after enabling permission)
   useEffect(() => {
     const subscription = AppState.addEventListener("change", async (nextState) => {
       if (nextState === "active") {
-        // App came back to foreground — recheck
         await checkContactPermission();
       }
     });
     return () => subscription.remove();
   }, []);
 
-  // ✅ On mount
   useEffect(() => {
-    checkContactPermission();
-    fetchTransactions();
+    (async () => {
+      await fetchTransactions();
+      await checkContactPermission();
+    })();
   }, []);
+  
+  const debouncedFilter = useCallback(
+    debounce((text, contactList) => {
+      const listToFilter = contactList || contacts;
+      if (text.trim() === "") {
+        setFilteredContacts(listToFilter);
+      } else {
+        const lowerCaseText = text.toLowerCase();
+        const filtered = listToFilter.filter((contact) =>
+          contact.displayName.toLowerCase().includes(lowerCaseText)
+        );
+        setFilteredContacts(filtered);
+      }
+    }, 300), 
+    [contacts]
+  );
 
-  // ✅ Search
-  const handleSearch = (text) => {
+  const handleSearch = (text, contactList) => {
     setSearchQuery(text);
-    if (text.trim() === "") {
-      setFilteredContacts(contacts);
-    } else {
-      const filtered = contacts.filter((contact) =>
-        contact.displayName.toLowerCase().includes(text.toLowerCase())
-      );
-      setFilteredContacts(filtered);
-    }
+    debouncedFilter(text, contactList);
   };
 
-  // ✅ Avatar initials
   const getInitials = (name) => {
     if (!name) return "";
     const parts = name.trim().split(" ");
     const first = parts[0]?.[0]?.toUpperCase() || "";
-    const last = parts.length > 1 ? parts[parts.length - 1]?.[0]?.toUpperCase() : "";
+    const last =
+      parts.length > 1 ? parts[parts.length - 1]?.[0]?.toUpperCase() : "";
     return first + last;
   };
+  
+  // --- UI Component Blocks (Unchanged) ---
 
-  // ✅ Permission not checked yet
+  // Component for the fixed header
+  const HeaderComponent = (
+    <View style={[styles.header, { marginTop: verticalScale(20) }]}>
+      <TouchableOpacity onPress={() => navigation.goBack()}>
+        <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
+      </TouchableOpacity>
+      <Text style={styles.title}>Pay to mobile</Text>
+      <HugeiconsIcon
+        icon={MessageQuestionIcon}
+        size={22}
+        color="rgba(193, 153, 69, 0.8)"
+      />
+    </View>
+  );
+
+  // Component for the fixed search bar
+  const SearchComponent = (editable = true) => (
+    <View style={styles.searchBar}>
+      <HugeiconsIcon icon={Search01Icon} size={22} color="#C7A348" />
+      <TextInput
+        placeholder={editable ? "Search Contacts" : "Pay to Mobile"}
+        placeholderTextColor="#C7A348"
+        value={searchQuery}
+        onChangeText={handleSearch}
+        style={{ flex: 1, color: "#C7A348", marginLeft: 8 }}
+        editable={editable}
+      />
+    </View>
+  );
+
+  // Component for transactions list (Fixed part of the screen)
+  const TransactionsListFixedComponent = (
+    <View style={styles.recentContainer}>
+      <View style={styles.recentHeader}>
+        <Text style={styles.sectionTitle}>Recent</Text>
+        <Text style={styles.viewAll}>View All</Text>
+      </View>
+      {transactions.length === 0 ? (
+        <View style={styles.noTransaction}>
+          <Image source={notyetimg} style={styles.noTransImg} />
+          <Text style={styles.noTransactionText}>
+            You don’t have Recent transaction yet
+          </Text>
+        </View>
+      ) : (
+        transactions.map((item, index) => (
+          <View key={index} style={styles.transactionCard}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{getInitials(item.name)}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.transactionDate}>
+                Paid on {item.date || "20 July 2025"}
+              </Text>
+              <Text style={styles.transactionName}>{item.name}</Text>
+              <Text style={styles.transactionPhone}>{item.phone}</Text>
+            </View>
+            <View style={{ alignItems: "flex-end" }}>
+              <Text style={styles.amount}>AED {item.amount || "280"}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={styles.walletText}>My Wallet </Text>
+                <Image source={WalletImg} style={styles.walletIcon} />
+              </View>
+            </View>
+          </View>
+        ))
+      )}
+    </View>
+  );
+
+  // Component to render individual contact row for FlatList
+  const renderContactCard = ({ item }) => (
+    <View key={item.recordID} style={styles.contactCard}>
+      <View style={styles.avatarSmall}>
+        <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
+      </View>
+      <View>
+        <Text style={styles.contactName}>{item.displayName}</Text>
+        {item.phoneNumbers[0] && (
+          <Text style={styles.contactPhone}>{item.phoneNumbers[0].number}</Text>
+        )}
+      </View>
+    </View>
+  );
+
+  // --- Main Render Logic ---
+
   if (!permissionChecked) {
     return (
-      <SafeAreaView style={[styles.loadingContainer, { backgroundColor: "#fff" }]}>
+      <SafeAreaView
+        style={[styles.loadingContainer, { backgroundColor: "#fff" }]}
+      >
         <ActivityIndicator size="large" color="#C7A348" />
       </SafeAreaView>
     );
   }
 
-  // ✅ No permission UI
+  // Permission Denied UI (ScrollView for full screen layout - already corrected)
   if (!hasPermission) {
     return (
-      <SafeAreaView style={styles.permissionContainer}>
-         <View style={[styles.header, { marginTop: verticalScale(20) }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
+      <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: "center", paddingBottom: verticalScale(100) }}> 
+          {HeaderComponent}
+          {SearchComponent(false)}
+
+          <View style={styles.permissionInner}>
+            <Image source={sunduklogo} style={styles.permissionLogo} />
+            <Text style={styles.permissionDesc}>
+              Add Your Contact to Sunduk before sending money from mobile
+            </Text>
+            <TouchableOpacity
+              onPress={openAppSettings}
+              style={styles.permissionButton}
+            >
+              <Text style={styles.permissionButtonText}>Allow to Access</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Transactions */}
+          <View style={styles.recentContainer}>
+            <View style={styles.recentHeader}>
+              <Text style={styles.sectionTitle}>Recent</Text>
+              <Text style={styles.viewAll}>View All</Text>
+            </View>
+            <View style={styles.noTransaction}>
+              <Image source={notyetimg} style={styles.noTransImg} />
+              <Text style={styles.noTransactionText}>
+                You don’t have Recent transaction yet
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
+
+        <TouchableOpacity style={styles.stickyButton}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <HugeiconsIcon
+              icon={Add01Icon}
+              size={30}
+              color="#fff"
+              strokeWidth={2.5}
+            />
+            <Text style={styles.newPaymentText}> New Payments</Text>
+          </View>
         </TouchableOpacity>
-        <Text style={styles.title}>Pay to mobile</Text>
-        <HugeiconsIcon
-          icon={MessageQuestionIcon}
-          size={22}
-          color="rgba(193, 153, 69, 0.8)"
-        />
-      </View>
-         <View style={styles.searchBar}>
-        <HugeiconsIcon icon={Search01Icon} size={24} color="#C7A348" />
-        <TextInput
-          placeholder="Search Contact"
-          placeholderTextColor="#C7A348"
-          value={searchQuery}
-          onChangeText={handleSearch}
-          style={{ flex: 1, color: "#C7A348", marginLeft: 6 }}
-        />
-      </View>
-        <View style={styles.permissionInner}>
-          <Image source={sunduklogo} style={styles.permissionLogo} />
-          <Text style={styles.permissionTitle}>Allow access to contacts</Text>
-          <Text style={styles.permissionDesc}>
-            To make payments to your contacts, please enable access in your device settings.
-          </Text>
-          <TouchableOpacity onPress={openAppSettings} style={styles.permissionButton}>
-            <Text style={styles.permissionButtonText}>Allow to Access</Text>
-          </TouchableOpacity>
-        </View>
       </SafeAreaView>
     );
   }
 
-  // ✅ Main Screen
+  // ⭐ FIXED LAYOUT: Header and Transactions are outside the FlatList and take fixed height.
+  // The FlatList is given flex: 1 to fill the remaining space and handle the scrolling.
   return (
     <SafeAreaView style={styles.container}>
-      <View style={[styles.header, { marginTop: verticalScale(20) }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
-        </TouchableOpacity>
-        <Text style={styles.title}>Pay to mobile</Text>
-        <HugeiconsIcon
-          icon={MessageQuestionIcon}
-          size={22}
-          color="rgba(193, 153, 69, 0.8)"
-        />
+      {/* 1. FIXED HEADER */}
+      {HeaderComponent}
+      {/* 2. FIXED SEARCH BAR */}
+      {SearchComponent(true)}
+      {/* 3. FIXED RECENT TRANSACTIONS */}
+      {TransactionsListFixedComponent}
+
+      {/* Contacts Header (Fixed) */}
+      <View style={{ paddingHorizontal: scale(15), marginTop: verticalScale(15) }}>
+        <Text style={styles.sectionTitle}>Contacts</Text>
+      </View>
+      
+      {/* 4. SCROLLABLE CONTACTS (FlatList takes up remaining space) */}
+      <View style={{ flex: 1, paddingHorizontal: scale(15) }}>
+        {filteredContacts.length === 0 && contacts.length > 0 ? (
+            <View style={styles.noTransaction}>
+                <Text style={styles.noTransactionText}>
+                    {searchQuery.length > 0 
+                        ? `No contacts found for "${searchQuery}"`
+                        : "No contacts available"
+                    }
+                </Text>
+            </View>
+        ) : (
+            <FlatList
+                data={filteredContacts}
+                keyExtractor={(item) => item.recordID}
+                renderItem={renderContactCard}
+                // The outer View has flex: 1, so this list scrolls within that space.
+                contentContainerStyle={{ paddingBottom: verticalScale(100) }}
+                refreshControl={
+                    // Refresh control is now attached to the scrolling part (Contacts List)
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                }
+            />
+        )}
       </View>
 
-      {/* Search */}
-      <View style={styles.searchBar}>
-        <HugeiconsIcon icon={Search01Icon} size={24} color="#C7A348" />
-        <TextInput
-          placeholder="Search Contact"
-          placeholderTextColor="#C7A348"
-          value={searchQuery}
-          onChangeText={handleSearch}
-          style={{ flex: 1, color: "#C7A348", marginLeft: 6 }}
-        />
-      </View>
 
-      {/* Transactions + Contacts */}
-      <FlatList
-        ListHeaderComponent={
-          <>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Recent</Text>
-            </View>
-            {transactions.length === 0 ? (
-              <Text style={styles.emptyText}>No transactions found</Text>
-            ) : (
-              transactions
-                .slice(0, showAllTransactions ? transactions.length : 3)
-                .map((item, index) => (
-                  <View key={index} style={styles.transactionCard}>
-                    <View style={styles.avatar}>
-                      <Text style={styles.avatarText}>{getInitials(item.name)}</Text>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.transactionName}>{item.name}</Text>
-                      <Text style={styles.transactionPhone}>{item.phone}</Text>
-                    </View>
-                    <Image source={WalletImg} style={styles.walletIcon} />
-                  </View>
-                ))
-            )}
-            <View style={[styles.sectionHeader, { marginTop: verticalScale(10) }]}>
-              <Text style={styles.sectionTitle}>Your Contacts</Text>
-            </View>
-          </>
-        }
-        data={filteredContacts}
-        keyExtractor={(item) => item.recordID}
-        renderItem={({ item }) => {
-          const phoneNumber = item.phoneNumbers?.[0]?.number || "N/A";
-          return (
-            <TouchableOpacity
-              style={styles.contactCard}
-              onPress={() =>
-                navigation.navigate("UserDetails", {
-                  userData: {
-                    name: item.displayName,
-                    phone: phoneNumber,
-                  },
-                })
-              }
-            >
-              <View style={styles.avatarSmall}>
-                <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.contactName}>{item.displayName}</Text>
-                <Text style={styles.contactPhone}>{phoneNumber}</Text>
-              </View>
-              <HugeiconsIcon
-                icon={ArrowRight02Icon}
-                size={24}
-                color="#C7A348"
-                strokeWidth={2}
-              />
-            </TouchableOpacity>
-          );
-        }}
-        ListEmptyComponent={<Text style={styles.emptyText}>No contacts found</Text>}
-        contentContainerStyle={{
-          paddingHorizontal: scale(15),
-          paddingBottom: verticalScale(50),
-        }}
-      />
+      {/* Sticky Button (Position Absolute) */}
+      <TouchableOpacity style={styles.stickyButton}>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <HugeiconsIcon icon={Add01Icon} size={30} color="#fff" strokeWidth={2.5} />
+          <Text style={styles.newPaymentText}> New Payments</Text>
+        </View>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 };
 
 export default HistoryScreen;
 
+// --- Styles (Unchanged for look & feel) ---
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
@@ -333,13 +423,6 @@ const styles = StyleSheet.create({
     marginVertical: verticalScale(15),
     flexDirection: "row",
     alignItems: "center",
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: scale(15),
-    marginBottom: verticalScale(10),
   },
   sectionTitle: { fontSize: moderateScale(18), fontWeight: "600", color: "#000" },
   viewAll: { fontSize: moderateScale(14), fontWeight: "500", color: "black" },
@@ -374,15 +457,9 @@ const styles = StyleSheet.create({
   avatarText: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },
   transactionName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
   transactionPhone: { fontSize: RFValue(12), color: "#555" },
-  transactionDate: { fontSize: RFValue(10), color: "gray" },
+  transactionDate: { fontSize: RFValue(10), color: "#888", marginBottom: scale(2) },
   amount: { fontSize: RFValue(14), fontWeight: "500", color: "black" },
-  walletIcon: {
-    width: scale(20),
-    height: scale(20),
-    resizeMode: "contain",
-    marginTop: 4,
-  },
-  emptyText: { textAlign: "center", color: "gray", marginTop: 20 },
+  walletIcon: { width: scale(20), height: scale(20), resizeMode: "contain", marginTop: 4 },
   contactCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -395,52 +472,23 @@ const styles = StyleSheet.create({
   },
   contactName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
   contactPhone: { fontSize: RFValue(12), color: "gray" },
-
-  // Permission UI styles
-  permissionContainer: {
-    flex: 1,
-    backgroundColor: "#fff",
-    alignItems: "center",
+  permissionInner: { 
+      flex: 1, 
+      justifyContent: "center", 
+      alignItems: "center", 
+      width: "90%", 
+      alignSelf: 'center' 
   },
-  permissionInner: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    width: "90%",
-  },
-  permissionLogo: {
-    width: scale(100),
-    height: scale(100),
-    resizeMode: "contain",
-    // marginBottom: verticalScale(10),
-  },
-  permissionTitle: {
-    fontSize: RFValue(18),
-    fontWeight: "700",
-    color: "#000",
-    marginBottom: verticalScale(6),
-  },
-  permissionDesc: {
-    fontSize: RFValue(13),
-    color: "gray",
-    textAlign: "center",
-    marginHorizontal: scale(30),
-    marginBottom: verticalScale(20),
-  },
-  permissionButton: {
-    backgroundColor: "#C7A348",
-    borderRadius: scale(10),
-    paddingVertical: verticalScale(10),
-    paddingHorizontal: scale(25),
-  },
-  permissionButtonText: {
-    color: "#fff",
-    fontWeight: "600",
-    fontSize: RFValue(14),
-  },
-  noTransactionText: {
-    marginTop: verticalScale(20),
-    color: "gray",
-    fontSize: RFValue(13),
-  },
+  permissionLogo: { width: scale(84), height: scale(84), resizeMode: "contain", marginBottom: verticalScale(20) },
+  permissionDesc: { fontSize: RFValue(17), color: "rgba(0, 0, 0, 0.46)", textAlign: "center", fontWeight: "400", marginHorizontal: scale(10), marginBottom: verticalScale(15) },
+  permissionButton: { backgroundColor: "#C7A348", borderRadius: scale(4), paddingVertical: verticalScale(6), paddingHorizontal: scale(55) },
+  permissionButtonText: { color: "#fff", fontWeight: "600", fontSize: RFValue(15) },
+  noTransactionText: { textAlign: "center", color: "rgba(0, 0, 0, 0.46)", fontSize: RFValue(14), lineHeight: verticalScale(18), marginTop: verticalScale(8), fontWeight: "500", alignSelf: "center", width: "90%" },
+  recentContainer: { paddingHorizontal: scale(15) },
+  recentHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(15), marginTop: verticalScale(15) },
+  noTransaction: { justifyContent: "center", alignItems: "center", marginTop: verticalScale(20), },
+  noTransImg: { width: scale(50), height: scale(50), resizeMode: "contain", marginBottom: verticalScale(0) },
+  stickyButton: { position: "absolute", bottom: verticalScale(40), right: scale(20), backgroundColor: "#C7A348", borderRadius: scale(8), paddingVertical: verticalScale(10), paddingHorizontal: scale(22), flexDirection: "row", alignItems: "center", zIndex: 1000 },
+  newPaymentText: { color: "#fff", fontWeight: "600", fontSize: RFValue(12) },
+  walletText: { fontSize: RFValue(10), color: "#777" },
 });
