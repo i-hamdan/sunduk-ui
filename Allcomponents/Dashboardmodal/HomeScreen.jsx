@@ -221,7 +221,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safeArea}
 
     >
-      <View style={{ backgroundColor: "#fff", height: '100%' }}>
+      <View style={{ backgroundColor: "#fff",}}>
 
         {isNewUser ? (
           <ScrollView
@@ -380,7 +380,7 @@ export default function HomeScreen() {
               {/*Empty Transaction History */}
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Recent Transactions</Text>
-                <TouchableOpacity onPress={() => navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" } })}>
+                <TouchableOpacity onPress={() => navigation.navigate("TransactionHistory", setCameFromHome(true))}>
                   <Text style={styles.viewAll}>View All</Text>
                 </TouchableOpacity>
               </View>
@@ -646,7 +646,7 @@ export default function HomeScreen() {
               {/* Transaction History */}
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Recent Transactions</Text>
-                <TouchableOpacity onPress={() => navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" }, cameFromHome: true, })}>
+                <TouchableOpacity onPress={() => navigation.navigate("Pots", {screen:'TransactionHiistory',  cameFromHome: true, })}>
                   <Text style={styles.viewAll}>View All</Text>
                 </TouchableOpacity>
               </View>
@@ -718,8 +718,8 @@ export default function HomeScreen() {
                             transactionGroupId: item.transactionId,
                           });
 
-                          navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
-                            screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+                          navigation.navigate('Pots', {  // Name of the tab that holds PotsStack
+                            screen: 'TransactionDetailsScreen', // Screen inside PotsStack
                             params: {
                               data: {
                                 name: externalLabel || "Unknown",

@@ -354,7 +354,7 @@ const handlePress = () => {
               navigation.dispatch(
                 CommonActions.navigate({
                   name: "MainTabs",
-                  params: { screen: "Home" },
+                  params: { screen: "HomeScreen" },
                 })
               );
             } else {
