@@ -78,7 +78,7 @@ export default function HomeScreen() {
   const [externalCardVisible, setExternalCardVisible] = useState(false);
   const [transactionMode, setTransactionMode] = useState(null);
   const [mainWalletId, setMainWalletId] = useState(null);
-  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar,cameFromHome,setCameFromHome } = useContext(AppContext);
+  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar, cameFromHome, setCameFromHome } = useContext(AppContext);
   const [walletBalance, setWalletBalance] = useState("0");
   const [totalPotBalance, setTotalPotBalance] = useState(0);
   const [potCount, setPotCount] = useState(0);
@@ -218,10 +218,10 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}
+    <SafeAreaView style={{flex:1, backgroundColor: "white"}}
 
     >
-      <ScrollView style={{ backgroundColor: "white", height: '100%' }}>
+      <ScrollView style={{ backgroundColor: "white", flexGrow:1}}>
 
         {isNewUser ? (
           <ScrollView
@@ -237,7 +237,7 @@ export default function HomeScreen() {
             }
           >
             {/* Header (no negative margin) */}
-            <View style={[styles.header, { marginBottom: verticalScale(12)}]}>
+            <View style={[styles.header, { marginBottom: verticalScale(12) }]}>
               <TouchableOpacity>
                 <HugeiconsIcon icon={Menu07Icon} size={moderateScale(25)} color="#000" />
               </TouchableOpacity>
@@ -294,7 +294,7 @@ export default function HomeScreen() {
                 </View>
               </View>
 
-              <View style={[styles.card, styles.potsCard, { borderWidth: 1, borderColor: '#C199454D', width: '100%', marginBottom: verticalScale(10) }]}>
+              <View style={[styles.card, styles.potsCard, { borderWidth: 1, borderColor: '#C199454D', width: '100%', marginBottom: verticalScale(12) }]}>
                 <View style={styles.cardTopContent}>
                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -383,7 +383,7 @@ export default function HomeScreen() {
                 <TouchableOpacity onPress={() => {
                   setCameFromHome(true)
                   navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" } })
-              }}>
+                }}>
                   <Text style={styles.viewAll}>View All</Text>
                 </TouchableOpacity>
               </View>
@@ -454,117 +454,127 @@ export default function HomeScreen() {
                   </View>
                 </View>
 
-                <View style={[styles.card, styles.potsCard]}>
                   {potCount === 0 ? (
-                    <View style={styles.cardTopContent}>
-                      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                        <View style={{ flexDirection: "row", alignItems: "center" }}>
-                          <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
-                          <Text style={styles.cardTitle}>Pots</Text>
+                    <View style={[styles.card, styles.potsCard, { borderWidth: 1, borderColor: '#C199454D', width: '100%', marginBottom: verticalScale(10) }]}>
+                      <View style={styles.cardTopContent}>
+                        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                          <View style={{ flexDirection: "row", alignItems: "center" }}>
+                            <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                            <Text style={styles.cardTitle}>Pots</Text>
+                          </View>
+                          <Text style={styles.potCountText}>
+                            <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
+                            <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
+                          </Text>
                         </View>
-                        <Text style={styles.potCountText}>
-                          <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
-                          <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
+                        <Text style={{ color: 'black', fontWeight: "600", fontSize: moderateScale(11) }}>No Pots Yet</Text>
+                        <Text style={{ fontSize: moderateScale(9), color: "#888" }}>
+                          Save today achieve tomorrow
                         </Text>
                       </View>
-                      <Text style={{ color: 'black', fontWeight: "600", fontSize: moderateScale(11) }}>No Pots Yet</Text>
-                      <Text style={{ fontSize: moderateScale(9), color: "#888" }}>
-                        Save today achieve tomorrow
-                      </Text>
+
+                      <View style={styles.cardBottomContentright}>
+                        <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                          <Text style={{ fontSize: moderateScale(12), color: "gray", fontWeight: '500' }}>
+                            Create your pot
+                          </Text>
+                          <HugeiconsIcon icon={ArrowRight02Icon} size={moderateScale(20)} color="#888" style={styles.detailsArrow} />
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   ) : (
                     <View
                       style={{ flex: 1 }}
                       onLayout={(e) => setPotCarouselWidth(e.nativeEvent.layout.width)}
                     >
-                    {potCarouselWidth > 0 && (
-                      <ScrollView
-                        ref={potScrollRef}
-                        horizontal
-                        pagingEnabled
-                        showsHorizontalScrollIndicator={false}
-                        snapToInterval={potCarouselWidth || width}   
-                        style={{ width: potCarouselWidth || width }}
-                        snapToAlignment="center"
-                        decelerationRate="normal"
-                        disableIntervalMomentum
-                        scrollEventThrottle={16}
-                        onMomentumScrollEnd={(e) => {
-                          const offsetX = e.nativeEvent.contentOffset.x;
-                          const measuredWidth = e.nativeEvent.layoutMeasurement?.width || potCarouselWidth;
-                          if (!measuredWidth) return;
-                          const totalSlides = (pots?.length || 0) + 1;
-                          const index = Math.round(offsetX / measuredWidth);
-                          const clamped = Math.min(Math.max(index, 0), totalSlides - 1);
-                          setCurrentPotIndex(clamped);
-                        }}
-                      >
-                        {/* Aggregate (old) view as the first slide */}
-                        <View style={[styles.cardTopContent, { width: potCarouselWidth }]}>
-                          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                              <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
-                              <Text style={styles.cardTitle}>Pots</Text>
+                      {potCarouselWidth > 0 && (
+                        <ScrollView
+                          ref={potScrollRef}
+                          horizontal
+                          pagingEnabled
+                          showsHorizontalScrollIndicator={false}
+                          snapToInterval={potCarouselWidth || width}
+                          style={{ width: potCarouselWidth || width }}
+                          snapToAlignment="center"
+                          decelerationRate="normal"
+                          disableIntervalMomentum
+                          scrollEventThrottle={16}
+                          onMomentumScrollEnd={(e) => {
+                            const offsetX = e.nativeEvent.contentOffset.x;
+                            const measuredWidth = e.nativeEvent.layoutMeasurement?.width || potCarouselWidth;
+                            if (!measuredWidth) return;
+                            const totalSlides = (pots?.length || 0) + 1;
+                            const index = Math.round(offsetX / measuredWidth);
+                            const clamped = Math.min(Math.max(index, 0), totalSlides - 1);
+                            setCurrentPotIndex(clamped);
+                          }}
+                        >
+                          {/* Aggregate (old) view as the first slide */}
+                          <View style={[styles.cardTopContent, { width: potCarouselWidth }]}>
+                            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                                <Text style={styles.cardTitle}>Pots</Text>
+                              </View>
+                              <Text style={styles.potCountText}>
+                                <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
+                                <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
+                              </Text>
                             </View>
-                            <Text style={styles.potCountText}>
-                              <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
-                              <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
-                            </Text>
+                            <Text style={styles.subLabel}>Total Savings</Text>
+                            <View style={styles.amountRow}>
+                              <Text style={styles.aedTextDark}>AED</Text>
+                              <Text style={styles.balance}>{showPotBalance ? totalPotBalance.toLocaleString("en-US") : "*****"}</Text>
+                              <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
+                                <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
+                              </TouchableOpacity>
+                            </View>
                           </View>
-                          <Text style={styles.subLabel}>Total Savings</Text>
-                          <View style={styles.amountRow}>
-                            <Text style={styles.aedTextDark}>AED</Text>
-                            <Text style={styles.balance}>{showPotBalance ? totalPotBalance.toLocaleString("en-US") : "*****"}</Text>
-                            <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
-                              <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
-                            </TouchableOpacity>
-                          </View>
-                        </View>
 
-                        {/* Individual pot slides */}
-                        {pots.map((item) => {
-                          const name = item.name || 'Pot';
-                          return (
-                            <TouchableOpacity
-                              key={item.id}
-                              activeOpacity={0.85}
-                              onPress={() =>
-                                navigation.navigate('Pots', {
-                                  screen: 'PotsDetails',
-                                  params: { pot: item, pots },
-                                })
-                              }
-                              style={[styles.cardTopContent, { width: potCarouselWidth }]}
-                            >
-                              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                                <View style={{ flexDirection: "row", alignItems: "center", maxWidth: '75%', flexShrink: 1 }}>
-                                  <Image source={item.img || PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
-                                  <Text
-                                    style={[styles.cardTitle, { maxWidth: '100%', flexShrink: 1 }]}
-                                    numberOfLines={1}
-                                    ellipsizeMode="tail"
-                                  >
-                                    {name}
+                          {/* Individual pot slides */}
+                          {pots.map((item) => {
+                            const name = item.name || 'Pot';
+                            return (
+                              <TouchableOpacity
+                                key={item.id}
+                                activeOpacity={0.85}
+                                onPress={() =>
+                                  navigation.navigate('Pots', {
+                                    screen: 'PotsDetails',
+                                    params: { pot: item, pots },
+                                  })
+                                }
+                                style={[styles.cardTopContent, { width: potCarouselWidth }]}
+                              >
+                                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                                  <View style={{ flexDirection: "row", alignItems: "center", maxWidth: '75%', flexShrink: 1 }}>
+                                    <Image source={item.img || PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                                    <Text
+                                      style={[styles.cardTitle, { maxWidth: '100%', flexShrink: 1 }]}
+                                      numberOfLines={1}
+                                      ellipsizeMode="tail"
+                                    >
+                                      {name}
+                                    </Text>
+                                  </View>
+                                  <Text style={styles.potCountText}>
+                                    <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
+                                    <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
                                   </Text>
                                 </View>
-                                <Text style={styles.potCountText}>
-                                  <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
-                                  <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
-                                </Text>
-                              </View>
-                              <Text style={styles.subLabel}>Savings</Text>
-                              <View style={styles.amountRow}>
-                                <Text style={styles.aedTextDark}>AED</Text>
-                                <Text style={styles.balance}>{showPotBalance ? Number(item.saved || 0).toLocaleString("en-US") : "*****"}</Text>
-                                <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
-                                  <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
-                                </TouchableOpacity>
-                              </View>
-                            </TouchableOpacity>
-                          );
-                        })}
-                      </ScrollView>
-                    )}
+                                <Text style={styles.subLabel}>Savings</Text>
+                                <View style={styles.amountRow}>
+                                  <Text style={styles.aedTextDark}>AED</Text>
+                                  <Text style={styles.balance}>{showPotBalance ? Number(item.saved || 0).toLocaleString("en-US") : "*****"}</Text>
+                                  <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
+                                    <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
+                                  </TouchableOpacity>
+                                </View>
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </ScrollView>
+                      )}
                       <View style={styles.cardBottomContent}>
                         <View style={styles.dotContainer}>
                           {[-1, 0, 1].map((offset) => {
@@ -590,7 +600,6 @@ export default function HomeScreen() {
                       </View>
                     </View>
                   )}
-                </View>
               </View>
 
               {/* Quick Actions */}
@@ -649,9 +658,10 @@ export default function HomeScreen() {
               {/* Transaction History */}
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Recent Transactions</Text>
-                <TouchableOpacity onPress={() =>{ 
+                <TouchableOpacity onPress={() => {
                   setCameFromHome(true)
-                  navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" }, cameFromHome: true, })}}>
+                  navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" }, cameFromHome: true, })
+                }}>
                   <Text style={styles.viewAll}>View All</Text>
                 </TouchableOpacity>
               </View>
@@ -1049,7 +1059,7 @@ const styles = StyleSheet.create({
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
-    shadowRadius:scale(4),
+    shadowRadius: scale(4),
     elevation: 4,
   },
   cardIcon: { width: scale(28), height: scale(28), marginBottom: verticalScale(8) },

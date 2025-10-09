@@ -115,29 +115,59 @@ export default function QRScannerScreen({ navigation }) {
   };
 
 
-  // ✅ ask permission initially
-  useEffect(() => {
-    (async () => {
-      const status = await requestPermission();
-      setIsRequesting(false);
+  // ask permission initially
+useEffect(() => {
+  const initPermission = async () => {
+    const permission = await requestPermission();
+    setIsRequesting(false);
+    if (!permission) showPermissionAlert();
+  };
+  initPermission();
+}, []);
 
-      if (!status) showPermissionAlert();
-    })();
-  }, []);
+// handle when user returns from Settings
+useEffect(() => {
+  const subscription = AppState.addEventListener("change", async (nextAppState) => {
+    if (appState.match(/inactive|background/) && nextAppState === "active") {
+      const status = await Camera.getCameraPermissionStatus();
 
-  // ✅ handle when user returns from Settings
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", async (nextState) => {
-      if (appState.current.match(/inactive|background/) && nextState === "active") {
-        const status = await requestPermission();
-        console.log("App resumed, checking camera permission:", status);
-        if (!status) showPermissionAlert();
+      console.log("App resumed, camera permission status:", status);
+
+      if (status === "authorized") {
+        setIsRequesting(false);
+      } 
+      else if (status === "denied" || status === "restricted") {
+        // User denied permanently → Ask again normally to trigger OS dialog
+        const permission = await requestPermission();
+
+        // if still denied, show alert (optional fallback)
+        if (!permission) {
+          Alert.alert(
+            "Camera Permission Required",
+            "Please allow camera access to scan QR codes.",
+            [
+              {
+                text: "Go to Settings",
+                onPress: () => Linking.openSettings(),
+              },
+              { text: "Cancel", style: "cancel" },
+            ],
+            { cancelable: true }
+          );
+        }
+      } 
+      else if (status === "not-determined") {
+        // Not asked yet → ask now
+        await requestPermission();
       }
-      appState.current = nextState;
-    });
+    }
 
-    return () => subscription.remove();
-  }, []);
+    setAppState(nextAppState);
+  });
+
+  return () => subscription.remove();
+}, [appState]);
+
 
   const showPermissionAlert = () => {
     Alert.alert(
@@ -157,15 +187,6 @@ export default function QRScannerScreen({ navigation }) {
       { cancelable: false }
     );
   };
-
-  // if (isRequesting) {
-  //   return (
-  //     <View style={styles.center}>
-  //       <ActivityIndicator />
-  //       <Text style={{ marginTop: 10 }}>Requesting camera permission...</Text>
-  //     </View>
-  //   );
-  // }
 
 
   return (
