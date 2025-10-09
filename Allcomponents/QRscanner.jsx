@@ -8,7 +8,9 @@ import {
   Dimensions,
   Alert,
   Linking,
-  StatusBar
+  StatusBar,
+  AppState,
+  ActivityIndicator,
 } from "react-native";
 import {
   Camera,
@@ -45,17 +47,23 @@ export default function QRScannerScreen({ navigation }) {
   const [scannedData, setScannedData] = useState(null);
   const [torchOn, setTorchOn] = useState(false);
   const [isScanning, setIsScanning] = useState(true);
+  const [appState, setAppState] = useState(AppState.currentState);
+  const [isRequesting, setIsRequesting] = useState(true);
 
   // Hooks for camera functionality and permissions
   const device = useCameraDevice('back');
-  const {hasPermission, requestPermission} = useCameraPermission();
+  const { hasPermission, requestPermission } = useCameraPermission();
+  const [hasCheckedPermission, setHasCheckedPermission] = useState(false);
 
-  useEffect(() => {
-    // Request camera permission if not already granted
-    if (!hasPermission) {
-      requestPermission();
-    }
-  }, [hasPermission, requestPermission]);
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+      return () => clearTimeout(timeout);
+    }, [requestPermission])
+  )
 
   useFocusEffect(
     useCallback(() => {
@@ -63,16 +71,15 @@ export default function QRScannerScreen({ navigation }) {
         StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
         StatusBar.setBackgroundColor('#ffffff', true);
       }, 50);
-  
+
       return () => clearTimeout(timeout);
-    }, [])
+    }, [])
   );
 
-  // Code scanner configuration
+  // Code scanner configuration (unchanged)
   const codeScanner = useCodeScanner({
     codeTypes: ['qr', 'ean-13', 'code-128'],
     onCodeScanned: (codes) => {
-      // Check if a scan is already in progress to prevent multiple detections
       if (isScanning) {
         setIsScanning(false);
         setScannedData(codes[0].value);
@@ -81,9 +88,6 @@ export default function QRScannerScreen({ navigation }) {
     },
   });
 
-  // Handle camera permission status and device availability
-  if (device == null) return <Text style={styles.text}>No camera found</Text>;
-  if (!hasPermission) return <Text style={styles.text}>No camera permission. Please grant permission in settings.</Text>;
 
   // Function to handle the scanned data (e.g., open a URL)
   const handleScannedData = async () => {
@@ -110,22 +114,104 @@ export default function QRScannerScreen({ navigation }) {
     }
   };
 
-  if (!device || !hasPermission) return null;
 
-  
+  // ask permission initially
+useEffect(() => {
+  const initPermission = async () => {
+    const permission = await requestPermission();
+    setIsRequesting(false);
+    if (!permission) showPermissionAlert();
+  };
+  initPermission();
+}, []);
 
+// handle when user returns from Settings
+useEffect(() => {
+  const subscription = AppState.addEventListener("change", async (nextAppState) => {
+    if (appState.match(/inactive|background/) && nextAppState === "active") {
+      const status = await Camera.getCameraPermissionStatus();
+
+      console.log("App resumed, camera permission status:", status);
+
+      if (status === "authorized") {
+        setIsRequesting(false);
+      } 
+      else if (status === "denied" || status === "restricted") {
+        // User denied permanently → Ask again normally to trigger OS dialog
+        const permission = await requestPermission();
+
+        // if still denied, show alert (optional fallback)
+        if (!permission) {
+          Alert.alert(
+            "Camera Permission Required",
+            "Please allow camera access to scan QR codes.",
+            [
+              {
+                text: "Go to Settings",
+                onPress: () => Linking.openSettings(),
+              },
+              { text: "Cancel", style: "cancel" },
+            ],
+            { cancelable: true }
+          );
+        }
+      } 
+      else if (status === "not-determined") {
+        // Not asked yet → ask now
+        await requestPermission();
+      }
+    }
+
+    setAppState(nextAppState);
+  });
+
+  return () => subscription.remove();
+}, [appState]);
+
+
+  const showPermissionAlert = () => {
+    Alert.alert(
+      "Camera Permission Required",
+      "Please allow camera access to scan QR codes.",
+      [
+        {
+          text: "Go to Settings",
+          onPress: () => Linking.openSettings(),
+        },
+        {
+          text: "Cancel",
+          onPress: () => navigation.navigate("MainTabs", { screen: "HomeScreen" }),
+          style: "cancel",
+        },
+      ],
+      { cancelable: false }
+    );
+  };
 
 
   return (
     <View style={styles.container}>
+      {/* Loader overlay when requesting or device not ready */}
+      {(isRequesting || !device || !hasPermission) && (
+        <View style={styles.permissionOverlay}>
+          <ActivityIndicator size="large" color="#C19945" />
+          <Text style={styles.permissionText}>
+            {isRequesting
+              ? "Requesting camera permission..."
+              : "Preparing camera..."}
+          </Text>
+        </View>
+      )}
       {/* The camera is always rendered but its 'isActive' prop is controlled */}
-      <Camera
-        style={StyleSheet.absoluteFill}
-        device={device}
-        isActive={isScanning}
-        codeScanner={codeScanner}
-        torch={torchOn ? "on" : "off"}
-      />
+      {device && hasPermission && (
+        <Camera
+          style={StyleSheet.absoluteFill}
+          device={device}
+          isActive={isScanning}
+          codeScanner={codeScanner}
+          torch={torchOn ? "on" : "off"}
+        />
+      )}
 
       <View style={StyleSheet.absoluteFill}>
         {/* Header */}
@@ -347,4 +433,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
+  permissionOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 999,
+  },
+  permissionText: {
+    color: "#fff",
+    fontSize: 16,
+    marginTop: 10,
+    fontWeight: "500",
+  },
+
 });
