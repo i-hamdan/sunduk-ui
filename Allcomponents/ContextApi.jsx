@@ -46,7 +46,7 @@ const AppProvider = (props) => {
   const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
  
-  const BACKEND_URL = "http://srv1005736.hstgr.cloud"
+  const BACKEND_URL = "https://srv1005736.hstgr.cloud"
   const Domain_URL = "srv1005736.hstgr.cloud"
 
   

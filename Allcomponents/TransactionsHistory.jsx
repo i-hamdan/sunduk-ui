@@ -112,7 +112,7 @@ useFocusEffect(
           transactionType:filters?.transactionType || null,
           paymentMethod:filters?.paymentMethod || null,            
           page: "0",
-          size: "100",
+          size: "200",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),

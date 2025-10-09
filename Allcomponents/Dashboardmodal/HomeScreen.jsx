@@ -723,8 +723,8 @@ export default function HomeScreen() {
                             transactionGroupId: item.transactionId,
                           });
 
-                          navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
-                            screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+                          navigation.navigate('Pots', {  //  Name of the tab that holds PotsStack
+                            screen: 'TransactionDetailsScreen', //  Screen inside PotsStack
                             params: {
                               data: {
                                 name: externalLabel || "Unknown",

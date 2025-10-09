@@ -9,6 +9,7 @@ import {
   Image,
   ActivityIndicator,
   FlatList,
+  PixelRatio
 } from "react-native";
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
@@ -21,6 +22,7 @@ import {
   ArrowDown02Icon,
   CancelCircleIcon,
 } from "@hugeicons/core-free-icons";
+
 
 import { AppContext } from "./ContextApi";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -73,7 +75,10 @@ const PaymentsScreen = () => {
 
  // this statusbar works in all screens except potstack
  useAppStatusBar("#ffffff", "dark-content");
-
+let pr=PixelRatio.get()
+let figma=24;
+finalvalue=figma/pr
+console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
 
 
   // ================== Fetch Transactions ==================
@@ -236,6 +241,8 @@ const PaymentsScreen = () => {
             </View>
           </View>
         </View>
+
+
 
         {/* Recent Transactions */}
         <View style={styles.recenttrz}>

@@ -587,7 +587,7 @@ const styles = StyleSheet.create({
     }),
   },
   title: {
-    fontSize: RFValue(22),
+    fontSize: moderateScale(24),
     fontWeight: "500",
     color: "#C19945",
   },
