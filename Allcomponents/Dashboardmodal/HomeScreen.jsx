@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useRef } from "react";
+import React, { useState, useContext, useEffect, useRef, useCallback } from "react";
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ import PayMoneyModal from '../WithdrawalModal/Extcardpaymoney';
 import DepositInternalpot from '../DepositModal/DepositInternalpot';
 import Internalpot from '../WithdrawalModal/Internalpot';
 import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect } from "@react-navigation/native";
 
 // Import images
 import AddPotImg from "../../assets/addpotimages/plus.png";
@@ -100,6 +101,14 @@ export default function HomeScreen() {
   // this statusbar works in all screens except potstack
   useAppStatusBar("#ffffff", "dark-content");
 
+useFocusEffect(
+  useCallback(() => {
+    // Reset selected whenever HomeScreen is focused again
+    setSelected("Addpot");
+  }, [])
+);
+
+  
   const fetchWallet = async () => {
     try {
       const payload = { uuid, requestType: "FETCH_WALLET" };
@@ -215,6 +224,7 @@ export default function HomeScreen() {
     await fetchWallet();
     await fetchTransactions();
     setRefreshing(false);
+    setSelected("Addpot");
   };
 
   return (
