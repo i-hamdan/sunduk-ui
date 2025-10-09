@@ -337,7 +337,7 @@ console.log("alltransactions" ,transactions);
 
     {/* Transactions */}
     <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle}>Pots Transaction</Text>
+      <Text style={styles.sectionTitle}>Recent Transaction</Text>
       <TouchableOpacity onPress={() =>{ navigation.navigate("TransactionsHistory")
         setCameFromHome(false)
       }}>
@@ -550,7 +550,7 @@ console.log("alltransactions" ,transactions);
 } */}
    {/* Transactions */}
 <View style={styles.sectionHeader}>
-  <Text style={styles.sectionTitle}>Pot Transactions</Text>
+  <Text style={styles.sectionTitle}>Recent Transactions</Text>
   <TouchableOpacity onPress={() =>{ navigation.navigate("TransactionsHistory")
     setCameFromHome(false)
   }}>
@@ -635,7 +635,7 @@ if(item.transactionLevel === "EXTERNAL"){
         name: externalLabel || "Unknown",
         walletId: item.toWalletId || item.fromWalletId,
         amount: item.amount,
-        date: item.date || item.dateTime,
+        date: item.dateTime,
         transactionGroupId: item.transactionId,   
         moneytransfertype:topLine,
         paymentMethod: paymentText,
@@ -733,15 +733,16 @@ if(item.transactionLevel === "EXTERNAL"){
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff",
  },
-  header: {
+   header: {
       width: "100%",
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      marginBottom: 15,
-      marginTop: Platform.OS === "ios" ? 10 : 5,
-      paddingHorizontal: 10,
-      paddingVertical: 10,
+      marginBottom: verticalScale(15),
+      marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
+      paddingHorizontal: scale(10),
+      paddingVertical: verticalScale(10),
+      paddingLeft:moderateScale(10),
       backgroundColor: "#fff",
   
       ...Platform.select({
@@ -805,14 +806,14 @@ txnDescription: {
   color: "rgba(0, 0, 0, 0.46)",
 },
 
-  balanceTitle: { fontSize: RFValue(16), color: "black", fontWeight: "500" },
+  balanceTitle: { fontSize: RFValue(13), color: "black", fontWeight: "500" },
   balanceAmount: {
-  fontSize: RFValue(18), 
+  fontSize: RFValue(13), 
   fontWeight: "500",
     color: "black",
   },
   balanceGoal: {
-    fontSize: RFValue(17),
+    fontSize: moderateScale(13),
     fontWeight: "400",
     color: "#000",
   },
@@ -854,22 +855,22 @@ txnDescription: {
     borderColor: "rgba(199, 163, 72, 0.5)",
     // backgroundColor:'red'
   },
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(8),
-    marginTop: verticalScale(3),
-    backgroundColor: "#fff",
-    paddingHorizontal: scale(6),
-    paddingVertical: verticalScale(6),
-    shadowColor: "gray",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 8,
-  },
+  // header: {
+  //   width: "100%",
+  //   flexDirection: "row",
+  //   justifyContent: "space-between",
+  //   alignItems: "center",
+  //   marginBottom: verticalScale(8),
+  //   marginTop: verticalScale(3),
+  //   backgroundColor: "#fff",
+  //   paddingHorizontal: scale(6),
+  //   paddingVertical: verticalScale(6),
+  //   shadowColor: "gray",
+  //   shadowOffset: { width: 0, height: 2 },
+  //   shadowOpacity: 0.05,
+  //   shadowRadius: 3,
+  //   elevation: 8,
+  // },
   chooseHeader: {
     width: "100%",
     flexDirection: "row",

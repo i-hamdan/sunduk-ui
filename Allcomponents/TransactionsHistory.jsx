@@ -195,7 +195,7 @@ const handlePress = () => {
       walletId: item.toWalletId || item.fromWalletId,
       amount: item.amount,
        walletId: walletId,
-      date: item.date || item.dateTime,
+      date: item.dateTime,
       transactionGroupId: item.transactionId,   
       moneytransfertype:topLine,
       paymentMethod: paymentText,

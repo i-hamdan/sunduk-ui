@@ -12,6 +12,7 @@ import {
   Alert,
   SafeAreaView,
   ActivityIndicator,
+  StatusBar
 } from "react-native";
 import { WebView } from "react-native-webview";
 import { Linking } from "react-native";
@@ -21,6 +22,7 @@ import { AppContext } from "../ContextApi";
 
 // Import images
 import WalletImg from "../../assets/addpotimages/Wallet.png";
+import { useFocusEffect } from "@react-navigation/native";
 
 // Responsive dimensions
 const { width, height } = Dimensions.get("window");
@@ -40,6 +42,18 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
   const [transactionData, setTransactionData] = useState(null);
   const [isTransferLoading, setIsTransferLoading] = useState(false);
   const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+
+    // for status bar
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
 
   // Debug logging
   console.log('AddMoneyModal Props:', {
@@ -127,8 +141,10 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
           amount: latestTransaction.amount,
           name: latestTransaction.fullName,
           walletId: latestTransaction.mainWalletId,
+          fromWalletId: latestTransaction.fromWalletId,
+          toWalletId: latestTransaction.toWalletId,
           date: formatDate(new Date()),   // 👈 use formatted date,
-
+          transactionId: latestTransaction.transactionId,
           remark: latestTransaction.description || 'Deposit'
         };
         setTransactionData(data);
@@ -201,9 +217,23 @@ const formatDate = (dateInput) => {
       if (latest) {
         // Mark as add money transaction
         const successData = {
-          ...latest,
-          isAddMoney: true
-        };
+                amount: latest.amount,
+                walletId: pot.id,
+                name: pot.name,
+                img: pot.img,
+                date: latest.date,
+                transactionGroupId: latest.transactionId || "",
+
+                moneytransfertype: "Received from",
+                paymentMethod: "Card",
+                leftsideLabel: pot.name,
+                leftsideImage: pot.img,
+                leftsideId: latest.toWalletId || pot.id,
+                rightsideLabel:"Card_name",
+                rightsideImage: require("../../assets/addpotimages/Card.png"),
+                rightsideId: latest.fromWalletId || "externalid",
+                isAddMoney: true
+               };
         setTransactionData(successData);
         if (onWalletRefresh) await onWalletRefresh(); // refresh parent wallet data
         showSuccess(successData, pot); // Use Context API's showSuccess
@@ -221,10 +251,30 @@ const formatDate = (dateInput) => {
   }, [uuid, onWalletRefresh, showSuccess, pot, amount]);
 
   // Failure Handler
-  const handlePaymentFailure = useCallback(() => {
+  const handlePaymentFailure = useCallback(async () => {
     console.log('Handling payment failure...');
     setPaymentUrl(null);       // close WebView
-    showFailed(transactionData, pot); // Use Context API's showFailed
+    const latest = await fetchLatestTransaction();
+
+    const payload = {
+                amount: latest?.amount || amount,
+                walletId: pot.id,
+                name: pot.name,
+                img: pot.img,
+                date: formatDate(new Date()),
+                message: "Add Money failed",
+                transactionGroupId: latest?.transactionId || "",
+                
+                moneytransfertype: "Received from",
+                paymentMethod: "Card",
+                leftsideLabel: pot.name,
+                leftsideImage: pot.img,
+                leftsideId: latest.toWalletId || pot.id,
+                rightsideLabel:"Card_name",
+                rightsideImage: require("../../assets/addpotimages/Card.png"),
+                rightsideId: latest.fromWalletId || "externalid",
+               };
+    showFailed(payload , pot); // Use Context API's showFailed
   }, [showFailed, transactionData, pot]);
 
   // Handle deep links

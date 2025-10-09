@@ -1,4 +1,4 @@
-import React, { useContext, useState, useCallback, useEffect } from "react";
+import React, { useContext, useState, useCallback, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -10,7 +10,8 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
-  Dimensions
+  Dimensions,
+  StatusBar
 } from "react-native";
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,6 +19,9 @@ import { WebView } from 'react-native-webview';
 import { Linking } from "react-native";
 import axios from 'axios';
 import CookieManager from '@react-native-cookies/cookies';
+
+import cardimg from "../../assets/addpotimages/Card.png"
+import { useFocusEffect } from "@react-navigation/native";
 
 // Responsive dimensions
 const { width, height } = Dimensions.get("window");
@@ -31,7 +35,7 @@ const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * fact
 const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
 
   const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(null);
   const [remark, setRemark] = useState("");
   const [loading, setLoading] = useState(false);
   const [showWebView, setShowWebView] = useState(false);
@@ -40,11 +44,26 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
   const [transactionData, setTransactionData] = useState(null); // latest transaction data
   const [isTransferring, setIsTransferring] = useState(false);
 
-  // const backendUrl = "https://3e3caa0ca697.ngrok-free.app";
+  const amountRef = useRef("");
+
+
+  // for status bar
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
+
 
   const uuid = userData?.uuid;
 
   const handleTransfer = async () => {
+    setPaymentStatus(null);   // 👈 reset before starting a new payment
     if (!amount) {
       Alert.alert("Error", "Please enter an amount");
       return;
@@ -117,7 +136,7 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
         // Format transaction data for modal
         const formattedData = {
           name: Transaction.fullName,
-          walletId: ` ${Transaction.fromWalletId}`,
+          walletId: `${Transaction.fromWalletId}`,
           amount: Transaction.amount ? Transaction.amount.toLocaleString() : amount,
           date: formatDate(new Date()),   // 👈 use formatted date,
 
@@ -189,34 +208,79 @@ const formatDate = (dateInput) => {
       return;
     }
 
-    if (url.startsWith('islamicbank://payment-success')) {
-      setShowWebView(false);
-      setPaymentStatus("success"); // Set immediately to prevent duplicates
-      console.log('Fetching transaction for UUID:', uuid);
-      const latest = await fetchLatestTransaction(uuid);
-      if (latest) {
-        setTransactionData(latest);
-        showSuccess(latest, pot); // Use Context API's showSuccess
-      }
-      console.log('Transaction data after fetch:', transactionData);
-      setAmount("");
-      setRemark("");
-      onSuccess && onSuccess(); // Call onSuccess to refresh wallet balance
-      onClose();
-    } else if (url.startsWith('islamicbank://payment-failed')) {
-      setShowWebView(false);
-      setPaymentStatus("failed"); // Set immediately to prevent duplicates
-      console.log('Fetching transaction for UUID:', uuid);
-      const latest = await fetchLatestTransaction(uuid);
-      if (latest) {
-        setTransactionData(latest);
-        showFailed(latest, pot); // Use Context API's showFailed
-      }
 
-      setAmount("");
-      setRemark("");
-      onClose();
-    }
+   if (url.startsWith('islamicbank://payment-success')) {
+  setShowWebView(false);
+  setPaymentStatus("success");       // Set immediately to prevent duplicates
+  console.log('Fetching transaction for UUID:', uuid);
+
+
+  const latest = await fetchLatestTransaction(uuid);
+
+  if (latest) {
+    setTransactionData(latest);
+    const payload = {
+      amount: amountRef.current,
+      walletId: pot.id,
+      name: pot.name,
+      img: pot.img,
+      date: formatDate(new Date()),
+      transactionGroupId: latest.transactionId || "",
+
+      moneytransfertype: "Payment To",
+      paymentMethod: "Card", // 🔹 external card
+      leftsideLabel: pot.name,
+      leftsideImage: pot.img,
+      leftsideId: pot.id,
+      rightsideLabel: "Card_name",
+      rightsideImage: cardimg, // put your card img here
+      rightsideId: latest.walletId || "externalid",
+    };
+
+    showSuccess(payload,pot);
+  }
+
+  setAmount("");
+  setRemark("");
+  onSuccess && onSuccess();  // Call onSuccess to refresh wallet balance
+  onClose();
+
+  
+}
+else if (url.startsWith('islamicbank://payment-failed')) {
+  setShowWebView(false);
+  setPaymentStatus("failed");
+
+  const latest = await fetchLatestTransaction(uuid);
+
+  if (latest) {
+    setTransactionData(latest);
+    const payload = {
+      amount: amountRef.current,
+      walletId: pot.id,
+      name: pot.name,
+      img: pot.img,
+      date: formatDate(new Date()),
+      message: "Transfer failed",
+      transactionGroupId: latest?.transactionId || "",
+
+      moneytransfertype: "Payment To",
+      paymentMethod: "card",
+      leftsideLabel: pot.name,
+      leftsideImage: pot.img,
+      leftsideId: pot.id,
+      rightsideLabel: "Card_name",
+      rightsideImage:cardimg, 
+      rightsideId: latest.walletId || "externalid",
+    };
+
+    showFailed(payload,pot);
+  }
+
+  setAmount("");
+  setRemark("");
+  onClose();
+} 
   }, [paymentStatus, transactionData, userData]);
 
   // Deep link listener - Only for payment URLs and only when WebView is visible
@@ -297,14 +361,17 @@ const formatDate = (dateInput) => {
               <Text style={{ fontSize: moderateScale(14), fontWeight: "500", color: "black" }}>
                 Amount
               </Text>
-              <TextInput
-                placeholder="Enter your amount you want transfer"
-                placeholderTextColor="#C1994566"
-                style={styles.input}
-                keyboardType="numeric"
-                value={amount}
-                onChangeText={setAmount}
-              />
+                   <TextInput
+                     placeholder="Enter your amount you want transfer"
+                     placeholderTextColor="#C1994566"
+                     style={styles.input}
+                     keyboardType="numeric"
+                     value={amount}
+                       onChangeText={(text) => {
+                         setAmount(text);
+                         amountRef.current = text;  // keep ref updated
+                       }}
+                   />
             </View>
 
             <View>

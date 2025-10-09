@@ -49,7 +49,7 @@ const AppProvider = (props) => {
   const BACKEND_URL = "https://srv1005736.hstgr.cloud"
   const Domain_URL = "srv1005736.hstgr.cloud"
 
-
+  
   // 🔹 Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
   const [failedVisible, setFailedVisible] = useState(false);
@@ -222,7 +222,7 @@ const AppProvider = (props) => {
                     </Text>
                     <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
-                      {modalData?.walletId ? "..." : ""}
+                      {modalData?.walletId?.length > 8  ? "..." : ""}
                     </Text>
                   </View>
                 </View>
@@ -371,7 +371,7 @@ const AppProvider = (props) => {
                     </Text>
                     <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
-                      {modalData?.walletId ? "..." : ""}
+                      {modalData?.walletId?.length > 8  ? "..." : ""}
                     </Text>
                   </View>
                 </View>
@@ -957,7 +957,8 @@ const deleteModalStyles = StyleSheet.create({
     flexDirection: "row",
     marginTop: verticalScale(10),
     width: "90%",
-    gap: moderateScale(25),
+    // gap: moderateScale(25),
+    justifyContent:"space-between"
   },
 });
 

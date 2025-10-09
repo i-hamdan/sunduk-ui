@@ -186,7 +186,7 @@ export default function TransactionDetailsScreen({ route, navigation }) {
               />
             </View>
 
-            <View style={{ flex: 1, marginRight: moderateScale(28) }}>
+            <View style={{ flex: 1, marginRight: moderateScale(24) }}>
               <Text style={styles.paidToId}>{data.leftsideId}</Text>
               <Text style={styles.paidToName}>{data.leftsideLabel}</Text>
               <Text style={styles.paidToId}>

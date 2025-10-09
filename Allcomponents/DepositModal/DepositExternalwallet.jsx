@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -7,10 +7,12 @@ import {
   TextInput,
   StyleSheet,
   Image,
-  ScrollView
+  ScrollView,
+  StatusBar
 } from "react-native";
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
 
 const DepositExternalwallet = ({ visible, onClose, pot }) => {
  
@@ -18,6 +20,20 @@ const DepositExternalwallet = ({ visible, onClose, pot }) => {
   const [externalAccount, setExternalAccount] = useState("");
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
+
+  
+  // for status bar
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
+
 
 const handleTransfer = () => {
   // your API / transfer logic here
@@ -50,14 +66,6 @@ const handleTransfer = () => {
               <Image source={pot.img} style={styles.walletIcon} />
               <View>
                 <Text style={styles.walletName}>{pot.name}</Text>
-               <Text style={styles.walletBalance}>
-  <Text style={styles.AEDstyle}>
-    {pot?.saved ? String(pot.saved).slice(0, 3) : ""}
-  </Text>{" "}
-  {pot?.saved ? String(pot.saved).slice(3) : ""}
-</Text>
-
-              </View>
                 <Text style={styles.walletBalance}>
                   <Text style={styles.AEDstyle}>{String(pot.saved).slice(0, 3)}</Text>{" "}
                   {String(pot.saved).slice(4)}
@@ -99,8 +107,10 @@ const handleTransfer = () => {
           </TouchableOpacity>
         
         </View>
-        </Modal>
-        </SafeAreaView>
+      </View>
+    </Modal>
+
+    </SafeAreaView>
   );
 };
 

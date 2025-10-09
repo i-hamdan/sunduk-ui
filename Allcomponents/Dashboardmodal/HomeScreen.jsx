@@ -221,7 +221,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safeArea}
 
     >
-      <View style={{ backgroundColor: "#fff",}}>
+      <ScrollView style={{ backgroundColor: "white", height: '100%' }}>
 
         {isNewUser ? (
           <ScrollView
@@ -237,7 +237,7 @@ export default function HomeScreen() {
             }
           >
             {/* Header (no negative margin) */}
-            <View style={[styles.header, { marginBottom: verticalScale(12) }]}>
+            <View style={[styles.header, { marginBottom: verticalScale(12)}]}>
               <TouchableOpacity>
                 <HugeiconsIcon icon={Menu07Icon} size={moderateScale(25)} color="#000" />
               </TouchableOpacity>
@@ -380,7 +380,10 @@ export default function HomeScreen() {
               {/*Empty Transaction History */}
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Recent Transactions</Text>
-                <TouchableOpacity onPress={() => navigation.navigate("TransactionHistory", setCameFromHome(true))}>
+                <TouchableOpacity onPress={() => {
+                  setCameFromHome(true)
+                  navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" } })
+              }}>
                   <Text style={styles.viewAll}>View All</Text>
                 </TouchableOpacity>
               </View>
@@ -438,7 +441,7 @@ export default function HomeScreen() {
                     <View style={styles.amountRow}>
                       <Text style={styles.aedText}>AED</Text>
                       <Text style={styles.balanceWhite}>{showBalance ? walletBalance.toLocaleString("en-US") : "*****"}</Text>
-                      <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowBalance(!showBalance)}>
+                      <TouchableOpacity style={{ marginLeft: scale(10) }} onPress={() => setShowBalance(!showBalance)}>
                         <HugeiconsIcon icon={showBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#fff" />
                       </TouchableOpacity>
                     </View>
@@ -646,7 +649,9 @@ export default function HomeScreen() {
               {/* Transaction History */}
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Recent Transactions</Text>
-                <TouchableOpacity onPress={() => navigation.navigate("Pots", {screen:'TransactionHiistory',  cameFromHome: true, })}>
+                <TouchableOpacity onPress={() =>{ 
+                  setCameFromHome(true)
+                  navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" }, cameFromHome: true, })}}>
                   <Text style={styles.viewAll}>View All</Text>
                 </TouchableOpacity>
               </View>
@@ -718,8 +723,8 @@ export default function HomeScreen() {
                             transactionGroupId: item.transactionId,
                           });
 
-                          navigation.navigate('Pots', {  // Name of the tab that holds PotsStack
-                            screen: 'TransactionDetailsScreen', // Screen inside PotsStack
+                          navigation.navigate('Pots', {  //  Name of the tab that holds PotsStack
+                            screen: 'TransactionDetailsScreen', //  Screen inside PotsStack
                             params: {
                               data: {
                                 name: externalLabel || "Unknown",
@@ -903,6 +908,12 @@ export default function HomeScreen() {
         <AddMoneyModal
           visible={depositVisible}
           onClose={() => setDepositVisible(false)}
+          pot={{
+            id: mainWalletId,
+            name: "My Wallet",
+            saved: walletBalance,
+            img: WalletImg
+          }}
           walletBalance={walletBalance}
           walletId={mainWalletId}
           onWalletRefresh={() => {
@@ -961,7 +972,7 @@ export default function HomeScreen() {
             handleRefresh();
           }}
         />
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -1038,7 +1049,7 @@ const styles = StyleSheet.create({
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
-    shadowRadius: 4,
+    shadowRadius:scale(4),
     elevation: 4,
   },
   cardIcon: { width: scale(28), height: scale(28), marginBottom: verticalScale(8) },

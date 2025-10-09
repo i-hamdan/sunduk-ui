@@ -89,13 +89,13 @@ function AddPot({ route }) {
   );
 
 
-  
+
 
   // Handle Pot Name Validation
   const handlePotNameChange = (text) => {
     setPotName(text);
-    if (/^\d/.test(text)) {
-      setPotNameError("Pot name should not start with a number");
+    if (text.length>12) {
+      setPotNameError("The maximum limit for this pot name is 12");
     } else {
       setPotNameError("");
     }
@@ -107,8 +107,14 @@ function AddPot({ route }) {
 
     if (text.startsWith("0") && text.length > 1 && !text.startsWith("0.")) {
       setAmountError("Amount should not start with 0");
+    }else if (text.startsWith("0")) {
+      setAmountError("Amount should not start with '0'");
     } else if (text.startsWith(".")) {
       setAmountError("Amount should not start with '.'");
+    } else if (text.startsWith(",")) {
+      setAmountError("Amount should not start with ','");
+    } else if (text.startsWith(" ")) {
+      setAmountError("Amount should not start with 'space'");
     } else if (text.includes("-")) {
       setAmountError("Amount should not contain '-'");
     } else if (parseFloat(text) > 200000) {
@@ -252,6 +258,7 @@ function AddPot({ route }) {
                 onChangeText={handlePotNameChange}
                 placeholder="Enter your pot name"
                 placeholderTextColor="#C1994566"
+                 maxLength={13}   // 👈 This limits input to 12 characters
               />
             </View>
 
