@@ -53,11 +53,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Internalwallet from "../WithdrawalModal/Internalwallet";
 import Internalpot from "../WithdrawalModal/Internalpot";
 import Externalwallet from "../WithdrawalModal/Externalwallet";
-import ExternalCard from "../WithdrawalModal/ExternalCard";
 import DepositInternalwallet from "../DepositModal/DepositInternalwallet";
 import DepositInternalpot from "../DepositModal/DepositInternalpot";
 import DepositExternalwallet from "../DepositModal/DepositExternalwallet";
-import DepositExternalCard from "../DepositModal/DepositExternalCard";
 import AddMoneyModal from "../DepositModal/Extcardaddmoney";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 
@@ -904,6 +902,7 @@ const updatePotGoalDate = async (backendDate) => {
          visible={showExternalCardModal}
          onClose={() => setShowExternalCardModal(false)}
          pot={pot}
+         cameFromHome={false}
        />
 
 
@@ -942,6 +941,7 @@ const updatePotGoalDate = async (backendDate) => {
           fetchAllPots();
           fetchTransactions();
         }}
+        cameFromHome={false}
       />
     </View>
     </SafeAreaView>

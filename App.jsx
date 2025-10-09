@@ -119,6 +119,24 @@ function PotsStack() {
   );
 }
 
+function HomescreenStack() {
+  return (
+    <>
+       <StatusBar
+        barStyle="dark-content"   // options: "light-content", "dark-content"
+        backgroundColor="#fff" // background color of status bar (Android only)
+      />
+    <PotsStackNav.Navigator screenOptions={{ headerShown: false }} >
+      <PotsStackNav.Screen name="Home" component={HomeScreen} />
+      <PotsStackNav.Screen name="Addpot" component={Addpot} />
+      <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
+      <PotsStackNav.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
+      <PotsStackNav.Screen name="FilterScreen" component={FilterScreen} />
+      <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
+    </PotsStackNav.Navigator>
+    </>
+  );
+}
 
 
 function MainTabs() {
@@ -200,7 +218,7 @@ function MainTabs() {
         tabBarHideOnKeyboard: true,
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Home" component={HomescreenStack} />
       <Tab.Screen name="Currency" component={CurrencyConverter} />
       <Tab.Screen name="Pots" component={PotsStack} 
               listeners={({ navigation }) => ({
