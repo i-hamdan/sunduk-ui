@@ -112,7 +112,7 @@ useFocusEffect(
           transactionType:filters?.transactionType || null,
           paymentMethod:filters?.paymentMethod || null,            
           page: "0",
-          size: "100",
+          size: "200",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -187,29 +187,26 @@ const handlePress = () => {
     transactionGroupId: item.transactionId,
   });
 
-  navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
-    screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
-    params: {
+  navigation.navigate('TransactionDetailsScreen', {
     data: {
       name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
       amount: item.amount,
-       walletId: walletId,
-      date: item.dateTime,
-      transactionGroupId: item.transactionId,   
-      moneytransfertype:topLine,
+      date: item.date || item.dateTime,
+      transactionGroupId: item.transactionId,
+      moneytransfertype: topLine,
       paymentMethod: paymentText,
-      leftsideLabel:externalLabel,
-      leftsideImage:externalIcon,
-      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
-      rightsideLabel:selfLabel,
-      rightsideImage:selfIcon,
-      rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
+      leftsideLabel: externalLabel,
+      leftsideImage: externalIcon,
+      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
+      rightsideLabel: selfLabel,
+      rightsideImage: selfIcon,
+      rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
     },
     pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
     status: item.status === "FAILED" ? "failed" : "success",
-    cameFromHome: null, 
-    }});
+    cameFromHome: null,
+  });
 
 };
 
@@ -350,16 +347,7 @@ const handlePress = () => {
       <View style={styles.header}>
         <TouchableOpacity 
           onPress={() => {
-            if (cameFromHome) {
-              navigation.dispatch(
-                CommonActions.navigate({
-                  name: "MainTabs",
-                  params: { screen: "HomeScreen" },
-                })
-              );
-            } else {
               navigation.goBack();
-            }
           }}>
           <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
         </TouchableOpacity>

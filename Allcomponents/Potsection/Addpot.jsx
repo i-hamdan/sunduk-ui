@@ -64,16 +64,7 @@ function AddPot({ route }) {
   // Back button handler
   const { from } = route.params || {};
   const handleBack = () => {
-    if (from === "HomeScreen") {
-      navigation.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [{ name: "MainTabs", params: { screen: "HomeScreen" } }],
-        })
-      );
-    } else {
       navigation.goBack();
-    }
   };
 
   // for status bar
@@ -188,7 +179,7 @@ function AddPot({ route }) {
           {
             text: "OK",
             onPress: () => {
-              navigation.reset({ index: 0, routes: [{ name: "PotsMain" }] });
+              navigation.goBack();
             },
           },
         ]);

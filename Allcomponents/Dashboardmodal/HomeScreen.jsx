@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useRef } from "react";
+import React, { useState, useContext, useEffect, useRef, useCallback } from "react";
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ import PayMoneyModal from '../WithdrawalModal/Extcardpaymoney';
 import DepositInternalpot from '../DepositModal/DepositInternalpot';
 import Internalpot from '../WithdrawalModal/Internalpot';
 import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect } from "@react-navigation/native";
 
 // Import images
 import AddPotImg from "../../assets/addpotimages/plus.png";
@@ -100,6 +101,14 @@ export default function HomeScreen() {
   // this statusbar works in all screens except potstack
   useAppStatusBar("#ffffff", "dark-content");
 
+useFocusEffect(
+  useCallback(() => {
+    // Reset selected whenever HomeScreen is focused again
+    setSelected("Addpot");
+  }, [])
+);
+
+  
   const fetchWallet = async () => {
     try {
       const payload = { uuid, requestType: "FETCH_WALLET" };
@@ -215,6 +224,7 @@ export default function HomeScreen() {
     await fetchWallet();
     await fetchTransactions();
     setRefreshing(false);
+    setSelected("Addpot");
   };
 
   return (
@@ -327,7 +337,7 @@ export default function HomeScreen() {
               <View style={[styles.actionsContainer, { width: "100%", paddingHorizontal: scale(10) }]}>
                 <View style={styles.actionsRow}>
                   <TouchableOpacity style={styles.action} activeOpacity={0.7}
-                    onPress={() => navigation.navigate("Pots", { screen: "Addpot", params: { from: "HomeScreen" } })}>
+                    onPress={() => navigation.navigate("Addpot")}>
                     <View style={[
                       styles.actionIconContainer,
                       { backgroundColor: selected === "Addpot" ? "#C199454D" : "#fff" },
@@ -382,8 +392,8 @@ export default function HomeScreen() {
                 <Text style={styles.sectionTitle}>Recent Transactions</Text>
                 <TouchableOpacity onPress={() => {
                   setCameFromHome(true)
-                  navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" } })
-                }}>
+                  navigation.navigate("TransactionsHistory")
+              }}>
                   <Text style={styles.viewAll}>View All</Text>
                 </TouchableOpacity>
               </View>
@@ -531,35 +541,27 @@ export default function HomeScreen() {
                             </View>
                           </View>
 
-                          {/* Individual pot slides */}
-                          {pots.map((item) => {
-                            const name = item.name || 'Pot';
-                            return (
-                              <TouchableOpacity
-                                key={item.id}
-                                activeOpacity={0.85}
-                                onPress={() =>
-                                  navigation.navigate('Pots', {
-                                    screen: 'PotsDetails',
-                                    params: { pot: item, pots },
-                                  })
-                                }
-                                style={[styles.cardTopContent, { width: potCarouselWidth }]}
-                              >
-                                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                                  <View style={{ flexDirection: "row", alignItems: "center", maxWidth: '75%', flexShrink: 1 }}>
-                                    <Image source={item.img || PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
-                                    <Text
-                                      style={[styles.cardTitle, { maxWidth: '100%', flexShrink: 1 }]}
-                                      numberOfLines={1}
-                                      ellipsizeMode="tail"
-                                    >
-                                      {name}
-                                    </Text>
-                                  </View>
-                                  <Text style={styles.potCountText}>
-                                    <Text style={{ color: "#C19945", fontWeight: "600" }}>{potCount}</Text>
-                                    <Text style={{ color: "#C199454D", fontWeight: "400" }}>/20</Text>
+                        {/* Individual pot slides */}
+                        {pots.map((item) => {
+                          const name = item.name || 'Pot';
+                          return (
+                            <TouchableOpacity
+                              key={item.id}
+                              activeOpacity={0.85}
+                              onPress={() =>
+                                navigation.navigate('PotsDetails', { pot: item, pots })
+                              }
+                              style={[styles.cardTopContent, { width: potCarouselWidth }]}
+                            >
+                              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                                <View style={{ flexDirection: "row", alignItems: "center", maxWidth: '75%', flexShrink: 1 }}>
+                                  <Image source={item.img || PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                                  <Text
+                                    style={[styles.cardTitle, { maxWidth: '100%', flexShrink: 1 }]}
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                  >
+                                    {name}
                                   </Text>
                                 </View>
                                 <Text style={styles.subLabel}>Savings</Text>
@@ -606,7 +608,7 @@ export default function HomeScreen() {
               <View style={styles.actionsContainer}>
                 <View style={styles.actionsRow}>
                   <TouchableOpacity style={styles.action} activeOpacity={0.7}
-                    onPress={() => navigation.navigate("Pots", { screen: "Addpot", params: { from: "HomeScreen" } })}>
+                    onPress={() => navigation.navigate("Addpot")}>
                     <View style={[
                       styles.actionIconContainer,
                       { backgroundColor: selected === "Addpot" ? "#C199454D" : "#fff" },
@@ -660,12 +662,12 @@ export default function HomeScreen() {
                 <Text style={styles.sectionTitle}>Recent Transactions</Text>
                 <TouchableOpacity onPress={() => {
                   setCameFromHome(true)
-                  navigation.navigate("Pots", { screen: "TransactionsHistory", params: { from: "HomeScreen" }, cameFromHome: true, })
-                }}>
+                 navigation.navigate("TransactionsHistory")
+                 }}>
                   <Text style={styles.viewAll}>View All</Text>
                 </TouchableOpacity>
               </View>
-
+      
               {txnLoading ? (
                 <ActivityIndicator size="small" style={{ marginTop: 10 }} />
               ) : transactions.length === 0 ? (
@@ -733,28 +735,25 @@ export default function HomeScreen() {
                             transactionGroupId: item.transactionId,
                           });
 
-                          navigation.navigate('Pots', {  //  Name of the tab that holds PotsStack
-                            screen: 'TransactionDetailsScreen', //  Screen inside PotsStack
-                            params: {
-                              data: {
-                                name: externalLabel || "Unknown",
-                                walletId: item.toWalletId || item.fromWalletId,
-                                amount: item.amount,
-                                date: item.date || item.dateTime,
-                                transactionGroupId: item.transactionId,
-                                moneytransfertype: topLine,
-                                paymentMethod: paymentText,
-                                leftsideLabel: externalLabel,
-                                leftsideImage: externalIcon,
-                                leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
-                                rightsideLabel: selfLabel,
-                                rightsideImage: selfIcon,
-                                rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
-                              },
-                              pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
-                              status: item.status === "FAILED" ? "failed" : "success",
-                              cameFromHome: true,
-                            }
+                          navigation.navigate('TransactionDetailsScreen', {
+                            data: {
+                              name: externalLabel || "Unknown",
+                              walletId: item.toWalletId || item.fromWalletId,
+                              amount: item.amount,
+                              date: item.date || item.dateTime,
+                              transactionGroupId: item.transactionId,
+                              moneytransfertype: topLine,
+                              paymentMethod: paymentText,
+                              leftsideLabel: externalLabel,
+                              leftsideImage: externalIcon,
+                              leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
+                              rightsideLabel: selfLabel,
+                              rightsideImage: selfIcon,
+                              rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
+                            },
+                            pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+                            status: item.status === "FAILED" ? "failed" : "success",
+                            cameFromHome: true,
                           });
                         }}>
                         <View style={styles.txnLeftIconWrapper}>
@@ -930,6 +929,7 @@ export default function HomeScreen() {
             fetchWallet();
             fetchTransactions();
           }}
+          cameFromHome={true}
         />
 
         <PayMoneyModal
@@ -949,6 +949,7 @@ export default function HomeScreen() {
           onReject={() => {
             setExternalCardVisible(false);
           }}
+          cameFromHome={true}
         />
 
         <DepositInternalpot

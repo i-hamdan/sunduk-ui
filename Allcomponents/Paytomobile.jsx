@@ -62,7 +62,7 @@ const HistoryScreen = () => {
     try {
       setLoading(true);
       const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const userData = parseJSON(storedUser);
       const uuid = userData?.uuid;
       if (!uuid) return;
 

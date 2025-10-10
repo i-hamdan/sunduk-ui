@@ -32,7 +32,7 @@ const scale = (size) => (width / 375) * size;
 const verticalScale = (size) => (height / 812) * size;
 const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * factor;
 
-const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
+const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject,cameFromHome }) => {
 
   const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
   const [amount, setAmount] = useState(null);
@@ -136,7 +136,8 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
         // Format transaction data for modal
         const formattedData = {
           name: Transaction.fullName,
-          walletId: `${Transaction.fromWalletId}`,
+          walletId: `${Transaction.toWalletId}`,
+          toWallet: `${Transaction.toWallet}`,
           amount: Transaction.amount ? Transaction.amount.toLocaleString() : amount,
           date: formatDate(new Date()),   // 👈 use formatted date,
 
@@ -229,12 +230,13 @@ const formatDate = (dateInput) => {
 
       moneytransfertype: "Payment To",
       paymentMethod: "Card", // 🔹 external card
-      leftsideLabel: pot.name,
-      leftsideImage: pot.img,
-      leftsideId: pot.id,
-      rightsideLabel: "Card_name",
-      rightsideImage: cardimg, // put your card img here
-      rightsideId: latest.walletId || "externalid",
+      leftsideLabel: latest.toWallet,
+      leftsideImage: cardimg,
+      leftsideId: latest.walletId || "externalid" ,
+      rightsideLabel: pot.name ,
+      rightsideImage:  pot.img,
+      rightsideId: pot.id,
+      cameFromHome:cameFromHome,
     };
 
     showSuccess(payload,pot);
@@ -265,13 +267,14 @@ else if (url.startsWith('islamicbank://payment-failed')) {
       transactionGroupId: latest?.transactionId || "",
 
       moneytransfertype: "Payment To",
-      paymentMethod: "card",
-      leftsideLabel: pot.name,
-      leftsideImage: pot.img,
-      leftsideId: pot.id,
-      rightsideLabel: "Card_name",
-      rightsideImage:cardimg, 
-      rightsideId: latest.walletId || "externalid",
+      paymentMethod: "Card", // 🔹 external card
+      leftsideLabel: latest.toWallet,
+      leftsideImage: cardimg,
+      leftsideId: latest.walletId || "externalid" ,
+      rightsideLabel: pot.name ,
+      rightsideImage:  pot.img,
+      rightsideId: pot.id,
+      cameFromHome:cameFromHome,
     };
 
     showFailed(payload,pot);
