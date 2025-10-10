@@ -432,15 +432,32 @@ const AppProvider = (props) => {
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
                     if (RootNavigation.navigationRef?.isReady()) {
-                      RootNavigation.navigate('Pots', {
-                        screen: 'TransactionDetailsScreen',
-                        params: {
-                          data: modalData,
-                          pot: selectedToPot,
-                          status: 'failed',
-                        },
-                      });
-                      hideFailed()
+                         if (modalData?.cameFromHome === true) {
+                           RootNavigation.navigate('MainTabs', {
+                             screen: 'Home',
+                             params: {
+                               screen: 'TransactionDetailsScreen',
+                               params: {
+                                 data: modalData,
+                                 pot: selectedToPot,
+                                 status: 'failed',
+                               },
+                             },
+                           });
+                         } else {
+                           RootNavigation.navigate('MainTabs', {
+                             screen: 'Pots',
+                             params: {
+                               screen: 'TransactionDetailsScreen',
+                               params: {
+                                 data: modalData,
+                                 pot: selectedToPot,
+                                 status: 'failed',
+                               },
+                             },
+                           });
+                         }
+                         hideFailed()
                     }
                   }}>
                   <View style={styles.iconcontainer}>

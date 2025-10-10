@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
-  SafeAreaView,
   StatusBar
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -23,6 +22,7 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale } from "react-native-size-matters";
 import { CommonActions, useFocusEffect, useRoute } from "@react-navigation/native";
 import { useNavigation } from "@react-navigation/native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 // ================== Pot Images ==================
 import carimg from "../assets/addpotimages/carimg.png";
@@ -392,28 +392,20 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   header: {
-      width: "100%",
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 2,
-      marginTop: Platform.OS === "ios" ? 10 : 5,
-      paddingHorizontal: 10,
-      paddingVertical: 10,
-      backgroundColor: "#fff",
-  
-      ...Platform.select({
-        ios: {
-          shadowColor: "gray",
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.05,
-          shadowRadius: 3,
-        },
-        android: {
-          elevation: 6,
-        },
-      }),
-    },
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: verticalScale(2),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(10),
+    backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 4,
+  },
     title: {
       fontSize: moderateScale(24),
       fontWeight: "500",

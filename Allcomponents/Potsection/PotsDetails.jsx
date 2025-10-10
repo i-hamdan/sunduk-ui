@@ -64,7 +64,7 @@ import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 
 function PotsDetails({ route }) {
 
-    const {setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed,BACKEND_URL} = useContext(AppContext);   
+    const {setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed,BACKEND_URL, cameFromHome, setCameFromHome} = useContext(AppContext);   
   const { pot, pots = [] } = route.params || {};
 console.log("YE wala Pot",pot);
   if (!pot) {
@@ -552,11 +552,13 @@ const updatePotGoalDate = async (backendDate) => {
       <View style={styles.transactionsSection}>
         <View style={styles.transactionHeader}>
           <Text style={[styles.transactionTitle, { fontSize: moderateScale(16) }]}>Recent Transactions</Text>
-      <TouchableOpacity
+<TouchableOpacity
   onPress={() =>
     Navigation.navigate("PotTransactionHistory", {
-      potId: transactions.id,      // pot ka ID
-      potName: transactions.name,  // optional
+      // ✅ FIX: 'transactions.id' aur 'transactions.name' ki jagah 
+      // 'pot.id' aur 'pot.name' ka istemaal karein
+      potId: pot.id,     
+      potName: pot.name,  
     })
   }
 >
@@ -627,9 +629,12 @@ const updatePotGoalDate = async (backendDate) => {
        transactionGroupId: item.transactionId,
      });
  
-     Navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
-       screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+if(cameFromHome==true){
+     Navigation.navigate('MainTabs', {  
+       screen: 'Home',
        params: {
+        screen: 'TransactionDetailsScreen',
+        params: {
        data: {
          name: externalLabel || "Unknown",
          walletId: item.toWalletId || item.fromWalletId,
@@ -648,7 +653,36 @@ const updatePotGoalDate = async (backendDate) => {
        pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
        status: item.status === "FAILED" ? "failed" : "success",
        cameFromHome: null, 
+      }
      }});
+    }else{
+     Navigation.navigate('MainTabs', {  
+       screen: 'Pots',
+       params: {
+        screen: 'TransactionDetailsScreen',
+        params: {
+       data: {
+         name: externalLabel || "Unknown",
+         walletId: item.toWalletId || item.fromWalletId,
+         amount: item.amount,
+         date: item.dateTime,
+         transactionGroupId: item.transactionId,   
+         moneytransfertype:topLine,
+         paymentMethod: paymentText,
+         leftsideLabel:externalLabel,
+         leftsideImage:externalIcon,
+         leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
+         rightsideLabel:selfLabel,
+         rightsideImage:selfIcon,
+         rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
+       },
+       pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+       status: item.status === "FAILED" ? "failed" : "success",
+       cameFromHome: null, 
+      }
+     }});
+    }
+
       }}>
         
         <View style={styles.txnLeftIconWrapper}>

@@ -79,7 +79,7 @@ export default function HomeScreen() {
   const [externalCardVisible, setExternalCardVisible] = useState(false);
   const [transactionMode, setTransactionMode] = useState(null);
   const [mainWalletId, setMainWalletId] = useState(null);
-  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar,cameFromHome,setCameFromHome } = useContext(AppContext);
+  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar, cameFromHome, setCameFromHome } = useContext(AppContext);
   const [walletBalance, setWalletBalance] = useState("0");
   const [totalPotBalance, setTotalPotBalance] = useState(0);
   const [potCount, setPotCount] = useState(0);
@@ -93,6 +93,8 @@ export default function HomeScreen() {
   const [showPotBalance, setShowPotBalance] = useState(true);
   const [currentPotIndex, setCurrentPotIndex] = useState(0);
   const [potCarouselWidth, setPotCarouselWidth] = useState(0);
+  const [potsLoading, setPotsLoading] = useState(true);
+
   const potScrollRef = useRef(null);
 
   const navigation = useNavigation();
@@ -105,12 +107,16 @@ useFocusEffect(
   useCallback(() => {
     // Reset selected whenever HomeScreen is focused again
     setSelected("Addpot");
+    console.log("🏠 HomeScreen focused — refreshing data");
+    fetchWallet();
+    fetchTransactions();
   }, [])
 );
 
   
   const fetchWallet = async () => {
     try {
+      setPotsLoading(true); // start loader for pots section
       const payload = { uuid, requestType: "FETCH_WALLET" };
       const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
       if (res.data?.mainWalletId) {
@@ -163,7 +169,9 @@ useFocusEffect(
       // console.error(e);
       // avoid forcing alert on every minor failure in production
       // alert("Failed to fetch wallet");
-    }
+    } finally {
+    setPotsLoading(false); // stop loader
+  }
   };
 
   const fetchTransactions = async () => {
@@ -228,10 +236,10 @@ useFocusEffect(
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}
+    <SafeAreaView style={{flex:1, backgroundColor: "white"}}
 
     >
-      <ScrollView style={{ backgroundColor: "white" }}>
+      <ScrollView style={{ backgroundColor: "white", flexGrow:1}}>
 
         {isNewUser ? (
           <ScrollView
@@ -247,7 +255,7 @@ useFocusEffect(
             }
           >
             {/* Header (no negative margin) */}
-            <View style={[styles.header, { marginBottom: verticalScale(12)}]}>
+            <View style={[styles.header, { marginBottom: verticalScale(12) }]}>
               <TouchableOpacity>
                 <HugeiconsIcon icon={Menu07Icon} size={moderateScale(25)} color="#000" />
               </TouchableOpacity>
@@ -304,7 +312,7 @@ useFocusEffect(
                 </View>
               </View>
 
-              <View style={[styles.card, styles.potsCard, { borderWidth: 1, borderColor: '#C199454D', width: '100%', marginBottom: verticalScale(10) }]}>
+              <View style={[styles.card, styles.potsCard, { borderWidth: 1, borderColor: '#C199454D', width: '100%', marginBottom: verticalScale(12) }]}>
                 <View style={styles.cardTopContent}>
                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -322,7 +330,9 @@ useFocusEffect(
                 </View>
 
                 <View style={styles.cardBottomContentright}>
-                  <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                  <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
+                  onPress={()=>{navigation.navigate("Addpot")}}
+                  >
                     <Text style={{ fontSize: moderateScale(12), color: "gray", fontWeight: '500' }}>
                       Create your first pot
                     </Text>
@@ -466,6 +476,7 @@ useFocusEffect(
 
                 <View style={[styles.card, styles.potsCard]}>
                   {potCount === 0 ? (
+                    <View style={{ flex: 1 }}>
                     <View style={styles.cardTopContent}>
                       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                         <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -482,12 +493,29 @@ useFocusEffect(
                         Save today achieve tomorrow
                       </Text>
                     </View>
+
+                    <View style={styles.cardBottomContentright}>
+                  <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
+                  onPress={()=>{navigation.navigate("Addpot")}}
+                  >
+                    <Text style={{ fontSize: moderateScale(12), color: "gray", fontWeight: '500' }}>
+                      Create your pot
+                    </Text>
+                    <HugeiconsIcon icon={ArrowRight02Icon} size={moderateScale(20)} color="#888" style={styles.detailsArrow} />
+                  </TouchableOpacity>
+                </View>
+                    </View>
                   ) : (
                     <View
                       style={{ flex: 1 }}
                       onLayout={(e) => setPotCarouselWidth(e.nativeEvent.layout.width)}
                     >
-                    {potCarouselWidth > 0 && (
+                    {potsLoading ? (
+                         <View style={{ height: verticalScale(130), justifyContent: "center", alignItems: "center" }}>
+                           <ActivityIndicator size="small" color="#C19945" />
+                         </View>
+                       ):(
+                    potCarouselWidth > 0 && (
                       <ScrollView
                         ref={potScrollRef}
                         horizontal
@@ -538,10 +566,11 @@ useFocusEffect(
                             <TouchableOpacity
                               key={item.id}
                               activeOpacity={0.85}
-                              onPress={() =>
-                                navigation.navigate('PotsDetails', { pot: item, pots })
-                              }
                               style={[styles.cardTopContent, { width: potCarouselWidth }]}
+                               onPress={() =>{
+                                setCameFromHome(true)
+                                navigation.navigate('PotsDetails', { pot: item, pots })
+                              }}
                             >
                               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                                 <View style={{ flexDirection: "row", alignItems: "center", maxWidth: '75%', flexShrink: 1 }}>
@@ -567,11 +596,14 @@ useFocusEffect(
                                   <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
                                 </TouchableOpacity>
                               </View>
-                            </TouchableOpacity>
+                              </TouchableOpacity>
                           );
                         })}
                       </ScrollView>
+                    )
                     )}
+
+
                       <View style={styles.cardBottomContent}>
                         <View style={styles.dotContainer}>
                           {[-1, 0, 1].map((offset) => {
@@ -656,7 +688,7 @@ useFocusEffect(
               {/* Transaction History */}
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Recent Transactions</Text>
-                <TouchableOpacity onPress={() =>{ 
+                <TouchableOpacity onPress={() => {
                   setCameFromHome(true)
                  navigation.navigate("TransactionsHistory")
                  }}>
@@ -1056,7 +1088,7 @@ const styles = StyleSheet.create({
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
-    shadowRadius:scale(4),
+    shadowRadius: scale(4),
     elevation: 4,
   },
   cardIcon: { width: scale(28), height: scale(28), marginBottom: verticalScale(8) },
@@ -1168,8 +1200,6 @@ const styles = StyleSheet.create({
 
   potsCard: {
     backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
   },
 
   actionsContainer: {
