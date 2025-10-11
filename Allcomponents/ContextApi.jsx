@@ -266,7 +266,7 @@ const AppProvider = (props) => {
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
                     if (RootNavigation.navigationRef?.isReady()) {
-                         if (modalData?.cameFromHome === true) {
+                         if (cameFromHome) {
                            RootNavigation.navigate('MainTabs', {
                              screen: 'Home',
                              params: {
@@ -432,7 +432,7 @@ const AppProvider = (props) => {
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
                     if (RootNavigation.navigationRef?.isReady()) {
-                         if (modalData?.cameFromHome === true) {
+                         if (cameFromHome) {
                            RootNavigation.navigate('MainTabs', {
                              screen: 'Home',
                              params: {

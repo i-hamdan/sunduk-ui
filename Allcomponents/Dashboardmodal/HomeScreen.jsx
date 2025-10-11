@@ -569,7 +569,8 @@ useFocusEffect(
                               style={[styles.cardTopContent, { width: potCarouselWidth }]}
                                onPress={() =>{
                                 setCameFromHome(true)
-                                navigation.navigate('PotsDetails', { pot: item, pots })
+                                navigation.navigate('PotsDetails', { pot: {...item ,mainWalletId:mainWalletId}, pots })
+                                console.log({...item ,mainWalletId:mainWalletId},"item in homescreen")
                               }}
                             >
                               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>

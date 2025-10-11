@@ -418,6 +418,7 @@ const Pot = () => {
                           onPress={() =>{ 
                             setCameFromHome(false)
                             navigation.navigate("PotsDetails", { pot: item })
+                            console.log(item,"item in Pot")
                           }}
                         >
                           <View style={{ gap: scale(9) }} >
