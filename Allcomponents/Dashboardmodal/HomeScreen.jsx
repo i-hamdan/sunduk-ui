@@ -944,7 +944,7 @@ useFocusEffect(
           }}
         />
 
-      {mainWalletId &&
+
         <AddMoneyModal
           visible={depositVisible}
           onClose={() => setDepositVisible(false)}
@@ -962,7 +962,7 @@ useFocusEffect(
           }}
           cameFromHome={true}
         />
-        }
+        
 
 
        {mainWalletId &&
@@ -987,7 +987,7 @@ useFocusEffect(
         />
          }
 
-{mainWalletId &&
+
         <DepositInternalpot
           visible={showDepositInternalPotModal}
           onClose={() => setShowDepositInternalPotModal(false)}
@@ -1003,9 +1003,9 @@ useFocusEffect(
             handleRefresh();
           }}
         />
-       }
+       
 
-{mainWalletId &&
+
         <Internalpot
           visible={showWithdrawalInternalPotModal}
           onClose={() => setShowWithdrawalInternalPotModal(false)}
@@ -1021,7 +1021,7 @@ useFocusEffect(
             handleRefresh();
           }}
         />
-        }
+        
 
       </ScrollView>
     </SafeAreaView>
