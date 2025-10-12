@@ -69,16 +69,16 @@ export default function QRScannerScreen({ navigation }) {
     navigation.goBack();
   };
 
-  useFocusEffect(
+  
+      useEffect(() => {
+    StatusBar.setBarStyle("dark-content", true);
+    StatusBar.setBackgroundColor("#ffffff", true);
+  }, []);
+
+      useFocusEffect(
     useCallback(() => {
       // Reset permission checked flag on focus
       setPermissionChecked(false);
-      
-      const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);
-        StatusBar.setBackgroundColor('#ffffff', true);
-      }, 50);
-
       // Check permission immediately when screen comes into focus
       const checkOnFocus = async () => {
         try {
@@ -108,9 +108,7 @@ export default function QRScannerScreen({ navigation }) {
       
       checkOnFocus();
 
-      return () => {
-        clearTimeout(timeout);
-      };
+      
     }, [hasPermission, requestPermission, showPermissionAlert])
   );
 

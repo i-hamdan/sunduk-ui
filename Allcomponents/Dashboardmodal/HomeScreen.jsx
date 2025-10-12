@@ -105,6 +105,7 @@ export default function HomeScreen() {
 
 useFocusEffect(
   useCallback(() => {
+    setCameFromHome(true)
     // Reset selected whenever HomeScreen is focused again
     setSelected("Addpot");
     console.log("🏠 HomeScreen focused — refreshing data");
@@ -943,6 +944,7 @@ useFocusEffect(
           }}
         />
 
+      {mainWalletId &&
         <AddMoneyModal
           visible={depositVisible}
           onClose={() => setDepositVisible(false)}
@@ -960,7 +962,10 @@ useFocusEffect(
           }}
           cameFromHome={true}
         />
+        }
 
+
+       {mainWalletId &&
         <PayMoneyModal
           visible={externalCardVisible}
           onClose={() => setExternalCardVisible(false)}
@@ -980,7 +985,9 @@ useFocusEffect(
           }}
           cameFromHome={true}
         />
+         }
 
+{mainWalletId &&
         <DepositInternalpot
           visible={showDepositInternalPotModal}
           onClose={() => setShowDepositInternalPotModal(false)}
@@ -996,7 +1003,9 @@ useFocusEffect(
             handleRefresh();
           }}
         />
+       }
 
+{mainWalletId &&
         <Internalpot
           visible={showWithdrawalInternalPotModal}
           onClose={() => setShowWithdrawalInternalPotModal(false)}
@@ -1012,6 +1021,8 @@ useFocusEffect(
             handleRefresh();
           }}
         />
+        }
+
       </ScrollView>
     </SafeAreaView>
   );
