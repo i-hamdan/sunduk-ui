@@ -159,7 +159,7 @@ console.log("YE wala Pot",pot);
         id: pot.id,
         amount: pot.saved,
         img: pot.img,
-        error:data.error,
+        error:data.message,
         onDone: () => Navigation.goBack(),
       })
       console.log(data,"6767676767676767676767676767676767676767676767676767676767676767")
@@ -367,6 +367,14 @@ const onRefresh = async () => {
   await fetchTransactions();
   setRefreshing(false);
   setpotsDetailRefresh(false)
+
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+  
 };
 
 
@@ -446,7 +454,13 @@ useEffect(() => {
       {editGoal ? (
         <TextInput
           value={String(goal)}
-          onChangeText={setGoal}
+          onChangeText={(v)=>{
+            if(v<=200000){
+            setGoal(v)
+            }else{
+            Alert.alert("Error", "goal amount should not exeed more that 200000")
+            }
+          }}
           onBlur={() => { setEditGoal(false); updatePotGoal(); }}
           keyboardType="numeric"
           style={[
