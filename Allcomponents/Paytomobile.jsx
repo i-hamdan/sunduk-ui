@@ -12,7 +12,7 @@ import {
   Platform,
   AppState,
   RefreshControl,
-  ScrollView, // Kept for the 'No Permission' state
+  ScrollView,
 } from "react-native";
 
 import { useNavigation } from "@react-navigation/native";
@@ -57,12 +57,12 @@ const HistoryScreen = () => {
   const [permissionChecked, setPermissionChecked] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  // --- Data & Hooks (Unchanged) ---
+  // --- Data & Hooks ---
   const fetchTransactions = async () => {
     try {
       setLoading(true);
       const storedUser = await AsyncStorage.getItem("userData");
-      const userData = parseJSON(storedUser);
+      const userData = storedUser ? JSON.parse(storedUser) : null;
       const uuid = userData?.uuid;
       if (!uuid) return;
 
@@ -191,7 +191,7 @@ const HistoryScreen = () => {
     return first + last;
   };
   
-  // --- UI Component Blocks (Unchanged) ---
+  // --- UI Component Blocks ---
 
   // Component for the fixed header
   const HeaderComponent = (
@@ -223,8 +223,8 @@ const HistoryScreen = () => {
     </View>
   );
 
-  // Component for transactions list (Fixed part of the screen)
-  const TransactionsListFixedComponent = (
+  // Component for transactions list (Now designed to be SCROLLABLE via FlatList Header)
+  const TransactionsListComponent = (
     <View style={styles.recentContainer}>
       <View style={styles.recentHeader}>
         <Text style={styles.sectionTitle}>Recent</Text>
@@ -277,6 +277,20 @@ const HistoryScreen = () => {
       </View>
     </View>
   );
+  
+  // Component to combine Recent Transactions and Contacts Header for the FlatList
+  const ListHeader = (
+    <>
+      {/* 3. SCROLLABLE RECENT TRANSACTIONS (Now part of the FlatList Header) */}
+      {TransactionsListComponent}
+
+      {/* Contacts Header (Now part of the FlatList Header) */}
+      <View style={{ paddingHorizontal: scale(1), marginTop: verticalScale(15) }}>
+        <Text style={styles.sectionTitle}>Your Contacts</Text>
+      </View>
+    </>
+  );
+
 
   // --- Main Render Logic ---
 
@@ -290,7 +304,7 @@ const HistoryScreen = () => {
     );
   }
 
-  // Permission Denied UI (ScrollView for full screen layout - already corrected)
+  // Permission Denied UI (ScrollView for full screen layout)
   if (!hasPermission) {
     return (
       <SafeAreaView style={styles.container}>
@@ -311,7 +325,7 @@ const HistoryScreen = () => {
             </TouchableOpacity>
           </View>
 
-          {/* Transactions */}
+          {/* Transactions (Still visible in No Permission state, but scrollable with the content) */}
           <View style={styles.recentContainer}>
             <View style={styles.recentHeader}>
               <Text style={styles.sectionTitle}>Recent</Text>
@@ -341,42 +355,41 @@ const HistoryScreen = () => {
     );
   }
 
-  // ⭐ FIXED LAYOUT: Header and Transactions are outside the FlatList and take fixed height.
-  // The FlatList is given flex: 1 to fill the remaining space and handle the scrolling.
+  // ⭐ PERMISSION GRANTED LAYOUT (FIXED HEADER & SEARCH, SCROLLABLE REST)
   return (
     <SafeAreaView style={styles.container}>
       {/* 1. FIXED HEADER */}
       {HeaderComponent}
       {/* 2. FIXED SEARCH BAR */}
       {SearchComponent(true)}
-      {/* 3. FIXED RECENT TRANSACTIONS */}
-      {TransactionsListFixedComponent}
-
-      {/* Contacts Header (Fixed) */}
-      <View style={{ paddingHorizontal: scale(15), marginTop: verticalScale(15) }}>
-        <Text style={styles.sectionTitle}>Contacts</Text>
-      </View>
       
-      {/* 4. SCROLLABLE CONTACTS (FlatList takes up remaining space) */}
+      {/* 3. SCROLLABLE CONTENT (FlatList takes up remaining space) */}
       <View style={{ flex: 1, paddingHorizontal: scale(15) }}>
         {filteredContacts.length === 0 && contacts.length > 0 ? (
-            <View style={styles.noTransaction}>
-                <Text style={styles.noTransactionText}>
-                    {searchQuery.length > 0 
-                        ? `No contacts found for "${searchQuery}"`
-                        : "No contacts available"
-                    }
-                </Text>
-            </View>
+            // Display No Contacts Message, but still render the ListHeader to show Recent Transactions
+            <ScrollView 
+                contentContainerStyle={{ paddingBottom: verticalScale(100) }}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            >
+                {ListHeader} 
+                <View style={styles.noTransaction}>
+                    <Text style={styles.noTransactionText}>
+                        {searchQuery.length > 0 
+                            ? `No contacts found for "${searchQuery}"`
+                            : "No contacts available"
+                        }
+                    </Text>
+                </View>
+            </ScrollView>
         ) : (
             <FlatList
                 data={filteredContacts}
                 keyExtractor={(item) => item.recordID}
                 renderItem={renderContactCard}
-                // The outer View has flex: 1, so this list scrolls within that space.
+                // THIS MAKES THE RECENT TRANSACTIONS SCROLL WITH THE CONTACTS
+                ListHeaderComponent={ListHeader} 
                 contentContainerStyle={{ paddingBottom: verticalScale(100) }}
                 refreshControl={
-                    // Refresh control is now attached to the scrolling part (Contacts List)
                     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
                 }
             />
@@ -397,7 +410,7 @@ const HistoryScreen = () => {
 
 export default HistoryScreen;
 
-// --- Styles (Unchanged for look & feel) ---
+// --- Styles (Unchanged) ---
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
@@ -409,7 +422,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(13),
-    elevation: 8,
+    // Added elevation/shadow to visually fix the header
+    ...Platform.select({
+        ios: { zIndex: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
+        android: { elevation: 3 },
+    }),
   },
   title: { fontSize: RFValue(16), fontWeight: "700", color: "#C19945" },
   searchBar: {
@@ -423,9 +440,15 @@ const styles = StyleSheet.create({
     marginVertical: verticalScale(15),
     flexDirection: "row",
     alignItems: "center",
+    backgroundColor: "#fff", // Important: set background color to prevent scroll content from showing through
+    // Added elevation/shadow to visually fix the search bar
+    ...Platform.select({
+        ios: { zIndex: 9, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 0.5 },
+        android: { elevation: 2 },
+    }),
   },
-  sectionTitle: { fontSize: moderateScale(18), fontWeight: "600", color: "#000" },
-  viewAll: { fontSize: moderateScale(14), fontWeight: "500", color: "black" },
+  sectionTitle: { fontSize: moderateScale(18), fontWeight: "600", color: "#000",marginBottom:scale(10) },
+  viewAll: { fontSize: moderateScale(12), fontWeight: "400", color: "black" },
   transactionCard: {
     flexDirection: "row",
     backgroundColor: "#fff",
@@ -484,11 +507,11 @@ const styles = StyleSheet.create({
   permissionButton: { backgroundColor: "#C7A348", borderRadius: scale(4), paddingVertical: verticalScale(6), paddingHorizontal: scale(55) },
   permissionButtonText: { color: "#fff", fontWeight: "600", fontSize: RFValue(15) },
   noTransactionText: { textAlign: "center", color: "rgba(0, 0, 0, 0.46)", fontSize: RFValue(14), lineHeight: verticalScale(18), marginTop: verticalScale(8), fontWeight: "500", alignSelf: "center", width: "90%" },
-  recentContainer: { paddingHorizontal: scale(15) },
+  recentContainer: { paddingHorizontal: scale(5) }, // Reduced padding here, as it's now inside a View with paddingHorizontal: 15
   recentHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(15), marginTop: verticalScale(15) },
   noTransaction: { justifyContent: "center", alignItems: "center", marginTop: verticalScale(20), },
   noTransImg: { width: scale(50), height: scale(50), resizeMode: "contain", marginBottom: verticalScale(0) },
-  stickyButton: { position: "absolute", bottom: verticalScale(40), right: scale(20), backgroundColor: "#C7A348", borderRadius: scale(8), paddingVertical: verticalScale(10), paddingHorizontal: scale(22), flexDirection: "row", alignItems: "center", zIndex: 1000 },
+  stickyButton: { position: "absolute", bottom: verticalScale(40), right: scale(20), backgroundColor: "#C7A348", borderRadius: scale(8), paddingVertical: verticalScale(10), paddingHorizontal: scale(12), flexDirection: "row", alignItems: "center", zIndex: 1000 },
   newPaymentText: { color: "#fff", fontWeight: "600", fontSize: RFValue(12) },
   walletText: { fontSize: RFValue(10), color: "#777" },
 });
