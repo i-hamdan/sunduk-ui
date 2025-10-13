@@ -387,7 +387,7 @@ useEffect(() => {
 
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:'red'}} >
+    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:'#fff'}} >
 
     <SafeAreaView  style={styles.container}>
 

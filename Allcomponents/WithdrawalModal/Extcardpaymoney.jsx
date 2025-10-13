@@ -46,6 +46,13 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject,cameFromHome
 
   const amountRef = useRef("");
 
+  // Clear amount & remark whenever modal opens
+  useEffect(() => {
+    if (visible) {
+      resetModal();
+    }
+  }, [visible]);
+
 
   // for status bar
   useFocusEffect(
@@ -107,11 +114,22 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject,cameFromHome
         Alert.alert("Error", response.data?.message || `Transfer failed (${response.status})`);
       }
     } catch (error) {
-      console.error('Transfer error:', error);
-      Alert.alert("Error", "Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+        console.error('Transfer error:', error);
+      
+        // 🧠 Extract message from backend response safely
+        const backendMessage =
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          "Something went wrong. Please try again.";
+      
+        // 🧾 Log what backend sent
+        console.log("Backend Error Message:", backendMessage);
+      
+        // 🪧 Show alert with backend message
+        Alert.alert("Error", backendMessage);
+          } finally {
+            setLoading(false);
+          }
   };
 
   const fetchLatestTransaction = async (uuid) => {
@@ -285,6 +303,13 @@ else if (url.startsWith('islamicbank://payment-failed')) {
   onClose();
 } 
   }, [paymentStatus, transactionData, userData]);
+
+ const resetModal = () => {
+    setAmount("");
+    setRemark("");
+  };
+
+
 
   // Deep link listener - Only for payment URLs and only when WebView is visible
   useEffect(() => {
