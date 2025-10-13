@@ -73,6 +73,7 @@ const linking = {
           Payment: 'payment',
           More: 'more',
           QRScannerScreen: 'QRscreen',
+          TransactionHistory: 'TransactionHistory',
         },
       },
       Pot: 'pot/:id',
@@ -258,6 +259,8 @@ function MainTabs() {
                         
             <Stack.Screen name="SplashScreen" component={SplashScreen} />
             <Stack.Screen name='HomeScreen' component={HomeScreen}/>
+
+            {/* <Stack.Screen name="TransactionsHistory" component={TransactionsHistory} /> */}
 
             <Stack.Screen name='QRscreen' component={QRScannerScreen}/>
 

@@ -36,7 +36,7 @@ const scale = size => (width / 375) * size; // 375 = base iPhone width
 const verticalScale = size => (height / 812) * size; // 812 = base iPhone X height
 const moderateScale = (size, factor = 0.5) =>
   size + (scale(size) - size) * factor;
-
+ 
 const AppProvider = (props) => {
   const [userData, setUserData] = useState(null);
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);

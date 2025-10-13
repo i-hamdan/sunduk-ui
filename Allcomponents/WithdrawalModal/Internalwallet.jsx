@@ -1,5 +1,3 @@
-
-
 import React, { useContext, useState, useEffect, useCallback } from "react";
 import { 
   View, Text, Modal, TouchableOpacity, Image, 
@@ -19,18 +17,25 @@ const Internalwallet = ({ visible, onClose, pot }) => {
   const [isTransferring, setIsTransferring] = useState(false);
   const [mainWalletBalance, setMainWalletBalance] = useState(0);
 
-   // for status bar
+  // Clear amount & remark whenever modal opens
+  useEffect(() => {
+    if (visible) {
+      resetModal();
+    }
+  }, [visible]);
+
+  // for status bar
   useFocusEffect(
     useCallback(() => {
       const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBarStyle('dark-content', true);             
         StatusBar.setBackgroundColor('#ffffff', true);
       }, 50);
   
       return () => clearTimeout(timeout);
     }, [])
   );
- 
+
   const handleTransfer = async () => {
     if (!amount || parseFloat(amount) <= 0) {
       Alert.alert("Error", "Please enter a valid amount");

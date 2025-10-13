@@ -107,8 +107,8 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject,cameFromHome
         Alert.alert("Error", response.data?.message || `Transfer failed (${response.status})`);
       }
     } catch (error) {
-      console.error('Transfer errorss:', error);
-      Alert.alert(error.message);
+      console.error('Transfer error:', error);
+      Alert.alert("Error", "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }

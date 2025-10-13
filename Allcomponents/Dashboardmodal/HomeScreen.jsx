@@ -909,40 +909,47 @@ useFocusEffect(
           }}
         />
 
-        <WalletTransactionModal
-          visible={walletTransactionVisible}
-          onClose={() => setWalletTransactionVisible(false)}
-          walletBalance={walletBalance}
-          mode={transactionMode}
-          onPotSelect={() => {
-            setWalletTransactionVisible(false);
-            if (transactionMode === 'add') {
-              setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
-              setShowDepositInternalPotModal(true);
-            } else if (transactionMode === 'send') {
-              setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
-              setShowWithdrawalInternalPotModal(true);
-            }
-          }}
-          onBankSelect={() => {
-            setWalletTransactionVisible(false);
-            if (transactionMode === 'send') {
-              setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
-            } else if (transactionMode === 'add') {
-              setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
-            }
-          }}
-          onCardSelect={() => {
-            setWalletTransactionVisible(false);
-            if (transactionMode === 'send') {
-              setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
-              setExternalCardVisible(true);
-            } else {
-              setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
-              setDepositVisible(true);
-            }
-          }}
-        />
+  <WalletTransactionModal
+  visible={walletTransactionVisible}
+  onClose={() => setWalletTransactionVisible(false)}
+  walletBalance={walletBalance}
+  mode={transactionMode}
+  hasPot={pots && pots.length > 0}
+  onPotSelect={() => {
+    setWalletTransactionVisible(false);
+    if (transactionMode === 'add') {
+      setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
+      setShowDepositInternalPotModal(true);
+    } else if (transactionMode === 'send') {
+      setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
+      setShowWithdrawalInternalPotModal(true);
+    }
+  }}
+  onBankSelect={() => {
+    setWalletTransactionVisible(false);
+    if (transactionMode === 'send') {
+      setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
+    } else if (transactionMode === 'add') {
+      setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
+    }
+  }}
+  onCardSelect={() => {
+    setWalletTransactionVisible(false);
+    if (transactionMode === 'send') {
+      setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
+      setExternalCardVisible(true);
+    } else {
+      setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
+      setDepositVisible(true);
+    }
+  }}
+  onUsersSelect={() => {
+    setWalletTransactionVisible(false);
+    // 👇 handle user selection here if needed
+  }}
+/>
+
+
 
 
         <AddMoneyModal
