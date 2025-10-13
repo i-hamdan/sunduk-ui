@@ -159,14 +159,17 @@ console.log("YE wala Pot",pot);
         id: pot.id,
         amount: pot.saved,
         img: pot.img,
+        error:data.error,
         onDone: () => Navigation.goBack(),
       })
+      console.log(data,"6767676767676767676767676767676767676767676767676767676767676767")
       }
     } catch (error) {
       console.error(error);
-      Alert.alert("Error", "Something went wrong.");
+      Alert.alert(json.stringify(error));
     }
   };
+
 
   const confirmDelete = () => {
       showDelete({

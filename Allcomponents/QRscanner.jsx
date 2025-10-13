@@ -10,6 +10,8 @@ import {
   Linking,
   StatusBar,
   AppState,
+  Platform,
+  SafeAreaView,
 } from "react-native";
 import {
   Camera,
@@ -69,26 +71,15 @@ export default function QRScannerScreen({ navigation }) {
     navigation.goBack();
   };
 
-  
-      useEffect(() => {
-    StatusBar.setBarStyle("dark-content", true);
-    StatusBar.setBackgroundColor("#ffffff", true);
-  }, []);
-
       useFocusEffect(
     useCallback(() => {
-      // Reset permission checked flag on focus
-      setPermissionChecked(false);
-      // Check permission immediately when screen comes into focus
+      if (permissionChecked) return; // Already checked, skip
       const checkOnFocus = async () => {
         try {
-          // Handle all permission states
           if (hasPermission === true) {
-            // Permission already granted, hide permission screen
             setShowPermissionScreen(false);
             setPermissionChecked(true);
           } else if (hasPermission === false || hasPermission === null) {
-            // Permission denied or not determined, request it
             const granted = await requestPermission();
             setPermissionChecked(true);
             
@@ -109,7 +100,7 @@ export default function QRScannerScreen({ navigation }) {
       checkOnFocus();
 
       
-    }, [hasPermission, requestPermission, showPermissionAlert])
+    }, [permissionChecked, hasPermission, requestPermission, showPermissionAlert])
   );
 
   // Code scanner configuration
@@ -179,7 +170,13 @@ export default function QRScannerScreen({ navigation }) {
             if (!granted) {
               // Show alert after a brief delay
                showPermissionAlert()
+            } else {
+              // Permission granted, hide permission screen
+              setShowPermissionScreen(false);
             }
+          } else if (hasPermission === true) {
+            // Permission already granted, hide permission screen
+            setShowPermissionScreen(false);
           }
         } catch (error) {
           console.log("Permission recheck error:", error);
@@ -238,6 +235,9 @@ export default function QRScannerScreen({ navigation }) {
 
 
   return (
+    <>
+    <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+
     <View style={styles.container}>
       {/* Render camera only if permission granted and device available */}
       {device && hasPermission === true && (
@@ -255,28 +255,30 @@ export default function QRScannerScreen({ navigation }) {
 
       <View style={StyleSheet.absoluteFill}>
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(28)} />
-          </TouchableOpacity>
-          <Text style={styles.title}>Scan Any QR</Text>
-          <View style={styles.headerRight}>
-            <TouchableOpacity>
-              <HugeiconsIcon
-                icon={Settings01Icon}
-                size={moderateScale(22)}
-                color="black"
-              />
+        <SafeAreaView style={styles.headerSafeArea}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(28)} />
             </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon
-                icon={MessageQuestionIcon}
-                size={moderateScale(22)}
-                color="#C19945"
-              />
-            </TouchableOpacity>
+            <Text style={styles.title}>Scan Any QR</Text>
+            <View style={styles.headerRight}>
+              <TouchableOpacity>
+                <HugeiconsIcon
+                  icon={Settings01Icon}
+                  size={moderateScale(22)}
+                  color="black"
+                />
+              </TouchableOpacity>
+              <TouchableOpacity>
+                <HugeiconsIcon
+                  icon={MessageQuestionIcon}
+                  size={moderateScale(22)}
+                  color="#C19945"
+                />
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        </SafeAreaView>
 
         {/* Scanner Box */}
         <View style={styles.scannerBox}>
@@ -335,6 +337,8 @@ export default function QRScannerScreen({ navigation }) {
 
       {/* Custom Permission Screen */}
       {showPermissionScreen && (
+        <>
+         <StatusBar barStyle="light-content" backgroundColor="#000" />
         <View style={styles.permissionScreenOverlay}>
           <View style={styles.permissionScreenContainer}>
             <View style={styles.permissionIconContainer}>
@@ -365,13 +369,23 @@ export default function QRScannerScreen({ navigation }) {
             </TouchableOpacity>
           </View>
         </View>
+        </>
       )}
     </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "black" },
+  headerSafeArea: {
+    backgroundColor: "#fff",
+    shadowColor: "gray",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 6,
+  },
   header: {
     width: "100%",
     flexDirection: "row",
@@ -380,11 +394,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     paddingHorizontal: moderateScale(12),
     paddingVertical: verticalScale(12),
-    shadowColor: "gray",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 6,
   },
   title: {
     fontSize: RFValue(24, height),
@@ -587,6 +596,6 @@ const styles = StyleSheet.create({
     fontSize: RFValue(16, height),
     fontWeight: '600',
     color: '#C19945',
-  },
+  },
 
 });

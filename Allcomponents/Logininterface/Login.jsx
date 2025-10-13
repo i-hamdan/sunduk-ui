@@ -136,11 +136,6 @@ const fetchAndSendContacts = async () => {
     if (Platform.OS === 'android') {
       const granted = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
-        {
-          title: 'Contact Permission',
-          message: 'We need access to your contacts to send money to mobile numbers.',
-          buttonPositive: 'OK',
-        },
       );
 
       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {

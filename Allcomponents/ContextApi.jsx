@@ -664,7 +664,7 @@ useEffect(() => {
             {/* Title */}
             <Text style={deleteSuccessStyles.title}>Deletion Failed</Text>
             <Text style={deleteSuccessStyles.subtitle2}>
-              Because it still contains a balance. Please transfer or withdraw the fund first.
+              {modalData?.error}
             </Text>
 
             {/* Info Box */}
