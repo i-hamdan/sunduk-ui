@@ -159,6 +159,8 @@ useFocusEffect(
           saved: p.balance,
           name: p.subWalletName,
           goal: p.targetBalance,
+          created: p.createdAt || p.created || p.creationDate, // Try different possible field names
+          goalDate: p.goalDate || p.targetDate, // Try different possible field names
           // Prefer backend-provided icon key if available (e.g., 'emergency', 'car')
           img: getIcon(p.subWalletIcon || p.icon || p.walletIcon || p.subWalletName),
         })));

@@ -306,6 +306,20 @@ else if (url.startsWith('islamicbank://payment-failed')) {
     return () => linkingListener.remove();
   }, [handleDeepLink, showWebView]);
 
+  useEffect(() => {
+      if (!visible) {
+        // Reset state when modal is closed
+        setAmount("");
+        setRemark("");
+        setLoading(false);
+        setShowWebView(false);    
+        setStripeUrl("");
+        setPaymentStatus(null);
+        setTransactionData(null);
+      }
+    }, [visible]);
+  
+
 
   return (
     <SafeAreaView>

@@ -75,12 +75,57 @@ console.log("YE wala Pot",pot);
     );
   }
 
+  console.log("Pot data received in PotsDetails:", {
+    id: pot.id,
+    name: pot.name,
+    goal: pot.goal,
+    created: pot.created,
+    goalDate: pot.goalDate,
+    saved: pot.saved
+  });
+
   const { width } = useWindowDimensions();
   const Navigation = useNavigation();
 
   const [goal, setGoal] = useState(pot.goal);
-  const [createdAt, setCreatedAt] = useState(pot.created)
-  const [goalDate, setGoalDate] = useState(pot.goalDate);
+  const [createdAt, setCreatedAt] = useState(() => {
+    // Format created date if available, otherwise show placeholder
+    if (pot.created) {
+      try {
+        // Handle different date formats that might come from backend
+        const date = new Date(pot.created);
+        if (!isNaN(date.getTime())) {
+          return date.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          });
+        }
+      } catch (error) {
+        console.warn("Error formatting created date:", error);
+      }
+    }
+    return "Not available";
+  });
+  const [goalDate, setGoalDate] = useState(() => {
+    // Format goal date if available, otherwise show placeholder
+    if (pot.goalDate) {
+      try {
+        // Handle different date formats
+        const date = new Date(pot.goalDate);
+        if (!isNaN(date.getTime())) {
+          return date.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          });
+        }
+      } catch (error) {
+        console.warn("Error formatting goal date:", error);
+      }
+    }
+    return "Set goal date";
+  });
   const [transactions, setTransactions] = useState([]);
   const [allPots, setAllPots] = useState([]);
   const [InternalselectedIcon, setInternalSelectedIcon] = useState("Wallet");

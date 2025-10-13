@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useState } from "react";
+import React, { useCallback, useContext, useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -37,16 +37,16 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
   const [isDepositing, setIsDepositing] = useState(false);
 
 
-    // for status bar
+  // for status bar
   useFocusEffect(
     useCallback(() => {
       const timeout = setTimeout(() => {
         StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
         StatusBar.setBackgroundColor('#ffffff', true);
       }, 50);
-  
+
       return () => clearTimeout(timeout);
-    }, [])
+    }, [])
   );
 
 
@@ -60,12 +60,14 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
   };
 
   // ✅ Truncate amount by character count
-const truncateAmount = (amount, limit = 9) => {
-  if (amount == null) return "";
-  const str = String(amount).trim();
-  return str.length > limit ? `${str.slice(0, limit)}...` : str;
-};
+  const truncateAmount = (amount, limit = 9) => {
+    if (amount == null) return "";
+    const str = String(amount).trim();
+    return str.length > limit ? `${str.slice(0, limit)}...` : str;
+  };
 
+  // Calculate remaining amount to goal
+  const remainingAmount = pot.goal ? Math.max(0, pot.goal - (pot.saved || 0)) : null;
 
   const handleDeposit = async () => {
     if (!selectedFromPot) {
@@ -76,6 +78,24 @@ const truncateAmount = (amount, limit = 9) => {
     if (!amount || parseFloat(amount) <= 0) {
       Alert.alert("Error", "Please enter a valid amount");
       return;
+    }
+
+    if (!amount) return Alert.alert("Error", "Enter amount");
+    // if (!walletId) return Alert.alert("Error", "No target wallet");
+    if (amount <= 0) return Alert.alert("Error", "Amount must be greater than 0");
+
+    if (pot && amount > remainingAmount) {
+      return Alert.alert(
+        "Goal limit exceeded",
+        `You can only add up to ${remainingAmount.toLocaleString()} to this pot.`
+      );
+    }
+    {
+      pot && (
+        <Text style={{ fontSize: 12, color: 'gray', marginBottom: 5 }}>
+          Remaining amount to goal: {remainingAmount.toLocaleString()}
+        </Text>
+      )
     }
 
     const depositAmount = parseFloat(amount);
@@ -236,6 +256,12 @@ const truncateAmount = (amount, limit = 9) => {
     onClose();
   };
 
+  useEffect(() => {
+    if (!visible) {
+      resetModal();
+    }
+  }, [visible]);
+
   return (
     <SafeAreaView>
       <Modal
@@ -266,123 +292,123 @@ const truncateAmount = (amount, limit = 9) => {
                 </View>
 
                 {/* From → To Section */}
-              <View style={styles.fromToContainer}>
+                <View style={styles.fromToContainer}>
 
-  {/* From Pot (Dropdown) */}
-  <Pressable
-    style={styles.fromToBox}
-    onPress={() => setShowPotDropdown(!showPotDropdown)}
-  >
-    <Text style={styles.smallLabel}>From</Text>
-    <Pressable
-      style={styles.walletBox}
-      onPress={() => setShowPotDropdown(!showPotDropdown)}
-    >
-      {selectedFromPot ? (
-        <>
-          <Image
-            source={selectedFromPot.img}
-            style={styles.walletIcon}
-          />
-          <View style={{ flexShrink: 1 }}>
-            {/* Apply truncation here */}
-            <Text
-              style={styles.walletName}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {truncateWords(selectedFromPot.name, 9)}
-            </Text>
-           <Text style={styles.walletBalance}>
-  <Text style={styles.AEDstyle}>AED</Text>{" "}
-  {truncateAmount(selectedFromPot.saved, 9)}
-</Text>
+                  {/* From Pot (Dropdown) */}
+                  <Pressable
+                    style={styles.fromToBox}
+                    onPress={() => setShowPotDropdown(!showPotDropdown)}
+                  >
+                    <Text style={styles.smallLabel}>From</Text>
+                    <Pressable
+                      style={styles.walletBox}
+                      onPress={() => setShowPotDropdown(!showPotDropdown)}
+                    >
+                      {selectedFromPot ? (
+                        <>
+                          <Image
+                            source={selectedFromPot.img}
+                            style={styles.walletIcon}
+                          />
+                          <View style={{ flexShrink: 1 }}>
+                            {/* Apply truncation here */}
+                            <Text
+                              style={styles.walletName}
+                              numberOfLines={1}
+                              ellipsizeMode="tail"
+                            >
+                              {truncateWords(selectedFromPot.name, 9)}
+                            </Text>
+                            <Text style={styles.walletBalance}>
+                              <Text style={styles.AEDstyle}>AED</Text>{" "}
+                              {truncateAmount(selectedFromPot.saved, 9)}
+                            </Text>
 
-          </View>
-        </>
-      ) : (
-        <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
-          <Image source={potimg} style={styles.defaultIcon} />
-          <Text
-            style={styles.defaultText}
-            numberOfLines={1}
-            ellipsizeMode="tail"
-          >
-            {truncateWords("Select the pot", 9)}
-          </Text>
-          <HugeiconsIcon
-            icon={ArrowDown01Icon}
-            size={moderateScale(18)}
-            color="black"
-            style={{ marginLeft: scale(4) }}
-          />
-        </View>
-      )}
-    </Pressable>
+                          </View>
+                        </>
+                      ) : (
+                        <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
+                          <Image source={potimg} style={styles.defaultIcon} />
+                          <Text
+                            style={styles.defaultText}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                          >
+                            {truncateWords("Select the pot", 9)}
+                          </Text>
+                          <HugeiconsIcon
+                            icon={ArrowDown01Icon}
+                            size={moderateScale(18)}
+                            color="black"
+                            style={{ marginLeft: scale(4) }}
+                          />
+                        </View>
+                      )}
+                    </Pressable>
 
-    {/* Dropdown */}
-    {showPotDropdown && (
-      <View style={styles.dropdownList}>
-        <FlatList
-          data={potsList.filter((p) => p.id !== pot.id)}
-          keyExtractor={(item) => item.id.toString()}
-          nestedScrollEnabled
-          showsVerticalScrollIndicator={false}
-          style={{ maxHeight: verticalScale(250) }}
-          renderItem={({ item }) => (
-            <Pressable
-              style={styles.dropdownItem}
-              onPress={() => {
-                setSelectedFromPot(item);
-                setShowPotDropdown(false);
-                Keyboard.dismiss();
-              }}
-            >
-              <Image source={item.img} style={styles.walletIcon} />
-              <View style={{ flexShrink: 1 }}>
-                <Text
-                  style={styles.walletName}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {truncateWords(item.name, 9)}
-                </Text>
-               <Text style={styles.walletBalance}>
-  <Text style={styles.AEDstyle}>AED</Text>{" "}
-  {truncateAmount(item.saved, 9)}
-</Text>
+                    {/* Dropdown */}
+                    {showPotDropdown && (
+                      <View style={styles.dropdownList}>
+                        <FlatList
+                          data={potsList.filter((p) => p.id !== pot.id)}
+                          keyExtractor={(item) => item.id.toString()}
+                          nestedScrollEnabled
+                          showsVerticalScrollIndicator={false}
+                          style={{ maxHeight: verticalScale(250) }}
+                          renderItem={({ item }) => (
+                            <Pressable
+                              style={styles.dropdownItem}
+                              onPress={() => {
+                                setSelectedFromPot(item);
+                                setShowPotDropdown(false);
+                                Keyboard.dismiss();
+                              }}
+                            >
+                              <Image source={item.img} style={styles.walletIcon} />
+                              <View style={{ flexShrink: 1 }}>
+                                <Text
+                                  style={styles.walletName}
+                                  numberOfLines={1}
+                                  ellipsizeMode="tail"
+                                >
+                                  {truncateWords(item.name, 9)}
+                                </Text>
+                                <Text style={styles.walletBalance}>
+                                  <Text style={styles.AEDstyle}>AED</Text>{" "}
+                                  {truncateAmount(item.saved, 9)}
+                                </Text>
 
-              </View>
-            </Pressable>
-          )}
-        />
-      </View>
-    )}
-  </Pressable>
+                              </View>
+                            </Pressable>
+                          )}
+                        />
+                      </View>
+                    )}
+                  </Pressable>
 
-  {/* To Pot */}
-  <Pressable style={styles.fromToBox}>
-    <Text style={styles.smallLabel}>To</Text>
-    <View style={styles.walletBox}>
-      <Image source={pot.img} style={styles.walletIcon} />
-      <View style={{ flexShrink: 1 }}>
-        {/*  Apply truncation to To pot name too */}
-        <Text
-          style={styles.walletName}
-          numberOfLines={1}
-          ellipsizeMode="tail"
-        >
-          {truncateWords(pot.name, 9)}
-        </Text>
-       <Text style={styles.walletBalance}>
-  <Text style={styles.AEDstyle}>AED</Text>{" "}
-  {truncateAmount(pot?.saved ? Number(pot.saved).toLocaleString() : "0", 9)}
-</Text>
+                  {/* To Pot */}
+                  <Pressable style={styles.fromToBox}>
+                    <Text style={styles.smallLabel}>To</Text>
+                    <View style={styles.walletBox}>
+                      <Image source={pot.img} style={styles.walletIcon} />
+                      <View style={{ flexShrink: 1 }}>
+                        {/*  Apply truncation to To pot name too */}
+                        <Text
+                          style={styles.walletName}
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                        >
+                          {truncateWords(pot.name, 9)}
+                        </Text>
+                        <Text style={styles.walletBalance}>
+                          <Text style={styles.AEDstyle}>AED</Text>{" "}
+                          {truncateAmount(pot?.saved ? Number(pot.saved).toLocaleString() : "0", 9)}
+                        </Text>
 
-      </View>
-    </View>
-  </Pressable>
-</View>
+                      </View>
+                    </View>
+                  </Pressable>
+                </View>
 
 
                 {/* Amount + Remark */}
@@ -506,12 +532,12 @@ const styles = StyleSheet.create({
     color: "#000",
     flexShrink: 1, // prevents overflow
   },
-walletBalance: {
-  fontSize: RFValue(11),
-  color: "#C19945",
-  marginTop: verticalScale(2),
-  flexShrink: 1, // ensures amount stays within container
-},
+  walletBalance: {
+    fontSize: RFValue(11),
+    color: "#C19945",
+    marginTop: verticalScale(2),
+    flexShrink: 1, // ensures amount stays within container
+  },
 
   AEDstyle: {
     fontSize: RFValue(9),
