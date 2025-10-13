@@ -133,16 +133,7 @@ export default function TransactionDetailsScreen({ route, navigation }) {
       <View style={[styles.headerBar, { backgroundColor: headerColor }]}>
         <TouchableOpacity
           onPress={() => {
-            if (cameFromHome) {
-              navigation.dispatch(
-                CommonActions.navigate({
-                  name: "MainTabs",
-                  params: { screen: "Home" },
-                })
-              );
-            } else {
-              navigation.goBack();
-            }
+           navigation.goBack();
           }}
           style={styles.headerBackBtn}
         >

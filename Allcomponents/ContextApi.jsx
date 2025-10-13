@@ -36,7 +36,7 @@ const scale = size => (width / 375) * size; // 375 = base iPhone width
 const verticalScale = size => (height / 812) * size; // 812 = base iPhone X height
 const moderateScale = (size, factor = 0.5) =>
   size + (scale(size) - size) * factor;
-
+ 
 const AppProvider = (props) => {
   const [userData, setUserData] = useState(null);
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
@@ -266,14 +266,31 @@ const AppProvider = (props) => {
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
                     if (RootNavigation.navigationRef?.isReady()) {
-                      RootNavigation.navigate('Pots', {
-                        screen: 'TransactionDetailsScreen',
-                        params: {
-                          data: modalData,
-                          pot: selectedToPot,
-                          status: 'success',
-                        },
-                      });
+                         if (modalData?.cameFromHome === true) {
+                           RootNavigation.navigate('MainTabs', {
+                             screen: 'Home',
+                             params: {
+                               screen: 'TransactionDetailsScreen',
+                               params: {
+                                 data: modalData,
+                                 pot: selectedToPot,
+                                 status: 'success',
+                               },
+                             },
+                           });
+                         } else {
+                           RootNavigation.navigate('MainTabs', {
+                             screen: 'Pots',
+                             params: {
+                               screen: 'TransactionDetailsScreen',
+                               params: {
+                                 data: modalData,
+                                 pot: selectedToPot,
+                                 status: 'success',
+                               },
+                             },
+                           });
+                         }
                       hideSuccess()
                     }
                   }}>

@@ -34,7 +34,7 @@ const verticalScale = (size) => (height / 812) * size;
 const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * factor;
 
 
-export default function AddMoneyModal({ visible, onClose, walletBalance, walletId, onWalletRefresh, pot }) {
+export default function AddMoneyModal({ visible, onClose, walletBalance, walletId, onWalletRefresh, pot, cameFromHome }) {
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [paymentUrl, setPaymentUrl] = useState(null);
@@ -107,7 +107,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
         onClose(); // Close deposit modal        
       } else {
         showFailed(
-          { amount, date: new Date().toISOString(), name: "Add Money", remark: "Checkout URL not found" },
+          { amount, date: new Date().toISOString(), name: "Add Money", remark: "Checkout URL not found" ,cameFromHome:cameFromHome},
           pot
         )   // Alert.alert("Error", "No checkout URL found");
       }
@@ -142,6 +142,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
           name: latestTransaction.fullName,
           walletId: latestTransaction.mainWalletId,
           fromWalletId: latestTransaction.fromWalletId,
+          fromWallet: latestTransaction.fromWallet,
           toWalletId: latestTransaction.toWalletId,
           date: formatDate(new Date()),   // 👈 use formatted date,
           transactionId: latestTransaction.transactionId,
@@ -224,15 +225,16 @@ const formatDate = (dateInput) => {
                 date: latest.date,
                 transactionGroupId: latest.transactionId || "",
 
-                moneytransfertype: "Received from",
+                moneytransfertype: "Received From",
                 paymentMethod: "Card",
-                leftsideLabel: pot.name,
-                leftsideImage: pot.img,
-                leftsideId: latest.toWalletId || pot.id,
-                rightsideLabel:"Card_name",
-                rightsideImage: require("../../assets/addpotimages/Card.png"),
-                rightsideId: latest.fromWalletId || "externalid",
-                isAddMoney: true
+                leftsideLabel: latest.fromWallet,
+                leftsideImage: require("../../assets/addpotimages/Card.png"),
+                leftsideId: latest.fromWalletId || "externalid" ,
+                rightsideLabel: pot.name,
+                rightsideImage: pot.img,
+                rightsideId: latest.toWalletId || pot.id,
+                isAddMoney: true,
+                cameFromHome:cameFromHome,
                };
         setTransactionData(successData);
         if (onWalletRefresh) await onWalletRefresh(); // refresh parent wallet data
@@ -243,7 +245,7 @@ const formatDate = (dateInput) => {
       } else {
         console.log('No transaction data found - still showing success modal');
         // Even if no transaction data, still show success modal
-        showSuccess({ amount, date: new Date().toISOString(), name: 'Add Money' }, pot);
+        showSuccess({ amount, date: new Date().toISOString(), name: 'Add Money',cameFromHome:cameFromHome,}, pot);
       }
     } catch (error) {
       console.error('Error in payment success flow:', error);
@@ -258,21 +260,22 @@ const formatDate = (dateInput) => {
 
     const payload = {
                 amount: latest?.amount || amount,
-                walletId: pot.id,
-                name: pot.name,
-                img: pot.img,
+                walletId: latest.fromWalletId || "externalid" ,
+                name: latest.fromWallet,
+                img: require("../../assets/addpotimages/Card.png"),
                 date: formatDate(new Date()),
                 message: "Add Money failed",
                 transactionGroupId: latest?.transactionId || "",
                 
-                moneytransfertype: "Received from",
+                moneytransfertype: "Received From",
                 paymentMethod: "Card",
-                leftsideLabel: pot.name,
-                leftsideImage: pot.img,
-                leftsideId: latest.toWalletId || pot.id,
-                rightsideLabel:"Card_name",
-                rightsideImage: require("../../assets/addpotimages/Card.png"),
-                rightsideId: latest.fromWalletId || "externalid",
+                leftsideLabel: latest.fromWallet,
+                leftsideImage: require("../../assets/addpotimages/Card.png"),
+                leftsideId: latest.fromWalletId || "externalid" ,
+                rightsideLabel: pot.name,
+                rightsideImage: pot.img,
+                rightsideId: latest.toWalletId || pot.id,
+                cameFromHome:cameFromHome,
                };
     showFailed(payload , pot); // Use Context API's showFailed
   }, [showFailed, transactionData, pot]);

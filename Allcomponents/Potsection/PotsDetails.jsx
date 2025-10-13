@@ -53,11 +53,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Internalwallet from "../WithdrawalModal/Internalwallet";
 import Internalpot from "../WithdrawalModal/Internalpot";
 import Externalwallet from "../WithdrawalModal/Externalwallet";
-import ExternalCard from "../WithdrawalModal/ExternalCard";
 import DepositInternalwallet from "../DepositModal/DepositInternalwallet";
 import DepositInternalpot from "../DepositModal/DepositInternalpot";
 import DepositExternalwallet from "../DepositModal/DepositExternalwallet";
-import DepositExternalCard from "../DepositModal/DepositExternalCard";
 import AddMoneyModal from "../DepositModal/Extcardaddmoney";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 
@@ -228,7 +226,7 @@ console.log("YE wala Pot",pot);
           uuid,
           walletId: pot.id,
           page: "0",
-          size: "50",
+          size: "2",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -352,7 +350,11 @@ const updatePotGoalDate = async (backendDate) => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:'red'}} >
+
+    <SafeAreaView  style={styles.container}>
+
+      
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => Navigation.goBack()}>
@@ -557,14 +559,15 @@ const updatePotGoalDate = async (backendDate) => {
       <TouchableOpacity
   onPress={() =>
     Navigation.navigate("PotTransactionHistory", {
-      potId: transactions.id,      // pot ka ID
-      potName: transactions.name,  // optional
+      // ✅ FIX: 'transactions.id' aur 'transactions.name' ki jagah 
+      // 'pot.id' aur 'pot.name' ka istemaal karein
+      potId: pot.id,
+      potName: pot.name,
     })
   }
 >
   <Text style={styles.viewAllText}>View All</Text>
 </TouchableOpacity>
-
 
         </View>
 
@@ -904,6 +907,7 @@ const updatePotGoalDate = async (backendDate) => {
          visible={showExternalCardModal}
          onClose={() => setShowExternalCardModal(false)}
          pot={pot}
+         cameFromHome={false}
        />
 
 
@@ -942,15 +946,20 @@ const updatePotGoalDate = async (backendDate) => {
           fetchAllPots();
           fetchTransactions();
         }}
+        cameFromHome={false}
       />
     </View>
+    
     </SafeAreaView>
+    </ScrollView>
+
+
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    // flex: 1,
     backgroundColor: '#fff',
   },
  header: {

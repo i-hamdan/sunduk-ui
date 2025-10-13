@@ -19,8 +19,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
-import { scale, verticalScale } from "react-native-size-matters";
-import { AppContext } from "./ContextApi";
+import { scale, verticalScale,moderateScale } from "react-native-size-matters";
+import { AppContext } from "../Allcomponents/ContextApi" 
 
 // ================== Pot Images ==================
 import carimg from "../assets/addpotimages/carimg.png";
@@ -41,65 +41,83 @@ const potIcons = {
   emergency: emergencyimg,
   hajj: hajjimg,
   education: eduactionimg,
-  mainWallet: walletimg,
+  mainwallet: walletimg, // key in small letters
   external: userimg,
-  pot: potimg,
+  default: potimg, // Fallback for Pot
 };
 
 const PotTransactionHistory = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { potId, potName } = route.params || {}; // <-- receive from navigation
+  // ✅ potId aur potName ko params se receive karein
+  const { potId, potName } = route.params || {}; 
 
   const { BACKEND_URL } = useContext(AppContext);
 
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // ================== Fetch Pot Transactions ==================
+  // ================== Helper: Get icon ==================
+  const getIcon = (iconName) => {
+    if (!iconName) return potIcons.default;
+    const key = iconName.toLowerCase().trim().replace(/\s/g, "");
+    return potIcons[key] || potIcons.default;
+  };
+
+  // ================== Fetch Pot Transactions (FIXED LOGIC) ==================
   const fetchPotTransactions = async () => {
+    setLoading(true); // Fetching start ho rahi hai
+    if (!potId) {
+        setLoading(false);
+        console.warn("Pot ID is missing, cannot fetch transactions.");
+        return;
+    }
+    
     try {
-      setLoading(true);
-      const storedUser = await AsyncStorage.getItem("userData");
+      const storedUser = await AsyncStorage.getItem('userData');
       const userData = storedUser ? JSON.parse(storedUser) : null;
       const uuid = userData?.uuid;
-      if (!uuid || !potId) return;
+      if (!uuid) return;
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           requestType: "FETCH_TRANSACTIONS",
           uuid,
-          potId, // backend ko filter ke liye
+          // ✅ FIX: potId ko use kiya gaya hai jo navigation params se mila hai
+          walletId: potId, 
           page: "0",
-          size: "20",
+          size: "50",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
       });
-
+      
       const data = await res.json();
-      if (res.ok && data) {
-        setTransactions(data.transactionHistory || []);
+      if (res.ok && Array.isArray(data.transactionHistory)) {
+        // Data filter karne ki zarurat nahi hai, API call already pot ID se ho raha hai.
+        setTransactions(data.transactionHistory); 
+      } else {
+        setTransactions([]);
       }
-    } catch (err) {
-      console.error("Error fetching pot transactions:", err);
+    } catch (error) {
+      console.error("Error fetching pot transactions:", error);
+      setTransactions([]);
     } finally {
-      setLoading(false);
+      setLoading(false); // Fetching complete ho gayi hai
     }
   };
 
   useEffect(() => {
-    fetchPotTransactions();
-  }, [potId]);
-
-  // ================== Helper: Get icon ==================
-  const getIcon = (iconName) => {
-    if (!iconName) return walletimg;
-    const key = iconName.toLowerCase().trim();
-    return potIcons[key] || walletimg;
-  };
+    // ✅ useEffect mein potId dependency add karein
+    if(potId) {
+        fetchPotTransactions();
+    } else {
+        setLoading(false); 
+    }
+  }, [potId]); 
 
   // ================== Render Item ==================
   const renderItem = ({ item }) => {
@@ -108,12 +126,17 @@ const PotTransactionHistory = () => {
 
     const externalLabel = isCredit ? item.fromWallet : item.toWallet;
     const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+    const isFailed = item.status === "FAILED"; // Add status check
 
-    const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
-    const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
+    // Icon logic refined for safety
+    const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
+    const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
 
     return (
-      <View style={styles.card}>
+      <TouchableOpacity 
+          style={styles.card}
+        
+      >
         {/* Left Icon */}
         <View style={styles.leftIconWrapper}>
           <Image source={externalIcon} style={styles.icon} />
@@ -137,7 +160,12 @@ const PotTransactionHistory = () => {
         {/* Right Info */}
         <View style={{ alignItems: "flex-end" }}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text style={styles.amount}>
+            <Text 
+              style={[
+                styles.amount, 
+                { color: isFailed ? 'black' : (isCredit ? 'black' : 'black') } // Failed transactions in red
+              ]}
+            >
               <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
               {Number(item.amount || 0).toLocaleString()}
             </Text>
@@ -147,8 +175,14 @@ const PotTransactionHistory = () => {
               color={isCredit ? "green" : "red"}
             />
           </View>
+            
+          {isFailed && (
+              <Text style={{ color: "red", fontSize: RFValue(10), fontWeight: "700", marginTop: 4 }}>
+                  Failed
+              </Text>
+          )}
 
-          {selfLabel ? (
+          {selfLabel && !isFailed ? (
             <View
               style={{
                 flexDirection: "row",
@@ -173,17 +207,33 @@ const PotTransactionHistory = () => {
             </View>
           ) : null}
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
 
-  // ================== Loader ==================
+  // ================== Loader/Empty State ==================
   if (loading) {
     return (
-      <ActivityIndicator
-        size="large"
-        style={{ flex: 1, justifyContent: "center" }}
-      />
+      <View style={styles.container}>
+        <ActivityIndicator
+          size="large"
+          color="#C19945"
+          style={{ flex: 1, justifyContent: "center" }}
+        />
+      </View>
+    );
+  }
+  
+  // No Pot ID or Pot not found
+  if (!potId) {
+    return (
+        <SafeAreaView style={styles.container}>
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: RFValue(14), color: 'gray' }}>
+                    Error: Pot details missing.
+                </Text>
+            </View>
+        </SafeAreaView>
     );
   }
 
@@ -192,7 +242,7 @@ const PotTransactionHistory = () => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} color="#000" />
         </TouchableOpacity>
 
         <Text style={styles.title}>{potName || "Pot History"}</Text>
@@ -213,8 +263,8 @@ const PotTransactionHistory = () => {
         renderItem={renderItem}
         contentContainerStyle={{ padding: scale(15) }}
         ListEmptyComponent={
-          <Text style={{ textAlign: "center", marginTop: 30 }}>
-            No transactions found for this pot
+          <Text style={{ textAlign: "center", marginTop: 30, color: '#333' }}>
+            No transactions found for this pot.
           </Text>
         }
       />
@@ -229,21 +279,30 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
   },
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: verticalScale(30),
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(10),
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 4,
-  },
+ header: {
+     width: "100%",
+     flexDirection: "row",
+     justifyContent: "space-between",
+     alignItems: "center",
+     marginBottom: verticalScale(15),
+     marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(18),
+     paddingHorizontal: scale(10),
+     paddingVertical: verticalScale(10),
+     paddingLeft: moderateScale(10),
+     backgroundColor: "#fff",
+ 
+     ...Platform.select({
+       ios: {
+         shadowColor: "gray",
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.05,
+         shadowRadius: 3,
+       },
+       android: {
+         elevation: 6,
+       },
+     }),
+   },
   title: {
     fontSize: RFValue(16),
     fontWeight: "700",
@@ -258,7 +317,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderColor: "rgba(193, 153, 69, 0.3)",
     borderWidth: 1,
-    shadowRadius: 4,
+    // Minor shadow for better look
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 1,
+    // elevation: 2,
   },
   leftIconWrapper: {
     width: scale(50),

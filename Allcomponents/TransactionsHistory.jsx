@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
-  SafeAreaView,
   StatusBar
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -18,6 +17,7 @@ import {
   MessageQuestionIcon,
  CancelCircleIcon
 } from "@hugeicons/core-free-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale } from "react-native-size-matters";
@@ -112,7 +112,7 @@ useFocusEffect(
           transactionType:filters?.transactionType || null,
           paymentMethod:filters?.paymentMethod || null,            
           page: "0",
-          size: "100",
+          size: "200",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -187,29 +187,26 @@ const handlePress = () => {
     transactionGroupId: item.transactionId,
   });
 
-  navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
-    screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
-    params: {
+  navigation.navigate('TransactionDetailsScreen', {
     data: {
       name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
       amount: item.amount,
-       walletId: walletId,
-      date: item.dateTime,
-      transactionGroupId: item.transactionId,   
-      moneytransfertype:topLine,
+      date: item.date || item.dateTime,
+      transactionGroupId: item.transactionId,
+      moneytransfertype: topLine,
       paymentMethod: paymentText,
-      leftsideLabel:externalLabel,
-      leftsideImage:externalIcon,
-      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
-      rightsideLabel:selfLabel,
-      rightsideImage:selfIcon,
-      rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
+      leftsideLabel: externalLabel,
+      leftsideImage: externalIcon,
+      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
+      rightsideLabel: selfLabel,
+      rightsideImage: selfIcon,
+      rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
     },
     pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
     status: item.status === "FAILED" ? "failed" : "success",
-    cameFromHome: null, 
-    }});
+    cameFromHome: null,
+  });
 
 };
 
@@ -350,16 +347,7 @@ const handlePress = () => {
       <View style={styles.header}>
         <TouchableOpacity 
           onPress={() => {
-            if (cameFromHome) {
-              navigation.dispatch(
-                CommonActions.navigate({
-                  name: "MainTabs",
-                  params: { screen: "HomeScreen" },
-                })
-              );
-            } else {
               navigation.goBack();
-            }
           }}>
           <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
         </TouchableOpacity>
@@ -403,29 +391,21 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
   },
-  header: {
-      width: "100%",
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 2,
-      marginTop: Platform.OS === "ios" ? 10 : 5,
-      paddingHorizontal: 10,
-      paddingVertical: 10,
-      backgroundColor: "#fff",
-  
-      ...Platform.select({
-        ios: {
-          shadowColor: "gray",
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.05,
-          shadowRadius: 3,
-        },
-        android: {
-          elevation: 6,
-        },
-      }),
-    },
+   header: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    // marginTop: verticalScale(20),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(10),
+    backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 4,
+  },
     title: {
       fontSize: moderateScale(24),
       fontWeight: "500",
