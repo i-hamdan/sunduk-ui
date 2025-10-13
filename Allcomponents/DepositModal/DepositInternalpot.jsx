@@ -22,8 +22,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import potimg from "../../assets/addpotimages/potimg.png";
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-// ✅ Responsive scaling
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { useFocusEffect } from "@react-navigation/native";
@@ -36,25 +34,30 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
   const [remark, setRemark] = useState("");
   const [isDepositing, setIsDepositing] = useState(false);
 
+  // Reset modal state every time it opens
+  useEffect(() => {
+    if (visible) {
+      setSelectedFromPot(null);
+      setAmount("");
+      setRemark("");
+      setShowPotDropdown(false);
+    }
+  }, [visible]);
 
-  // for status bar
+  // Status bar fix
   useFocusEffect(
     useCallback(() => {
       const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBarStyle('dark-content', true);
         StatusBar.setBackgroundColor('#ffffff', true);
       }, 50);
-
       return () => clearTimeout(timeout);
     }, [])
   );
 
-
-  // ✅ Truncate function for limiting pot names to 9 words
   const truncateWords = (text, limit = 9) => {
-    if (text == null) return "";
-    const str = String(text).trim().replace(/\s+/g, " "); // Normalize spaces
-    if (str.length === 0) return "";
+    if (!text) return "";
+    const str = String(text).trim().replace(/\s+/g, " ");
     const words = str.split(" ");
     return words.length > limit ? `${words.slice(0, limit).join(" ")}...` : str;
   };
@@ -74,7 +77,6 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
       Alert.alert("Error", "Please select a pot to deposit from");
       return;
     }
-
     if (!amount || parseFloat(amount) <= 0) {
       Alert.alert("Error", "Please enter a valid amount");
       return;
@@ -149,13 +151,11 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
           sourceWalletId: selectedFromPot.id,
           targetWalletId: pot.id,
           amount: depositAmount,
-          remark:
-            remark || `Deposit from ${selectedFromPot.name} to ${pot.name}`,
+          remark: remark || `Deposit from ${selectedFromPot.name} to ${pot.name}`,
         }),
       });
 
       const data = await response.json();
-      console.log("Deposit response:", data);
 
       if (response.ok && (data.success || data.status === "SUCCESS")) {
         showSuccess({
@@ -197,50 +197,23 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
       }
     } catch (error) {
       console.error("Deposit error:", error);
-      Alert.alert(
-        "Error",
-        "Network error. Please check your connection and try again."
-      );
+      Alert.alert("Error", "Network error. Please check your connection and try again.");
     } finally {
       setIsDepositing(false);
     }
   };
 
-  // ✅ Helper to format date
   const padZero = (n) => (n < 10 ? `0${n}` : `${n}`);
   const formatDate = (dateInput) => {
-    const d =
-      typeof dateInput === "string" || typeof dateInput === "number"
-        ? new Date(dateInput)
-        : dateInput;
-
-    if (!(d instanceof Date) || isNaN(d.getTime())) return "";
-
+    const d = new Date(dateInput);
     const day = d.getDate();
-    const monthIndex = d.getMonth();
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const monthName = monthNames[d.getMonth()];
     const year = d.getFullYear();
     const hour = d.getHours();
     const minute = d.getMinutes();
-
-    const monthNames = [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ];
-
-    const monthName = monthNames[monthIndex];
     const hour12 = hour % 12 === 0 ? 12 : hour % 12;
     const ampm = hour >= 12 ? "PM" : "AM";
-
     return `${day} ${monthName} ${year} at ${hour12}:${padZero(minute)} ${ampm}`;
   };
 
@@ -268,85 +241,45 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
         transparent
         visible={visible}
         animationType="slide"
-        onRequestClose={() => onClose()}
+        onRequestClose={handleClose}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={{ flex: 1 }}
-        >
-          <Pressable
-            style={styles.modalOverlay}
-            onPress={() => setShowPotDropdown(false)}
-          >
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+          <Pressable style={styles.modalOverlay} onPress={() => setShowPotDropdown(false)}>
             <Pressable style={styles.modalContent} onPress={() => null}>
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-              >
-                {/* Header */}
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <View style={styles.modalHeader}>
                   <Text style={styles.modalTitle}>Add Money</Text>
-                  <TouchableOpacity onPress={onClose}>
+                  <TouchableOpacity onPress={handleClose}>
                     <Text style={styles.closeBtn}>✕</Text>
                   </TouchableOpacity>
                 </View>
 
                 {/* From → To Section */}
                 <View style={styles.fromToContainer}>
-
-                  {/* From Pot (Dropdown) */}
-                  <Pressable
-                    style={styles.fromToBox}
-                    onPress={() => setShowPotDropdown(!showPotDropdown)}
-                  >
+                  <Pressable style={styles.fromToBox} onPress={() => setShowPotDropdown(!showPotDropdown)}>
                     <Text style={styles.smallLabel}>From</Text>
-                    <Pressable
-                      style={styles.walletBox}
-                      onPress={() => setShowPotDropdown(!showPotDropdown)}
-                    >
+                    <Pressable style={styles.walletBox} onPress={() => setShowPotDropdown(!showPotDropdown)}>
                       {selectedFromPot ? (
                         <>
-                          <Image
-                            source={selectedFromPot.img}
-                            style={styles.walletIcon}
-                          />
+                          <Image source={selectedFromPot.img} style={styles.walletIcon} />
                           <View style={{ flexShrink: 1 }}>
-                            {/* Apply truncation here */}
-                            <Text
-                              style={styles.walletName}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
+                            <Text style={styles.walletName} numberOfLines={1} ellipsizeMode="tail">
                               {truncateWords(selectedFromPot.name, 9)}
                             </Text>
                             <Text style={styles.walletBalance}>
-                              <Text style={styles.AEDstyle}>AED</Text>{" "}
-                              {truncateAmount(selectedFromPot.saved, 9)}
+                              <Text style={styles.AEDstyle}>AED</Text> {truncateAmount(selectedFromPot.saved, 9)}
                             </Text>
-
                           </View>
                         </>
                       ) : (
                         <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
                           <Image source={potimg} style={styles.defaultIcon} />
-                          <Text
-                            style={styles.defaultText}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
-                            {truncateWords("Select the pot", 9)}
-                          </Text>
-                          <HugeiconsIcon
-                            icon={ArrowDown01Icon}
-                            size={moderateScale(18)}
-                            color="black"
-                            style={{ marginLeft: scale(4) }}
-                          />
+                          <Text style={styles.defaultText} numberOfLines={1} ellipsizeMode="tail">Select the pot</Text>
+                          <HugeiconsIcon icon={ArrowDown01Icon} size={moderateScale(18)} color="black" style={{ marginLeft: scale(4) }} />
                         </View>
                       )}
                     </Pressable>
 
-                    {/* Dropdown */}
                     {showPotDropdown && (
                       <View style={styles.dropdownList}>
                         <FlatList
@@ -356,28 +289,15 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                           showsVerticalScrollIndicator={false}
                           style={{ maxHeight: verticalScale(250) }}
                           renderItem={({ item }) => (
-                            <Pressable
-                              style={styles.dropdownItem}
-                              onPress={() => {
-                                setSelectedFromPot(item);
-                                setShowPotDropdown(false);
-                                Keyboard.dismiss();
-                              }}
-                            >
+                            <Pressable style={styles.dropdownItem} onPress={() => {
+                              setSelectedFromPot(item);
+                              setShowPotDropdown(false);
+                              Keyboard.dismiss();
+                            }}>
                               <Image source={item.img} style={styles.walletIcon} />
                               <View style={{ flexShrink: 1 }}>
-                                <Text
-                                  style={styles.walletName}
-                                  numberOfLines={1}
-                                  ellipsizeMode="tail"
-                                >
-                                  {truncateWords(item.name, 9)}
-                                </Text>
-                                <Text style={styles.walletBalance}>
-                                  <Text style={styles.AEDstyle}>AED</Text>{" "}
-                                  {truncateAmount(item.saved, 9)}
-                                </Text>
-
+                                <Text style={styles.walletName} numberOfLines={1} ellipsizeMode="tail">{truncateWords(item.name, 9)}</Text>
+                                <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>AED</Text> {truncateAmount(item.saved, 9)}</Text>
                               </View>
                             </Pressable>
                           )}
@@ -392,24 +312,12 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                     <View style={styles.walletBox}>
                       <Image source={pot.img} style={styles.walletIcon} />
                       <View style={{ flexShrink: 1 }}>
-                        {/*  Apply truncation to To pot name too */}
-                        <Text
-                          style={styles.walletName}
-                          numberOfLines={1}
-                          ellipsizeMode="tail"
-                        >
-                          {truncateWords(pot.name, 9)}
-                        </Text>
-                        <Text style={styles.walletBalance}>
-                          <Text style={styles.AEDstyle}>AED</Text>{" "}
-                          {truncateAmount(pot?.saved ? Number(pot.saved).toLocaleString() : "0", 9)}
-                        </Text>
-
+                        <Text style={styles.walletName} numberOfLines={1} ellipsizeMode="tail">{truncateWords(pot.name, 9)}</Text>
+                        <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>AED</Text> {truncateAmount(pot?.saved ? Number(pot.saved).toLocaleString() : "0", 9)}</Text>
                       </View>
                     </View>
                   </Pressable>
                 </View>
-
 
                 {/* Amount + Remark */}
                 <Text style={styles.label}>Amount</Text>
@@ -433,15 +341,12 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                   placeholderTextColor="rgba(193, 153, 69, 0.3)"
                 />
 
-                {/* Transfer Button */}
                 <TouchableOpacity
                   style={[styles.transferBtn, { opacity: isDepositing ? 0.6 : 1 }]}
                   onPress={handleDeposit}
                   disabled={isDepositing}
                 >
-                  <Text style={styles.transferBtnText}>
-                    {isDepositing ? "Adding..." : "Add Money"}
-                  </Text>
+                  <Text style={styles.transferBtnText}>{isDepositing ? "Adding..." : "Add Money"}</Text>
                 </TouchableOpacity>
               </ScrollView>
             </Pressable>
@@ -454,13 +359,14 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
 
 export default DepositInternalpot;
 
+// Styles remain the same as your original code
+
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
-    // paddingHorizontal: scale(10),
   },
   modalContent: {
     width: "95%",
@@ -488,7 +394,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: verticalScale(20),
-    // backgroundColor:"red"
   },
   fromToBox: {
     flex: 1,
@@ -530,15 +435,14 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: "600",
     color: "#000",
-    flexShrink: 1, // prevents overflow
+    flexShrink: 1,
   },
   walletBalance: {
     fontSize: RFValue(11),
     color: "#C19945",
     marginTop: verticalScale(2),
-    flexShrink: 1, // ensures amount stays within container
+    flexShrink: 1,
   },
-
   AEDstyle: {
     fontSize: RFValue(9),
     color: "#666",

@@ -133,87 +133,10 @@ const PotTransactionHistory = () => {
     const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
     const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
 
-    // ✅ Decide payment method text
-  let paymentText = null
-
-  if(item.transactionLevel === "EXTERNAL"){
-    if(item.paymentMethod=="PHONE_NUMBER"){
-      paymentText = "Mobile"
-    }else if(item.paymentMethod=="CARD"){
-      paymentText = "Card"
-    }else{
-      paymentText= item.paymentMethod
-    }
-  }else{
-    paymentText="Internal"
-  }
-
-
     return (
       <TouchableOpacity 
           style={styles.card}
-               onPress={() =>{
-      console.log("Navigating to transactiondetails from PotTransactionHistory.jsx with:", {
-       status: item.status,
-       sourceId: item.fromWalletId,
-       targetId: item.toWalletId,
-       transactionGroupId: item.transactionId,
-     });
- 
-if(cameFromHome==true){
-     navigation.navigate('MainTabs', {  
-       screen: 'Home',
-       params: {
-        screen: 'TransactionDetailsScreen',
-        params: {
-       data: {
-         name: externalLabel || "Unknown",
-         walletId: item.toWalletId || item.fromWalletId,
-         amount: item.amount,
-         date: item.dateTime,
-         transactionGroupId: item.transactionId,   
-         moneytransfertype:topLine,
-         paymentMethod: paymentText,
-         leftsideLabel:externalLabel,
-         leftsideImage:externalIcon,
-         leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
-         rightsideLabel:selfLabel,
-         rightsideImage:selfIcon,
-         rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
-       },
-       pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
-       status: item.status === "FAILED" ? "failed" : "success",
-       cameFromHome: null, 
-      }
-     }});
-    }else{
-     navigation.navigate('MainTabs', {  
-       screen: 'Pots',
-       params: {
-        screen: 'TransactionDetailsScreen',
-        params: {
-       data: {
-         name: externalLabel || "Unknown",
-         walletId: item.toWalletId || item.fromWalletId,
-         amount: item.amount,
-         date: item.dateTime,
-         transactionGroupId: item.transactionId,   
-         moneytransfertype:topLine,
-         paymentMethod: paymentText,
-         leftsideLabel:externalLabel,
-         leftsideImage:externalIcon,
-         leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
-         rightsideLabel:selfLabel,
-         rightsideImage:selfIcon,
-         rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
-       },
-       pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
-       status: item.status === "FAILED" ? "failed" : "success",
-       cameFromHome: null, 
-      }
-     }});
-    }
-      }}      
+        
       >
         {/* Left Icon */}
         <View style={styles.leftIconWrapper}>
@@ -253,8 +176,14 @@ if(cameFromHome==true){
               color={isCredit ? "green" : "red"}
             />
           </View>
+            
+          {isFailed && (
+              <Text style={{ color: "red", fontSize: RFValue(10), fontWeight: "700", marginTop: 4 }}>
+                  Failed
+              </Text>
+          )}
 
-          {selfLabel ? (
+          {selfLabel && !isFailed ? (
             <View
               style={{
                 flexDirection: "row",

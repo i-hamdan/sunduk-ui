@@ -391,12 +391,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
   },
-  header: {
+   header: {
     width: "100%",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: verticalScale(2),
+    // marginTop: verticalScale(20),
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(10),
     backgroundColor: "#fff",
