@@ -10,7 +10,8 @@ import {
   Linking,
   StatusBar,
   AppState,
-  ActivityIndicator,
+  Platform,
+  SafeAreaView,
 } from "react-native";
 import {
   Camera,
@@ -20,7 +21,6 @@ import {
 } from "react-native-vision-camera";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
-  scale,
   verticalScale,
   moderateScale,
 } from "react-native-size-matters";
@@ -33,7 +33,6 @@ import {
   ArrowLeft02Icon,
   MessageQuestionIcon,
   Settings01Icon,
-  CloseCircleIcon,
 } from "@hugeicons/core-free-icons";
 
 // Import gallery picker
@@ -48,39 +47,67 @@ export default function QRScannerScreen({ navigation }) {
   const [torchOn, setTorchOn] = useState(false);
   const [isScanning, setIsScanning] = useState(true);
   const [appState, setAppState] = useState(AppState.currentState);
-  const [isRequesting, setIsRequesting] = useState(true);
+  const [permissionChecked, setPermissionChecked] = useState(false);
+  const [showPermissionScreen, setShowPermissionScreen] = useState(false);
 
   // Hooks for camera functionality and permissions
   const device = useCameraDevice('back');
   const { hasPermission, requestPermission } = useCameraPermission();
-  const [hasCheckedPermission, setHasCheckedPermission] = useState(false);
 
-  useFocusEffect(
+  // Show custom permission screen
+  const showPermissionAlert = useCallback(() => {
+    setShowPermissionScreen(true);
+  }, []);
+
+  // Handle go to settings
+  const handleGoToSettings = async () => {
+    setShowPermissionScreen(false);
+    await Linking.openSettings();
+  };
+
+  // Handle cancel
+  const handleCancel = () => {
+    setShowPermissionScreen(false);
+    navigation.goBack();
+  };
+
+      useFocusEffect(
     useCallback(() => {
-      const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);
-        StatusBar.setBackgroundColor('#ffffff', true);
-      }, 50);
-      return () => clearTimeout(timeout);
-    }, [requestPermission])
-  )
+      if (permissionChecked) return; // Already checked, skip
+      const checkOnFocus = async () => {
+        try {
+          if (hasPermission === true) {
+            setShowPermissionScreen(false);
+            setPermissionChecked(true);
+          } else if (hasPermission === false || hasPermission === null) {
+            const granted = await requestPermission();
+            setPermissionChecked(true);
+            
+            if (!granted) {
+               showPermissionAlert()
+            } else {
+              setShowPermissionScreen(false);
+            }
+          }
+        } catch (error) {
+          console.log("Permission check error on focus:", error);
+          setPermissionChecked(true);
+          // Show alert on error as well
+           showPermissionAlert()
+        }
+      };
+      
+      checkOnFocus();
 
-  useFocusEffect(
-    useCallback(() => {
-      const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
-        StatusBar.setBackgroundColor('#ffffff', true);
-      }, 50);
-
-      return () => clearTimeout(timeout);
-    }, [])
+      
+    }, [permissionChecked, hasPermission, requestPermission, showPermissionAlert])
   );
 
   // Code scanner configuration (unchanged)
   const codeScanner = useCodeScanner({
-    codeTypes: ['qr', 'ean-13', 'code-128'],
+    codeTypes: ['qr'],
     onCodeScanned: (codes) => {
-      if (isScanning) {
+      if (isScanning && codes && codes.length > 0 && codes[0]?.value) {
         setIsScanning(false);
         setScannedData(codes[0].value);
         console.log(`Scanned code: ${codes[0].value}`);
@@ -88,11 +115,91 @@ export default function QRScannerScreen({ navigation }) {
     },
   });
 
+  // Check permission immediately on mount
+  useEffect(() => {
+    let isMounted = true;
+    
+    const checkPermission = async () => {
+      try {
+        if (!isMounted) return;
+        
+        // If permission is already granted
+        if (hasPermission === true) {
+          setPermissionChecked(true);
+          return;
+        }
+        
+        // If permission is denied or null, request it
+        if (hasPermission === false || hasPermission === null) {
+          const granted = await requestPermission();
+          
+          if (isMounted) {
+            setPermissionChecked(true);
+            // Show alert if permission still not granted
+            if (!granted) {
+               showPermissionAlert()
+            }
+          }
+        }
+      } catch (error) {
+        console.log("Permission check error:", error);
+        if (isMounted) {
+          setPermissionChecked(true);
+          // Show alert on error
+           showPermissionAlert()
+        }
+      }
+    };
+    
+    checkPermission();
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [hasPermission, requestPermission, showPermissionAlert]);
+
+  // Handle app resume (when user returns from settings)
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", async (nextAppState) => {
+      if (appState.match(/inactive|background/) && nextAppState === "active") {
+        try {
+          // User returned to app, check permission again
+          if (hasPermission === false || hasPermission === null) {
+            const granted = await requestPermission();
+            
+            if (!granted) {
+              // Show alert after a brief delay
+               showPermissionAlert()
+            } else {
+              // Permission granted, hide permission screen
+              setShowPermissionScreen(false);
+            }
+          } else if (hasPermission === true) {
+            // Permission already granted, hide permission screen
+            setShowPermissionScreen(false);
+          }
+        } catch (error) {
+          console.log("Permission recheck error:", error);
+          // Show alert on error
+           showPermissionAlert()
+        }
+      }
+      setAppState(nextAppState);
+    });
+
+    return () => subscription.remove();
+  }, [appState, hasPermission, requestPermission, showPermissionAlert]);
 
   // Function to handle the scanned data (e.g., open a URL)
   const handleScannedData = async () => {
-    if (scannedData && scannedData.startsWith('http')) {
-      await Linking.openURL(scannedData);
+    try {
+      if (scannedData && typeof scannedData === 'string' && scannedData.startsWith('http')) {
+        await Linking.openURL(scannedData);
+        console.log('Opening URL:', scannedData);
+      }
+    } catch (error) {
+      console.log('Error opening URL:', error);
+      Alert.alert('Error', 'Unable to open the link');
     }
   };
 
@@ -104,139 +211,74 @@ export default function QRScannerScreen({ navigation }) {
 
 
   const handleUploadQR = async () => {
-    const result = await launchImageLibrary({ mediaType: "photo" });
-    if (result.didCancel) {
-      console.log("User cancelled image picker");
-    } else if (result.assets && result.assets.length > 0) {
-      const uri = result.assets[0].uri;
-      Alert.alert("Image Selected", uri || "No URI found");
-      console.log("Picked image:", uri);
-    }
-  };
-
-
-  // ask permission initially
-useEffect(() => {
-  const initPermission = async () => {
-    const permission = await requestPermission();
-    setIsRequesting(false);
-    if (!permission) showPermissionAlert();
-  };
-  initPermission();
-}, []);
-
-// handle when user returns from Settings
-useEffect(() => {
-  const subscription = AppState.addEventListener("change", async (nextAppState) => {
-    if (appState.match(/inactive|background/) && nextAppState === "active") {
-      const status = await Camera.getCameraPermissionStatus();
-
-      console.log("App resumed, camera permission status:", status);
-
-      if (status === "authorized") {
-        setIsRequesting(false);
-      } 
-      else if (status === "denied" || status === "restricted") {
-        // User denied permanently → Ask again normally to trigger OS dialog
-        const permission = await requestPermission();
-
-        // if still denied, show alert (optional fallback)
-        if (!permission) {
-          Alert.alert(
-            "Camera Permission Required",
-            "Please allow camera access to scan QR codes.",
-            [
-              {
-                text: "Go to Settings",
-                onPress: () => Linking.openSettings(),
-              },
-              { text: "Cancel", style: "cancel" },
-            ],
-            { cancelable: true }
-          );
+    try {
+      const result = await launchImageLibrary({ mediaType: "photo" });
+      if (result.didCancel) {
+        console.log("User cancelled image picker");
+      } else if (result.assets && result.assets.length > 0) {
+        const uri = result.assets[0]?.uri;
+        if (uri) {
+          Alert.alert("Image Selected", uri);
+          console.log("Picked image:", uri);
+        } else {
+          Alert.alert("Error", "No image URI found");
         }
-      } 
-      else if (status === "not-determined") {
-        // Not asked yet → ask now
-        await requestPermission();
+      } else if (result.errorCode) {
+        console.log("Image picker error:", result.errorMessage);
+        Alert.alert("Error", "Unable to pick image");
       }
+    } catch (error) {
+      console.log("Upload QR error:", error);
+      Alert.alert("Error", "Unable to open image picker");
     }
-
-    setAppState(nextAppState);
-  });
-
-  return () => subscription.remove();
-}, [appState]);
-
-
-  const showPermissionAlert = () => {
-    Alert.alert(
-      "Camera Permission Required",
-      "Please allow camera access to scan QR codes.",
-      [
-        {
-          text: "Go to Settings",
-          onPress: () => Linking.openSettings(),
-        },
-        {
-          text: "Cancel",
-          onPress: () => navigation.navigate("MainTabs", { screen: "HomeScreen" }),
-          style: "cancel",
-        },
-      ],
-      { cancelable: false }
-    );
   };
 
 
   return (
+    <>
+    <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+
     <View style={styles.container}>
-      {/* Loader overlay when requesting or device not ready */}
-      {(isRequesting || !device || !hasPermission) && (
-        <View style={styles.permissionOverlay}>
-          <ActivityIndicator size="large" color="#C19945" />
-          <Text style={styles.permissionText}>
-            {isRequesting
-              ? "Requesting camera permission..."
-              : "Preparing camera..."}
-          </Text>
-        </View>
-      )}
-      {/* The camera is always rendered but its 'isActive' prop is controlled */}
-      {device && hasPermission && (
+      {/* Render camera only if permission granted and device available */}
+      {device && hasPermission === true && (
         <Camera
           style={StyleSheet.absoluteFill}
           device={device}
-          isActive={isScanning}
+          isActive={isScanning && !scannedData}
           codeScanner={codeScanner}
           torch={torchOn ? "on" : "off"}
+          onError={(error) => {
+            console.log("Camera error:", error);
+          }}
         />
       )}
 
       <View style={StyleSheet.absoluteFill}>
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(28)} />
-          </TouchableOpacity>
-          <Text style={styles.title}>Scan Any QR</Text>
-          <View style={styles.headerRight}>
-            <TouchableOpacity>
-              <HugeiconsIcon
-                icon={Settings01Icon}
-                size={moderateScale(22)}
-                color="black"
-              />
+        <SafeAreaView style={styles.headerSafeArea}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(28)} />
             </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon
-                icon={MessageQuestionIcon}
-                size={moderateScale(22)}
-                color="#C19945"
-              />
-            </TouchableOpacity>
+            <Text style={styles.title}>Scan Any QR</Text>
+            <View style={styles.headerRight}>
+              <TouchableOpacity>
+                <HugeiconsIcon
+                  icon={Settings01Icon}
+                  size={moderateScale(22)}
+                  color="black"
+                />
+              </TouchableOpacity>
+              <TouchableOpacity>
+                <HugeiconsIcon
+                  icon={MessageQuestionIcon}
+                  size={moderateScale(22)}
+                  color="#C19945"
+                />
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        </SafeAreaView>
 
         {/* Scanner Box */}
         <View style={styles.scannerBox}>
@@ -257,21 +299,31 @@ useEffect(() => {
 
           <TouchableOpacity
             style={styles.actionBox}
-            onPress={() => setTorchOn(!torchOn)}
+            onPress={() => {
+              if (hasPermission === true && device) {
+                setTorchOn(!torchOn);
+              }
+            }}
           >
             <Image source={Torch} style={styles.iconImage} resizeMode="contain" />
-            <Text style={styles.actionText}>
-              Torch
-            </Text>
+            <Text style={styles.actionText}>Torch</Text>
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Show the scanned result when a code is detected */}
-      {scannedData && (
+      {scannedData && typeof scannedData === 'string' && (
         <View style={styles.resultContainer}>
           <Text style={styles.resultTitle}>Scanned Successfully!</Text>
-          <Text style={styles.resultText}>{scannedData}</Text>
+          {/* Extract and show Name */}
+          <Text style={styles.resultText}>
+            Name: {decodeURIComponent(scannedData.split("pn=")[1]?.split("&")[0] || "Not found")}
+          </Text>
+
+          {/* Extract and show UPI ID */}
+          <Text style={styles.resultText}>
+            UPI ID: {scannedData.split("pa=")[1]?.split("&")[0] || "Not found"}
+          </Text>
           {scannedData.startsWith('http') && (
             <TouchableOpacity style={styles.actionButton} onPress={handleScannedData}>
               <Text style={styles.actionButtonText}>Open Link</Text>
@@ -282,12 +334,58 @@ useEffect(() => {
           </TouchableOpacity>
         </View>
       )}
+
+      {/* Custom Permission Screen */}
+      {showPermissionScreen && (
+        <>
+         <StatusBar barStyle="light-content" backgroundColor="#000" />
+        <View style={styles.permissionScreenOverlay}>
+          <View style={styles.permissionScreenContainer}>
+            <View style={styles.permissionIconContainer}>
+              <HugeiconsIcon 
+                icon={Settings01Icon} 
+                size={moderateScale(60)} 
+                color="#C19945" 
+              />
+            </View>
+            
+            <Text style={styles.permissionTitle}>Camera Permission Required</Text>
+            <Text style={styles.permissionMessage}>
+              Please allow camera access to scan QR codes. Go to settings and enable camera permission.
+            </Text>
+
+            <TouchableOpacity 
+              style={styles.settingsButton} 
+              onPress={handleGoToSettings}
+            >
+              <Text style={styles.settingsButtonText}>Go to Settings</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={styles.cancelButton} 
+              onPress={handleCancel}
+            >
+              <Text style={styles.cancelButtonText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+        </>
+      )}
     </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "black" },
+  headerSafeArea: {
+    backgroundColor: "#fff",
+    shadowColor: "gray",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 6,
+  },
   header: {
     width: "100%",
     flexDirection: "row",
@@ -296,11 +394,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     paddingHorizontal: moderateScale(12),
     paddingVertical: verticalScale(12),
-    shadowColor: "gray",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 6,
   },
   title: {
     fontSize: RFValue(24, height),
@@ -433,18 +526,76 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
-  permissionOverlay: {
+  permissionScreenOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 999,
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 9999,
   },
-  permissionText: {
-    color: "#fff",
-    fontSize: 16,
-    marginTop: 10,
-    fontWeight: "500",
+  permissionScreenContainer: {
+    width: width * 0.85,
+    backgroundColor: '#1a1a1a',
+    borderRadius: moderateScale(20),
+    padding: moderateScale(30),
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#C19945',
+  },
+  permissionIconContainer: {
+    width: moderateScale(100),
+    height: moderateScale(100),
+    borderRadius: moderateScale(50),
+    backgroundColor: 'rgba(193, 153, 69, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: verticalScale(20),
+  },
+  permissionTitle: {
+    fontSize: RFValue(20, height),
+    fontWeight: '600',
+    color: '#C19945',
+    marginBottom: verticalScale(12),
+    textAlign: 'center',
+  },
+  permissionMessage: {
+    fontSize: RFValue(14, height),
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: verticalScale(25),
+    lineHeight: 22,
+  },
+  settingsButton: {
+    width: '100%',
+    backgroundColor: '#C19945',
+    paddingVertical: verticalScale(14),
+    borderRadius: moderateScale(12),
+    marginBottom: verticalScale(12),
+    alignItems: 'center',
+    shadowColor: '#C19945',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  settingsButtonText: {
+    fontSize: RFValue(16, height),
+    fontWeight: '600',
+    color: '#000',
+  },
+  cancelButton: {
+    width: '100%',
+    backgroundColor: 'transparent',
+    paddingVertical: verticalScale(14),
+    borderRadius: moderateScale(12),
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#C19945',
+  },
+  cancelButtonText: {
+    fontSize: RFValue(16, height),
+    fontWeight: '600',
+    color: '#C19945',
   },
 
 });

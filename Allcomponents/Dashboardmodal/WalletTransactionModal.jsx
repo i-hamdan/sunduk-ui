@@ -96,7 +96,7 @@ export default function WalletTransactionModal({
               ]}
               onPress={() => {
                 if (!hasPot) {
-                  Alert.alert("Info", "You don't have a pot");
+                     Alert.alert('Note',"You don’t have any pots yet. Please create a pot to send money.");
                   return;
                 }
                 setSelectedOption("pot");

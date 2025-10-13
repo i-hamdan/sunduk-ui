@@ -136,7 +136,6 @@ const fetchAndSendContacts = async () => {
     if (Platform.OS === 'android') {
       const granted = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
-       
       );
 
       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {

@@ -415,7 +415,11 @@ const Pot = () => {
                         <TouchableOpacity
                           key={item.id}
                           style={styles.potCard}
-                          onPress={() => navigation.navigate("PotsDetails", { pot: item })}
+                          onPress={() =>{ 
+                            setCameFromHome(false)
+                            navigation.navigate("PotsDetails", { pot: item })
+                            console.log(item,"item in Pot")
+                          }}
                         >
                           <View style={{ gap: scale(9) }} >
                             <View
@@ -488,7 +492,6 @@ const Pot = () => {
             <Text style={styles.sectionTitle}>Recent Transactions</Text>
             <TouchableOpacity onPress={() => {
               navigation.navigate("TransactionsHistory")
-              setCameFromHome(false)
             }}>
               <Text style={styles.viewAll}>View All</Text>
             </TouchableOpacity>

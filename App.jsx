@@ -115,6 +115,7 @@ function PotsStack() {
       <PotsStackNav.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
       <PotsStackNav.Screen name="FilterScreen" component={FilterScreen} />
       <PotsStackNav.Screen name="QRscreen" component={QRScannerScreen} />
+      <PotsStackNav.Screen name="PotTransactionHistory" component={PotTransactionHistory} />
     </PotsStackNav.Navigator>
     </>
   );
@@ -134,6 +135,7 @@ function HomescreenStack() {
       <PotsStackNav.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
       <PotsStackNav.Screen name="FilterScreen" component={FilterScreen} />
       <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
+      <PotsStackNav.Screen name="PotTransactionHistory" component={PotTransactionHistory} />
     </PotsStackNav.Navigator>
     </>
   );

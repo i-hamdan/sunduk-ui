@@ -16,6 +16,7 @@ import {
   ArrowUp02Icon,
   ArrowDown02Icon,
   MessageQuestionIcon,
+  CancelCircleIcon
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -52,7 +53,7 @@ const PotTransactionHistory = () => {
   // ✅ potId aur potName ko params se receive karein
   const { potId, potName } = route.params || {}; 
 
-  const { BACKEND_URL } = useContext(AppContext);
+  const { BACKEND_URL, cameFromHome, setCameFromHome } = useContext(AppContext);
 
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -206,6 +207,57 @@ const PotTransactionHistory = () => {
               />
             </View>
           ) : null}
+      {/* Payment method */}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                          <Text
+                            style={{
+                              fontSize: RFValue(10),
+                              color: isFailed ? "red" : "#000000",
+                              marginTop: 4,
+                              fontWeight: "400",
+                              marginRight: scale(4),
+                            }}
+                          >
+                            {isFailed ? "" : paymentText}
+                          </Text>
+                        </View>
+
+          {isFailed && (
+                          <View
+                            style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(4),
+                              justifyContent: "flex-end",
+
+                            }}
+                          >
+                            <Text style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(5)
+                            }} >
+                              Failed
+                            </Text>
+                            <View style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginTop: 4,
+                              flexDirection: "row",
+                              gap: scale(5)
+                            }}>
+                              <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+                            </View>
+                          </View>
+          )}
+
         </View>
       </TouchableOpacity>
     );

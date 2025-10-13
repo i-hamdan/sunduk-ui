@@ -1,6 +1,6 @@
 import { 
   View, Text, Image, ScrollView, TouchableOpacity, TextInput, 
-  StyleSheet, Modal, Pressable, Alert, FlatList , StatusBar
+  StyleSheet, Modal, Pressable, Alert, FlatList , StatusBar, RefreshControl
 } from "react-native";
 
 import { RFValue } from "react-native-responsive-fontsize";
@@ -64,7 +64,7 @@ import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 
 function PotsDetails({ route }) {
 
-    const {setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed,BACKEND_URL} = useContext(AppContext);   
+    const {setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed,BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh} = useContext(AppContext);   
   const { pot, pots = [] } = route.params || {};
 console.log("YE wala Pot",pot);
   if (!pot) {
@@ -99,7 +99,7 @@ console.log("YE wala Pot",pot);
   const [showDepositExternalCardModal, setShowDepositExternalCardModal] = useState(false);
   const [showAddMoneyModal, setShowAddMoneyModal] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
-
+  const [refreshing, setRefreshing] = useState(false);
 
   const icons = [aeroplaneimg, carimg, Homeimg, emergencyimg, hajjimg, eduactionimg];
   const icons1 = [
@@ -159,14 +159,17 @@ console.log("YE wala Pot",pot);
         id: pot.id,
         amount: pot.saved,
         img: pot.img,
+        error:data.error,
         onDone: () => Navigation.goBack(),
       })
+      console.log(data,"6767676767676767676767676767676767676767676767676767676767676767")
       }
     } catch (error) {
       console.error(error);
-      Alert.alert("Error", "Something went wrong.");
+      Alert.alert(json.stringify(error));
     }
   };
+
 
   const confirmDelete = () => {
       showDelete({
@@ -226,7 +229,7 @@ console.log("YE wala Pot",pot);
           uuid,
           walletId: pot.id,
           page: "0",
-          size: "2",
+          size: "3",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -349,6 +352,32 @@ const updatePotGoalDate = async (backendDate) => {
     }
   }
 
+const onRefresh = async () => {
+  setRefreshing(true);
+  const freshPots = await fetchAllPots();
+  setAllPots(freshPots);
+
+  // Update current pot details
+  const updatedPot = freshPots.find(p => p.id === pot.id);
+  if (updatedPot) {
+    pot.saved = updatedPot.saved;
+    pot.goal = updatedPot.goal;
+  }
+
+  await fetchTransactions();
+  setRefreshing(false);
+  setpotsDetailRefresh(false)
+};
+
+
+// ✅ Run only when potsDetailRefresh becomes true
+useEffect(() => {
+  if (potsDetailRefresh === true) {
+    onRefresh();
+  }
+}, [potsDetailRefresh])
+
+
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:'red'}} >
 
@@ -366,7 +395,12 @@ const updatePotGoalDate = async (backendDate) => {
       </View>
 
       {/* Pot Card */}
-      <View style={{paddingHorizontal:moderateScale(12)}}>
+      <ScrollView style={{paddingHorizontal:moderateScale(12)}}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} color={["#C19945"]} />
+        }
+      >
       <View style={[styles.potCard, { minHeight: width < 400 ? 250 : 300 }]}>
         <View style={styles.potHeader}>
          <View
@@ -556,13 +590,13 @@ const updatePotGoalDate = async (backendDate) => {
       <View style={styles.transactionsSection}>
         <View style={styles.transactionHeader}>
           <Text style={[styles.transactionTitle, { fontSize: moderateScale(16) }]}>Recent Transactions</Text>
-      <TouchableOpacity
+<TouchableOpacity
   onPress={() =>
     Navigation.navigate("PotTransactionHistory", {
       // ✅ FIX: 'transactions.id' aur 'transactions.name' ki jagah 
       // 'pot.id' aur 'pot.name' ka istemaal karein
-      potId: pot.id,
-      potName: pot.name,
+      potId: pot.id,     
+      potName: pot.name,  
     })
   }
 >
@@ -632,9 +666,12 @@ const updatePotGoalDate = async (backendDate) => {
        transactionGroupId: item.transactionId,
      });
  
-     Navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
-       screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+if(cameFromHome==true){
+     Navigation.navigate('MainTabs', {  
+       screen: 'Home',
        params: {
+        screen: 'TransactionDetailsScreen',
+        params: {
        data: {
          name: externalLabel || "Unknown",
          walletId: item.toWalletId || item.fromWalletId,
@@ -653,7 +690,36 @@ const updatePotGoalDate = async (backendDate) => {
        pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
        status: item.status === "FAILED" ? "failed" : "success",
        cameFromHome: null, 
+      }
      }});
+    }else{
+     Navigation.navigate('MainTabs', {  
+       screen: 'Pots',
+       params: {
+        screen: 'TransactionDetailsScreen',
+        params: {
+       data: {
+         name: externalLabel || "Unknown",
+         walletId: item.toWalletId || item.fromWalletId,
+         amount: item.amount,
+         date: item.dateTime,
+         transactionGroupId: item.transactionId,   
+         moneytransfertype:topLine,
+         paymentMethod: paymentText,
+         leftsideLabel:externalLabel,
+         leftsideImage:externalIcon,
+         leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
+         rightsideLabel:selfLabel,
+         rightsideImage:selfIcon,
+         rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
+       },
+       pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+       status: item.status === "FAILED" ? "failed" : "success",
+       cameFromHome: null, 
+      }
+     }});
+    }
+
       }}>
         
         <View style={styles.txnLeftIconWrapper}>
@@ -750,69 +816,112 @@ const updatePotGoalDate = async (backendDate) => {
 </View>
 
         {/* Withdrawal Modal */}
-      <Modal
-        transparent
-        visible={showWithdrawalModal}
-        animationType="slide"
-        onRequestClose={() => setShowWithdrawalModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Send Money To</Text>
-              <TouchableOpacity onPress={() => setShowWithdrawalModal(false)}>
-                <Text style={styles.closeBtn}>✕</Text>
-              </TouchableOpacity>
-            </View>
+ <Modal
+  transparent
+  visible={showWithdrawalModal}
+  animationType="slide"
+  onRequestClose={() => setShowWithdrawalModal(false)}
+>
+  <View style={styles.modalOverlay}>
+    <View style={styles.modalContent}>
+      {/* Header */}
+      <View style={styles.modalHeader}>
+        <Text style={styles.modalTitle}>Send Money To</Text>
+        <TouchableOpacity onPress={() => setShowWithdrawalModal(false)}>
+          <Text style={styles.closeBtn}>✕</Text>
+        </TouchableOpacity>
+      </View>
 
-            <Text style={styles.sectionTitle}>Internal</Text>
-            <View style={styles.optionRow}>
-              {icons1.map((item, index) => (
-                <View key={index} style={styles.optioncontainer}>
-                  <TouchableOpacity
-                    style={[styles.option, { backgroundColor: InternalselectedIcon === item.Name ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
-                    onPress={() => {
-                      setInternalSelectedIcon(item.Name);
-                      if (item.Name === "Wallet") {
-                        setShowWithdrawalModal(false);
-                        setShowInternalWalletModal(true);
-                      }
-                      if (item.Name === "Pots") {
-                        setShowWithdrawalModal(false);
-                        setShowInternalPotsModal(true);
-                      }
-                      
-                    }}
-                  >
-                    <Image source={item.img} style={styles.Image} />
-                  </TouchableOpacity>
-                  <Text style={styles.optionlable}>{item.Name}</Text>
-                </View>
-              ))}
-            </View>
+      {/* Internal Section */}
+      <Text style={styles.sectionTitle}>Internal</Text>
+      <View style={styles.optionRow}>
+        {icons1.map((item, index) => (
+          <View key={index} style={styles.optioncontainer}>
+            <TouchableOpacity
+              style={[
+                styles.option,
+                {
+                  backgroundColor:
+                    InternalselectedIcon === item.Name
+                      ? "rgba(193, 153, 69, 0.3)"
+                      : "transparent",
+                },
+              ]}
+              onPress={() => {
+                setInternalSelectedIcon(item.Name);
 
-            <Text style={styles.sectionTitle}>External</Text>
-            <View style={styles.optionRow}>
-              {icons2.map((Externalvalue, index) => (
-                <Pressable
-                  key={index}
-                  style={styles.optioncontainer}
-                  onPress={() => {
-                    const selected = Externalvalue.Name;
-                    setExternalSelectedIcon(index);
-                    Externalwalletcheck(selected);
-                  }}
-                >
-                  <View style={[styles.option, { backgroundColor: ExternalselectedIcon === index ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}>
-                    <Image source={Externalvalue.img} style={styles.Image} />
-                  </View>
-                  <Text style={styles.optionlable}>{Externalvalue.Name}</Text>
-                </Pressable>
-              ))}
-            </View>
+                if (item.Name === "Wallet") {
+                  // Open Wallet modal
+                  setShowWithdrawalModal(false);
+                  setShowInternalWalletModal(true);
+                  return;
+                }
+
+                if (item.Name === "Pots") {
+                  // Check pots availability
+                  if (!potsList || potsList.length === 0) {
+                    Alert.alert(
+                      "No Pots Found",
+                      "You currently don’t have any pots. Please create a pot to continue."
+                    );
+                    return;
+                  }
+
+                  if (potsList.length === 1) {
+                    Alert.alert(
+                      "Not Enough Pots",
+                      "You need at least two pots to make an internal transfer. Please create another pot."
+                    );
+                    return;
+                  }
+
+                  // Open Pots modal
+                  setShowWithdrawalModal(false);
+                  setShowInternalPotsModal(true);
+                  return;
+                }
+              }}
+            >
+              <Image source={item.img} style={styles.Image} />
+            </TouchableOpacity>
+            <Text style={styles.optionlable}>{item.Name}</Text>
           </View>
-        </View>
-      </Modal>
+        ))}
+      </View>
+
+      {/* External Section */}
+      <Text style={styles.sectionTitle}>External</Text>
+      <View style={styles.optionRow}>
+        {icons2.map((Externalvalue, index) => (
+          <Pressable
+            key={index}
+            style={styles.optioncontainer}
+            onPress={() => {
+              const selected = Externalvalue.Name;
+              setExternalSelectedIcon(index);
+              Externalwalletcheck(selected);
+            }}
+          >
+            <View
+              style={[
+                styles.option,
+                {
+                  backgroundColor:
+                    ExternalselectedIcon === index
+                      ? "rgba(193, 153, 69, 0.3)"
+                      : "transparent",
+                },
+              ]}
+            >
+              <Image source={Externalvalue.img} style={styles.Image} />
+            </View>
+            <Text style={styles.optionlable}>{Externalvalue.Name}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  </View>
+</Modal>
 
 
       {/* Deposit Modal */}
@@ -843,10 +952,15 @@ const updatePotGoalDate = async (backendDate) => {
                         setShowDepositModal(false);            // Close current modal
                         setShowDepositInternalWalletModal(true); // Open next modal
                       }
-                      if (item.Name === "Pots") {
-                        setShowDepositModal(false);
-                        setShowDepositInternalPotsModal(true);
-                      }                      
+                   if (item.Name === "Pots") {
+  if (!potsList || potsList.length === 1) {
+    Alert.alert("Info", "You need at least two pots to make an internal transfer. Please create another pot to continue.");
+    return;
+  }
+  setShowDepositModal(false);
+  setShowDepositInternalPotsModal(true);
+}
+                    
                     }}
                   >
                     <Image source={item.img} style={styles.Image} />
@@ -948,8 +1062,7 @@ const updatePotGoalDate = async (backendDate) => {
         }}
         cameFromHome={false}
       />
-    </View>
-    
+    </ScrollView>
     </SafeAreaView>
     </ScrollView>
 

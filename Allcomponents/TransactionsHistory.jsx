@@ -17,12 +17,12 @@ import {
   MessageQuestionIcon,
  CancelCircleIcon
 } from "@hugeicons/core-free-icons";
-import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale } from "react-native-size-matters";
 import { CommonActions, useFocusEffect, useRoute } from "@react-navigation/native";
 import { useNavigation } from "@react-navigation/native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 // ================== Pot Images ==================
 import carimg from "../assets/addpotimages/carimg.png";

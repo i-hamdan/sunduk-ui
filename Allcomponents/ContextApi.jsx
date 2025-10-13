@@ -45,6 +45,7 @@ const AppProvider = (props) => {
   const [walletId, setWalletId] = useState(null);      // ✅ Add walletId
   const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
+  const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
   const BACKEND_URL = "https://srv1005736.hstgr.cloud"
   const Domain_URL = "srv1005736.hstgr.cloud"
@@ -96,11 +97,21 @@ const AppProvider = (props) => {
     setSuccessVisible(true);
   };
 
+
   const showFailed = (data, pot) => {
     setModalData(data);
     setSelectedToPot(pot);
     setFailedVisible(true);
+    setpotsDetailRefresh(true)
   };
+
+useEffect(() => {
+  if (!successVisible && !failedVisible) {
+    // 🔹 Refresh only after modals are closed
+    setpotsDetailRefresh(true);
+  }
+}, [successVisible, failedVisible]);
+
 
   const showDelete = (data) => {
     setModalData(data);
@@ -266,7 +277,7 @@ const AppProvider = (props) => {
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
                     if (RootNavigation.navigationRef?.isReady()) {
-                         if (modalData?.cameFromHome === true) {
+                         if (cameFromHome) {
                            RootNavigation.navigate('MainTabs', {
                              screen: 'Home',
                              params: {
@@ -432,15 +443,32 @@ const AppProvider = (props) => {
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
                     if (RootNavigation.navigationRef?.isReady()) {
-                      RootNavigation.navigate('Pots', {
-                        screen: 'TransactionDetailsScreen',
-                        params: {
-                          data: modalData,
-                          pot: selectedToPot,
-                          status: 'failed',
-                        },
-                      });
-                      hideFailed()
+                         if (cameFromHome) {
+                           RootNavigation.navigate('MainTabs', {
+                             screen: 'Home',
+                             params: {
+                               screen: 'TransactionDetailsScreen',
+                               params: {
+                                 data: modalData,
+                                 pot: selectedToPot,
+                                 status: 'failed',
+                               },
+                             },
+                           });
+                         } else {
+                           RootNavigation.navigate('MainTabs', {
+                             screen: 'Pots',
+                             params: {
+                               screen: 'TransactionDetailsScreen',
+                               params: {
+                                 data: modalData,
+                                 pot: selectedToPot,
+                                 status: 'failed',
+                               },
+                             },
+                           });
+                         }
+                         hideFailed()
                     }
                   }}>
                   <View style={styles.iconcontainer}>
@@ -636,7 +664,7 @@ const AppProvider = (props) => {
             {/* Title */}
             <Text style={deleteSuccessStyles.title}>Deletion Failed</Text>
             <Text style={deleteSuccessStyles.subtitle2}>
-              Because it still contains a balance. Please transfer or withdraw the fund first.
+              {modalData?.error}
             </Text>
 
             {/* Info Box */}
@@ -704,7 +732,9 @@ const AppProvider = (props) => {
         setMainWalletId,
         useAppStatusBar,   // for statusbar
         cameFromHome, 
-        setCameFromHome
+        setCameFromHome,
+        potsDetailRefresh, 
+        setpotsDetailRefresh,
       }}
     >
       {props.children}

@@ -41,11 +41,11 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
       return () => clearTimeout(timeout);
     }, [])
   );
-
-
+//
+// const availablePots = potsList.filter(p => p.id !== pot.id);
   // Filter out the current pot from the list so user can't transfer to itself
   const availablePots = potsList.filter(p => p.id !== pot.id);
-
+const hasInternalPots = availablePots.length > 0;
   const handleTransfer = async () => {
     // Validation
     if (!selectedToPot) {
@@ -285,35 +285,41 @@ const formatDate = (dateInput) => {
                 </Pressable>
 
                 {/*  Inline Dropdown placed INSIDE To box */}
-                {showPotDropdown && (
-                  <View style={styles.dropdownList}>
-                    <FlatList 
-                      data={availablePots}
-                      keyExtractor={(item) => item.id.toString()}
-                      nestedScrollEnabled={true}
-                      showsVerticalScrollIndicator={false}
-                      style={{ maxHeight: 380}}
-                      renderItem={({item}) => (
-                        <Pressable
-                          style={styles.dropdownItem}
-                          onPress={() => {
-                            setSelectedToPot(item);
-                            setShowPotDropdown(false);
-                            Keyboard.dismiss();  
-                          }}
-                        >
-                          <Image source={item.img} style={styles.walletIcon} />
-                          <View>
-                            <Text style={styles.walletName} ellipsizeMode="tail">{item.name}</Text>
-                            <Text style={styles.walletBalance} ellipsizeMode="tail">
-                              <Text style={styles.AEDstyle}>AED</Text> {item.balance}
-                            </Text>
-                          </View>
-                        </Pressable>
-                      )}
-                    />
-                  </View>
-                )}
+               {showPotDropdown && (
+  <View style={styles.dropdownList}>
+    {hasInternalPots ? (
+      <FlatList 
+        data={availablePots}
+        keyExtractor={(item) => item.id.toString()}
+        nestedScrollEnabled={true}
+        showsVerticalScrollIndicator={false}
+        style={{ maxHeight: 380 }}
+        renderItem={({item}) => (
+          <Pressable
+            style={styles.dropdownItem}
+            onPress={() => {
+              setSelectedToPot(item);
+              setShowPotDropdown(false);
+              Keyboard.dismiss();  
+            }}
+          >
+            <Image source={item.img} style={styles.walletIcon} />
+            <View>
+              <Text style={styles.walletName} ellipsizeMode="tail">{item.name}</Text>
+              <Text style={styles.walletBalance} ellipsizeMode="tail">
+                <Text style={styles.AEDstyle}>AED</Text> {item.balance}
+              </Text>
+            </View>
+          </Pressable>
+        )}
+      />
+    ) : (
+      <View style={{ padding: 20, alignItems: "center" }}>
+        <Text style={{ color: "#999", fontWeight: "500" }}>You don’t have a pot</Text>
+      </View>
+    )}
+  </View>
+)}
 
               </Pressable>
             </View>
