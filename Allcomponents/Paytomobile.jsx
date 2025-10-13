@@ -447,8 +447,8 @@ const styles = StyleSheet.create({
         android: { elevation: 2 },
     }),
   },
-  sectionTitle: { fontSize: moderateScale(18), fontWeight: "600", color: "#000",marginBottom:scale(10) },
-  viewAll: { fontSize: moderateScale(12), fontWeight: "400", color: "black" },
+  sectionTitle: { fontSize: moderateScale(18), fontWeight: "600", color: "#000", marginBottom:scale(10)},
+  viewAll: { fontSize: moderateScale(14), fontWeight: "400", color: "black" },
   transactionCard: {
     flexDirection: "row",
     backgroundColor: "#fff",

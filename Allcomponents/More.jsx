@@ -130,7 +130,7 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
   };
 
   return (
-    // <ScrollView showsVerticalScrollIndicator={false}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:"white"}}>
 
     
 
@@ -390,6 +390,8 @@ console.log("hellllllll0000",item.toWallet , item.fromWallet);
           )}
         </View>
         </SafeAreaView>
+        </ScrollView>
+
     
   );
 };

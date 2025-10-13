@@ -1,6 +1,6 @@
 import { 
   View, Text, Image, ScrollView, TouchableOpacity, TextInput, 
-  StyleSheet, Modal, Pressable, Alert, FlatList , StatusBar
+  StyleSheet, Modal, Pressable, Alert, FlatList , StatusBar, RefreshControl
 } from "react-native";
 
 import { RFValue } from "react-native-responsive-fontsize";
@@ -64,7 +64,7 @@ import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 
 function PotsDetails({ route }) {
 
-    const {setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed,BACKEND_URL} = useContext(AppContext);   
+    const {setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed,BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh} = useContext(AppContext);   
   const { pot, pots = [] } = route.params || {};
 console.log("YE wala Pot",pot);
   if (!pot) {
@@ -99,7 +99,7 @@ console.log("YE wala Pot",pot);
   const [showDepositExternalCardModal, setShowDepositExternalCardModal] = useState(false);
   const [showAddMoneyModal, setShowAddMoneyModal] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
-
+  const [refreshing, setRefreshing] = useState(false);
 
   const icons = [aeroplaneimg, carimg, Homeimg, emergencyimg, hajjimg, eduactionimg];
   const icons1 = [
@@ -226,7 +226,7 @@ console.log("YE wala Pot",pot);
           uuid,
           walletId: pot.id,
           page: "0",
-          size: "50",
+          size: "3",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -349,6 +349,32 @@ const updatePotGoalDate = async (backendDate) => {
     }
   }
 
+const onRefresh = async () => {
+  setRefreshing(true);
+  const freshPots = await fetchAllPots();
+  setAllPots(freshPots);
+
+  // Update current pot details
+  const updatedPot = freshPots.find(p => p.id === pot.id);
+  if (updatedPot) {
+    pot.saved = updatedPot.saved;
+    pot.goal = updatedPot.goal;
+  }
+
+  await fetchTransactions();
+  setRefreshing(false);
+  setpotsDetailRefresh(false)
+};
+
+
+// ✅ Run only when potsDetailRefresh becomes true
+useEffect(() => {
+  if (potsDetailRefresh === true) {
+    onRefresh();
+  }
+}, [potsDetailRefresh])
+
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
@@ -362,7 +388,12 @@ const updatePotGoalDate = async (backendDate) => {
       </View>
 
       {/* Pot Card */}
-      <View style={{paddingHorizontal:moderateScale(12)}}>
+      <ScrollView style={{paddingHorizontal:moderateScale(12)}}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} color={["#C19945"]} />
+        }
+      >
       <View style={[styles.potCard, { minHeight: width < 400 ? 250 : 300 }]}>
         <View style={styles.potHeader}>
          <View
@@ -552,11 +583,13 @@ const updatePotGoalDate = async (backendDate) => {
       <View style={styles.transactionsSection}>
         <View style={styles.transactionHeader}>
           <Text style={[styles.transactionTitle, { fontSize: moderateScale(16) }]}>Recent Transactions</Text>
-      <TouchableOpacity
+<TouchableOpacity
   onPress={() =>
     Navigation.navigate("PotTransactionHistory", {
-      potId: transactions.id,      // pot ka ID
-      potName: transactions.name,  // optional
+      // ✅ FIX: 'transactions.id' aur 'transactions.name' ki jagah 
+      // 'pot.id' aur 'pot.name' ka istemaal karein
+      potId: pot.id,     
+      potName: pot.name,  
     })
   }
 >
@@ -627,9 +660,12 @@ const updatePotGoalDate = async (backendDate) => {
        transactionGroupId: item.transactionId,
      });
  
-     Navigation.navigate('Pots', {  // 👈 Name of the tab that holds PotsStack
-       screen: 'TransactionDetailsScreen', // 👈 Screen inside PotsStack
+if(cameFromHome==true){
+     Navigation.navigate('MainTabs', {  
+       screen: 'Home',
        params: {
+        screen: 'TransactionDetailsScreen',
+        params: {
        data: {
          name: externalLabel || "Unknown",
          walletId: item.toWalletId || item.fromWalletId,
@@ -648,7 +684,36 @@ const updatePotGoalDate = async (backendDate) => {
        pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
        status: item.status === "FAILED" ? "failed" : "success",
        cameFromHome: null, 
+      }
      }});
+    }else{
+     Navigation.navigate('MainTabs', {  
+       screen: 'Pots',
+       params: {
+        screen: 'TransactionDetailsScreen',
+        params: {
+       data: {
+         name: externalLabel || "Unknown",
+         walletId: item.toWalletId || item.fromWalletId,
+         amount: item.amount,
+         date: item.dateTime,
+         transactionGroupId: item.transactionId,   
+         moneytransfertype:topLine,
+         paymentMethod: paymentText,
+         leftsideLabel:externalLabel,
+         leftsideImage:externalIcon,
+         leftsideId: isCredit ? item.fromWalletId : item.toWalletId,   
+         rightsideLabel:selfLabel,
+         rightsideImage:selfIcon,
+         rightsideId: isCredit ? item.toWalletId : item.fromWalletId, 
+       },
+       pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+       status: item.status === "FAILED" ? "failed" : "success",
+       cameFromHome: null, 
+      }
+     }});
+    }
+
       }}>
         
         <View style={styles.txnLeftIconWrapper}>
@@ -943,7 +1008,7 @@ const updatePotGoalDate = async (backendDate) => {
         }}
         cameFromHome={false}
       />
-    </View>
+    </ScrollView>
     </SafeAreaView>
   );
 }
