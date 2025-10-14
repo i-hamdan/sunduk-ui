@@ -21,6 +21,7 @@ import ContactList from "./Allcomponents/ContactList"
 import QRScannerScreen from './Allcomponents/QRscanner';
 import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
+import PhoneTransactionHistory from './Allcomponents/PhoneTransactioHistory';
 
 // Import free icons
 import {
@@ -278,7 +279,14 @@ function MainTabs() {
   name="Paytomobile" 
   component={Paytomobile} 
 />
-
+<Stack.Screen 
+  name="PhoneTransactionHistory" 
+  component={PhoneTransactionHistory} 
+/>
+<Stack.Screen 
+  name="TransactionDetailsScreen" 
+  component={TransactionDetailsScreen} 
+/>
           </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>
