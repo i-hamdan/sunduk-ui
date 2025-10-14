@@ -277,7 +277,7 @@ const Pot = () => {
                 }}
               >
                 <Text style={styles.balanceAmount}>
-                  <Text style={{ fontSize: RFValue(12), fontWeight: "bold", color: "black" }}>
+                  <Text style={{ fontSize: RFValue(12), fontWeight: "500", color: "black" }}>
                     AED{" "}
                   </Text>
                   {combinedBalance.toLocaleString("en-US")}
@@ -734,14 +734,14 @@ const styles = StyleSheet.create({
     color: "rgba(0, 0, 0, 0.46)",
   },
 
-  balanceTitle: { fontSize: RFValue(13), color: "black", fontWeight: "500" },
+  balanceTitle: { fontSize: RFValue(14), color: "black", fontWeight: "500" },
   balanceAmount: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(18),
     fontWeight: "500",
     color: "black",
   },
   balanceGoal: {
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(18),
     fontWeight: "400",
     color: "#000",
   },
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
   },
   potImage: { width: scale(40), height: scale(40), marginBottom: verticalScale(2) },
   potTitle: { fontSize: RFValue(12), fontWeight: "500", color: "black", flexShrink: 1 },
-  potAmount: { fontSize: RFValue(11), fontWeight: "400", color: "#000" },
+  potAmount: { fontSize: RFValue(12), fontWeight: "400", color: "#000" },
   progress: { borderRadius: 5, height: scale(4), marginTop: verticalScale(6), backgroundColor: 'rgba(193, 153, 69, 0.3)', },
   progressText: { fontSize: RFValue(9), color: "#C7A348", marginTop: verticalScale(4) },
   iconWrapper: {

@@ -29,11 +29,29 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
     }, [])
   );
 
+  const remainingAmount = pot ? Math.max(0, pot.goal - (pot.saved || 0)) : Infinity;
+
   const handleDeposit = async () => {
     if (!amount || parseFloat(amount) <= 0) {
       Alert.alert("Error", "Please enter a valid amount");
       return;
     }
+
+    if (!amount) return Alert.alert("Error", "Enter amount");
+    // if (!walletId) return Alert.alert("Error", "No target wallet");
+    if (amount <= 0) return Alert.alert("Error", "Amount must be greater than 0");
+    
+      if (pot && amount > remainingAmount) {
+        return Alert.alert(
+          "Goal limit exceeded",
+          `You can only add up to ${remainingAmount.toLocaleString()} to this pot.`
+        );
+      }
+      {pot && (
+      <Text style={{ fontSize: 12, color: 'gray', marginBottom: 5 }}>
+        Remaining amount to goal: {remainingAmount.toLocaleString()}
+      </Text>
+    )}
 
     const depositAmount = parseFloat(amount);
     setIsDepositing(true);
@@ -181,6 +199,13 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
 
     if (visible) fetchWalletBalance();
   }, [visible, BACKEND_URL]);
+
+  useEffect(() => {
+  if (!visible) {
+    resetModal();
+  }
+}, [visible]);
+
 
   return (
     <SafeAreaView>
