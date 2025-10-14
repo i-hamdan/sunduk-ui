@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    // marginTop: verticalScale(20),
+    marginTop: verticalScale(10),
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(10),
     backgroundColor: "#fff",

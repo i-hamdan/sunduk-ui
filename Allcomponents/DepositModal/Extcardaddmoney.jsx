@@ -42,6 +42,14 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
   const [isTransferLoading, setIsTransferLoading] = useState(false);
   const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
 
+    // Clear amount & remark whenever modal opens
+    useEffect(() => {
+      if (visible) {
+        resetModal();
+      }
+    }, [visible]);
+  
+
     // for status bar
   useFocusEffect(
     useCallback(() => {
@@ -73,7 +81,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
     if (!walletId) return Alert.alert("Error", "No target wallet");
     if (amount <= 0) return Alert.alert("Error", "Amount must be greater than 0");
 
-  // Prevent adding more than goal
+  // ✅ Prevent adding more than goal
   if (pot && amount > remainingAmount) {
     return Alert.alert(
       "Goal limit exceeded",
@@ -279,6 +287,12 @@ const formatDate = (dateInput) => {
     showFailed(payload , pot); // Use Context API's showFailed
   }, [showFailed, transactionData, pot]);
 
+ const resetModal = () => {
+    setAmount("");
+    setRemark("");
+  };
+
+
   // Handle deep links
   const handleDeepLink = useCallback((url) => {
     console.log('Payment Deep Link:', url);
@@ -319,16 +333,6 @@ const formatDate = (dateInput) => {
     setRemark("");
     onClose();
   };
-
-  useEffect(() => {
-    if (!visible) {
-      setAmount("");
-      setRemark("");
-      setPaymentUrl(null);
-      setPaymentStatus(null);
-      setTransactionData(null);
-    }
-  }, [visible]);
 
   return (
     <>

@@ -242,7 +242,7 @@ function AddPot({ route }) {
             {/* Pot Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Pot Name</Text>
-              {potNameError ? <Text style={styles.errorText}>{potNameError}</Text> : null}
+              
               <TextInput
                 style={[styles.input, potNameError ? styles.errorBorder : null]}
                 value={potName}
@@ -251,12 +251,13 @@ function AddPot({ route }) {
                 placeholderTextColor="#C1994566"
                  maxLength={13}   // 👈 This limits input to 12 characters
               />
+              {potNameError ? <Text style={styles.errorText}>{potNameError}</Text> : null}
             </View>
 
             {/* Target Amount */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Target Amount</Text>
-              {amountError ? <Text style={styles.errorText}>{amountError}</Text> : null}
+              
               <TextInput
                 style={[styles.input, amountError ? styles.errorBorder : null]}
                 value={targetAmount}
@@ -265,6 +266,7 @@ function AddPot({ route }) {
                 placeholderTextColor="#C1994566"
                 keyboardType="numeric"
               />
+              {amountError ? <Text style={styles.errorText}>{amountError}</Text> : null}
             </View>
 
             {/* Target Date */}

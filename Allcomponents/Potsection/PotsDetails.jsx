@@ -88,44 +88,8 @@ console.log("YE wala Pot",pot);
   const Navigation = useNavigation();
 
   const [goal, setGoal] = useState(pot.goal);
-  const [createdAt, setCreatedAt] = useState(() => {
-    // Format created date if available, otherwise show placeholder
-    if (pot.created) {
-      try {
-        // Handle different date formats that might come from backend
-        const date = new Date(pot.created);
-        if (!isNaN(date.getTime())) {
-          return date.toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          });
-        }
-      } catch (error) {
-        console.warn("Error formatting created date:", error);
-      }
-    }
-    return "Not available";
-  });
-  const [goalDate, setGoalDate] = useState(() => {
-    // Format goal date if available, otherwise show placeholder
-    if (pot.goalDate) {
-      try {
-        // Handle different date formats
-        const date = new Date(pot.goalDate);
-        if (!isNaN(date.getTime())) {
-          return date.toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          });
-        }
-      } catch (error) {
-        console.warn("Error formatting goal date:", error);
-      }
-    }
-    return "Set goal date";
-  });
+  const [createdAt, setCreatedAt] = useState(pot.created);
+  const [goalDate, setGoalDate] = useState(pot.goalDate);
   const [transactions, setTransactions] = useState([]);
   const [allPots, setAllPots] = useState([]);
   const [InternalselectedIcon, setInternalSelectedIcon] = useState("Wallet");
@@ -432,7 +396,7 @@ useEffect(() => {
 
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:'red'}} >
+    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:'white'}} >
 
     <SafeAreaView  style={styles.container}>
 
@@ -451,7 +415,7 @@ useEffect(() => {
       <ScrollView style={{paddingHorizontal:moderateScale(12)}}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} color={["#C19945"]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} color="#C19945" />
         }
       >
       <View style={[styles.potCard, { minHeight: width < 400 ? 250 : 300 }]}>
@@ -561,12 +525,21 @@ useEffect(() => {
       setShowPicker(false);
       if (!selectedDate) return;
 
-      // UI format → "2 October 2025"
-      const formattedUI = selectedDate.toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      });
+      // Custom format function to ensure consistent "14 NOV 2025" format
+      const formatDateUI = (date) => {
+        const months = [
+          'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+          'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+        ];
+
+        const day = date.getDate();
+        const month = months[date.getMonth()];
+        const year = date.getFullYear();
+
+        return `${day} ${month} ${year}`;
+      };
+
+      const formattedUI = formatDateUI(selectedDate);
       setGoalDate(formattedUI);
 
       // Backend format → "2025-10-02"

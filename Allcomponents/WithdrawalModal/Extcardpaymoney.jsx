@@ -59,13 +59,40 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject,cameFromHome
     }, [])
   );
 
+const uuid = userData?.uuid;
 
-  const uuid = userData?.uuid;
+  // Clear form fields when modal is closed without completing payment
+  useEffect(() => {
+    if (!visible && !showWebView && !stripeUrl) {
+      setAmount("");
+      setRemark("");
+      setPaymentStatus(null);
+      setTransactionData(null);
+    }
+  }, [visible, showWebView, stripeUrl]);
 
   const handleTransfer = async () => {
-    setPaymentStatus(null);   // 👈 reset before starting a new payment
+    setPaymentStatus(null);   //  reset before starting a new payment
     if (!amount) {
       Alert.alert("Error", "Please enter an amount");
+      return;
+    }
+
+    // Check if amount is zero or negative
+    const transferAmount = Number(amount);
+    if (transferAmount <= 0) {
+      Alert.alert("Invalid Amount", "Please enter a valid amount greater than 0");
+      return;
+    }
+
+    // Check if pot has sufficient balance
+    const potBalance = Number(pot.saved || 0);
+
+    if (transferAmount > potBalance) {
+      Alert.alert(
+        "Insufficient Balance",
+        `You don't have enough balance in ${pot.name} to transfer AED ${transferAmount.toLocaleString()}. Your current balance is AED ${potBalance.toLocaleString()}.`
+      );
       return;
     }
     try {
@@ -305,21 +332,6 @@ else if (url.startsWith('islamicbank://payment-failed')) {
 
     return () => linkingListener.remove();
   }, [handleDeepLink, showWebView]);
-
-  useEffect(() => {
-      if (!visible) {
-        // Reset state when modal is closed
-        setAmount("");
-        setRemark("");
-        setLoading(false);
-        setShowWebView(false);    
-        setStripeUrl("");
-        setPaymentStatus(null);
-        setTransactionData(null);
-      }
-    }, [visible]);
-  
-
 
   return (
     <SafeAreaView>
