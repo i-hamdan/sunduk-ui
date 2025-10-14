@@ -92,8 +92,7 @@ console.log("YE wala Pot",pot);
   const [goalDate, setGoalDate] = useState(pot.goalDate);
   const [transactions, setTransactions] = useState([]);
   const [allPots, setAllPots] = useState([]);
-  const [InternalselectedIcon, setInternalSelectedIcon] = useState("Wallet");
-  const [ExternalselectedIcon, setExternalSelectedIcon] = useState(null);
+  const [selectedIcon, setSelectedIcon] = useState(null);
   const [editGoal, setEditGoal] = useState(false);
   const [editGoalDate, setEditGoalDate] = useState(false);
   const [showWithdrawalModal, setShowWithdrawalModal] = useState(false);
@@ -874,13 +873,13 @@ if(cameFromHome==true){
                 styles.option,
                 {
                   backgroundColor:
-                    InternalselectedIcon === item.Name
+                    selectedIcon === item.Name
                       ? "rgba(193, 153, 69, 0.3)"
                       : "transparent",
                 },
               ]}
               onPress={() => {
-                setInternalSelectedIcon(item.Name);
+                setSelectedIcon(item.Name);
 
                 if (item.Name === "Wallet") {
                   // Open Wallet modal
@@ -930,7 +929,7 @@ if(cameFromHome==true){
             style={styles.optioncontainer}
             onPress={() => {
               const selected = Externalvalue.Name;
-              setExternalSelectedIcon(index);
+              setSelectedIcon(index);
               Externalwalletcheck(selected);
             }}
           >
@@ -939,7 +938,7 @@ if(cameFromHome==true){
                 styles.option,
                 {
                   backgroundColor:
-                    ExternalselectedIcon === index
+                    selectedIcon === index
                       ? "rgba(193, 153, 69, 0.3)"
                       : "transparent",
                 },
@@ -977,9 +976,9 @@ if(cameFromHome==true){
               {icons1.map((item, index) => (
                 <View key={index} style={styles.optioncontainer}>
                   <TouchableOpacity
-                    style={[styles.option, { backgroundColor: InternalselectedIcon === item.Name ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
+                    style={[styles.option, { backgroundColor: selectedIcon === item.Name ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
                     onPress={() => {
-                      setInternalSelectedIcon(item.Name);
+                    setSelectedIcon(item.Name);
                       if (item.Name === "Wallet") {
                         setShowDepositModal(false);            // Close current modal
                         setShowDepositInternalWalletModal(true); // Open next modal
@@ -1010,11 +1009,11 @@ if(cameFromHome==true){
                   style={styles.optioncontainer}
                   onPress={() => {
                     const selected = Externalvalue.Name;
-                    setExternalSelectedIcon(index);
+                    setSelectedIcon(index);
                     ExternalDepositwalletcheck(selected);
                   }}
                 >
-                  <View style={[styles.option, { backgroundColor: ExternalselectedIcon === index ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}>
+                  <View style={[styles.option, { backgroundColor: selectedIcon === index ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}>
                     <Image source={Externalvalue.img} style={styles.Image} />
                   </View>
                   <Text style={styles.optionlable}>{Externalvalue.Name}</Text>
