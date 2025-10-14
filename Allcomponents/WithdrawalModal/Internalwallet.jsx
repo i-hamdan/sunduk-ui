@@ -417,5 +417,5 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "600",
     fontSize: scale(16),
-  },
+  },  
 });

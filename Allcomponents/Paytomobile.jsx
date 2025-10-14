@@ -225,43 +225,52 @@ const HistoryScreen = () => {
 
   // Component for transactions list (Now designed to be SCROLLABLE via FlatList Header)
   const TransactionsListComponent = (
-    <View style={styles.recentContainer}>
-      <View style={styles.recentHeader}>
-        <Text style={styles.sectionTitle}>Recent</Text>
-        <Text style={styles.viewAll}>View All</Text>
-      </View>
-      {transactions.length === 0 ? (
-        <View style={styles.noTransaction}>
-          <Image source={notyetimg} style={styles.noTransImg} />
-          <Text style={styles.noTransactionText}>
-            You don’t have Recent transaction yet
-          </Text>
-        </View>
-      ) : (
-        transactions.map((item, index) => (
-          <View key={index} style={styles.transactionCard}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{getInitials(item.name)}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.transactionDate}>
-                Paid on {item.date || "20 July 2025"}
-              </Text>
-              <Text style={styles.transactionName}>{item.name}</Text>
-              <Text style={styles.transactionPhone}>{item.phone}</Text>
-            </View>
-            <View style={{ alignItems: "flex-end" }}>
-              <Text style={styles.amount}>AED {item.amount || "280"}</Text>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <Text style={styles.walletText}>My Wallet </Text>
-                <Image source={WalletImg} style={styles.walletIcon} />
-              </View>
+  <View style={styles.recentContainer}>
+    <View style={styles.recentHeader}>
+      <Text style={styles.sectionTitle}>Recent</Text>
+      {transactions.length > 0 && <Text style={styles.viewAll}>View All</Text>}
+    </View>
+
+    {transactions && transactions.length > 0 ? (
+      transactions.slice(0, 2).map((item, index) => (
+        <View key={index} style={styles.transactionCard}>
+          {/* Left Avatar */}
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{getInitials(item.name)}</Text>
+          </View>
+
+          {/* Middle Section */}
+          <View style={styles.transactionInfo}>
+            <Text style={styles.transactionName}>{item.name || "Unknown"}</Text>
+            <Text style={styles.transactionPhone}>{item.phone || "N/A"}</Text>
+            <Text style={styles.transactionDate}>
+              Paid on {item.date || "20 July 2025"}
+            </Text>
+          </View>
+
+          {/* Right Section */}
+          <View style={styles.transactionRight}>
+            <Text style={styles.amount}>AED {item.amount || "0.00"}</Text>
+            <View style={styles.walletRow}>
+              <Text style={styles.walletText}>My Wallet </Text>
+              <Image source={WalletImg} style={styles.walletIcon} />
             </View>
           </View>
-        ))
-      )}
-    </View>
-  );
+        </View>
+      ))
+    ) : (
+      <View style={styles.noTransaction}>
+        <Image source={notyetimg} style={styles.noTransImg} />
+        <Text style={styles.noTransactionText}>
+          You don’t have Recent transaction yet
+        </Text>
+      </View>
+    )}
+  </View>
+);
+
+
+
 
   // Component to render individual contact row for FlatList
   const renderContactCard = ({ item }) => (
@@ -327,17 +336,43 @@ const HistoryScreen = () => {
 
           {/* Transactions (Still visible in No Permission state, but scrollable with the content) */}
           <View style={styles.recentContainer}>
-            <View style={styles.recentHeader}>
-              <Text style={styles.sectionTitle}>Recent</Text>
-              <Text style={styles.viewAll}>View All</Text>
-            </View>
-            <View style={styles.noTransaction}>
-              <Image source={notyetimg} style={styles.noTransImg} />
-              <Text style={styles.noTransactionText}>
-                You don’t have Recent transaction yet
-              </Text>
-            </View>
+  <View style={styles.recentHeader}>
+    <Text style={styles.sectionTitle}>Recent</Text>
+    {transactions.length > 0 && <Text style={styles.viewAll}>View All</Text>}
+  </View>
+
+  {transactions && transactions.length > 0 ? (
+    transactions.slice(0, 2).map((item, index) => (
+      <View key={index} style={styles.transactionCard}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{getInitials(item.name)}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.transactionDate}>
+            Paid on {item.date || "20 July 2025"}
+          </Text>
+          <Text style={styles.transactionName}>{item.name}</Text>
+          <Text style={styles.transactionPhone}>{item.phone}</Text>
+        </View>
+        <View style={{ alignItems: "flex-end" }}>
+          <Text style={styles.amount}>AED {item.amount || "280"}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Text style={styles.walletText}>My Wallet </Text>
+            <Image source={WalletImg} style={styles.walletIcon} />
           </View>
+        </View>
+      </View>
+    ))
+  ) : (
+    <View style={styles.noTransaction}>
+      <Image source={notyetimg} style={styles.noTransImg} />
+      <Text style={styles.noTransactionText}>
+        You don’t have Recent transaction yet
+      </Text>
+    </View>
+  )}
+</View>
+
         </ScrollView>
 
         <TouchableOpacity style={styles.stickyButton}>
@@ -414,6 +449,7 @@ export default HistoryScreen;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+
   header: {
     width: "100%",
     flexDirection: "row",
@@ -422,13 +458,20 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(13),
-    // Added elevation/shadow to visually fix the header
     ...Platform.select({
-        ios: { zIndex: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
-        android: { elevation: 3 },
+      ios: {
+        zIndex: 10,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 1,
+      },
+      android: { elevation: 3 },
     }),
   },
+
   title: { fontSize: RFValue(16), fontWeight: "700", color: "#C19945" },
+
   searchBar: {
     width: "90%",
     alignSelf: "center",
@@ -440,25 +483,69 @@ const styles = StyleSheet.create({
     marginVertical: verticalScale(15),
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff", // Important: set background color to prevent scroll content from showing through
-    // Added elevation/shadow to visually fix the search bar
+    backgroundColor: "#fff",
     ...Platform.select({
-        ios: { zIndex: 9, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 0.5 },
-        android: { elevation: 2 },
+      ios: {
+        zIndex: 9,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.05,
+        shadowRadius: 0.5,
+      },
+      android: { elevation: 2 },
     }),
   },
-  sectionTitle: { fontSize: moderateScale(18), fontWeight: "600", color: "#000", marginBottom:scale(10)},
-  viewAll: { fontSize: moderateScale(14), fontWeight: "400", color: "black" },
+
+  sectionTitle: {
+    fontSize: moderateScale(18),
+    fontWeight: "600",
+    color: "#000",
+    marginBottom: scale(10),
+  },
+
+  viewAll: {
+    fontSize: moderateScale(14),
+    fontWeight: "400",
+    color: "black",
+  },
+
+  // ✅ CLEAN & FULL-WIDTH TRANSACTION CARD
   transactionCard: {
     flexDirection: "row",
-    backgroundColor: "#fff",
-    borderRadius: scale(12),
-    padding: scale(12),
-    marginBottom: verticalScale(10),
+    justifyContent: "space-between",
     alignItems: "center",
-    borderColor: "rgba(193,153,69,0.3)",
+    backgroundColor: "#fff",
+    borderRadius: scale(14),
+    paddingVertical: verticalScale(12),
+    paddingHorizontal: scale(15),
+    marginBottom: verticalScale(12),
     borderWidth: 1,
+    borderColor: "rgba(193,153,69,0.25)",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 1,
+    // elevation: 1,
+    width: "95%",
   },
+
+  transactionInfo: {
+    flex: 1,
+    marginHorizontal: scale(10),
+  },
+
+  transactionRight: {
+    alignItems: "flex-end",
+    justifyContent: "center",
+    minWidth: scale(80),
+  },
+
+  walletRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: verticalScale(3),
+  },
+
   avatar: {
     width: scale(50),
     height: scale(50),
@@ -468,6 +555,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(12),
   },
+
   avatarSmall: {
     width: scale(40),
     height: scale(40),
@@ -477,12 +565,42 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(12),
   },
+
   avatarText: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },
-  transactionName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
-  transactionPhone: { fontSize: RFValue(12), color: "#555" },
-  transactionDate: { fontSize: RFValue(10), color: "#888", marginBottom: scale(2) },
-  amount: { fontSize: RFValue(14), fontWeight: "500", color: "black" },
-  walletIcon: { width: scale(20), height: scale(20), resizeMode: "contain", marginTop: 4 },
+
+  transactionName: {
+    fontSize: RFValue(14),
+    fontWeight: "600",
+    color: "#000",
+  },
+
+  transactionPhone: {
+    fontSize: RFValue(12),
+    color: "#666",
+    marginTop: verticalScale(2),
+  },
+
+  transactionDate: {
+    fontSize: RFValue(10),
+    color: "#999",
+    marginTop: verticalScale(2),
+  },
+
+  amount: {
+    fontSize: RFValue(14),
+    fontWeight: "600",
+    color: "#000",
+  },
+
+  walletText: { fontSize: RFValue(10), color: "#777" },
+
+  walletIcon: {
+    width: scale(20),
+    height: scale(20),
+    resizeMode: "contain",
+    marginLeft: 4,
+  },
+
   contactCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -493,25 +611,96 @@ const styles = StyleSheet.create({
     padding: scale(12),
     marginBottom: verticalScale(10),
   },
+
   contactName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
   contactPhone: { fontSize: RFValue(12), color: "gray" },
-  permissionInner: { 
-      flex: 1, 
-      justifyContent: "center", 
-      alignItems: "center", 
-      width: "90%", 
-      alignSelf: 'center' 
+
+  permissionInner: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    width: "90%",
+    alignSelf: "center",
   },
-  permissionLogo: { width: scale(84), height: scale(84), resizeMode: "contain", marginBottom: verticalScale(20) },
-  permissionDesc: { fontSize: RFValue(17), color: "rgba(0, 0, 0, 0.46)", textAlign: "center", fontWeight: "400", marginHorizontal: scale(10), marginBottom: verticalScale(15) },
-  permissionButton: { backgroundColor: "#C7A348", borderRadius: scale(4), paddingVertical: verticalScale(6), paddingHorizontal: scale(55) },
-  permissionButtonText: { color: "#fff", fontWeight: "600", fontSize: RFValue(15) },
-  noTransactionText: { textAlign: "center", color: "rgba(0, 0, 0, 0.46)", fontSize: RFValue(14), lineHeight: verticalScale(18), marginTop: verticalScale(8), fontWeight: "500", alignSelf: "center", width: "90%" },
-  recentContainer: { paddingHorizontal: scale(5) }, // Reduced padding here, as it's now inside a View with paddingHorizontal: 15
-  recentHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(15), marginTop: verticalScale(15) },
-  noTransaction: { justifyContent: "center", alignItems: "center", marginTop: verticalScale(20), },
-  noTransImg: { width: scale(50), height: scale(50), resizeMode: "contain", marginBottom: verticalScale(0) },
-  stickyButton: { position: "absolute", bottom: verticalScale(40), right: scale(20), backgroundColor: "#C7A348", borderRadius: scale(8), paddingVertical: verticalScale(10), paddingHorizontal: scale(12), flexDirection: "row", alignItems: "center", zIndex: 1000 },
-  newPaymentText: { color: "#fff", fontWeight: "600", fontSize: RFValue(12) },
-  walletText: { fontSize: RFValue(10), color: "#777" },
+
+  permissionLogo: {
+    width: scale(84),
+    height: scale(84),
+    resizeMode: "contain",
+    marginBottom: verticalScale(20),
+  },
+
+  permissionDesc: {
+    fontSize: RFValue(17),
+    color: "rgba(0, 0, 0, 0.46)",
+    textAlign: "center",
+    fontWeight: "400",
+    marginHorizontal: scale(10),
+    marginBottom: verticalScale(15),
+  },
+
+  permissionButton: {
+    backgroundColor: "#C7A348",
+    borderRadius: scale(4),
+    paddingVertical: verticalScale(6),
+    paddingHorizontal: scale(55),
+  },
+
+  permissionButtonText: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: RFValue(15),
+  },
+
+  noTransactionText: {
+    textAlign: "center",
+    color: "rgba(0, 0, 0, 0.46)",
+    fontSize: RFValue(14),
+    lineHeight: verticalScale(18),
+    marginTop: verticalScale(8),
+    fontWeight: "500",
+    alignSelf: "center",
+    width: "90%",
+  },
+
+  recentContainer: { paddingHorizontal: scale(5) },
+  recentHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: verticalScale(15),
+    marginTop: verticalScale(15),
+  },
+
+  noTransaction: {
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: verticalScale(20),
+  },
+
+  noTransImg: {
+    width: scale(50),
+    height: scale(50),
+    resizeMode: "contain",
+    marginBottom: verticalScale(0),
+  },
+
+  stickyButton: {
+    position: "absolute",
+    bottom: verticalScale(40),
+    right: scale(20),
+    backgroundColor: "#C7A348",
+    borderRadius: scale(8),
+    paddingVertical: verticalScale(10),
+    paddingHorizontal: scale(12),
+    flexDirection: "row",
+    alignItems: "center",
+    zIndex: 1000,
+  },
+
+  newPaymentText: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: RFValue(12),
+  },
 });

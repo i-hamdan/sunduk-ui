@@ -1136,7 +1136,7 @@ txnName: {
 // txnDate: {
 //   fontSize: RFValue(10),
 //   color: "gray",
-//   marginTop: 2,
+//   marginTop: 2
 // },
 txnRight: {
   alignItems: "flex-end",
