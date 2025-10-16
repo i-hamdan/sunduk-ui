@@ -102,7 +102,6 @@ const AppProvider = (props) => {
     setModalData(data);
     setSelectedToPot(pot);
     setFailedVisible(true);
-    setpotsDetailRefresh(true)
   };
 
 useEffect(() => {

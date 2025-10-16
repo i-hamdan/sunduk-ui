@@ -103,7 +103,7 @@ export default function QRScannerScreen({ navigation }) {
     }, [permissionChecked, hasPermission, requestPermission, showPermissionAlert])
   );
 
-  // Code scanner configuration (unchanged)
+  // Code scanner configuration
   const codeScanner = useCodeScanner({
     codeTypes: ['qr'],
     onCodeScanned: (codes) => {

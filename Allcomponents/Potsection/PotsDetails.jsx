@@ -75,11 +75,20 @@ console.log("YE wala Pot",pot);
     );
   }
 
+  console.log("Pot data received in PotsDetails:", {
+    id: pot.id,
+    name: pot.name,
+    goal: pot.goal,
+    created: pot.created,
+    goalDate: pot.goalDate,
+    saved: pot.saved
+  });
+
   const { width } = useWindowDimensions();
   const Navigation = useNavigation();
 
   const [goal, setGoal] = useState(pot.goal);
-  const [createdAt, setCreatedAt] = useState(pot.created)
+  const [createdAt, setCreatedAt] = useState(pot.created);
   const [goalDate, setGoalDate] = useState(pot.goalDate);
   const [transactions, setTransactions] = useState([]);
   const [allPots, setAllPots] = useState([]);
@@ -159,7 +168,7 @@ console.log("YE wala Pot",pot);
         id: pot.id,
         amount: pot.saved,
         img: pot.img,
-        error:data.error,
+        error:data.message,
         onDone: () => Navigation.goBack(),
       })
       console.log(data,"6767676767676767676767676767676767676767676767676767676767676767")
@@ -367,6 +376,14 @@ const onRefresh = async () => {
   await fetchTransactions();
   setRefreshing(false);
   setpotsDetailRefresh(false)
+
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+  
 };
 
 
@@ -379,7 +396,7 @@ useEffect(() => {
 
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:'red'}} >
+    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:'white'}} >
 
     <SafeAreaView  style={styles.container}>
 
@@ -398,7 +415,7 @@ useEffect(() => {
       <ScrollView style={{paddingHorizontal:moderateScale(12)}}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} color={["#C19945"]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} color="#C19945" />
         }
       >
       <View style={[styles.potCard, { minHeight: width < 400 ? 250 : 300 }]}>
@@ -450,7 +467,13 @@ useEffect(() => {
       {editGoal ? (
         <TextInput
           value={String(goal)}
-          onChangeText={setGoal}
+          onChangeText={(v)=>{
+            if(v<=200000){
+            setGoal(v)
+            }else{
+            Alert.alert("Error", "goal amount should not exeed more that 200000")
+            }
+          }}
           onBlur={() => { setEditGoal(false); updatePotGoal(); }}
           keyboardType="numeric"
           style={[
@@ -502,12 +525,21 @@ useEffect(() => {
       setShowPicker(false);
       if (!selectedDate) return;
 
-      // UI format → "2 October 2025"
-      const formattedUI = selectedDate.toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      });
+      // Custom format function to ensure consistent "14 NOV 2025" format
+      const formatDateUI = (date) => {
+        const months = [
+          'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+          'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+        ];
+
+        const day = date.getDate();
+        const month = months[date.getMonth()];
+        const year = date.getFullYear();
+
+        return `${day} ${month} ${year}`;
+      };
+
+      const formattedUI = formatDateUI(selectedDate);
       setGoalDate(formattedUI);
 
       // Backend format → "2025-10-02"

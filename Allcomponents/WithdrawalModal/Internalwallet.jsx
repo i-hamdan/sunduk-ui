@@ -46,23 +46,7 @@ const Internalwallet = ({ visible, onClose, pot }) => {
     const availableBalance = parseFloat(pot.saved) || 0;
 
     if (transferAmount > availableBalance) {
-      showFailed({
-        amount: transferAmount,
-        walletId: pot.id,
-        name: pot.name,
-        img: pot.img,
-        date: formatDate(new Date()), 
-        message: "Transfer failed",
-        transactionGroupId:"",
-        moneytransfertype: "Payment To",
-        paymentMethod: "Internal",
-        leftsideLabel: "My Wallet", 
-        leftsideImage: wallet,
-        leftsideId: pot.mainWalletId,
-        rightsideLabel: pot.name,  
-        rightsideImage: pot.img,
-        rightsideId: pot.id,
-      });
+      Alert.alert("Error", "Insufficient balance in the pot");
       resetModal();
       return;
     }

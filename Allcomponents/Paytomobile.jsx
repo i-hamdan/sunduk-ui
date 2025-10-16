@@ -174,7 +174,7 @@ const HistoryScreen = () => {
         setFilteredContacts(filtered);
       }
     }, 300), 
-    [contacts]
+    [contacts]````````
   );
 
   const handleSearch = (text, contactList) => {
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     color: "black",
   },
 
-  // ✅ CLEAN & FULL-WIDTH TRANSACTION CARD
+  // CLEAN & FULL-WIDTH TRANSACTION CARD
   transactionCard: {
     flexDirection: "row",
     justifyContent: "space-between",

@@ -21,7 +21,6 @@ import ContactList from "./Allcomponents/ContactList"
 import QRScannerScreen from './Allcomponents/QRscanner';
 import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
-
 // Import free icons
 import {
   HomeIcon,
@@ -41,8 +40,9 @@ import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
 import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
 import TransactionDetailsScreen from './Allcomponents/TransactionDetail/TransactionDetailsScreen';
 import FilterScreen from './Allcomponents/FilterScreen';
-
-
+import ReminderIconpage from './Allcomponents/Remindericonpage';
+import Reminderpage from "./Allcomponents/Reminderpage"
+import ManageReminderScreen from './Allcomponents/ManageReminderScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
@@ -277,6 +277,19 @@ function MainTabs() {
 <Stack.Screen 
   name="Paytomobile" 
   component={Paytomobile} 
+/>
+<Stack.Screen 
+  name="Remindericonpage" 
+  component={ReminderIconpage} 
+/>
+<Stack.Screen 
+  name="Reminderpage" 
+  component={Reminderpage} 
+/>
+
+<Stack.Screen 
+  name="ManageReminderScreen" 
+  component={ManageReminderScreen} 
 />
 
           </Stack.Navigator>

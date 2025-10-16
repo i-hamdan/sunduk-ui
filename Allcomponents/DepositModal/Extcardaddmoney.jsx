@@ -1,4 +1,3 @@
-
 import React, { useState, useContext, useCallback, useEffect } from "react";
 import {
   View,
@@ -42,6 +41,14 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
   const [transactionData, setTransactionData] = useState(null);
   const [isTransferLoading, setIsTransferLoading] = useState(false);
   const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+
+    // Clear amount & remark whenever modal opens
+    useEffect(() => {
+      if (visible) {
+        resetModal();
+      }
+    }, [visible]);
+  
 
     // for status bar
   useFocusEffect(
@@ -279,6 +286,12 @@ const formatDate = (dateInput) => {
                };
     showFailed(payload , pot); // Use Context API's showFailed
   }, [showFailed, transactionData, pot]);
+
+ const resetModal = () => {
+    setAmount("");
+    setRemark("");
+  };
+
 
   // Handle deep links
   const handleDeepLink = useCallback((url) => {

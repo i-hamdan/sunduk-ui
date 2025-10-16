@@ -34,8 +34,8 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
   useFocusEffect(
     useCallback(() => {
       const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
-        StatusBar.setBackgroundColor('#ffffff', true);
+        StatusBar.setBarStyle('light-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#000000', true);
       }, 50);
   
       return () => clearTimeout(timeout);
@@ -59,28 +59,22 @@ const hasInternalPots = availablePots.length > 0;
     }
 
     const transferAmount = parseFloat(amount);
+    
+    // Prevent adding more than goal to DESTINATION pot
+    if (selectedToPot && selectedToPot.goal) {
+      const targetRemainingAmount = Math.max(0, selectedToPot.goal - (parseFloat(selectedToPot.saved || selectedToPot.balance || 0)));
+      
+      if (transferAmount > targetRemainingAmount) {
+        return Alert.alert(
+          "Goal limit exceeded",
+          `You can only add up to ${targetRemainingAmount.toLocaleString()} to this pot.`
+        );
+      }
+    }
     const availableBalance = parseFloat(pot.saved) || 0;
 
-    if (transferAmount > availableBalance) {
-  showFailed({
-    amount: transferAmount,
-    walletId: pot.id,
-    name: pot.name,
-    img: pot.img,
-    date: formatDate(new Date()),
-    message: "Transfer failed",
-    transactionGroupId: "",
-    moneytransfertype: "Payment To",
-    paymentMethod: "Internal",
-    // target
-    leftsideLabel: selectedToPot.name,
-    leftsideImage: selectedToPot.img,
-    leftsideId: selectedToPot.id,
-    // source
-    rightsideLabel: pot.name,
-    rightsideImage: pot.img,
-    rightsideId: pot.id,
-  });
+  if (transferAmount > availableBalance) {
+  Alert.alert("Error", "Insufficient balance in the Wallet");
   resetModal();
   return;
     }

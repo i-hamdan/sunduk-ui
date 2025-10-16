@@ -62,11 +62,15 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
     return words.length > limit ? `${words.slice(0, limit).join(" ")}...` : str;
   };
 
+  // ✅ Truncate amount by character count
   const truncateAmount = (amount, limit = 9) => {
-    if (!amount) return "";
+    if (amount == null) return "";
     const str = String(amount).trim();
     return str.length > limit ? `${str.slice(0, limit)}...` : str;
   };
+
+  // Calculate remaining amount to goal
+  const remainingAmount = pot.goal ? Math.max(0, pot.goal - (pot.saved || 0)) : null;
 
   const handleDeposit = async () => {
     if (!selectedFromPot) {
@@ -76,6 +80,24 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
     if (!amount || parseFloat(amount) <= 0) {
       Alert.alert("Error", "Please enter a valid amount");
       return;
+    }
+
+    if (!amount) return Alert.alert("Error", "Enter amount");
+    // if (!walletId) return Alert.alert("Error", "No target wallet");
+    if (amount <= 0) return Alert.alert("Error", "Amount must be greater than 0");
+
+    if (pot && amount > remainingAmount) {
+      return Alert.alert(
+        "Goal limit exceeded",
+        `You can only add up to ${remainingAmount.toLocaleString()} to this pot.`
+      );
+    }
+    {
+      pot && (
+        <Text style={{ fontSize: 12, color: 'gray', marginBottom: 5 }}>
+          Remaining amount to goal: {remainingAmount.toLocaleString()}
+        </Text>
+      )
     }
 
     const depositAmount = parseFloat(amount);
@@ -206,6 +228,12 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
     resetModal();
     onClose();
   };
+
+  useEffect(() => {
+    if (!visible) {
+      resetModal();
+    }
+  }, [visible]);
 
   return (
     <SafeAreaView>

@@ -191,7 +191,7 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 <Text style={styles.quickLabel}>Scan{"\n"}QR</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.quickBox}>
+              <TouchableOpacity onPress={()=>navigation.navigate("Remindericonpage")} style={styles.quickBox}>
                 <View style={styles.circleWrap}>
                   <Image source={BanktransferImg} style={styles.quickImage} />
                 </View>
