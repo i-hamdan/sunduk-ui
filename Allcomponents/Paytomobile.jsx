@@ -13,9 +13,10 @@ import {
   AppState,
   RefreshControl,
   ScrollView,
+  StatusBar
 } from "react-native";
 
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   ArrowLeft02Icon,
@@ -88,6 +89,18 @@ const HistoryScreen = () => {
   const [permissionChecked, setPermissionChecked] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
+
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+  
+      return () => clearTimeout(timeout);
+    }, [])
+  );
+  
 
   // ================== Helper: Get icon ==================
   const getIcon = (iconName) => {
@@ -308,16 +321,51 @@ if(item.transactionLevel === "EXTERNAL"){
   paymentText="Internal"
 }
 
+const handlePress = () => {
+  const walletId = item.toWalletId || item.fromWalletId;
+  
+  console.log("Navigating to details with Paytomobiletrancationhistory:", {
+    status: item.status,
+    walletId: walletId,  
+    sourceId: item.fromWalletId,
+    targetId: item.toWalletId,
+    transactionGroupId: item.transactionId,
+  });
+
+  navigation.navigate('TransactionDetailsScreen', {
+    data: {
+     name: externalLabel || "Unknown",
+      walletId: item.toWalletId || item.fromWalletId,
+      amount: item.amount,
+      date: item.dateTime,
+      transactionGroupId: item.transactionId,
+      moneytransfertype: topLine,
+      paymentMethod: paymentText,
+      leftsideLabel: externalLabel,
+      leftsideImage: externalIcon,
+      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
+      rightsideLabel: selfLabel,
+      rightsideImage: selfIcon,
+      rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
+    },
+    pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+    status: item.status === "FAILED" ? "failed" : "success",
+    cameFromHome: null,
+  });
+
+};    
+
+
           return(
-          <TouchableOpacity key={index} style={styles.card}>
+          <TouchableOpacity key={index} style={styles.card} onPress={handlePress}>
       {/* Left Big Icon */}
-      <View style={styles.leftIconWrapper}>
-        <Image source={externalIcon} style={styles.icon} />
-      </View>
+    <View style={styles.avatarSmall}>
+      <Text style={styles.avatarText}>{getInitials(externalLabel)}</Text>
+    </View>
 
       {/* Middle Info */}
       <View style={{ flex: 1 }}>
-        <Text style={styles.description}>{topLine === "Paid to"?`Paid on ${item.date.slice(0,6)} 2025 `:`Received on ${item.date.slice(0,6)} 2025`}</Text>
+        <Text style={styles.description}>{isCredit?`Received on ${item.date.slice(0,6)} 2025`:`Paid on ${item.date.slice(0,6)} 2025 `}</Text>
         <Text
           style={{
             fontWeight: "700",
@@ -418,12 +466,16 @@ if(item.transactionLevel === "EXTERNAL"){
 
   // Component to render individual contact row for FlatList
  const renderContactCard = ({ item }) => (
-  <View key={item.recordID} style={styles.contactCard}>
+  <TouchableOpacity key={item.recordID} style={styles.contactCard}
+    onPress={() =>
+    navigation.navigate("ChatTransactionScreen", { contact: item })
+  }
+  >
     <View style={styles.avatarSmall}>
       <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
     </View>
     <View style={{ flex: 1 }}>
-      <Text style={styles.lastPaidText}>Last Paid AED 500 on 22 July</Text>
+      <Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text> 500</Text> on 22 July</Text>
       <Text style={styles.contactName}>{item.displayName}</Text>
       {item.phoneNumbers[0] && (
         <Text style={styles.contactPhone}>{item.phoneNumbers[0].number}</Text>
@@ -434,11 +486,11 @@ if(item.transactionLevel === "EXTERNAL"){
     <TouchableOpacity style={styles.arrowButton}>
         <HugeiconsIcon
         icon={ArrowRight02Icon}
-        size={20}
+        size={24}
         color="#C7A348"
       />
     </TouchableOpacity>
-  </View>
+  </TouchableOpacity>
 );
   
   // Component to combine Recent Transactions and Contacts Header for the FlatList
@@ -533,19 +585,51 @@ if(item.transactionLevel === "EXTERNAL"){
   paymentText="Internal"
 }
 
-    
+const handlePress = () => {
+  const walletId = item.toWalletId || item.fromWalletId;
+  
+  console.log("Navigating to details with Paytomobiletrancationhistory:", {
+    status: item.status,
+    walletId: walletId,  
+    sourceId: item.fromWalletId,
+    targetId: item.toWalletId,
+    transactionGroupId: item.transactionId,
+  });
+
+  navigation.navigate('TransactionDetailsScreen', {
+    data: {
+     name: externalLabel || "Unknown",
+      walletId: item.toWalletId || item.fromWalletId,
+      amount: item.amount,
+      date: item.dateTime,
+      transactionGroupId: item.transactionId,
+      moneytransfertype: topLine,
+      paymentMethod: paymentText,
+      leftsideLabel: externalLabel,
+      leftsideImage: externalIcon,
+      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
+      rightsideLabel: selfLabel,
+      rightsideImage: selfIcon,
+      rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
+    },
+    pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+    status: item.status === "FAILED" ? "failed" : "success",
+    cameFromHome: null,
+  });
+
+};    
 
     
     return(
-          <TouchableOpacity key={index} style={styles.card}>
+          <TouchableOpacity key={index} style={styles.card} onPress={handlePress}>
       {/* Left Big Icon */}
-      <View style={styles.leftIconWrapper}>
-        <Image source={externalIcon} style={styles.icon} />
-      </View>
+    <View style={styles.avatarSmall}>
+      <Text style={styles.avatarText}>{getInitials(externalLabel)}</Text>
+    </View>
 
       {/* Middle Info */}
       <View style={{ flex: 1 }}>
-        <Text style={styles.description}>{topLine === "Paid to"?`Paid on ${item.date.slice(0,6)} 2025 `:`Received on ${item.date.slice(0,6)} 2025`}</Text>
+        <Text style={styles.description}>{isCredit?`Received on ${item.date.slice(0,6)} 2025`:`Paid on ${item.date.slice(0,6)} 2025 `}</Text>
         <Text
           style={{
             fontWeight: "700",
@@ -754,8 +838,8 @@ const styles = StyleSheet.create({
         android: { elevation: 2 },
     }),
   },
-  sectionTitle: { fontSize: moderateScale(18), fontWeight: "600", color: "#000", marginBottom:scale(10)},
-  viewAll: { fontSize: moderateScale(14), fontWeight: "400", color: "black" },
+  sectionTitle: { fontSize: moderateScale(20), fontWeight: "500", color: "#000", marginBottom:scale(10)},
+  viewAll: { fontSize: moderateScale(14), fontWeight: "500", color: "black" },
   transactionCard: {
     flexDirection: "row",
     backgroundColor: "#fff",
@@ -776,15 +860,15 @@ const styles = StyleSheet.create({
     marginRight: scale(12),
   },
   avatarSmall: {
-    width: scale(40),
-    height: scale(40),
+    width: scale(50),
+    height: scale(50),
     borderRadius: scale(40),
     backgroundColor: "#C7A348",
     justifyContent: "center",
     alignItems: "center",
     marginRight: scale(12),
   },
-  avatarText: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },
+  avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(14),marginTop:moderateScale(4) },
   transactionName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
   transactionPhone: { fontSize: RFValue(12), color: "#555" },
   transactionDate: { fontSize: RFValue(10), color: "#888", marginBottom: scale(2) },
@@ -806,21 +890,22 @@ const styles = StyleSheet.create({
   },
   contactName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
   contactPhone: { fontSize: RFValue(12), color: "gray" },
+  AED: { fontSize: RFValue(9), color: "gray" },
   permissionInner: { 
       flex: 1, 
       justifyContent: "center", 
       alignItems: "center", 
       width: "90%", 
-      alignSelf: 'center' 
+      alignSelf: 'center',
   },
   permissionLogo: { width: scale(84), height: scale(84), resizeMode: "contain", marginBottom: verticalScale(20) },
   permissionDesc: { fontSize: RFValue(17), color: "rgba(0, 0, 0, 0.46)", textAlign: "center", fontWeight: "400", marginHorizontal: scale(10), marginBottom: verticalScale(15) },
   permissionButton: { backgroundColor: "#C7A348", borderRadius: scale(4), paddingVertical: verticalScale(6), paddingHorizontal: scale(55) },
   permissionButtonText: { color: "#fff", fontWeight: "600", fontSize: RFValue(15) },
-  noTransactionText: { textAlign: "center", color: "rgba(0, 0, 0, 0.46)", fontSize: RFValue(14), lineHeight: verticalScale(18), marginTop: verticalScale(8), fontWeight: "500", alignSelf: "center", width: "90%" },
   recentContainer: { paddingHorizontal: scale(5),width:"95%" }, // Reduced padding here, as it's now inside a View with paddingHorizontal: 15
   recentContainer2: { paddingHorizontal: scale(5) },
   recentHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(15), marginTop: verticalScale(15) },
+  noTransactionText: { textAlign: "center", color: "rgba(0, 0, 0, 0.46)", fontSize: RFValue(14), lineHeight: verticalScale(18), marginTop: verticalScale(8), fontWeight: "500", alignSelf: "center", width: "90%" },
   noTransaction: { justifyContent: "center", alignItems: "center", marginTop: verticalScale(20), },
   noTransImg: { width: scale(50), height: scale(50), resizeMode: "contain", marginBottom: verticalScale(0) },
   stickyButton: { position: "absolute", bottom: verticalScale(40), right: scale(20), backgroundColor: "#C7A348", borderRadius: scale(8), paddingVertical: verticalScale(10), paddingHorizontal: scale(12), flexDirection: "row", alignItems: "center", zIndex: 1000 },
@@ -828,8 +913,9 @@ const styles = StyleSheet.create({
   walletText: { fontSize: RFValue(10), color: "#777" },
   lastPaidText: {
   color: "#C7A348",
-  fontSize: RFValue(11),
+  fontSize: RFValue(15),
   marginTop: verticalScale(2),
+  fontWeight:700,
 },
 arrowButton: {
   justifyContent: "center",

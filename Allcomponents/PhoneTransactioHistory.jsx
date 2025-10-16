@@ -129,6 +129,14 @@ useFocusEffect(
     }
   };
 
+  const getInitials = (name) => {
+    if (!name) return "";
+    const parts = name.trim().split(" ");
+    const first = parts[0]?.[0]?.toUpperCase() || "";
+    const last =
+      parts.length > 1 ? parts[parts.length - 1]?.[0]?.toUpperCase() : "";
+    return first + last;
+  };
 
 
   // ================== Helper: Get icon ==================
@@ -173,7 +181,7 @@ if(item.transactionLevel === "EXTERNAL"){
 const handlePress = () => {
   const walletId = item.toWalletId || item.fromWalletId;
   
-  console.log("Navigating to details with trancationhistory:", {
+  console.log("Navigating to details with Phonetrancationhistory:", {
     status: item.status,
     walletId: walletId,  
     sourceId: item.fromWalletId,
@@ -186,7 +194,7 @@ const handlePress = () => {
      name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
       amount: item.amount,
-      date: item.date || item.dateTime,
+      date: item.dateTime,
       transactionGroupId: item.transactionId,
       moneytransfertype: topLine,
       paymentMethod: paymentText,
@@ -207,13 +215,13 @@ const handlePress = () => {
   return (
     <TouchableOpacity style={styles.card} onPress={handlePress}>
       {/* Left Big Icon */}
-      <View style={styles.leftIconWrapper}>
-        <Image source={externalIcon} style={styles.icon} />
-      </View>
+    <View style={styles.avatarSmall}>
+      <Text style={styles.avatarText}>{getInitials(externalLabel)}</Text>
+    </View>
 
       {/* Middle Info */}
       <View style={{ flex: 1 }}>
-        <Text style={styles.description}>{topLine === "Paid to"?`Paid on ${item.date.slice(0,6)} 2025 `:`Received on ${item.date.slice(0,6)} 2025`}</Text>
+        <Text style={styles.description}>{isCredit?`Received on ${item.date.slice(0,6)} 2025`:`Paid on ${item.date.slice(0,6)} 2025 `}</Text>
         <Text
           style={{
             fontWeight: "700",
@@ -431,4 +439,14 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#000",
   },
+  avatarSmall: {
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(40),
+    backgroundColor: "#C7A348",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(12),
+  },
+  avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(14),marginTop:moderateScale(4) },
 });

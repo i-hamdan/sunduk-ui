@@ -22,6 +22,7 @@ import QRScannerScreen from './Allcomponents/QRscanner';
 import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
 import PhoneTransactionHistory from './Allcomponents/PhoneTransactioHistory';
+import ChatTransactionScreen from './Allcomponents/ChatTransactionScreen';
 
 // Import free icons
 import {
@@ -115,7 +116,6 @@ function PotsStack() {
       <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
       <PotsStackNav.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
       <PotsStackNav.Screen name="FilterScreen" component={FilterScreen} />
-      <PotsStackNav.Screen name="QRscreen" component={QRScannerScreen} />
       <PotsStackNav.Screen name="PotTransactionHistory" component={PotTransactionHistory} />
     </PotsStackNav.Navigator>
     </>
@@ -263,7 +263,14 @@ function MainTabs() {
 
             {/* <Stack.Screen name="TransactionsHistory" component={TransactionsHistory} /> */}
 
-            <Stack.Screen name='QRscreen' component={QRScannerScreen}/>
+            <Stack.Screen 
+             name="QRscreen" 
+             component={QRScannerScreen} 
+             options={{ 
+               headerShown: false,
+               presentation: 'fullScreenModal', // optional, cleaner feel
+             }} 
+           />
 
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
@@ -287,6 +294,13 @@ function MainTabs() {
   name="TransactionDetailsScreen" 
   component={TransactionDetailsScreen} 
 />
+
+<Stack.Screen
+  name="ChatTransactionScreen"
+  component={ChatTransactionScreen}
+  options={{ headerShown: false }}
+/>
+
           </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

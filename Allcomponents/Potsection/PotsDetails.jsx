@@ -16,10 +16,12 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { AppContext } from "../ContextApi";
 import axios from "axios";
 import DateTimePicker from "@react-native-community/datetimepicker";
-
+import { navigationRef } from "../RootNavigation";
 
 
 // Images
+import notyetimg from "../../assets/notyet.png";
+
 import potimg from "../../assets/addpotimages/potimg.png";
 import carimg from "../../assets/addpotimages/carimg.png";
 import Homeimg from "../../assets/addpotimages/Homeimg.png";
@@ -131,6 +133,19 @@ console.log("YE wala Pot",pot);
       return () => clearTimeout(timeout);
     }, [])
   );
+
+
+  useEffect(() => {
+    if (showWithdrawalModal == false) {
+      setSelectedIcon("Wallet")
+    }
+  }, [showWithdrawalModal]);
+
+  useEffect(() => {
+    if (showDepositModal == false) {
+      setSelectedIcon("Wallet")
+    }
+  }, [showDepositModal]);
 
 
   const deletePot = async () => {
@@ -345,7 +360,10 @@ const updatePotGoalDate = async (backendDate) => {
       setShowExternalWalletModal(true);
     }else if (selected === "Card"){
      setShowExternalCardModal(true)
-    }
+    }else if(selected === "QR"){
+      navigationRef.navigate("QRscreen")
+    } setShowWithdrawalModal(false)
+     
     // QR/Bank/Card — handle later
   }
   function ExternalDepositwalletcheck(selected) {
@@ -357,7 +375,10 @@ const updatePotGoalDate = async (backendDate) => {
       console.log('pot.id:', pot.id);
       setShowDepositModal(false); // Close the deposit selection modal first
       setShowAddMoneyModal(true); // Open AddMoneyModal
-    }
+    }else if(selected === "QR"){
+      navigationRef.navigate("QRscreen")
+    } setShowDepositModal(false)
+     
   }
 
 const onRefresh = async () => {
@@ -839,7 +860,10 @@ if(cameFromHome==true){
     );
   })
 ) : (
-  <Text style={styles.noTransactionText}>No transactions available</Text>
+ <View style={styles.emptyTransactionsWrapper}>
+                 <Image style={styles.notyetimg} source={notyetimg} />
+                 <Text style={styles.emptyTransactionsText}>You don’t have pot transaction yet</Text>
+               </View>
 )}
 
 
@@ -1128,6 +1152,12 @@ const styles = StyleSheet.create({
     fontSize: scale(14),
     marginLeft: 2
   },
+   emptyTransactionsText: {
+    fontSize: moderateScale(18),
+    fontWeight: "600",
+    color: "rgba(0, 0, 0, 0.46)",
+    marginTop: verticalScale(8),
+  },
   txnCard: {
   flexDirection: "row",
   backgroundColor: "white",
@@ -1154,6 +1184,11 @@ txnIcon: {
   width: scale(34),
   height: scale(34),
   resizeMode: "contain",
+},
+
+emptyTransactionsWrapper:{
+ alignItems: 'center',
+    marginTop: verticalScale(70),
 },
 // txnDescription: {
 //   fontSize: RFValue(12),
@@ -1183,6 +1218,11 @@ txnPotName: {
   fontWeight: "400",
   marginRight: 4,
 },
+  notyetimg: {
+    width: scale(50),
+    height: scale(50),
+    resizeMode: "contain",
+  },
 txnPotIcon: {
   width: scale(24),
   height: scale(24),
