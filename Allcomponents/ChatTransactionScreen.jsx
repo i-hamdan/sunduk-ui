@@ -6,7 +6,8 @@ import {
   TouchableOpacity,
   TextInput,
   ScrollView,
-  SafeAreaView,
+  KeyboardAvoidingView, 
+  Platform
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -22,6 +23,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
+import { SafeAreaView } from "react-native-safe-area-context";
+
 
 const ChatTransactionScreen = ({ navigation, route }) => {
   const contact = route.params?.contact || {
@@ -30,11 +33,15 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   };
 
   return (
+ <KeyboardAvoidingView
+  behavior={Platform.OS === "ios" ? "padding" : "height"}
+  style={{ flex: 1 }}
+>
     <SafeAreaView style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={24} color="black" />
+      <View style={[styles.header, { marginTop: verticalScale(10)}]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={{marginLeft:scale(4)}}>
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={28} color="black" />
         </TouchableOpacity>
 
         <View style={styles.headerInfo}>
@@ -83,10 +90,10 @@ const ChatTransactionScreen = ({ navigation, route }) => {
         {/* ❌ Failed Transaction */}
         <View style={[styles.transactionCard, styles.failedCard, styles.rightAlign]}>
           <View style={[styles.row,{ justifyContent: "space-between" }]}>
-            <Text style={styles.amountText}>
-              <Text style={styles.AED}>AED</Text><Text style={{ color: "#C7A348"}}>10,000</Text>
-            </Text>
-            <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(15)} color="#C7A348" />
+            <View style={{flexDirection:"row",alignItems:"baseline",gap:scale(1)}}>
+              <Text style={styles.AED}>AED</Text><Text style={[styles.amountText,{color: "#C7A348"}]}>10,000</Text>
+            </View>
+            <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(16)} color="#C7A348" />
           </View>
           <View style={styles.separatorLight} />
           <View style={styles.row}>
@@ -101,9 +108,9 @@ const ChatTransactionScreen = ({ navigation, route }) => {
         {/* ✅ Received (Left) */}
         <View style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
           <View style={[styles.row, { justifyContent: "space-between" }]}>
-            <Text style={[styles.amountText, { color: "#fff" }]}>
-              <Text style={[styles.AED, { color: "#FFFFFFA6"}]}>AED</Text>500
-            </Text>
+            <View style={{flexDirection:"row",alignItems:"baseline",gap:scale(1)}}>
+              <Text style={[styles.AED, { color: "#FFFFFFA6"}]}>AED</Text><Text style={[styles.amountText,{color: "#fff"}]}>500</Text>
+            </View>
             <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(15)} color="#fff" />
           </View>
           <View style={styles.separator} />
@@ -116,9 +123,9 @@ const ChatTransactionScreen = ({ navigation, route }) => {
         {/* ✅ Paid (Right) */}
         <View style={[styles.transactionCard, styles.paidCard, styles.rightAlign]}>
           <View style={styles.row}>
-            <Text style={[styles.amountText, { color: "#C7A348" }]}>
-              <Text style={styles.AED}>AED</Text>100
-            </Text>
+            <View style={{flexDirection:"row",alignItems:"baseline",gap:scale(1)}}>
+              <Text style={styles.AED}>AED</Text><Text style={[styles.amountText,{color: "#C7A348"}]}>100</Text>
+            </View>
           </View>
           <Text style={{ color: "gray", fontSize: RFValue(10) }}>
             Electricity bill payment Sept
@@ -138,7 +145,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
       </ScrollView>
 
       {/* Input Box */}
-      <View style={styles.bottomInputWrapper}>
+      <SafeAreaView style={styles.bottomInputWrapper}>
         <View style={styles.inputContainer}>
           <TextInput
             placeholder="Enter amount or chat"
@@ -154,8 +161,9 @@ const ChatTransactionScreen = ({ navigation, route }) => {
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </SafeAreaView>
     </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -171,15 +179,22 @@ const shadowStyle = {
 
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+  container: { backgroundColor: "#fff" },
 
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: scale(10),
-    borderBottomWidth: 1,
-    borderBottomColor: "#f2f2f2",
-  },
+  width: "100%",
+  flexDirection: "row",
+  justifyContent: "space-between",
+  alignItems: "center",
+  backgroundColor: "#fff",
+  paddingHorizontal: scale(10),
+  paddingVertical: verticalScale(13),
+  // Added elevation/shadow to visually fix the header
+  ...Platform.select({
+      ios: { zIndex: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
+      android: { elevation: 3 },
+  }),
+},
   headerInfo: { flexDirection: "row", alignItems: "center", flex: 1 },
   
   avatar: {
@@ -191,33 +206,35 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginHorizontal: scale(10),
   },
-  avatarText: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },
-  contactName: { fontWeight: "700", color: "#000" },
+  avatarText: { color: "#fff", fontWeight: "700", fontSize: RFValue(16) },
+  contactName: { fontWeight: "700", color: "#000",fontSize: RFValue(16) },
   contactNumber: { fontSize: RFValue(11), color: "gray" },
 
   dateDivider: {
     alignSelf: "center",
     color: "gray",
-    fontSize: RFValue(12),
+    fontSize: RFValue(13),
     marginVertical: verticalScale(8),
+    fontWeight:700
   },
 
   /* 💬 Message Bubbles */
   messageBubbleLeft: {
     alignSelf: "flex-start",
     backgroundColor: "#C7A348",
-    borderRadius: 14,
+    borderRadius: scale(20),
     borderBottomLeftRadius: 0,
     padding: scale(10),
     marginVertical: 6,
     maxWidth: "65%",
     paddingHorizontal: scale(16),
+    marginHorizontal: scale(6), // ✅ added horizontal margin 
      ...shadowStyle, // ✅ added shadow
   },
   messageBubbleRight: {
     alignSelf: "flex-end",
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
+    borderRadius: scale(20),
     borderBottomRightRadius: 0,
     padding: scale(10),
     marginVertical: 6,
@@ -225,6 +242,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#F2E2E2",
     paddingHorizontal: scale(16),
+    marginHorizontal: scale(6), // ✅ added horizontal margin
      ...shadowStyle, // ✅ added shadow
   },
   messageTextLeft: { color: "#fff", fontSize: RFValue(13) },
@@ -247,9 +265,10 @@ const styles = StyleSheet.create({
 
   /* 💸 Transaction Cards */
   transactionCard: {
-    borderRadius: 16,
+    borderRadius: scale(20),
     padding: scale(14),
     marginVertical: 8,
+    marginHorizontal: scale(6), // ✅ added horizontal margin 
     maxWidth: "80%",
     paddingHorizontal: scale(16),
      ...shadowStyle, // ✅ added shadow
@@ -270,18 +289,18 @@ const styles = StyleSheet.create({
 
   leftAlign: {
     alignSelf: "flex-start",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: scale(20),
+    borderTopRightRadius: scale(20),
     borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 16,
+    borderBottomRightRadius:scale(20),
     overflow: "hidden",
     gap: scale(8),
   },
   rightAlign: {
     alignSelf: "flex-end",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderBottomLeftRadius: 16,
+    borderTopLeftRadius: scale(20),
+    borderTopRightRadius: scale(20),
+    borderBottomLeftRadius: scale(20),
     borderBottomRightRadius: 0,
     overflow: "hidden",
     gap: scale(8),
@@ -301,7 +320,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingVertical: 8,
+    paddingBottom: verticalScale(6),
   },
   inputContainer: {
     flexDirection: "row",
