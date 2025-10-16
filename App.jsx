@@ -41,8 +41,11 @@ import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
 import TransactionDetailsScreen from './Allcomponents/TransactionDetail/TransactionDetailsScreen';
 import FilterScreen from './Allcomponents/FilterScreen';
 import ReminderIconpage from './Allcomponents/Remindericonpage';
-import Reminderpage from "./Allcomponents/Reminderpage"
+import Reminderpage from "./Allcomponents/Reminderpage";
 import ManageReminderScreen from './Allcomponents/ManageReminderScreen';
+import NewPayToMobile from './Allcomponents/NewPayToMobile';
+
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
@@ -290,8 +293,12 @@ function MainTabs() {
 <Stack.Screen 
   name="ManageReminderScreen" 
   component={ManageReminderScreen} 
+ 
 />
-
+<Stack.Screen 
+  name="NewPayment" 
+  component={NewPayToMobile} 
+/>
           </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

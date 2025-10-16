@@ -375,7 +375,9 @@ const HistoryScreen = () => {
 
         </ScrollView>
 
-        <TouchableOpacity style={styles.stickyButton}>
+        <TouchableOpacity style={styles.stickyButton}
+        onPress={() => navigation.navigate('NewPayment')}
+        >
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <HugeiconsIcon
               icon={Add01Icon}
@@ -433,7 +435,9 @@ const HistoryScreen = () => {
 
 
       {/* Sticky Button (Position Absolute) */}
-      <TouchableOpacity style={styles.stickyButton}>
+      <TouchableOpacity style={styles.stickyButton}
+      onPress={() => navigation.navigate('NewPayment')}
+      >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <HugeiconsIcon icon={Add01Icon} size={30} color="#fff" strokeWidth={2.5} />
           <Text style={styles.newPaymentText}> New Payments</Text>
