@@ -41,8 +41,6 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
       return () => clearTimeout(timeout);
     }, [])
   );
-//
-// const availablePots = potsList.filter(p => p.id !== pot.id);
   // Filter out the current pot from the list so user can't transfer to itself
   const availablePots = potsList.filter(p => p.id !== pot.id);
 const hasInternalPots = availablePots.length > 0;
@@ -74,7 +72,7 @@ const hasInternalPots = availablePots.length > 0;
     const availableBalance = parseFloat(pot.saved) || 0;
 
   if (transferAmount > availableBalance) {
-  Alert.alert("Error", "Insufficient balance in the Wallet");
+  Alert.alert("Error", "Insufficient balance in the pot");
   resetModal();
   return;
     }

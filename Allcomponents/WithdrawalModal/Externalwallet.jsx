@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -21,6 +21,13 @@ const Externalwallet = ({ visible, onClose, pot }) => {
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
 
+  // Clear amount & remark whenever modal opens
+  useEffect(() => {
+    if (visible) {
+      resetModal();
+    }
+  }, [visible]);
+
     // for status bar
   useFocusEffect(
     useCallback(() => {
@@ -36,6 +43,11 @@ const Externalwallet = ({ visible, onClose, pot }) => {
 const handleTransfer = () => {
   // your API / transfer logic here
 };
+
+  const resetModal = () => {
+    setAmount("");
+    setRemark("");
+  };
 
   
   

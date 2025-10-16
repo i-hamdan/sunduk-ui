@@ -1,4 +1,4 @@
-import React, { useContext, useState, useCallback } from "react";
+import React, { useContext, useState, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -22,6 +22,13 @@ const DepositExternalwallet = ({ visible, onClose, pot }) => {
   const [remark, setRemark] = useState("");
 
   
+  // Clear amount & remark whenever modal opens
+  useEffect(() => {
+    if (visible) {
+      resetModal();
+    }
+  }, [visible]);
+  
   // for status bar
   useFocusEffect(
     useCallback(() => {
@@ -39,7 +46,11 @@ const handleTransfer = () => {
   // your API / transfer logic here
 };
 
-  
+   const resetModal = () => {
+    setAmount("");
+    setRemark("");
+  };
+ 
   
   return (
 <SafeAreaView>
