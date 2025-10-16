@@ -41,6 +41,7 @@ import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
 import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
 import TransactionDetailsScreen from './Allcomponents/TransactionDetail/TransactionDetailsScreen';
 import FilterScreen from './Allcomponents/FilterScreen';
+import NewPayToMobile from './Allcomponents/NewPayToMobile';
 
 
 const Stack = createNativeStackNavigator();
@@ -277,6 +278,10 @@ function MainTabs() {
 <Stack.Screen 
   name="Paytomobile" 
   component={Paytomobile} 
+/>
+<Stack.Screen 
+  name="NewPayment" 
+  component={NewPayToMobile} 
 />
 
           </Stack.Navigator>

@@ -47,8 +47,8 @@ const AppProvider = (props) => {
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
-  const BACKEND_URL = "https://srv1005736.hstgr.cloud"
-  const Domain_URL = "srv1005736.hstgr.cloud"
+  const BACKEND_URL = "https://954203d86a66.ngrok-free.app"
+  const Domain_URL = "954203d86a66.ngrok-free.app"
 
   
   // 🔹 Global modal states
