@@ -25,7 +25,8 @@ import {
   Add01Icon,
   ArrowRight02Icon,
   ArrowUp02Icon,
-  ArrowDown02Icon
+  ArrowDown02Icon,
+  MoreVerticalIcon
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -253,11 +254,13 @@ const HistoryScreen = () => {
         <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
       </TouchableOpacity>
       <Text style={styles.title}>Pay to mobile</Text>
-      <HugeiconsIcon
-        icon={MessageQuestionIcon}
-        size={22}
-        color="rgba(193, 153, 69, 0.8)"
-      />
+                <View style={{ flexDirection: "row", gap: scale(12) }}>
+              <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
+              <TouchableOpacity onPress={() => setMenuVisible(true)}>
+                <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
+              </TouchableOpacity>
+            </View>
+
     </View>
   );
 
@@ -790,7 +793,7 @@ const handlePress = () => {
 
       {/* Sticky Button (Position Absolute) */}
       <TouchableOpacity style={styles.stickyButton}
-      // onPress={() => navigation.navigate('NewPayment')}
+      onPress={() => navigation.navigate('NewPayment')}
       >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <HugeiconsIcon icon={Add01Icon} size={30} color="#fff" strokeWidth={2.5} />

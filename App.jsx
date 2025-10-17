@@ -43,7 +43,11 @@ import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
 import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
 import TransactionDetailsScreen from './Allcomponents/TransactionDetail/TransactionDetailsScreen';
 import FilterScreen from './Allcomponents/FilterScreen';
-
+// import ReminderIconpage from './Allcomponents/Remindericonpage';
+import Reminderpage from "./Allcomponents/Reminderpage";
+import NewPayToMobile from './Allcomponents/NewPayToMobile'; 
+// import CreateMPINScreen from './Allcomponents/MPINScreen';
+import ManageReminderScreen from './Allcomponents/ManageReminderScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -300,6 +304,24 @@ function MainTabs() {
   component={ChatTransactionScreen}
   options={{ headerShown: false }}
 />
+
+<Stack.Screen 
+  name="ManageReminderScreen" 
+  component={ManageReminderScreen} 
+/>
+<Stack.Screen 
+  name="Reminderpage" 
+  component={Reminderpage} 
+ 
+/>
+<Stack.Screen 
+  name="NewPayment" 
+  component={NewPayToMobile} 
+/>
+{/* <Stack.Screen 
+  name="CreateMPINScreen" 
+  component={CreateMPINScreen} 
+/> */}
 
           </Stack.Navigator>
       </NavigationContainer>
