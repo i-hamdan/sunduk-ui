@@ -175,11 +175,10 @@ if(item.transactionLevel === "EXTERNAL"){
 }
 
 
-
 const handlePress = () => {
   const walletId = item.toWalletId || item.fromWalletId;
   
-  console.log("Navigating to details with:", {
+  console.log("Navigating to details with trancationhistory:", {
     status: item.status,
     walletId: walletId,  
     sourceId: item.fromWalletId,
@@ -189,7 +188,8 @@ const handlePress = () => {
 
   navigation.navigate('TransactionDetailsScreen', {
     data: {
-      name: externalLabel || "Unknown",
+ 
+     name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
       amount: item.amount,
       date: item.date || item.dateTime,

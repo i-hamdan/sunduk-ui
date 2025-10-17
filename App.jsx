@@ -21,6 +21,9 @@ import ContactList from "./Allcomponents/ContactList"
 import QRScannerScreen from './Allcomponents/QRscanner';
 import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
+import PhoneTransactionHistory from './Allcomponents/PhoneTransactioHistory';
+import ChatTransactionScreen from './Allcomponents/ChatTransactionScreen';
+
 // Import free icons
 import {
   HomeIcon,
@@ -40,9 +43,12 @@ import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
 import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
 import TransactionDetailsScreen from './Allcomponents/TransactionDetail/TransactionDetailsScreen';
 import FilterScreen from './Allcomponents/FilterScreen';
-import ReminderIconpage from './Allcomponents/Remindericonpage';
-import Reminderpage from "./Allcomponents/Reminderpage"
+// import ReminderIconpage from './Allcomponents/Remindericonpage';
+import Reminderpage from "./Allcomponents/Reminderpage";
+import NewPayToMobile from './Allcomponents/NewPayToMobile'; 
+// import CreateMPINScreen from './Allcomponents/MPINScreen';
 import ManageReminderScreen from './Allcomponents/ManageReminderScreen';
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
@@ -114,7 +120,6 @@ function PotsStack() {
       <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
       <PotsStackNav.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
       <PotsStackNav.Screen name="FilterScreen" component={FilterScreen} />
-      <PotsStackNav.Screen name="QRscreen" component={QRScannerScreen} />
       <PotsStackNav.Screen name="PotTransactionHistory" component={PotTransactionHistory} />
     </PotsStackNav.Navigator>
     </>
@@ -262,7 +267,14 @@ function MainTabs() {
 
             {/* <Stack.Screen name="TransactionsHistory" component={TransactionsHistory} /> */}
 
-            <Stack.Screen name='QRscreen' component={QRScannerScreen}/>
+            <Stack.Screen 
+             name="QRscreen" 
+             component={QRScannerScreen} 
+             options={{ 
+               headerShown: false,
+               presentation: 'fullScreenModal', // optional, cleaner feel
+             }} 
+           />
 
             {/* Login screen sabse pehle show hogi */}
             <Stack.Screen name="Login" component={Login} />
@@ -279,18 +291,37 @@ function MainTabs() {
   component={Paytomobile} 
 />
 <Stack.Screen 
-  name="Remindericonpage" 
-  component={ReminderIconpage} 
+  name="PhoneTransactionHistory" 
+  component={PhoneTransactionHistory} 
 />
 <Stack.Screen 
-  name="Reminderpage" 
-  component={Reminderpage} 
+  name="TransactionDetailsScreen" 
+  component={TransactionDetailsScreen} 
+/>
+
+<Stack.Screen
+  name="ChatTransactionScreen"
+  component={ChatTransactionScreen}
+  options={{ headerShown: false }}
 />
 
 <Stack.Screen 
   name="ManageReminderScreen" 
   component={ManageReminderScreen} 
 />
+<Stack.Screen 
+  name="Reminderpage" 
+  component={Reminderpage} 
+ 
+/>
+<Stack.Screen 
+  name="NewPayment" 
+  component={NewPayToMobile} 
+/>
+{/* <Stack.Screen 
+  name="CreateMPINScreen" 
+  component={CreateMPINScreen} 
+/> */}
 
           </Stack.Navigator>
       </NavigationContainer>

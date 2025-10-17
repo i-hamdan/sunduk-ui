@@ -16,10 +16,12 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { AppContext } from "../ContextApi";
 import axios from "axios";
 import DateTimePicker from "@react-native-community/datetimepicker";
-
+import { navigationRef } from "../RootNavigation";
 
 
 // Images
+import notyetimg from "../../assets/notyet.png";
+
 import potimg from "../../assets/addpotimages/potimg.png";
 import carimg from "../../assets/addpotimages/carimg.png";
 import Homeimg from "../../assets/addpotimages/Homeimg.png";
@@ -92,8 +94,7 @@ console.log("YE wala Pot",pot);
   const [goalDate, setGoalDate] = useState(pot.goalDate);
   const [transactions, setTransactions] = useState([]);
   const [allPots, setAllPots] = useState([]);
-  const [InternalselectedIcon, setInternalSelectedIcon] = useState("Wallet");
-  const [ExternalselectedIcon, setExternalSelectedIcon] = useState(null);
+  const [selectedIcon, setSelectedIcon] = useState(null);
   const [editGoal, setEditGoal] = useState(false);
   const [editGoalDate, setEditGoalDate] = useState(false);
   const [showWithdrawalModal, setShowWithdrawalModal] = useState(false);
@@ -132,6 +133,19 @@ console.log("YE wala Pot",pot);
       return () => clearTimeout(timeout);
     }, [])
   );
+
+
+  useEffect(() => {
+    if (showWithdrawalModal == false) {
+      setSelectedIcon("Wallet")
+    }
+  }, [showWithdrawalModal]);
+
+  useEffect(() => {
+    if (showDepositModal == false) {
+      setSelectedIcon("Wallet")
+    }
+  }, [showDepositModal]);
 
 
   const deletePot = async () => {
@@ -346,7 +360,10 @@ const updatePotGoalDate = async (backendDate) => {
       setShowExternalWalletModal(true);
     }else if (selected === "Card"){
      setShowExternalCardModal(true)
-    }
+    }else if(selected === "QR"){
+      navigationRef.navigate("QRscreen")
+    } setShowWithdrawalModal(false)
+     
     // QR/Bank/Card — handle later
   }
   function ExternalDepositwalletcheck(selected) {
@@ -358,7 +375,10 @@ const updatePotGoalDate = async (backendDate) => {
       console.log('pot.id:', pot.id);
       setShowDepositModal(false); // Close the deposit selection modal first
       setShowAddMoneyModal(true); // Open AddMoneyModal
-    }
+    }else if(selected === "QR"){
+      navigationRef.navigate("QRscreen")
+    } setShowDepositModal(false)
+     
   }
 
 const onRefresh = async () => {
@@ -840,7 +860,10 @@ if(cameFromHome==true){
     );
   })
 ) : (
-  <Text style={styles.noTransactionText}>No transactions available</Text>
+ <View style={styles.emptyTransactionsWrapper}>
+                 <Image style={styles.notyetimg} source={notyetimg} />
+                 <Text style={styles.emptyTransactionsText}>You don’t have pot transaction yet</Text>
+               </View>
 )}
 
 
@@ -874,13 +897,13 @@ if(cameFromHome==true){
                 styles.option,
                 {
                   backgroundColor:
-                    InternalselectedIcon === item.Name
+                    selectedIcon === item.Name
                       ? "rgba(193, 153, 69, 0.3)"
                       : "transparent",
                 },
               ]}
               onPress={() => {
-                setInternalSelectedIcon(item.Name);
+                setSelectedIcon(item.Name);
 
                 if (item.Name === "Wallet") {
                   // Open Wallet modal
@@ -930,7 +953,7 @@ if(cameFromHome==true){
             style={styles.optioncontainer}
             onPress={() => {
               const selected = Externalvalue.Name;
-              setExternalSelectedIcon(index);
+              setSelectedIcon(index);
               Externalwalletcheck(selected);
             }}
           >
@@ -939,7 +962,7 @@ if(cameFromHome==true){
                 styles.option,
                 {
                   backgroundColor:
-                    ExternalselectedIcon === index
+                    selectedIcon === index
                       ? "rgba(193, 153, 69, 0.3)"
                       : "transparent",
                 },
@@ -977,9 +1000,9 @@ if(cameFromHome==true){
               {icons1.map((item, index) => (
                 <View key={index} style={styles.optioncontainer}>
                   <TouchableOpacity
-                    style={[styles.option, { backgroundColor: InternalselectedIcon === item.Name ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
+                    style={[styles.option, { backgroundColor: selectedIcon === item.Name ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}
                     onPress={() => {
-                      setInternalSelectedIcon(item.Name);
+                    setSelectedIcon(item.Name);
                       if (item.Name === "Wallet") {
                         setShowDepositModal(false);            // Close current modal
                         setShowDepositInternalWalletModal(true); // Open next modal
@@ -1010,11 +1033,11 @@ if(cameFromHome==true){
                   style={styles.optioncontainer}
                   onPress={() => {
                     const selected = Externalvalue.Name;
-                    setExternalSelectedIcon(index);
+                    setSelectedIcon(index);
                     ExternalDepositwalletcheck(selected);
                   }}
                 >
-                  <View style={[styles.option, { backgroundColor: ExternalselectedIcon === index ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}>
+                  <View style={[styles.option, { backgroundColor: selectedIcon === index ? 'rgba(193, 153, 69, 0.3)' : 'transparent' }]}>
                     <Image source={Externalvalue.img} style={styles.Image} />
                   </View>
                   <Text style={styles.optionlable}>{Externalvalue.Name}</Text>
@@ -1129,6 +1152,12 @@ const styles = StyleSheet.create({
     fontSize: scale(14),
     marginLeft: 2
   },
+   emptyTransactionsText: {
+    fontSize: moderateScale(18),
+    fontWeight: "600",
+    color: "rgba(0, 0, 0, 0.46)",
+    marginTop: verticalScale(8),
+  },
   txnCard: {
   flexDirection: "row",
   backgroundColor: "white",
@@ -1155,6 +1184,11 @@ txnIcon: {
   width: scale(34),
   height: scale(34),
   resizeMode: "contain",
+},
+
+emptyTransactionsWrapper:{
+ alignItems: 'center',
+    marginTop: verticalScale(70),
 },
 // txnDescription: {
 //   fontSize: RFValue(12),
@@ -1184,6 +1218,11 @@ txnPotName: {
   fontWeight: "400",
   marginRight: 4,
 },
+  notyetimg: {
+    width: scale(50),
+    height: scale(50),
+    resizeMode: "contain",
+  },
 txnPotIcon: {
   width: scale(24),
   height: scale(24),

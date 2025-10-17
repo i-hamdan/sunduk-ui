@@ -47,6 +47,14 @@ const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
 
   const uuid = userData?.uuid;
 
+    // Clear amount & remark whenever modal opens
+    useEffect(() => {
+      if (visible) {
+        resetModal();
+      }
+    }, [visible]);
+  
+
 const handleTransfer = async () => {
   if (!amount) {
     Alert.alert("Error", "Please enter an amount");
@@ -175,6 +183,14 @@ const fetchLatestTransaction = async (uuid) => {
     }
   }, [paymentStatus, transactionData, userData]);
 
+ const resetModal = () => {
+    setAmount("");
+    setRemark("");
+  };
+
+
+
+
   // Deep link listener - Only for payment URLs and only when WebView is visible
   useEffect(() => {
     if (!showWebView) return; // Only listen when WebView is active
@@ -196,6 +212,7 @@ const fetchLatestTransaction = async (uuid) => {
   }, [handleDeepLink, showWebView]);
 
   
+
   return (
 <SafeAreaView>
     <Modal
