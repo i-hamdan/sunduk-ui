@@ -61,11 +61,16 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     },
   ]);
 
-  // 🕒 Get current time (formatted)
-  const getCurrentTime = () => {
-    const now = new Date();
-    return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  };
+// 🕒 Get current time (formatted cleanly like "9:53 am")
+const getCurrentTime = () => {
+  const now = new Date();
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const ampm = hours >= 12 ? "pm" : "am";
+  const formattedHours = hours % 12 || 12;
+  const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+  return `${formattedHours}:${formattedMinutes} ${ampm}`;
+};
 
   // 🚀 Handle send button
   const handleSend = () => {
@@ -75,14 +80,15 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
     if (!isNaN(trimmed)) {
       // numeric → transaction
+       const isPaid = Math.random() > 0.5;
       const newTx = {
         id: Date.now().toString(),
         type: "senderAmount",
         amount: trimmed,
         desc: "",
         time,
-        status: Math.random() > 0.5 ? "Paid" : "Failed",
-        success: Math.random() > 0.5,
+        status: isPaid ? "Paid" : "Failed",
+        success: isPaid,
       };
       setChatData((prev) => [...prev, newTx]);
     } else {
