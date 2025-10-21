@@ -208,6 +208,7 @@ const NewPayToMobile = () => {
         setBackendUser({
           displayName: data.name,
           phoneNumbers: [{ number: phoneNumber }],
+          recipientUpiId:data.recipientUpiId
         });
       } else {
         setBackendUser(null);
@@ -279,7 +280,22 @@ const NewPayToMobile = () => {
         {backendUser && (
           <TouchableOpacity key="backend-user" style={{ marginBottom: verticalScale(10) }}
             onPress={() =>
-              navigation.navigate("ChatTransactionScreen", { contact: backendUser })
+            {
+                const rawNumber = backendUser.phoneNumbers?.[0]?.number || "";
+  const cleanedNumber = rawNumber.replace(/\D/g, "");
+  const normalizedNumber = cleanedNumber.startsWith("91")
+    ? cleanedNumber.slice(2)
+    : cleanedNumber;
+
+  const updatedContact = {
+    ...backendUser,
+    recipientUpiId: backendUser.recipientUpiId || backendUser.upiId || normalizedNumber,
+  };
+
+  console.log("Navigating with backend contact:", updatedContact);
+
+  navigation.navigate("ChatTransactionScreen", { contact: updatedContact });
+            }
             }
           >
             <View style={styles.contactCard}>
@@ -318,7 +334,24 @@ const NewPayToMobile = () => {
             renderItem={({ item }) => (
               <TouchableOpacity key={item.recordID}
                 onPress={() =>
-                  navigation.navigate("ChatTransactionScreen", { contact: item })
+                {
+                    // 🧹 Clean phone number (remove spaces, +91, dashes, etc.)
+  const rawNumber = item.phoneNumbers?.[0]?.number || "";
+  const cleanedNumber = rawNumber.replace(/\D/g, ""); // digits only
+  const normalizedNumber = cleanedNumber.startsWith("91")
+    ? cleanedNumber.slice(2)
+    : cleanedNumber;
+
+  // 🧾 Prepare contact object with recipientUpiId
+  const updatedContact = {
+    ...item,
+    recipientUpiId: item.recipientUpiId || item.upiId || normalizedNumber,
+  };
+
+  console.log("Navigating with contact:", updatedContact);
+
+  navigation.navigate("ChatTransactionScreen", { contact: updatedContact });
+                }
                 }
               >
                 <View key={item.recordID} style={styles.contactCard}>

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useContext } from "react";
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   TouchableWithoutFeedback,
   KeyboardAvoidingView,
   Platform,
+  Alert
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -27,23 +28,26 @@ import {
 import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import reminderimg from "../assets/reminderimg.png";
 import muteimg from "../assets/muteimg.png";
 import hestoryimg from "../assets/notyet.png";
 import blockimg from "../assets/blockimg.png";
+import { AppContext } from "./ContextApi";
 
 const ChatTransactionScreen = ({ navigation, route }) => {
   const contact = route.params?.contact || {
-    name: "Abdullah Ahmed",
-    phone: "9899334317",
+    displayName: "Abdullah Ahmed",
+    phoneNumbers: [{ number: "9899334317" }],
+    recipientUpiId: "tayyabk@ybl", // fallback sample UPI
   };
+
+  const { BACKEND_URL } = useContext(AppContext);
 
   const [menuVisible, setMenuVisible] = useState(false);
   const flatListRef = useRef(null);
   const [inputText, setInputText] = useState("");
-
-  // Unified chat data state
   const [chatData, setChatData] = useState([
     { type: "date", id: "d1", text: "2 Sep 2025" },
     { type: "receiverAmount", id: "ra1", amount: "500", time: "1:02 pm", status: "Received" },
@@ -61,56 +65,167 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     },
   ]);
 
-// 🕒 Get current time (formatted cleanly like "9:53 am")
-const getCurrentTime = () => {
-  const now = new Date();
-  const hours = now.getHours();
-  const minutes = now.getMinutes();
-  const ampm = hours >= 12 ? "pm" : "am";
-  const formattedHours = hours % 12 || 12;
-  const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
-  return `${formattedHours}:${formattedMinutes} ${ampm}`;
-};
-
-  // 🚀 Handle send button
-  const handleSend = () => {
-    const trimmed = inputText.trim();
-    if (!trimmed) return;
-    const time = getCurrentTime();
-
-    if (!isNaN(trimmed)) {
-      // numeric → transaction
-       const isPaid = Math.random() > 0.5;
-      const newTx = {
-        id: Date.now().toString(),
-        type: "senderAmount",
-        amount: trimmed,
-        desc: "",
-        time,
-        status: isPaid ? "Paid" : "Failed",
-        success: isPaid,
-      };
-      setChatData((prev) => [...prev, newTx]);
-    } else {
-      // text → message
-      const newMsg = {
-        id: Date.now().toString(),
-        type: "senderMessage",
-        text: trimmed,
-        time,
-      };
-      setChatData((prev) => [...prev, newMsg]);
-    }
-
-    setInputText("");
-
-    // Scroll to bottom
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 100);
+  // 🕒 Format time cleanly
+  const getCurrentTime = () => {
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const ampm = hours >= 12 ? "pm" : "am";
+    const formattedHours = hours % 12 || 12;
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+    return `${formattedHours}:${formattedMinutes} ${ampm}`;
   };
 
-  // Render item
+  // 🚀 Handle Send / Transaction
+const handleSend = async () => {
+  try {
+    console.log("📇 Contact object:", contact);
+
+    // 🔹 Get logged-in user
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+
+    if (!userData?.uuid) {
+      Alert.alert("Error", "User not logged in or missing UUID.");
+      return;
+    }
+
+    const input = inputText.trim();
+    if (!input) return;
+
+    // 🔹 Detect if it's an amount or a message
+    const isAmount = !isNaN(parseFloat(input)) && parseFloat(input) > 0;
+
+    // 🔹 Create temporary pending chat item
+    const tempId = Date.now().toString();
+    const tempItem = isAmount
+      ? {
+          id: tempId,
+          type: "senderAmount",
+          amount: input,
+          status: "Pending",
+          success: false,
+          pending: true,
+          time: getCurrentTime(),
+        }
+      : {
+          id: tempId,
+          type: "senderMessage",
+          text: input,
+          time: getCurrentTime(),
+          pending: true,
+        };
+
+    // Show message/transaction immediately (pending)
+    setChatData((prev) => [...prev, tempItem]);
+    setInputText("");
+
+    // ====================================================
+    // 💰 CASE 1: SEND MONEY
+    // ====================================================
+    if (isAmount) {
+      if (!contact?.recipientUpiId) {
+        Alert.alert("Error", "This contact does not have a valid UPI ID.");
+        // remove pending bubble if no recipientUpiId
+        setChatData((prev) => prev.filter((i) => i.id !== tempId));
+        return;
+      }
+
+      const amount = parseFloat(input);
+      const body = {
+        uuid: userData.uuid,
+        amount,
+        requestType: "TRANSFER_MONEY",
+        paymentMethod: "UPI",
+        recipientUpiId: contact.recipientUpiId, // ✅ message removed
+      };
+
+      console.log("📤 Sending Money Payload:", body);
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+      console.log("📥 Wallet Response:", data);
+
+      const success =
+        res.ok && data?.transferredAmount && Number(data.transferredAmount) > 0;
+
+      const transactionStatus = success ? "Paid" : "Failed";
+
+      // ✅ Update the pending bubble
+      setChatData((prev) =>
+        prev.map((item) =>
+          item.id === tempId
+            ? {
+                ...item,
+                amount: data?.transferredAmount || amount,
+                status: transactionStatus,
+                success,
+                pending: false,
+                time: getCurrentTime(),
+              }
+            : item
+        )
+      );
+
+      Alert.alert(
+        success ? "✅ Success" : "❌ Failed",
+        success
+          ? `Sent ${data.transferredAmount || amount} successfully.`
+          : "Transaction failed. Please try again."
+      );
+
+      return;
+    }
+
+    // ====================================================
+    // 💬 CASE 2: SEND MESSAGE ONLY
+    // ====================================================
+    const messageBody = {
+      message: input, // ✅ backend expects only message
+    };
+
+    console.log("💬 Sending Message Payload:", messageBody);
+
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(messageBody),
+    });
+
+    const data = await res.json();
+    console.log("💬 Chat Response:", data);
+
+    // ✅ Update pending message bubble
+    setChatData((prev) =>
+      prev.map((item) =>
+        item.id === tempId
+          ? {
+              ...item,
+              pending: false,
+              text: data?.message || input, // use backend message if available
+              time: getCurrentTime(),
+            }
+          : item
+      )
+    );
+  } catch (error) {
+    console.error("❌ handleSend Error:", error);
+    Alert.alert("Error", "Something went wrong. Try again later.");
+  }
+};
+
+
+
+
+
+  // 💬 Render chat items
   const renderItem = ({ item }) => {
     switch (item.type) {
       case "date":
@@ -137,44 +252,42 @@ const getCurrentTime = () => {
           <View
             style={[
               styles.transactionCard,
-              item.success ? styles.paidCard : styles.failedCard,
+              item.pending
+                ? { backgroundColor: "#FFF7E0" }
+                : item.success
+                ? styles.paidCard
+                : styles.failedCard,
               styles.rightAlign,
             ]}
           >
             <View style={[styles.row, { justifyContent: "space-between" }]}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "baseline",
-                  gap: scale(1),
-                }}
-              >
+              <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
                 <Text style={styles.AED}>AED</Text>
                 <Text style={[styles.amountText, { color: "#C7A348" }]}>{item.amount}</Text>
               </View>
               <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(16)} color="#C7A348" />
             </View>
 
-            {item.desc ? (
-              <Text style={{ color: "gray", fontSize: RFValue(10), marginTop: 4 }}>
-                {item.desc}
-              </Text>
-            ) : null}
-
             <View style={styles.separatorLight} />
             <View style={styles.row}>
               <HugeiconsIcon
-                icon={item.success ? CheckmarkCircle02Icon : CancelCircleIcon}
+                icon={
+                  item.pending
+                    ? MoreVerticalIcon
+                    : item.success
+                    ? CheckmarkCircle02Icon
+                    : CancelCircleIcon
+                }
                 size={scale(15)}
-                color={item.success ? "#4BB543" : "#D9534F"}
+                color={item.pending ? "gray" : item.success ? "#4BB543" : "#D9534F"}
               />
               <Text
                 style={[
                   styles.statusText,
-                  { color: item.success ? "#4BB543" : "#D9534F" },
+                  { color: item.pending ? "gray" : item.success ? "#4BB543" : "#D9534F" },
                 ]}
               >
-                {item.status} at {item.time}
+                {item.status} {item.pending ? "" : `at ${item.time}`}
               </Text>
             </View>
           </View>
@@ -182,17 +295,9 @@ const getCurrentTime = () => {
 
       case "receiverAmount":
         return (
-          <View
-            style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}
-          >
+          <View style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
             <View style={[styles.row, { justifyContent: "space-between" }]}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "baseline",
-                  gap: scale(1),
-                }}
-              >
+              <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
                 <Text style={[styles.AED, { color: "#FFFFFFA6" }]}>AED</Text>
                 <Text style={[styles.amountText, { color: "#fff" }]}>{item.amount}</Text>
               </View>
@@ -222,10 +327,7 @@ const getCurrentTime = () => {
         <View style={{ flex: 1 }}>
           {/* Header */}
           <View style={[styles.header, { marginTop: verticalScale(10) }]}>
-            <TouchableOpacity
-              style={{ marginLeft: scale(4) }}
-              onPress={() => navigation.goBack()}
-            >
+            <TouchableOpacity style={{ marginLeft: scale(4) }} onPress={() => navigation.goBack()}>
               <HugeiconsIcon icon={ArrowLeft02Icon} size={28} color="black" />
             </TouchableOpacity>
 
@@ -243,9 +345,9 @@ const getCurrentTime = () => {
                 </Text>
               </View>
               <View>
-                <Text style={styles.contactName}>{contact.displayName || contact.name}</Text>
+                <Text style={styles.contactName}>{contact.displayName}</Text>
                 <Text style={styles.contactNumber}>
-                  {contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone}
+                  {contact.phoneNumbers ? contact.phoneNumbers[0].number : ""}
                 </Text>
               </View>
             </View>
@@ -295,7 +397,7 @@ const getCurrentTime = () => {
             </TouchableWithoutFeedback>
           </Modal>
 
-          {/* Chat FlatList */}
+          {/* Chat List */}
           <FlatList
             ref={flatListRef}
             data={chatData}
@@ -307,7 +409,7 @@ const getCurrentTime = () => {
             onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
           />
 
-          {/* Input Box */}
+          {/* Input */}
           <View style={styles.bottomInputWrapper}>
             <View style={styles.inputContainer}>
               <TextInput
@@ -317,7 +419,6 @@ const getCurrentTime = () => {
                 placeholderTextColor="#C7A348"
                 style={styles.input}
               />
-
               <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
                 <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
                 <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
@@ -334,6 +435,7 @@ const getCurrentTime = () => {
 };
 
 export default ChatTransactionScreen;
+
 
 // (keep your same styles — no change)
 
@@ -409,10 +511,10 @@ const styles = StyleSheet.create({
   menuText: { fontSize: RFValue(12), color: "#000" },
   dateDivider: {
     alignSelf: "center",
-    color: "gray",
+    color: "#00000075",
     fontSize: RFValue(13),
     marginVertical: verticalScale(8),
-    fontWeight: "700",
+    fontWeight: "500",
   },
   messageBubbleLeft: {
     alignSelf: "flex-start",
