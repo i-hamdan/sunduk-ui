@@ -1,4 +1,4 @@
-import React, { useState, useRef, useContext } from "react";
+import React, { useState, useRef, useContext, useCallback } from "react";
 import {
   View,
   Text,
@@ -37,6 +37,7 @@ import muteimg from "../assets/muteimg.png";
 import hestoryimg from "../assets/notyet.png";
 import blockimg from "../assets/blockimg.png";
 import { AppContext } from "./ContextApi";
+import { useFocusEffect } from "@react-navigation/native";
 
 const ChatTransactionScreen = ({ navigation, route }) => {
   const contact = route.params?.contact || {
@@ -80,6 +81,19 @@ const [modalMode, setModalMode] = useState("block"); // can be "block" or "unblo
     const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
     return `${formattedHours}:${formattedMinutes} ${ampm}`;
   };
+
+// 🕓 Format time like "3:51 pm"
+const formatChatTime = (dateInput) => {
+  if (!dateInput) return getCurrentTime();
+  const date = new Date(dateInput);
+const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  let hours = localTime.getHours();
+  const minutes = localTime.getMinutes().toString().padStart(2, "0");
+  const ampm = hours >= 12 ? "pm" : "am";
+  hours = hours % 12 || 12;
+
+  return `${hours}:${minutes} ${ampm}`;
+};
 
 
 const maskPhoneNumber = (phoneNumber) => {
@@ -141,36 +155,187 @@ const isUnblockMode = modalMode === "unblock";
   };
 
 
-
-
-  // 🚀 Handle Send / Transaction
-const handleSend = async () => {
+// ---------------------- fetchChatTransactions ----------------------
+const fetchChatTransactions = async () => {
   try {
-    console.log("📇 Contact object:", contact);
+    console.log("🟡 fetchChatTransactions called for", contact?.recipientUpiId);
 
     // 🔹 Get logged-in user
     const storedUser = await AsyncStorage.getItem("userData");
     const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+    if (!uuid) {
+      console.warn("⚠️ No user UUID - cannot fetch chat transactions");
+      return;
+    }
 
-    if (!userData?.uuid) {
+    // 🔹 Prepare payload
+    const payload = {
+      recipientUpiId: contact?.recipientUpiId || "dfdf",
+      page: "0",
+      size: "50",
+      sortBy: "dateTime",
+      sortDirection: "desc",
+      requestType: "FETCH_TRANSACTIONS",
+      uuid,
+    };
+
+    console.log("📤 Fetch chat transactions payload:", payload);
+
+    // 🔹 API call
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+
+    console.log("📡 Response received, status:", res.status);
+    const data = await res.json();
+    console.log("📥 fetchChatTransactions response:", data);
+    console.log("🔍 Fetching transactions for:", contact.recipientUpiId, uuid);
+
+    // 🔹 Check for valid data
+    const transactions = Array.isArray(data?.transactionHistory)
+      ? data.transactionHistory
+      : [];
+
+    if (transactions.length === 0) {
+      console.log("⚠️ No transactions found for this contact");
+      return;
+    }
+
+    // 🔹 Transform backend data into chat messages
+    const newItems = transactions.map((tx) => {
+      const isCredit = tx.transactionType === "CREDIT";
+      const isMessage = tx.requestType === "SEND_MESSAGE" || tx.message;
+
+      const time =
+        tx.transactionDate || tx.dateTime
+          ? formatChatTime(tx.transactionDate || tx.dateTime)
+          : getCurrentTime();
+
+      if (isMessage) {
+        const fromIsMe = tx.fromUuid === uuid || tx.fromWallet === "My Wallet";
+        return {
+          id: tx.transactionId || `${tx.dateTime}_${Math.random()}`,
+          type: fromIsMe ? "senderMessage" : "receiverMessage",
+          text: tx.message || tx.text || "",
+          time,
+          raw: tx,
+        };
+      } else {
+        return {
+          id: tx.transactionId || `${tx.dateTime}_${Math.random()}`,
+          type: isCredit ? "receiverAmount" : "senderAmount",
+          amount:
+            tx.amount?.toString() ||
+            tx.transferredAmount?.toString() ||
+            "0",
+          status: tx.status === "FAILED" ? "Failed" : "Paid",
+          success: tx.status !== "FAILED",
+          pending: false,
+          time,
+          raw: tx,
+        };
+      }
+    });
+
+// 🔹 Group messages by date
+const grouped = {};
+newItems.forEach((item) => {
+  const dateObj = new Date(item.raw?.dateTime || item.raw?.transactionDate || Date.now());
+  const localDate = new Date(dateObj.getTime() - dateObj.getTimezoneOffset() * 60000);
+
+  // Format date label (e.g., "Today", "2 Sep 2025")
+  const today = new Date();
+  const isToday =
+    localDate.getDate() === today.getDate() &&
+    localDate.getMonth() === today.getMonth() &&
+    localDate.getFullYear() === today.getFullYear();
+
+  const dateLabel = isToday
+    ? "Today"
+    : localDate.toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+
+  if (!grouped[dateLabel]) grouped[dateLabel] = [];
+  grouped[dateLabel].push(item);
+});
+
+
+
+// 🗓️ Ensure "Today" always appears last (bottom of chat)
+const sortedDateLabels = Object.keys(grouped).sort((a, b) => {
+  if (a === "Today") return 1;      // move Today to end
+  if (b === "Today") return -1;
+  // otherwise sort by actual date value
+  const aDate = new Date(grouped[a][0]?.raw?.dateTime || grouped[a][0]?.raw?.transactionDate || a);
+  const bDate = new Date(grouped[b][0]?.raw?.dateTime || grouped[b][0]?.raw?.transactionDate || b);
+  return aDate - bDate;
+});
+
+// 🔹 Create final chat array with date dividers
+const mergedWithDates = [];
+sortedDateLabels.forEach((dateLabel) => {
+  mergedWithDates.push({
+    type: "date",
+    id: `date_${dateLabel}`,
+    text: dateLabel,
+  });
+  grouped[dateLabel].forEach((msg) => mergedWithDates.push(msg));
+});
+
+// 🔹 Sort by time ascending
+mergedWithDates.sort(
+  (a, b) =>
+    new Date(a.raw?.dateTime || a.time) - new Date(b.raw?.dateTime || b.time)
+);
+
+// 🔹 Update state
+setChatData(mergedWithDates);
+console.log("✅ Chat data updated with dynamic dates");
+
+setTimeout(() => flatListRef.current?.scrollToEnd({ animated: false }), 300);
+
+    console.log("✅ Chat data updated with", newItems.length, "new items");
+  } catch (err) {
+    console.error("❌ Error in fetchChatTransactions:", err);
+  }
+};
+
+
+// ---------------------- handleSend ----------------------
+const handleSend = async () => {
+  try {
+    console.log("📇 Contact object:", contact);
+
+    // Get logged-in user
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+    if (!uuid) {
       Alert.alert("Error", "User not logged in or missing UUID.");
+      console.error("❌ Missing UUID - cannot proceed");
       return;
     }
 
     const input = inputText.trim();
     if (!input) return;
 
-    // 🔹 Detect if it's an amount or a message
     const isAmount = !isNaN(parseFloat(input)) && parseFloat(input) > 0;
+    const tempId = `temp_${Date.now()}`;
 
-    // 🔹 Create temporary pending chat item
-    const tempId = Date.now().toString();
-    const tempItem = isAmount
+    // Temporary pending bubble
+    const pendingItem = isAmount
       ? {
           id: tempId,
           type: "senderAmount",
           amount: input,
-          status: "Pending",
+          status: "Processing...",
           success: false,
           pending: true,
           time: getCurrentTime(),
@@ -179,116 +344,164 @@ const handleSend = async () => {
           id: tempId,
           type: "senderMessage",
           text: input,
-          time: getCurrentTime(),
           pending: true,
+          time: getCurrentTime(),
         };
 
-    // Show message/transaction immediately (pending)
-    setChatData((prev) => [...prev, tempItem]);
+    setChatData((prev) => [...prev, pendingItem]);
     setInputText("");
+    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
 
-    // ====================================================
-    // 💰 CASE 1: SEND MONEY
-    // ====================================================
+    // ---------------------- CASE 1: SEND MONEY ----------------------
     if (isAmount) {
-      if (!contact?.recipientUpiId) {
-        Alert.alert("Error", "This contact does not have a valid UPI ID.");
-        // remove pending bubble if no recipientUpiId
-        setChatData((prev) => prev.filter((i) => i.id !== tempId));
-        return;
-      }
 
       const amount = parseFloat(input);
       const body = {
-        uuid: userData.uuid,
+        uuid,
         amount,
         requestType: "TRANSFER_MONEY",
         paymentMethod: "UPI",
-        recipientUpiId: contact.recipientUpiId, // ✅ message removed
+        recipientUpiId: contact.recipientUpiId,
       };
 
-      console.log("📤 Sending Money Payload:", body);
+      console.log("📤 Sending money payload:", JSON.stringify(body, null, 2));
 
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(body),
-      });
+      let res, data;
+      try {
+        res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(body),
+        });
+        console.log("📡 Response status:", res.status);
+        data = await res.json();
+        console.log("📥 Wallet API Response:", JSON.stringify(data, null, 2));
+      } catch (networkErr) {
+        console.error("🌐 Network or JSON parse error:", networkErr);
+        Alert.alert("Network Error", "Failed to reach the server. Please check your connection.");
+        return;
+      }
 
-      const data = await res.json();
-      console.log("📥 Wallet Response:", data);
+      if (!res.ok) {
+        console.error("❌ API returned non-200:", res.status, data);
+        Alert.alert("Error", data?.message || "Server returned an error while sending money.");
+        return;
+      }
+
+      // Check success conditions
+      const txAmount = data?.transferredAmount ?? data?.amount ?? amount;
+      const txTime = data?.transactionDate
+        ? formatChatTime(data?.transactionDate)
+        : getCurrentTime();
 
       const success =
-        res.ok && data?.transferredAmount && Number(data.transferredAmount) > 0;
+        data?.status === "SUCCESS" ||
+        data?.message?.toLowerCase()?.includes("success") ||
+        (data?.transferredAmount && Number(data.transferredAmount) > 0);
 
-      const transactionStatus = success ? "Paid" : "Failed";
+      const statusText = success ? "Paid" : "Failed";
 
-      // ✅ Update the pending bubble
+      // Update pending bubble
       setChatData((prev) =>
-        prev.map((item) =>
-          item.id === tempId
+        prev.map((it) =>
+          it.id === tempId
             ? {
-                ...item,
-                amount: data?.transferredAmount || amount,
-                status: transactionStatus,
+                ...it,
+                amount: txAmount,
+                status: statusText,
                 success,
                 pending: false,
-                time: getCurrentTime(),
+                time: txTime,
               }
-            : item
+            : it
         )
       );
 
-      Alert.alert(
-        success ? "✅ Success" : "❌ Failed",
-        success
-          ? `Sent ${data.transferredAmount || amount} successfully.`
-          : "Transaction failed. Please try again."
-      );
+      if (success) {
+        console.log("✅ Transaction success for amount:", txAmount);
+        Alert.alert("Success", `Sent AED ${txAmount} successfully.`);       
+       // 🧹 Remove any pending or temp_ items before refetching
+       setChatData((prev) => prev.filter((m) => !m.pending && !m.id?.startsWith("temp_")));
+
+        await fetchChatTransactions();
+      } else {
+        console.warn("⚠️ Transaction failed:", data);
+        Alert.alert("Failed", data?.message || "Transaction failed. Please try again.");
+
+          // ❌ Update pending bubble to show "Failed"
+  setChatData((prev) =>
+    prev.map((it) =>
+      it.id === tempId
+        ? {
+            ...it,
+            status: "Failed",
+            success: false,
+            pending: false,
+            time: getCurrentTime(),
+          }
+        : it
+    )
+  );
+      }
 
       return;
     }
 
-    // ====================================================
-    // 💬 CASE 2: SEND MESSAGE ONLY
-    // ====================================================
-    const messageBody = {
-      message: input, // ✅ backend expects only message
-    };
+    // ---------------------- CASE 2: SEND MESSAGE ----------------------
+    const messageBody = { message: input };
+    console.log("💬 Sending message payload:", JSON.stringify(messageBody, null, 2));
 
-    console.log("💬 Sending Message Payload:", messageBody);
+    let chatRes, chatDataResponse;
+    try {
+      chatRes = await fetch(`${BACKEND_URL}/api/sunduk-service/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(messageBody),
+      });
+      console.log("💬 Chat API status:", chatRes.status);
+      chatDataResponse = await chatRes.json();
+      console.log("💬 Chat API Response:", JSON.stringify(chatDataResponse, null, 2));
+    } catch (chatErr) {
+      console.error("❌ Chat API error:", chatErr);
+      Alert.alert("Error", "Failed to send message. Please try again later.");
+      return;
+    }
 
-    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(messageBody),
-    });
-
-    const data = await res.json();
-    console.log("💬 Chat Response:", data);
-
-    // ✅ Update pending message bubble
+    const finalText = chatDataResponse?.message || input;
     setChatData((prev) =>
-      prev.map((item) =>
-        item.id === tempId
-          ? {
-              ...item,
-              pending: false,
-              text: data?.message || input, // use backend message if available
-              time: getCurrentTime(),
-            }
-          : item
+      prev.map((it) =>
+        it.id === tempId
+          ? { ...it, text: finalText, pending: false, time: getCurrentTime() }
+          : it
       )
     );
-  } catch (error) {
-    console.error("❌ handleSend Error:", error);
-    Alert.alert("Error", "Something went wrong. Try again later.");
+
+    await fetchChatTransactions();
+  } catch (err) {
+    console.error("❌ handleSend Unexpected Error:", err);
+    Alert.alert("Error", err.message || "Something went wrong. Try again later.");
+    setChatData((prev) =>
+      prev.map((it) =>
+        it.id?.startsWith("temp_")
+          ? { ...it, pending: false, status: "Failed", success: false }
+          : it
+      )
+    );
   }
 };
 
 
+
+
+
+// ✅ Fetch transactions when screen is focused
+useFocusEffect(
+  useCallback(() => {
+    fetchChatTransactions();
+  }, [contact])
+);
 
 
 
@@ -316,7 +529,9 @@ const handleSend = async () => {
 
       case "senderAmount":
         return (
-          <View
+          <TouchableOpacity
+            onPress={() => navigation.navigate("TransactionDetailScreen", { transaction: item })}
+            activeOpacity={0.8}
             style={[
               styles.transactionCard,
               item.pending
@@ -357,12 +572,14 @@ const handleSend = async () => {
                 {item.status} {item.pending ? "" : `at ${item.time}`}
               </Text>
             </View>
-          </View>
+          </TouchableOpacity>
         );
 
       case "receiverAmount":
         return (
-          <View style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("TransactionDetailScreen", { transaction: item })}
+            activeOpacity={0.8} style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
             <View style={[styles.row, { justifyContent: "space-between" }]}>
               <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
                 <Text style={[styles.AED, { color: "#FFFFFFA6" }]}>AED</Text>
@@ -377,7 +594,7 @@ const handleSend = async () => {
                 {item.status} at {item.time}
               </Text>
             </View>
-          </View>
+          </TouchableOpacity>
         );
 
       default:

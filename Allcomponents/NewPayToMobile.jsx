@@ -189,8 +189,11 @@ const NewPayToMobile = () => {
   const fetchUserFromBackend = async (phoneNumber) => {
     try {
       const response = await axios.post(
-        `${BACKEND_URL}/api/sunduk-service/search-contact`,
-        { phone: phoneNumber },
+        `${BACKEND_URL}/api/sunduk-service/wallet`,
+        {
+           requestType: "SEARCH_CONTACTS",
+           phone: phoneNumber 
+          },
         {
           headers: {
             "Content-Type": "application/json",
