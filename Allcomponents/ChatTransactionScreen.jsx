@@ -7,11 +7,12 @@ import {
   TextInput,
   FlatList,
   Image,
-  Modal,
   TouchableWithoutFeedback,
   KeyboardAvoidingView,
   Platform,
-  Alert
+  Alert,
+  Modal,
+  Pressable
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -25,10 +26,11 @@ import {
   ArrowUpRight01Icon,
   ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
-import { scale, verticalScale } from "react-native-size-matters";
+import { scale, verticalScale, moderateScale  } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import DeleteImg from "../assets/addpotimages/delete.png";
 
 import reminderimg from "../assets/reminderimg.png";
 import muteimg from "../assets/muteimg.png";
@@ -42,6 +44,9 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     phoneNumbers: [{ number: "9899334317" }],
     recipientUpiId: "tayyabk@ybl", // fallback sample UPI
   };
+const [blockVisible, setBlockVisible] = useState(false);
+const [isBlocked, setIsBlocked] = useState(false);
+const [modalMode, setModalMode] = useState("block"); // can be "block" or "unblock"
 
   const { BACKEND_URL } = useContext(AppContext);
 
@@ -75,6 +80,68 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
     return `${formattedHours}:${formattedMinutes} ${ampm}`;
   };
+
+
+const maskPhoneNumber = (phoneNumber) => {
+  // Example: +91 93406 61836
+  const digits = phoneNumber.replace(/\D/g, ""); // remove non-digits
+  const last4 = digits.slice(-4); // last 4 digits
+  const masked = "xxxxxx" + last4; // mask first 6 digits
+  return masked;
+};
+
+
+// Block Modal
+  const BlockModal = () => {
+
+const isUnblockMode = modalMode === "unblock";
+
+    return (
+      <Modal transparent visible={blockVisible} animationType="slide">
+        <Pressable style={Block.overlay} onPress={() => setBlockVisible(false)}>
+            <Pressable style={Block.container}>
+              {/* Success Icon */}
+              <Image source={DeleteImg} style={Block.Image} />
+
+              {/* Title */}
+              <Text style={Block.title}>Block this user</Text>
+              <Text style={Block.subtitle1}>
+            {isUnblockMode
+              ? "If you unblock, this user will be able to transfer money and chat with you."
+              : "Once blocked, this user won't be able to message you or see your profile."}
+              </Text>
+
+            {/* Action buttons */}
+            <View style={Block.buttonsRow}>
+              <TouchableOpacity
+                style={[Block.doneBtnNO,]}
+                onPress={() => setBlockVisible(false)}
+              >
+                <Text style={Block.doneBtnTextNO}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[Block.doneBtnYES,]}
+               onPress={() => {
+                setIsBlocked((prev) => !prev);
+                setBlockVisible(false);
+                Alert.alert(
+                  isUnblockMode ? "Unblocked" : "Blocked",
+                  `${contact.displayName} has been ${isUnblockMode ? "unblocked" : "blocked"}.`
+                );
+               }}
+              >
+                <Text style={Block.doneBtnTextYES}>{isUnblockMode ? "Unblock" : "Block"}</Text>
+              </TouchableOpacity>
+            </View>
+
+            </Pressable>
+        </Pressable>
+      </Modal>
+    );
+  };
+
+
+
 
   // 🚀 Handle Send / Transaction
 const handleSend = async () => {
@@ -387,9 +454,14 @@ const handleSend = async () => {
                       <Text style={styles.menuText}>History</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={styles.menuItem}>
+                    <TouchableOpacity style={styles.menuItem}
+                      onPress={() => {
+                        setMenuVisible(false);
+                        setBlockVisible(true); // 👈 show block modal
+                        setModalMode(isBlocked ? "unblock" : "block"); // 👈 dynamically set mode
+                      }}>
                       <Image source={blockimg} style={styles.menuIcon} />
-                      <Text style={styles.menuText}>Block</Text>
+                      <Text style={styles.menuText}>{isBlocked ? "Unblock" : "Block"}</Text>
                     </TouchableOpacity>
                   </View>
                 </TouchableWithoutFeedback>
@@ -410,29 +482,75 @@ const handleSend = async () => {
           />
 
           {/* Input */}
-          <View style={styles.bottomInputWrapper}>
-            <View style={styles.inputContainer}>
-              <TextInput
-                value={inputText}
-                onChangeText={setInputText}
-                placeholder="Enter amount or chat"
-                placeholderTextColor="#C7A348"
-                style={styles.input}
-              />
-              <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
-                <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
-                <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
-                <TouchableOpacity style={styles.sendButton} onPress={handleSend}>
-                  <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
+{/* Input Section */}
+{isBlocked ? (
+  <View style={{ paddingHorizontal: scale(16), paddingBottom: verticalScale(10) }}>
+    <View
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        backgroundColor: "#fff",
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: "#C19945",
+        padding: scale(10),
+      }}
+    >
+      <View style={{ flexDirection:"row",alignItems:"center" }}>
+        <Text style={{ color: "#000", fontSize: RFValue(18),fontWeight:"500" }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(0,6)}</Text>
+        <Text style={{ color: "#000", fontSize: RFValue(15),fontWeight:"500",marginTop:scale(2) }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(6,)} has been blocked</Text>
+      </View>
+
+      <TouchableOpacity
+        onPress={() => {
+          setModalMode("unblock"); // 👈 switch modal to unblock mode
+          setBlockVisible(true);
+        }}
+        style={{
+          borderWidth: 1,
+          borderColor: "#E0C7A6",
+          borderRadius: 8,
+          paddingVertical: 4,
+          paddingHorizontal: 10,
+        }}
+      >
+        <Text style={{ color: "#C19945", fontWeight: "600" }}>Unblock</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+) : (
+  <View style={styles.bottomInputWrapper}>
+    <View style={styles.inputContainer}>
+      <TextInput
+        value={inputText}
+        onChangeText={setInputText}
+        placeholder="Enter amount or chat"
+        placeholderTextColor="#C7A348"
+        style={styles.input}
+      />
+      <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+        <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
+        <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
+        <TouchableOpacity style={styles.sendButton} onPress={handleSend}>
+          <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+)}
+
         </View>
+
+        <BlockModal />
+
       </SafeAreaView>
     </KeyboardAvoidingView>
   );
 };
+
+
+
 
 export default ChatTransactionScreen;
 
@@ -543,7 +661,7 @@ const styles = StyleSheet.create({
      ...shadowStyle, // ✅ added shadow
   },
   messageTextLeft: { color: "#fff", fontSize: RFValue(13) },
-  messageTextRight: { color: "#000", fontSize: RFValue(13),fontWeight:700 },
+  messageTextRight: { color: "#000", fontSize: RFValue(13),fontWeight:"500" },
 
   /* ⏱️ Time Texts */
   timeText: {
@@ -623,3 +741,131 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: RFValue(13), color: "#000", marginRight: 8 },
   sendButton: { width: scale(28), height: scale(28), borderRadius: scale(20), backgroundColor: "#FAF0E6", borderWidth: 2, borderColor: "#C19945", justifyContent: "center", alignItems: "center" },
 });
+
+
+
+// BlockModal stylesheet 
+const Block = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  container: {
+    width: "95%",
+    backgroundColor: "#fff",
+    borderRadius: moderateScale(16),
+    alignItems: "center",
+    padding: moderateScale(20),
+    paddingBottom: moderateScale(25),
+  },
+  Image: {
+    width: scale(60),
+    height: scale(60),
+    resizeMode: "contain",
+    marginBottom: verticalScale(10),
+  },
+  title: {
+    fontSize: moderateScale(22),
+    fontWeight: "800",
+    color: "#000",
+    marginBottom: verticalScale(6),
+    textAlign: "center",
+  },
+  subtitle1: {
+    fontSize: moderateScale(14),
+    color: "#555",
+    textAlign: "center",
+    width:scale(250)
+  },
+  subtitle2: {
+    fontSize: moderateScale(14),
+    color: "#555",
+    marginBottom: verticalScale(20),
+    textAlign: "center",
+  },
+  userinfo: {
+    borderWidth: moderateScale(1),
+    borderColor: "rgba(193,153,69,0.5)",
+    marginBottom: verticalScale(20),
+    borderRadius: moderateScale(10),
+    padding: moderateScale(10),
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    width: "90%",
+  },
+  userboximgcontain: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: scale(55),
+    height: scale(55),
+    borderRadius: scale(55) / 2,
+    backgroundColor: "rgba(193, 153, 69, 0.4)",
+    marginRight: moderateScale(6),
+  },
+  avatar: {
+    width: scale(40),
+    height: scale(40),
+  },
+  userName: {
+    fontWeight: "700",
+    fontSize: moderateScale(18),
+    color: "black",
+    maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
+  },
+  userId: {
+    fontSize: moderateScale(12),
+    color: "#777",
+  },
+  doneBtn: {
+    backgroundColor: "#C19945",
+    width: "90%",
+    paddingVertical: verticalScale(12),
+    borderRadius: moderateScale(8),
+    alignItems: "center",
+  },
+  doneBtnText: {
+    color: "#fff",
+    fontSize: moderateScale(16),
+    fontWeight: "700",
+  },
+    buttonsRow: {
+    flexDirection: "row",
+    marginTop: verticalScale(10),
+    width: "90%",
+    // gap: moderateScale(25),
+    justifyContent:"space-between"
+  },
+    doneBtnNO: {
+    backgroundColor: "#C19945",
+    width: "48%",
+    paddingVertical: verticalScale(12),  // scaled
+    borderRadius: moderateScale(8),      // scaled
+    alignItems: "center",
+  },
+  doneBtnYES: {
+    backgroundColor: "#fff",
+    borderColor: "#C19945",
+    borderWidth: moderateScale(1),
+    width: "48%",
+    paddingVertical: verticalScale(12),  // scaled
+    borderRadius: moderateScale(8),      // scaled
+    alignItems: "center",
+  },
+  doneBtnTextNO: {
+    color: "#fff",
+    fontSize: moderateScale(16),         // scaled
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  doneBtnTextYES: {
+    color: "#C19945",
+    fontSize: moderateScale(16),         // scaled
+    fontWeight: "700",
+    textAlign: "center",
+  },
+});
+
+

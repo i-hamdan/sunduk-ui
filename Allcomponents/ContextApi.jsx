@@ -47,8 +47,8 @@ const AppProvider = (props) => {
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
-  const BACKEND_URL = "https://60d3535f674b.ngrok-free.app"
-  const Domain_URL = "60d3535f674b.ngrok-free.app"
+  const BACKEND_URL = "https://9f2212dbd5f2.ngrok-free.app"
+  const Domain_URL = "9f2212dbd5f2.ngrok-free.app"
 
   
   // 🔹 Global modal states
@@ -597,8 +597,6 @@ useEffect(() => {
               <Text style={deleteSuccessStyles.title}>Deleted Successfully</Text>
               <Text style={deleteSuccessStyles.subtitle1}>
                 Your selected Pot has been deleted
-              </Text>
-              <Text style={deleteSuccessStyles.subtitle2}>
                 successfully from the system.
               </Text>
 
