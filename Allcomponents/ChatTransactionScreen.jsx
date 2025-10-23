@@ -12,7 +12,9 @@ import {
   Platform,
   Alert,
   Modal,
-  Pressable
+  Pressable,
+  ScrollView,
+  ActivityIndicator
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -48,6 +50,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 const [blockVisible, setBlockVisible] = useState(false);
 const [isBlocked, setIsBlocked] = useState(false);
 const [modalMode, setModalMode] = useState("block"); // can be "block" or "unblock"
+const [loading, setLoading] = useState(false);
 
   const { BACKEND_URL } = useContext(AppContext);
 
@@ -58,17 +61,17 @@ const [modalMode, setModalMode] = useState("block"); // can be "block" or "unblo
     { type: "date", id: "d1", text: "2 Sep 2025" },
     { type: "receiverAmount", id: "ra1", amount: "500", time: "1:02 pm", status: "Received" },
     { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
-    { type: "date", id: "d2", text: "Today" },
-    { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
-    {
-      type: "senderAmount",
-      id: "sa1",
-      amount: "100",
-      desc: "Electricity bill payment Sept",
-      time: "1:07 pm",
-      status: "Paid",
-      success: true,
-    },
+    // { type: "date", id: "d2", text: "Today" },
+    // { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
+    // {
+    //   type: "senderAmount",
+    //   id: "sa1",
+    //   amount: "100",
+    //   desc: "Electricity bill payment Sept",
+    //   time: "1:07 pm",
+    //   status: "Paid",
+    //   success: true,
+    // },
   ]);
 
   // 🕒 Format time cleanly
@@ -158,6 +161,7 @@ const isUnblockMode = modalMode === "unblock";
 // ---------------------- fetchChatTransactions ----------------------
 const fetchChatTransactions = async () => {
   try {
+    setLoading(true); // ✅ start loader
     console.log("🟡 fetchChatTransactions called for", contact?.recipientUpiId);
 
     // 🔹 Get logged-in user
@@ -200,9 +204,10 @@ const fetchChatTransactions = async () => {
       ? data.transactionHistory
       : [];
 
-    if (transactions.length === 0) {
-      console.log("⚠️ No transactions found for this contact");
-      return;
+      if (transactions.length === 0) {
+        setLoading(false);
+        console.log("⚠️ No transactions found for this contact");
+        return;
     }
 
     // 🔹 Transform backend data into chat messages
@@ -254,13 +259,11 @@ newItems.forEach((item) => {
     localDate.getMonth() === today.getMonth() &&
     localDate.getFullYear() === today.getFullYear();
 
-  const dateLabel = isToday
-    ? "Today"
-    : localDate.toLocaleDateString("en-US", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      });
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const dateLabel = isToday
+  ? "Today"
+  : `${localDate.getDate()} ${months[localDate.getMonth()]} ${localDate.getFullYear()}`;
 
   if (!grouped[dateLabel]) grouped[dateLabel] = [];
   grouped[dateLabel].push(item);
@@ -295,12 +298,24 @@ mergedWithDates.sort(
     new Date(a.raw?.dateTime || a.time) - new Date(b.raw?.dateTime || b.time)
 );
 
-// 🔹 Update state
-setChatData(mergedWithDates);
-console.log("✅ Chat data updated with dynamic dates");
+// ✅ Merge instead of replace, so new messages just append/update
+setChatData((prev) => {
+  if (!prev || prev.length === 0) return mergedWithDates;
 
-setTimeout(() => flatListRef.current?.scrollToEnd({ animated: false }), 300);
+  const prevIds = new Set(prev.map((m) => m.id));
+  const newMerged = mergedWithDates.filter((m) => !prevIds.has(m.id));
+  const combined = [...prev, ...newMerged];
 
+  // Sort again by date/time so order stays correct
+  combined.sort(
+    (a, b) =>
+      new Date(a.raw?.dateTime || a.time) - new Date(b.raw?.dateTime || b.time)
+  );
+
+  return combined;
+});
+
+    setLoading(false); // ✅ stop loader at the end
     console.log("✅ Chat data updated with", newItems.length, "new items");
   } catch (err) {
     console.error("❌ Error in fetchChatTransactions:", err);
@@ -499,9 +514,11 @@ const handleSend = async () => {
 // ✅ Fetch transactions when screen is focused
 useFocusEffect(
   useCallback(() => {
-    fetchChatTransactions();
+   fetchChatTransactions(); 
   }, [contact])
 );
+
+
 
 
 
@@ -687,16 +704,25 @@ useFocusEffect(
           </Modal>
 
           {/* Chat List */}
-          <FlatList
-            ref={flatListRef}
-            data={chatData}
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
-            contentContainerStyle={{ padding: scale(16), paddingBottom: scale(90) }}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
-          />
+{loading ? (
+  <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+    <ActivityIndicator size="large" color="#C7A348" />
+    <Text style={{ marginTop: scale(10), color: "#C7A348" }}>Loading...</Text>
+  </View>
+) : (          
+<ScrollView
+  ref={flatListRef} // attach the ref
+  contentContainerStyle={{ padding: scale(16), paddingBottom: scale(90) }}
+  showsVerticalScrollIndicator={false}
+  onContentSizeChange={() =>
+    flatListRef.current?.scrollToEnd({ animated: true })
+  }
+>
+  {chatData.map((item) => (
+    <View key={item.id}>{renderItem({ item })}</View>
+  ))}
+</ScrollView>
+)}
 
           {/* Input */}
 {/* Input Section */}
@@ -767,9 +793,9 @@ useFocusEffect(
 };
 
 
-
-
 export default ChatTransactionScreen;
+
+
 
 
 // (keep your same styles — no change)
