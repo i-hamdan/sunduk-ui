@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import {PermissionsAndroid, Platform} from 'react-native';
-
+// Login.js (Final Clean Version)
+import React, { useEffect, useState, useContext } from 'react';
 import {
   View,
   Text,
@@ -13,6 +12,8 @@ import {
   StatusBar,
   TextInput,
   Image,
+  PermissionsAndroid,
+  Platform,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -20,15 +21,11 @@ import InAppBrowser from 'react-native-inappbrowser-reborn';
 import CookieManager from '@react-native-cookies/cookies';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { useContext } from 'react';
-import {AppContext} from '../ContextApi'
+import { AppContext } from '../ContextApi';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Tick02Icon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
 import sunduklogo from '../../assets/sunduqlogo.png';
-import Contacts from "react-native-contacts"
-  
-
-// Responsive libs
+import Contacts from 'react-native-contacts';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,16 +33,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 const { width } = Dimensions.get('window');
 
 const Login = () => {
-  const { setUserData,BACKEND_URL,Domain_URL } = useContext(AppContext);   //  safe context usage
+  const { setUserData, BACKEND_URL, Domain_URL } = useContext(AppContext);
   const navigation = useNavigation();
-  
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
 
   // 🔹 Google Login Flow
   const googleLogin = async () => {
-    const loginUrl =`${BACKEND_URL}/api/sunduk-service/oauth2/authorization/google`;
+    const loginUrl = `${BACKEND_URL}/api/sunduk-service/oauth2/authorization/google`;
     const redirectUrl = 'islamicbank://login-success';
 
     try {
@@ -59,134 +56,129 @@ const Login = () => {
           enableDefaultShare: false,
         });
 
-        console.log(' InAppBrowser result:', result);
-
         if (result.type === 'success' && result.url) {
-          InAppBrowser.close(); // force close browser
+          InAppBrowser.close();
           handleDeepLink({ url: result.url });
         }
       } else {
         Linking.openURL(loginUrl);
       }
     } catch (error) {
-      console.error(' Login error:', error);
+      console.error('Login error:', error);
       Alert.alert('Login Failed', 'Something went wrong during Google login.');
     }
   };
 
-  // 🔹 Deep Link Handler
-const handleDeepLink = async ({ url }) => {
-  try {
-    console.log(' Deep Link Received:', url);
+  // 🔹 Deep Link Handler (Updated for isExists)
+  const handleDeepLink = async ({ url }) => {
+    try {
+      const queryString = url.split('?')[1];
+      const params = new URLSearchParams(queryString);
 
-    const queryString = url.split('?')[1];
-    const params = new URLSearchParams(queryString);
+      const jsessionid = params.get('sessionId') || params.get('JSESSIONID');
+      const email = decodeURIComponent(params.get('email') || '');
+      const fullName = decodeURIComponent(params.get('fullName') || '');
+      const uuid = params.get('uuid') || '';
+      const isExists = params.get('isExists') === 'true'; // new flag from backend
 
-    const jsessionid = params.get('sessionId') || params.get('JSESSIONID');
-    const email = decodeURIComponent(params.get('email') || '');
-    const fullName = decodeURIComponent(params.get('fullName') || '');
-    const uuid = params.get('uuid') || '';   // new field
+      if (!jsessionid) throw new Error('No session ID received');
 
-    if (!jsessionid) {
-      throw new Error('No session ID received');
-    }
+      const user = { email, fullName, uuid, isExists };
 
-    if (email && fullName && uuid) {
-      const user = { email, fullName, uuid };   // uuid add kar diya
-
-      // Save in Context
+      // Save in Context & AsyncStorage
       setUserData(user);
-
-      // Save in AsyncStorage
       await AsyncStorage.setItem('userData', JSON.stringify(user));
-    }
 
-    //  Set Cookie Globally
-    await CookieManager.set(`${BACKEND_URL}`, {
-      name: 'JSESSIONID',
-      value: jsessionid,
-      domain: Domain_URL,
-      path: '/',
-      version: '1',
-      secure: true,
-      httpOnly: true,
-      expires: '2025-12-31T23:59:59.00Z',
-    });
+      // Set cookie globally
+      await CookieManager.set(`${BACKEND_URL}`, {
+        name: 'JSESSIONID',
+        value: jsessionid,
+        domain: Domain_URL,
+        path: '/',
+        version: '1',
+        secure: true,
+        httpOnly: true,
+        expires: '2025-12-31T23:59:59.00Z',
+      });
 
-    console.log(' Session cookie set successfully');
-    fetchAndSendContacts();
-    navigation.navigate('MainTabs',{screen:'HomeScreen'});  // Navigate to MainTabs after login
-  } catch (error) {
-    console.error(' Error handling deep link:', error);
-    Alert.alert('Error', 'Failed to complete login process');
-  }
-};
+      // Upload contacts silently
+      fetchAndSendContacts();
 
-
-// Fetch Contacts and send it to Backend
-
-const fetchAndSendContacts = async () => {
-  try {
-    const userDataStr = await AsyncStorage.getItem('userData');
-    const userData = userDataStr ? JSON.parse(userDataStr) : null;
-
-    if (!userData || !userData.uuid) return;
-
-    // 👇 Permission check karo pehle
-    if (Platform.OS === 'android') {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
-      );
-
-      if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-        console.log('Contacts permission denied');
-        return;
+      // Navigation based on activation flag
+      if (isExists) {
+        navigation.navigate('MainTabs', {
+          screen: 'Home',
+          params: { screen: 'HomeScreen' },
+        });
+      } else {
+        navigation.navigate('CreateMPINScreen', { fromLogin: true });
       }
+    } catch (error) {
+      console.error('Error handling deep link:', error);
+      Alert.alert('Error', 'Failed to complete login process');
     }
+  };
 
-    const contacts = await Contacts.getAll();
-    const formattedContacts = contacts.map(c => ({
-      name: c.displayName,
-      phone:
-        c.phoneNumbers && c.phoneNumbers.length > 0
-          ? c.phoneNumbers[0].number
-          : null,
-    }));
+  // 🔹 Fetch & send contacts in background
+  const fetchAndSendContacts = async () => {
+    try {
+      const userDataStr = await AsyncStorage.getItem('userData');
+      const userData = userDataStr ? JSON.parse(userDataStr) : null;
+      if (!userData || !userData.uuid) return;
 
-    await axios.post(`${BACKEND_URL}/api/sunduk-service/upload-contact`, {
-      userId: userData.uuid,
-      contacts: formattedContacts,
-    });
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
+        );
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) return;
+      }
 
-  } catch (error) {
-    console.error('Error fetching/sending contacts', error);
-  }
-};
+      const contacts = await Contacts.getAll();
+      const formattedContacts = contacts.map(c => ({
+        name: c.displayName,
+        phone:
+          c.phoneNumbers && c.phoneNumbers.length > 0
+            ? c.phoneNumbers[0].number
+            : null,
+      }));
 
+      await axios.post(`${BACKEND_URL}/api/sunduk-service/upload-contact`, {
+        userId: userData.uuid,
+        contacts: formattedContacts,
+      });
+    } catch (error) {
+      console.error('Error fetching/sending contacts', error);
+    }
+  };
 
-
-  // 🔹 Add Deep Link Listener - Only for Login URLs
+  // 🔹 Listen for deep links (login success)
   useEffect(() => {
-    const listener = Linking.addEventListener('url', (event) => {
-      // Only handle login-related deep links
-      if (event.url.includes('login-success') || event.url.includes('sessionId') || event.url.includes('JSESSIONID')) {
+    const listener = Linking.addEventListener('url', event => {
+      if (
+        event.url.includes('login-success') ||
+        event.url.includes('sessionId') ||
+        event.url.includes('JSESSIONID')
+      ) {
         handleDeepLink(event);
       }
     });
 
-    Linking.getInitialURL().then((url) => {
-      if (url && (url.includes('login-success') || url.includes('sessionId') || url.includes('JSESSIONID'))) {
+    Linking.getInitialURL().then(url => {
+      if (
+        url &&
+        (url.includes('login-success') ||
+          url.includes('sessionId') ||
+          url.includes('JSESSIONID'))
+      ) {
         handleDeepLink({ url });
       }
     });
 
-    return () => {
-      listener.remove();
-    };
+    return () => listener.remove();
   }, []);
 
   return (
-        <SafeAreaView style={styles.loginContainer}>
+    <SafeAreaView style={styles.loginContainer}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       <ScrollView contentContainerStyle={styles.loginContent}>
@@ -197,7 +189,9 @@ const fetchAndSendContacts = async () => {
           />
         </View>
 
-        <Text style={styles.loginTitle}>Sign in to your{'\n'}Account</Text>
+        <Text style={styles.loginTitle}>
+          Sign in to your{'\n'}Account
+        </Text>
         <Text style={styles.loginSubtitle}>
           Enter your email and password to log in
         </Text>
@@ -239,7 +233,11 @@ const fetchAndSendContacts = async () => {
                 style={[styles.checkbox, rememberMe && styles.checkboxChecked]}
               >
                 {rememberMe && (
-                  <HugeiconsIcon icon={Tick02Icon} size={moderateScale(14)} color="#fff" />
+                  <HugeiconsIcon
+                    icon={Tick02Icon}
+                    size={moderateScale(14)}
+                    color="#fff"
+                  />
                 )}
               </View>
               <Text style={styles.rememberText}>Remember me</Text>
@@ -250,17 +248,15 @@ const fetchAndSendContacts = async () => {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={styles.loginButton}
-          >
+          <TouchableOpacity style={styles.loginButton}>
             <Text style={styles.loginButtonText}>Log In</Text>
           </TouchableOpacity>
 
           <View style={styles.orContainer}>
-  <View style={styles.line} />
-  <Text style={styles.orText}>Or</Text>
-  <View style={styles.line} />
-</View>
+            <View style={styles.line} />
+            <Text style={styles.orText}>Or</Text>
+            <View style={styles.line} />
+          </View>
 
           <TouchableOpacity style={styles.googleButton} onPress={googleLogin}>
             <Image
@@ -281,6 +277,8 @@ const fetchAndSendContacts = async () => {
     </SafeAreaView>
   );
 };
+
+// 🔹 Styles (same as before)
 
 const styles = StyleSheet.create({
   loginContainer: {

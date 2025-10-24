@@ -198,7 +198,7 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 <Text style={styles.quickLabel}>Bank{"\n"}transfer</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.quickBox}>
+              <TouchableOpacity  style={styles.quickBox}  onPress={()=>navigation.navigate("CreateMPINScreen")} >
                 <View style={styles.circleWrap}>
                   <Image source={selftranferimg} style={styles.quickImage} />
                 </View>

@@ -1,32 +1,34 @@
 import React, { useContext, useState, useEffect, useCallback } from "react";
-import { 
-  View, Text, Modal, TouchableOpacity, Image, 
-  TextInput, StyleSheet, Alert ,StatusBar
+import {
+  View, Text, Modal, TouchableOpacity, Image,
+  TextInput, StyleSheet, Alert, StatusBar
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import wallet from "../../assets/addpotimages/Wallet.png";
 import { AppContext } from "../ContextApi.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native"; // ✅ ADDED useNavigation
 
 const DepositInternalwallet = ({ visible, onClose, pot }) => {
-  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext); 
+  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isDepositing, setIsDepositing] = useState(false);
   const [mainWalletBalance, setMainWalletBalance] = useState(0);
 
+  const navigation = useNavigation(); // ✅ INITIALIZED useNavigation
+
   // for status bar
   useFocusEffect(
     useCallback(() => {
       const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBarStyle('dark-content', true);
         StatusBar.setBackgroundColor('#ffffff', true);
       }, 50);
-  
+
       return () => clearTimeout(timeout);
-    }, [])
+    }, [])
   );
 
   const remainingAmount = pot ? Math.max(0, pot.goal - (pot.saved || 0)) : Infinity;
@@ -37,101 +39,58 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
       return;
     }
 
-    if (!amount) return Alert.alert("Error", "Enter amount");
-    // if (!walletId) return Alert.alert("Error", "No target wallet");
-    if (amount <= 0) return Alert.alert("Error", "Amount must be greater than 0");
-    
-      if (pot && amount > remainingAmount) {
-        return Alert.alert(
-          "Goal limit exceeded",
-          `You can only add up to ${remainingAmount.toLocaleString()} to this pot.`
-        );
-      }
-      {pot && (
-      <Text style={{ fontSize: 12, color: 'gray', marginBottom: 5 }}>
-        Remaining amount to goal: {remainingAmount.toLocaleString()}
-      </Text>
-    )}
-
     const depositAmount = parseFloat(amount);
-    setIsDepositing(true);
 
-    try {
-      const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
-      const uuid = userData?.uuid;
-
-      if (!uuid) {
-        Alert.alert("Error", "User not found. Please login again.");
-        setIsDepositing(false);
-        return;
-      }
-
-      // Deposit API call
-      const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          requestType: "TRANSFER_MONEY",
-          uuid: uuid,
-          sourceWalletId: pot.mainWalletId,
-          targetWalletId: pot.id,
-          amount: depositAmount,
-          remark: remark || `Deposit to ${pot.name} from Main Wallet`,
-        }),
-      });
-
-      const data = await response.json();
-      console.log("Deposit response:", data);
-
-      if (response.ok && (data.success || data.status === "SUCCESS")) {
-        showSuccess({
-          amount: depositAmount,
-          walletId: pot.id,
-          name: pot.name,
-          img: pot.img,
-          date: formatDate(new Date()),
-          transactionGroupId: data.transactionGroupId,
-          moneytransfertype: "Received From",
-          paymentMethod: "Internal",
-          leftsideLabel: "My Wallet", 
-          leftsideImage: wallet,
-          leftsideId: pot.mainWalletId,
-          rightsideLabel: pot.name,  
-          rightsideImage: pot.img,
-          rightsideId: pot.id,
-        });
-        handleClose();
-      } else {
-        showFailed({
-          amount: depositAmount,
-          walletId: pot.id,
-          name: pot.name,
-          img: pot.img,
-          date: formatDate(new Date()), 
-          message: data.message || "Transfer failed",
-          transactionGroupId: data.transactionGroupId,
-          moneytransfertype: "Received From",
-          paymentMethod: "Internal",
-          leftsideLabel: "My Wallet", 
-          leftsideImage: wallet,
-          leftsideId: pot.mainWalletId,
-          rightsideLabel: pot.name,  
-          rightsideImage: pot.img,
-          rightsideId: pot.id,
-        });
-        resetModal();
-      }
-    } catch (error) {
-      console.error("Deposit error:", error);
-    } finally {
-      setIsDepositing(false);
+    if (depositAmount > mainWalletBalance) {
+      Alert.alert("Error", "Insufficient balance in My Wallet.");
+      return;
     }
+
+    // Check if deposit exceeds the pot's goal
+    if (pot && depositAmount > remainingAmount) {
+      return Alert.alert(
+        "Goal limit exceeded",
+        `You can only add up to AED ${remainingAmount.toLocaleString()} to this pot.`
+      );
+    }
+
+    // Fetch user UUID
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+
+    if (!uuid) {
+      Alert.alert("Error", "User not found. Please login again.");
+      return;
+    }
+
+    // Set a placeholder remark if none is provided
+    const depositRemark = remark || `Deposit to ${pot.name} from My Wallet`;
+
+    // ✅ FIX: Navigate to AuthMPIN instead of direct API call
+    onClose(); // close modal first
+    navigation.navigate("AuthMPIN", {
+      uuid,
+      amount: depositAmount,
+      sourceWalletId: pot.mainWalletId, // My Wallet ID (Source)
+      targetWalletId: pot.id,          // Pot ID (Target)
+      potName: pot.name,              // Pot Name
+      remark: depositRemark,          // Remark
+
+      // 👇 Parameters required for showSuccess/showFailed transaction details
+      sourcePotImg: wallet,             // My Wallet Image (Source Image)
+      targetWalletImg: pot.img,         // Pot Image (Target Image)
+      targetWalletName: pot.name,       // Target is the Pot name
+      sourceWalletName: "My Wallet",   // Source is My Wallet
+      transactionType: "Deposit",       // Use this to adjust labels in AuthMPIN
+    });
   };
+
+
+  // ❌ REMOVED OLD handleDeposit implementation (API logic)
+  // The original handleDeposit logic was wrong because it performed the API call
+  // without MPIN, and the success object was structured incorrectly for the
+  // generic success handler. The new logic above fixes both.
 
   function padZero(n) {
     return n < 10 ? `0${n}` : `${n}`;
@@ -151,8 +110,8 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
     const minute = d.getMinutes();
 
     const monthNames = [
-      "January","February","March","April","May","June",
-      "July","August","September","October","November","December"
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
     ];
 
     const hour12 = hour % 12 === 0 ? 12 : hour % 12;
@@ -164,6 +123,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
   const resetModal = () => {
     setAmount("");
     setRemark("");
+    setIsDepositing(false);
   };
 
   const handleClose = () => {
@@ -173,6 +133,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
 
   useEffect(() => {
     const fetchWalletBalance = async () => {
+      // ... (balance fetch logic - kept as is)
       try {
         const storedUser = await AsyncStorage.getItem("userData");
         const userData = storedUser ? JSON.parse(storedUser) : null;
@@ -201,10 +162,10 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
   }, [visible, BACKEND_URL]);
 
   useEffect(() => {
-  if (!visible) {
-    resetModal();
-  }
-}, [visible]);
+    if (!visible) {
+      resetModal();
+    }
+  }, [visible]);
 
 
   return (
@@ -212,7 +173,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
       <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            
+
             {/* Header */}
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Money</Text>
@@ -223,22 +184,22 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
 
             {/* From → To Section */}
             <View style={styles.fromToRow}>
-              {/* From Wallet */}
+              {/* From Wallet (My Wallet) */}
               <View style={styles.fromToBox}>
                 <Text style={styles.smallLabel}>From</Text>
                 <View style={styles.walletBox}>
                   <Image source={wallet} style={styles.walletIcon} />
                   <View>
-                    <Text 
-                      style={styles.walletName} 
-                      numberOfLines={1} 
+                    <Text
+                      style={styles.walletName}
+                      numberOfLines={1}
                       ellipsizeMode="tail"
                     >
                       My Wallet
                     </Text>
                     <Text style={styles.walletBalance}>
                       <Text style={styles.AEDstyle}>AED </Text>
-                      {String(Number(mainWalletBalance || 0).toLocaleString()).slice(0,9)}
+                      {String(Number(mainWalletBalance || 0).toLocaleString()).slice(0, 9)}
                       {String(Number(mainWalletBalance || 0).toLocaleString()).length > 9 ? "..." : ""}
                     </Text>
                   </View>
@@ -251,16 +212,16 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
                 <View style={styles.walletBox}>
                   <Image source={pot.img} style={styles.walletIcon} />
                   <View>
-                    <Text 
-                      style={styles.walletName} 
-                      numberOfLines={1} 
+                    <Text
+                      style={styles.walletName}
+                      numberOfLines={1}
                       ellipsizeMode="tail"
                     >
-                      {pot.name.length > 9 ? pot.name.slice(0,9) + "..." : pot.name}
+                      {pot.name.length > 9 ? pot.name.slice(0, 9) + "..." : pot.name}
                     </Text>
                     <Text style={styles.walletBalance}>
                       <Text style={styles.AEDstyle}>AED </Text>
-                      {String(Number(pot.saved || 0).toLocaleString()).slice(0,9)}
+                      {String(Number(pot.saved || 0).toLocaleString()).slice(0, 9)}
                       {String(Number(pot.saved || 0).toLocaleString()).length > 9 ? "..." : ""}
                     </Text>
                   </View>
@@ -270,6 +231,11 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
 
             {/* Amount Input */}
             <Text style={styles.label}>Amount</Text>
+            {pot && pot.goal > 0 && (
+              <Text style={{ fontSize: scale(11), color: '#444', marginBottom: verticalScale(5) }}>
+                Remaining amount to goal: AED {remainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </Text>
+            )}
             <TextInput
               disableFullscreenUI
               placeholder="Enter your amount"
@@ -300,7 +266,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
               disabled={isDepositing}
             >
               <Text style={styles.transferBtnText}>
-                {isDepositing ? "Adding..." : "Add Money"}
+                {isDepositing ? "Processing..." : "Add Money"}
               </Text>
             </TouchableOpacity>
 

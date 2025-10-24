@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect, useCallback } from "react";
-import { 
-  View, Text, Modal, TouchableOpacity, Image, 
-  TextInput, StyleSheet, Alert, StatusBar
+import {
+  View, Text, Modal, TouchableOpacity, Image,
+  TextInput, StyleSheet, Alert, StatusBar,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import wallet from "../../assets/addpotimages/Wallet.png";
@@ -9,13 +9,16 @@ import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { useFocusEffect } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 
 const Internalwallet = ({ visible, onClose, pot }) => {
-  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext); 
+  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isTransferring, setIsTransferring] = useState(false);
   const [mainWalletBalance, setMainWalletBalance] = useState(0);
+
+  const navigation = useNavigation();
 
   // Clear amount & remark whenever modal opens
   useEffect(() => {
@@ -28,12 +31,12 @@ const Internalwallet = ({ visible, onClose, pot }) => {
   useFocusEffect(
     useCallback(() => {
       const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);             
+        StatusBar.setBarStyle('dark-content', true);
         StatusBar.setBackgroundColor('#ffffff', true);
       }, 50);
-  
+
       return () => clearTimeout(timeout);
-    }, [])
+    }, [])
   );
 
   const handleTransfer = async () => {
@@ -51,84 +54,39 @@ const Internalwallet = ({ visible, onClose, pot }) => {
       return;
     }
     
+    // Prevent double tap while processing
     setIsTransferring(true);
+    
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
 
-    try {
-      const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
-      const uuid = userData?.uuid;
+    if (!uuid) {
+      Alert.alert("Error", "User not found. Please login again.");
+      setIsTransferring(false); // Stop processing
+      return;
+    }
 
-      if (!uuid) {
-        Alert.alert("Error", "User not found. Please login again.");
-        setIsTransferring(false);
-        return;
-      }
-
-      const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true",
-        }, 
-        credentials: "include",
-        body: JSON.stringify({
-          requestType: "TRANSFER_MONEY",
-          uuid: uuid,
-          sourceWalletId: pot.id,
-          targetWalletId: pot.mainWalletId,
-          amount: transferAmount,
-          remark: remark || `Withdrawal from ${pot.name} to Main Wallet`,
-        }),
-      });
-
-      const data = await response.json();
-      const { transactionGroupId } = data;
-
-      if (response.ok && (data.success || data.status === "SUCCESS")) {
-        showSuccess({
-          amount: transferAmount,
-          walletId: pot.id,
-          name: pot.name,
-          img: pot.img,
-          date: formatDate(new Date()),
-          transactionGroupId,
-          moneytransfertype: "Payment To",
-          paymentMethod: "Internal",
-          leftsideLabel: "My Wallet", 
-          leftsideImage: wallet,
-          leftsideId: pot.mainWalletId,
-          rightsideLabel: pot.name,  
-          rightsideImage: pot.img,
-          rightsideId: pot.id,
-        });
-        handleClose();
-      } else {
-        showFailed({
-          amount: transferAmount,
-          walletId: pot.id,
-          name: pot.name,
-          img: pot.img,
-          date: formatDate(new Date()), 
-          message: data.message || "Transfer failed",
-          transactionGroupId,
-          moneytransfertype: "Payment To",
-          paymentMethod: "Internal",
-          leftsideLabel: "My Wallet", 
-          leftsideImage: wallet,
-          leftsideId: pot.mainWalletId,
-          rightsideLabel: pot.name,  
-          rightsideImage: pot.img,
-          rightsideId: pot.id,
-        });
-        resetModal();
-      }
-    } catch (error) {
-      console.error("Transfer error:", error);
-      Alert.alert("Error", "Network error. Please check your connection and try again.");
-    } finally {
-      setIsTransferring(false);
-    } 
+    // ✅ FIX: Navigate to AuthMPIN with ALL required transaction details
+    onClose(); // close modal first
+    navigation.navigate("AuthMPIN", {
+      uuid,
+      amount: transferAmount,
+      sourceWalletId: pot.id,            // pot wallet id (Source)
+      targetWalletId: pot.mainWalletId,  // main wallet id (Target)
+      potName: pot.name,                 // The pot's name (Source Name)
+      
+      //  ADDED FOR SUCCESS SCREEN VIEW DETAILS
+      targetWalletName: "My Wallet",     // Explicitly set the name of the target
+      sourcePotImg: pot.img,             // The pot's image (Source Image)
+      targetWalletImg: wallet,           // The 'My Wallet' image (Target Image)
+      remark: remark,                    // Include remark if needed in success context
+    });
+    
+    // Re-enable button state (though modal closes, this is good practice)
+    setIsTransferring(false); 
   };
+
 
   function padZero(n) {
     return n < 10 ? `0${n}` : `${n}`;
@@ -139,8 +97,8 @@ const Internalwallet = ({ visible, onClose, pot }) => {
     if (!(d instanceof Date) || isNaN(d.getTime())) return "";
     const day = d.getDate();
     const monthNames = [
-      "January","February","March","April","May","June",
-      "July","August","September","October","November","December"
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
     ];
     const monthName = monthNames[d.getMonth()];
     const year = d.getFullYear();
@@ -154,6 +112,7 @@ const Internalwallet = ({ visible, onClose, pot }) => {
   const resetModal = () => {
     setAmount("");
     setRemark("");
+    setIsTransferring(false); // Ensure transfer state is reset
   };
 
   const handleClose = () => {
@@ -198,14 +157,14 @@ const Internalwallet = ({ visible, onClose, pot }) => {
         transparent
         visible={visible}
         animationType="slide"
-        onRequestClose={() => onClose()}
+        onRequestClose={handleClose}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             {/* Header */}
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Send Money</Text>
-              <TouchableOpacity onPress={() => onClose()}>
+              <TouchableOpacity onPress={handleClose}>
                 <Text style={styles.closeBtn}>✕</Text>
               </TouchableOpacity>
             </View>
@@ -217,14 +176,14 @@ const Internalwallet = ({ visible, onClose, pot }) => {
                 <View style={styles.walletBox}>
                   <Image source={pot.img} style={styles.walletIcon} />
                   <View>
-                    <Text 
+                    <Text
                       style={styles.walletName}
                       numberOfLines={1}
                       ellipsizeMode="tail"
                     >
                       {pot.name}
                     </Text>
-                    <Text 
+                    <Text
                       style={styles.walletBalance}
                       numberOfLines={1}
                       ellipsizeMode="tail"
@@ -241,14 +200,14 @@ const Internalwallet = ({ visible, onClose, pot }) => {
                 <View style={styles.walletBox}>
                   <Image source={wallet} style={styles.walletIcon} />
                   <View>
-                    <Text 
+                    <Text
                       style={styles.walletName}
                       numberOfLines={1}
                       ellipsizeMode="tail"
                     >
                       My Wallet
                     </Text>
-                    <Text 
+                    <Text
                       style={styles.walletBalance}
                       numberOfLines={1}
                       ellipsizeMode="tail"
@@ -288,12 +247,12 @@ const Internalwallet = ({ visible, onClose, pot }) => {
 
             {/* Transfer Btn */}
             <TouchableOpacity
-              style={[styles.transferBtn, { opacity: isTransferring ? 0.6 : 1 }]}
+              style={[styles.transferBtn, { opacity: (isTransferring || amount.length === 0) ? 0.6 : 1 }]}
               onPress={handleTransfer}
-              disabled={isTransferring}
+              disabled={isTransferring || amount.length === 0} // Disabled if transferring or amount is empty
             >
               <Text style={styles.transferBtnText}>
-                {isTransferring ? "Transferring..." : "Transfer"}
+                {isTransferring ? "Processing..." : "Transfer"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -401,5 +360,5 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "600",
     fontSize: scale(16),
-  },  
+  },
 });

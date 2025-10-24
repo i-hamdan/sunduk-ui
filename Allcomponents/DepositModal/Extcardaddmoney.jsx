@@ -544,3 +544,4 @@ const styles = StyleSheet.create({
   transferText: { fontWeight: "500", color: "#fff", fontSize: moderateScale(15), textAlign: "center" },
 });
 
+ 

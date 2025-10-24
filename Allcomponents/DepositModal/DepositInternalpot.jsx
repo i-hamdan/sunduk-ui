@@ -24,7 +24,7 @@ import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native"; // ✅ ADDED useNavigation
 
 const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
   const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
@@ -33,6 +33,8 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isDepositing, setIsDepositing] = useState(false);
+
+  const navigation = useNavigation(); // INITIALIZED useNavigation
 
   // Reset modal state every time it opens
   useEffect(() => {
@@ -62,7 +64,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
     return words.length > limit ? `${words.slice(0, limit).join(" ")}...` : str;
   };
 
-  // ✅ Truncate amount by character count
+  // Truncate amount by character count
   const truncateAmount = (amount, limit = 9) => {
     if (amount == null) return "";
     const str = String(amount).trim();
@@ -73,43 +75,35 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
   const remainingAmount = pot.goal ? Math.max(0, pot.goal - (pot.saved || 0)) : null;
 
   const handleDeposit = async () => {
+    // Validation
     if (!selectedFromPot) {
       Alert.alert("Error", "Please select a pot to deposit from");
       return;
     }
-    if (!amount || parseFloat(amount) <= 0) {
+
+    const depositAmount = parseFloat(amount);
+    if (!amount || depositAmount <= 0) {
       Alert.alert("Error", "Please enter a valid amount");
       return;
     }
 
-    if (!amount) return Alert.alert("Error", "Enter amount");
-    // if (!walletId) return Alert.alert("Error", "No target wallet");
-    if (amount <= 0) return Alert.alert("Error", "Amount must be greater than 0");
-
-    if (pot && amount > remainingAmount) {
+    // Check if deposit exceeds the target pot's goal
+    if (pot.goal && depositAmount > remainingAmount) {
       return Alert.alert(
         "Goal limit exceeded",
-        `You can only add up to ${remainingAmount.toLocaleString()} to this pot.`
+        `You can only add up to AED ${remainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} to this pot.`
       );
     }
-    {
-      pot && (
-        <Text style={{ fontSize: 12, color: 'gray', marginBottom: 5 }}>
-          Remaining amount to goal: {remainingAmount.toLocaleString()}
-        </Text>
-      )
-    }
 
-    const depositAmount = parseFloat(amount);
+    // Check if source pot has sufficient balance
     const availableBalance = parseFloat(selectedFromPot.saved) || 0;
-
     if (depositAmount > availableBalance) {
-        Alert.alert("Error", "Insufficient balance in the pot");
+      Alert.alert("Error", "Insufficient balance in the source pot.");
       resetModal();
       return;
     }
 
-    setIsDepositing(true);
+    //  Removed setIsDepositing(true) here
 
     try {
       const storedUser = await AsyncStorage.getItem("userData");
@@ -118,72 +112,34 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
 
       if (!uuid) {
         Alert.alert("Error", "User not found. Please login again.");
-        setIsDepositing(false);
         return;
       }
 
-      const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          requestType: "TRANSFER_MONEY",
-          uuid,
-          sourceWalletId: selectedFromPot.id,
-          targetWalletId: pot.id,
-          amount: depositAmount,
-          remark: remark || `Deposit from ${selectedFromPot.name} to ${pot.name}`,
-        }),
+      const depositRemark = remark || `Deposit from ${selectedFromPot.name} to ${pot.name}`;
+
+      // ✅ Navigate to AuthMPIN screen for authorization
+      onClose(); // Close the modal before navigating
+      navigation.navigate("AuthMPIN", {
+        uuid: uuid,
+        amount: depositAmount,
+        sourceWalletId: selectedFromPot.id, // Source Pot ID
+        targetWalletId: pot.id, // Target Pot ID
+        potName: pot.name,// Target Pot Name
+        sourceWalletName: selectedFromPot.name, // Source Pot Name
+        remark: depositRemark,
+
+        // Parameters required for showSuccess/showFailed transaction details
+        sourcePotImg: selectedFromPot.img, // Source Pot Image
+        targetWalletImg: pot.img,          // Target Pot Image
+        transactionType: "PotToPotDeposit", // Custom Type for AuthMPIN
       });
 
-      const data = await response.json();
+      // ❌ REMOVED: The rest of the original API call and success/failure logic is removed
+      // as it will be handled by AuthMPIN after MPIN validation.
 
-      if (response.ok && (data.success || data.status === "SUCCESS")) {
-        showSuccess({
-          amount: depositAmount,
-          walletId: pot.id,
-          name: pot.name,
-          img: pot.img,
-          date: formatDate(new Date()),
-          transactionGroupId: data.transactionGroupId,
-          moneytransfertype: "Received From",
-          paymentMethod: "Internal",
-          leftsideLabel: selectedFromPot.name,
-          leftsideImage: selectedFromPot.img,
-          leftsideId: selectedFromPot.id,
-          rightsideLabel: pot.name,
-          rightsideImage: pot.img,
-          rightsideId: pot.id,
-        });
-        handleClose();
-      } else {
-        showFailed({
-          amount: depositAmount,
-          walletId: pot.id,
-          name: pot.name,
-          img: pot.img,
-          date: formatDate(new Date()),
-          message: "Transfer failed",
-          transactionGroupId: data.transactionGroupId,
-          moneytransfertype: "Received From",
-          paymentMethod: "Internal",
-          leftsideLabel: selectedFromPot.name,
-          leftsideImage: selectedFromPot.img,
-          leftsideId: selectedFromPot.id,
-          rightsideLabel: pot.name,
-          rightsideImage: pot.img,
-          rightsideId: pot.id,
-        });
-        resetModal();
-      }
     } catch (error) {
-      console.error("Deposit error:", error);
-      Alert.alert("Error", "Network error. Please check your connection and try again.");
-    } finally {
-      setIsDepositing(false);
+      console.error("Preparation error:", error);
+      Alert.alert("Error", "An error occurred preparing the deposit.");
     }
   };
 
@@ -191,7 +147,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
   const formatDate = (dateInput) => {
     const d = new Date(dateInput);
     const day = d.getDate();
-    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const monthName = monthNames[d.getMonth()];
     const year = d.getFullYear();
     const hour = d.getHours();
@@ -206,6 +162,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
     setRemark("");
     setSelectedFromPot(null);
     setShowPotDropdown(false);
+    setIsDepositing(false); // Reset depositing state
   };
 
   const handleClose = () => {
@@ -251,7 +208,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                               {truncateWords(selectedFromPot.name, 9)}
                             </Text>
                             <Text style={styles.walletBalance}>
-                              <Text style={styles.AEDstyle}>AED</Text> {truncateAmount(selectedFromPot.saved, 9)}
+                              <Text style={styles.AEDstyle}>AED</Text> {truncateAmount(selectedFromPot?.saved ? Number(selectedFromPot.saved).toLocaleString() : "0", 9)}
                             </Text>
                           </View>
                         </>
@@ -281,7 +238,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                               <Image source={item.img} style={styles.walletIcon} />
                               <View style={{ flexShrink: 1 }}>
                                 <Text style={styles.walletName} numberOfLines={1} ellipsizeMode="tail">{truncateWords(item.name, 9)}</Text>
-                                <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>AED</Text> {truncateAmount(item.saved, 9)}</Text>
+                                <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>AED</Text> {truncateAmount(item?.saved ? Number(item.saved).toLocaleString() : "0", 9)}</Text>
                               </View>
                             </Pressable>
                           )}
@@ -328,9 +285,9 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                 <TouchableOpacity
                   style={[styles.transferBtn, { opacity: isDepositing ? 0.6 : 1 }]}
                   onPress={handleDeposit}
-                  disabled={isDepositing}
+                  disabled={isDepositing || !selectedFromPot || !amount || parseFloat(amount) <= 0}
                 >
-                  <Text style={styles.transferBtnText}>{isDepositing ? "Adding..." : "Add Money"}</Text>
+                  <Text style={styles.transferBtnText}>{isDepositing ? "Processing..." : "Add Money"}</Text>
                 </TouchableOpacity>
               </ScrollView>
             </Pressable>

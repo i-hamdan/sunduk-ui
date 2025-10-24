@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useState } from "react";
 import {
   View,
-  Text, 
+  Text,
   Modal,
   TouchableOpacity,
   Pressable,
@@ -20,30 +20,33 @@ import potimg from "../../assets/addpotimages/potimg.png";
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { verticalScale, scale, moderateScale } from "react-native-size-matters";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native"; // ✅ ADDED useNavigation
 
 const Internalpot = ({ visible, onClose, pot, potsList }) => {
-   const {showSuccess,showFailed,BACKEND_URL} = useContext(AppContext); 
+  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
   const [selectedToPot, setSelectedToPot] = useState(null);
   const [showPotDropdown, setShowPotDropdown] = useState(false);
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isTransferring, setIsTransferring] = useState(false);
 
+  const navigation = useNavigation(); // ✅ INITIALIZED useNavigation
+
   // for status bar
   useFocusEffect(
     useCallback(() => {
       const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('light-content', true);             // Use the second argument true to force update on Android.
+        StatusBar.setBarStyle('light-content', true);
         StatusBar.setBackgroundColor('#000000', true);
       }, 50);
-  
+
       return () => clearTimeout(timeout);
-    }, [])
+    }, [])
   );
   // Filter out the current pot from the list so user can't transfer to itself
   const availablePots = potsList.filter(p => p.id !== pot.id);
-const hasInternalPots = availablePots.length > 0;
+  const hasInternalPots = availablePots.length > 0;
+
   const handleTransfer = async () => {
     // Validation
     if (!selectedToPot) {
@@ -57,27 +60,29 @@ const hasInternalPots = availablePots.length > 0;
     }
 
     const transferAmount = parseFloat(amount);
-    
-    // Prevent adding more than goal to DESTINATION pot
+
+    // Check if transfer exceeds the target pot's goal
     if (selectedToPot && selectedToPot.goal) {
-      const targetRemainingAmount = Math.max(0, selectedToPot.goal - (parseFloat(selectedToPot.saved || selectedToPot.balance || 0)));
-      
+      const targetSaved = parseFloat(selectedToPot.saved || selectedToPot.balance || 0);
+      const targetRemainingAmount = Math.max(0, selectedToPot.goal - targetSaved);
+
       if (transferAmount > targetRemainingAmount) {
         return Alert.alert(
           "Goal limit exceeded",
-          `You can only add up to ${targetRemainingAmount.toLocaleString()} to this pot.`
+          `You can only add up to AED ${targetRemainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} to this pot.`
         );
       }
     }
+
+    // Check if source pot has sufficient balance
     const availableBalance = parseFloat(pot.saved) || 0;
 
-  if (transferAmount > availableBalance) {
-  Alert.alert("Error", "Insufficient balance in the pot");
-  resetModal();
-  return;
+    if (transferAmount > availableBalance) {
+      Alert.alert("Error", "Insufficient balance in the source pot.");
+      return;
     }
 
-    setIsTransferring(true);
+    // ❌ Removed setIsTransferring(true) here, it will be handled on the AuthMPIN screen
 
     try {
       const storedUser = await AsyncStorage.getItem('userData');
@@ -86,118 +91,75 @@ const hasInternalPots = availablePots.length > 0;
 
       if (!uuid) {
         Alert.alert("Error", "User not found. Please login again.");
-        setIsTransferring(false);
         return;
       }
 
+      const transferRemark = remark || `Transfer from ${pot.name} to ${selectedToPot.name}`;
 
-      const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true"
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          requestType: "TRANSFER_MONEY",
-          uuid: uuid,
-          sourceWalletId: pot.id,        
-          targetWalletId: selectedToPot.id,  
-          amount: transferAmount,
-          remark: remark || `Transfer from ${pot.name} to ${selectedToPot.name}`,
-        }),
+      // ✅ Navigate to AuthMPIN screen for authorization
+      onClose(); // Close the modal before navigating
+      navigation.navigate("AuthMPIN", {
+        uuid: uuid,
+        amount: transferAmount,
+        sourceWalletId: pot.id,             // Source Pot ID
+        targetWalletId: selectedToPot.id,   // Target Pot ID
+        potName: pot.name,                 // Source Pot Name
+        targetWalletName: selectedToPot.name, // Target Pot Name
+        remark: transferRemark,
+
+        // Parameters required for showSuccess/showFailed transaction details
+        sourcePotImg: pot.img,                 // Source Pot Image
+        targetWalletImg: selectedToPot.img,     // Target Pot Image
+        transactionType: "PotToPot",           // Custom Type for AuthMPIN if needed
       });
 
-      const data = await response.json();
-console.log(data ,"ye tranfer money ka data he");
 
-      if (response.ok && (data.success || data.status === "SUCCESS")) {
-  showSuccess({
-    amount: transferAmount,
-    walletId: pot.id,
-    name: pot.name,
-    img: pot.img,
-    date: formatDate(new Date()),
-    transactionGroupId: data.transactionGroupId,
-    moneytransfertype: "Payment To",
-    paymentMethod: "Internal",
-    // target
-    leftsideLabel: selectedToPot.name,
-    leftsideImage: selectedToPot.img,
-    leftsideId: selectedToPot.id,
-    // source
-    rightsideLabel: pot.name,
-    rightsideImage: pot.img,
-    rightsideId: pot.id,
-  });
-  handleClose();
-      } else {
-  showFailed({
-    amount: transferAmount,
-    walletId: pot.id,
-    name: pot.name,
-    img: pot.img,
-    date: formatDate(new Date()),
-    message: "Transfer failed",
-    transactionGroupId: data.transactionGroupId,
-    moneytransfertype: "Payment To",
-    paymentMethod: "Internal",
-    // target
-    leftsideLabel: selectedToPot.name,
-    leftsideImage: selectedToPot.img,
-    leftsideId: selectedToPot.id,
-    // source
-    rightsideLabel: pot.name,
-    rightsideImage: pot.img,
-    rightsideId: pot.id,
-  });
-  resetModal();
-      }
+      // ❌ REMOVED: The rest of the original API call and success/failure logic is removed
+      // as it will be handled by AuthMPIN after MPIN validation.
+
     } catch (error) {
-      console.error("Transfer error:", error);
-      Alert.alert("Error", "Network error. Please check your connection and try again.");
-    } finally {
-      setIsTransferring(false);
+      console.error("Preparation error:", error);
+      Alert.alert("Error", "An error occurred preparing the transfer.");
     }
   };
 
-// new formatDate helper (better)
+  // new formatDate helper (better)
 
-function padZero(n) {
-  return n < 10 ? `0${n}` : `${n}`;
-}
-
-const formatDate = (dateInput) => {
-  const d = typeof dateInput === "string" || typeof dateInput === "number"
-    ? new Date(dateInput)
-    : dateInput;
-
-  if (!(d instanceof Date) || isNaN(d.getTime())) {
-    return "";
+  function padZero(n) {
+    return n < 10 ? `0${n}` : `${n}`;
   }
 
-  const day = d.getDate();
-  const monthIndex = d.getMonth(); // 0-11
-  const year = d.getFullYear();
+  const formatDate = (dateInput) => {
+    const d = typeof dateInput === "string" || typeof dateInput === "number"
+      ? new Date(dateInput)
+      : dateInput;
 
-  const hour = d.getHours();
-  const minute = d.getMinutes();
+    if (!(d instanceof Date) || isNaN(d.getTime())) {
+      return "";
+    }
 
-  // Month names array
-  const monthNames = [
-    "January","February","March","April","May","June",
-    "July","August","September","October","November","December"
-  ];
+    const day = d.getDate();
+    const monthIndex = d.getMonth(); // 0-11
+    const year = d.getFullYear();
 
-  const monthName = monthNames[monthIndex];
+    const hour = d.getHours();
+    const minute = d.getMinutes();
 
-  // Convert to 12‐hour with AM/PM
-  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
-  const ampm = hour >= 12 ? "PM" : "AM";
-  const minuteP = padZero(minute);
+    // Month names array
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
 
-  return `${day} ${monthName} ${year} at ${hour12}:${minuteP} ${ampm}`;
-};
+    const monthName = monthNames[monthIndex];
+
+    // Convert to 12‐hour with AM/PM
+    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+    const ampm = hour >= 12 ? "PM" : "AM";
+    const minuteP = padZero(minute);
+
+    return `${day} ${monthName} ${year} at ${hour12}:${minuteP} ${ampm}`;
+  };
 
 
 
@@ -206,16 +168,17 @@ const formatDate = (dateInput) => {
     setRemark("");
     setSelectedToPot(null);
     setShowPotDropdown(false);
+    setIsTransferring(false); // Reset transferring state
   };
 
   const handleClose = () => {
     resetModal();
     onClose();
   };
-        
+
   return (
     <SafeAreaView>
-   <Modal
+      <Modal
         transparent
         visible={visible}
         animationType="slide"
@@ -232,7 +195,7 @@ const formatDate = (dateInput) => {
             </View>
 
             {/* From → To Section */}
-            <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20}}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
 
               <Pressable style={styles.fromToBox} onPress={() => setShowPotDropdown(false)}>
                 <Text style={styles.smallLabel}>From</Text>
@@ -252,20 +215,20 @@ const formatDate = (dateInput) => {
                 <Text style={styles.smallLabel}>To</Text>
                 {/* Clickable Box */}
                 <Pressable style={styles.walletBox} onPress={() => setShowPotDropdown(!showPotDropdown)}>
-                  
+
                   {selectedToPot ? (
                     <>
                       <Image source={selectedToPot.img} style={styles.walletIcon} />
                       <View>
                         <Text style={styles.walletName}>{selectedToPot.name}</Text>
                         <Text style={styles.walletBalance}>
-                          <Text style={styles.AEDstyle}>AED</Text> {selectedToPot.balance}
+                          <Text style={styles.AEDstyle}>AED</Text> {Number(selectedToPot.saved || selectedToPot.balance || 0).toLocaleString()}
                         </Text>
                       </View>
                     </>
                   ) : (
                     <View style={styles.selectBox}>
-                      <Image source={potimg} style={{width: 35, height: 35, resizeMode: "contain"}} />
+                      <Image source={potimg} style={{ width: 35, height: 35, resizeMode: "contain" }} />
                       <Text style={styles.selectText}>Select the pot</Text>
                       <HugeiconsIcon
                         icon={ArrowDown01Icon}
@@ -276,54 +239,53 @@ const formatDate = (dateInput) => {
                   )}
                 </Pressable>
 
-                {/*  Inline Dropdown placed INSIDE To box */}
-               {showPotDropdown && (
-  <View style={styles.dropdownList}>
-    {hasInternalPots ? (
-      <FlatList 
-        data={availablePots}
-        keyExtractor={(item) => item.id.toString()}
-        nestedScrollEnabled={true}
-        showsVerticalScrollIndicator={false}
-        style={{ maxHeight: 380 }}
-        renderItem={({item}) => (
-          <Pressable
-            style={styles.dropdownItem}
-            onPress={() => {
-              setSelectedToPot(item);
-              setShowPotDropdown(false);
-              Keyboard.dismiss();  
-            }}
-          >
-            <Image source={item.img} style={styles.walletIcon} />
-            <View>
-              <Text style={styles.walletName} ellipsizeMode="tail">{item.name}</Text>
-              <Text style={styles.walletBalance} ellipsizeMode="tail">
-                <Text style={styles.AEDstyle}>AED</Text> {item.balance}
-              </Text>
-            </View>
-          </Pressable>
-        )}
-      />
-    ) : (
-      <View style={{ padding: 20, alignItems: "center" }}>
-        <Text style={{ color: "#999", fontWeight: "500" }}>You don’t have a pot</Text>
-      </View>
-    )}
-  </View>
-)}
+                {/*  Inline Dropdown placed INSIDE To box */}
+                {showPotDropdown && (
+                  <View style={styles.dropdownList}>
+                    {hasInternalPots ? (
+                      <FlatList
+                        data={availablePots}
+                        keyExtractor={(item) => item.id.toString()}
+                        nestedScrollEnabled={true}
+                        showsVerticalScrollIndicator={false}
+                        style={{ maxHeight: 380 }}
+                        renderItem={({ item }) => (
+                          <Pressable
+                            style={styles.dropdownItem}
+                            onPress={() => {
+                              setSelectedToPot(item);
+                              setShowPotDropdown(false);
+                              Keyboard.dismiss();
+                            }}
+                          >
+                            <Image source={item.img} style={styles.walletIcon} />
+                            <View>
+                              <Text style={styles.walletName} ellipsizeMode="tail">{item.name}</Text>
+                              <Text style={styles.walletBalance} ellipsizeMode="tail">
+                                <Text style={styles.AEDstyle}>AED</Text> {Number(item.saved || item.balance || 0).toLocaleString()}
+                              </Text>
+                            </View>
+                          </Pressable>
+                        )}
+                      />
+                    ) : (
+                      <View style={{ padding: 20, alignItems: "center" }}>
+                        <Text style={{ color: "#999", fontWeight: "500" }}>You don’t have other pots</Text>
+                      </View>
+                    )}
+                  </View>
+                )}
 
               </Pressable>
             </View>
 
             {/* Amount Input */}
-            <Pressable style={{zIndex: -999}}>
-              <Text style={styles.label}>Amount</Text>  
-              <TextInput 
-                disableFullscreenUI={true} 
-                placeholder="Enter amount to transfer" 
-                onPress={() => setShowPotDropdown(false)} 
-                style={styles.amountInput} 
+            <Pressable style={{ zIndex: -999 }} onPress={Keyboard.dismiss}>
+              <Text style={styles.label}>Amount</Text>
+              <TextInput
+                disableFullscreenUI={true}
+                placeholder="Enter amount to transfer"
+                style={styles.amountInput}
                 keyboardType="numeric"
                 value={amount}
                 onChangeText={setAmount}
@@ -332,35 +294,31 @@ const formatDate = (dateInput) => {
               />
 
               <Text style={styles.label}>Remark</Text>
-              <TextInput 
-                disableFullscreenUI={true} 
-                placeholder="Enter transfer remark"  
-                onPress={() => setShowPotDropdown(false)} 
+              <TextInput
+                disableFullscreenUI={true}
+                placeholder="Enter transfer remark"
                 style={styles.amountInput}
                 value={remark}
                 onChangeText={setRemark}
                 editable={!isTransferring}
-                 placeholderTextColor={"rgba(193, 153, 69, 0.3)"}
+                placeholderTextColor={"rgba(193, 153, 69, 0.3)"}
               />
 
               {/* Transfer Button */}
-              <TouchableOpacity 
-                style={[styles.transferBtn, { opacity: isTransferring ? 0.6 : 1 }]} 
+              <TouchableOpacity
+                style={[styles.transferBtn, { opacity: isTransferring ? 0.6 : 1 }]}
                 onPress={handleTransfer}
-                disabled={isTransferring}
+                disabled={isTransferring || !selectedToPot || !amount || parseFloat(amount) <= 0}
               >
                 <Text style={styles.transferText}>
-                  {isTransferring ? "Transferring..." : "Transfer"}
+                  {isTransferring ? "Processing..." : "Transfer"}
                 </Text>
               </TouchableOpacity>
             </Pressable>
           </Pressable>
         </Pressable>
       </Modal>
-
-
-
-    </SafeAreaView>  
+    </SafeAreaView>
   )
 }
 
@@ -470,7 +428,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontSize: 14,
     paddingHorizontal: 20,
-    color:"#C19945",
+    color: "#C19945",
     fontFamily: 'Poppins-Regular'
   },
   transferBtn: {

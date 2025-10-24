@@ -47,12 +47,14 @@ const AppProvider = (props) => {
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
-  const BACKEND_URL = "https://srv1005736.hstgr.cloud"
-  const Domain_URL = "srv1005736.hstgr.cloud"
+  const BACKEND_URL = "https://60d3535f674b.ngrok-free.app"
+  const Domain_URL = "60d3535f674b.ngrok-free.app"
 
   
   // 🔹 Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
+  const [successMPINVisible, setSuccessMPINVisible] = useState(false);
+
   const [failedVisible, setFailedVisible] = useState(false);
   const [modalData, setModalData] = useState(null);
   const [selectedToPot, setSelectedToPot] = useState(null);
@@ -121,6 +123,12 @@ useEffect(() => {
   const showDeleteSuccess = (data) => {
     setModalData(data);
     setDeleteSuccessVisible(true);
+  };
+
+
+const ShowMPINSuccess = (data) => {
+    setModalData(data);
+    setSuccessMPINVisible(true)
   };
 
   // Show delete Failed
@@ -705,6 +713,50 @@ useEffect(() => {
     </Modal>
   );
 
+
+ // MPIN Success modal --------------------------------------------------------
+   const MpinSuccess = () => {
+
+    return (
+      <Modal transparent visible={successMPINVisible} animationType="slide">
+        <Pressable style={MpinSuccessStyles.overlay} onPress={()=>{
+            setSuccessMPINVisible(false);
+             setModalData(null);
+        }}>
+          {modalData && (
+            <Pressable style={MpinSuccessStyles.container}>
+              {/* Success Icon */}
+              <Image source={Successfull} style={MpinSuccessStyles.Image} />
+
+              {/* Title */}
+             <View style={{}}> 
+              <Text style={MpinSuccessStyles.title}>MPIN Set Successfully</Text>
+              <Text style={MpinSuccessStyles.subtitle1}>
+                   You can now use it to access your account and authorize transactions.
+                   {modalData.name}
+              </Text>
+           </View>
+              {/* Done Button */}
+              <TouchableOpacity
+                style={MpinSuccessStyles.doneBtn}
+                onPress={()=>{
+                  setSuccessMPINVisible(false)
+                  setModalData(null)
+                }}
+              >
+                <Text style={MpinSuccessStyles.doneBtnText}>Done</Text>
+              </TouchableOpacity>
+            </Pressable>
+          )}
+        </Pressable>
+      </Modal>
+    );
+  };
+
+
+
+
+
   return (
     <AppContext.Provider
       value={{
@@ -734,6 +786,7 @@ useEffect(() => {
         setCameFromHome,
         potsDetailRefresh, 
         setpotsDetailRefresh,
+        ShowMPINSuccess,
       }}
     >
       {props.children}
@@ -744,6 +797,8 @@ useEffect(() => {
       {deleteVisible && <DeleteModal />}
       {deleteSuccessVisible && <DeleteSuccess />}
       {deleteFailedVisible && <DeleteFailed />}
+      {successMPINVisible && <MpinSuccess/>}
+
     </AppContext.Provider>
   );
 };
@@ -1097,5 +1152,95 @@ const deleteSuccessStyles = StyleSheet.create({
   },
 });
 
+//         MPIN STYLES ----------------------------
+
+const MpinSuccessStyles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  container: {
+    width: "95%",
+    backgroundColor: "#fff",
+    borderRadius: moderateScale(16),
+    alignItems: "center",
+    padding: moderateScale(15),
+    paddingBottom: moderateScale(25),
+    paddingVertical:moderateScale(45),
+  },
+  Image: {
+    width: scale(95),
+    height: scale(95),
+    resizeMode: "contain",
+    marginBottom: verticalScale(18),
+  },
+  title: {
+    fontSize: moderateScale(24),
+    fontWeight: "500",
+    color: "#000",
+    marginBottom: verticalScale(6),
+    textAlign: "center",
+  },
+  subtitle1: {
+    fontSize: moderateScale(14),
+    color: "#555",
+    textAlign: "center",
+  },
+  subtitle2: {
+    fontSize: moderateScale(14),
+    color: "#555",
+    marginBottom: verticalScale(20),
+    textAlign: "center",
+  },
+  userinfo: {
+    borderWidth: moderateScale(1),
+    borderColor: "rgba(193,153,69,0.5)",
+    marginBottom: verticalScale(20),
+    borderRadius: moderateScale(10),
+    padding: moderateScale(10),
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    width: "90%",
+  },
+  userboximgcontain: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: scale(55),
+    height: scale(55),
+    borderRadius: scale(55) / 2,
+    backgroundColor: "rgba(193, 153, 69, 0.4)",
+    marginRight: moderateScale(6),
+  },
+  avatar: {
+    width: scale(40),
+    height: scale(40),
+  },
+  userName: {
+    fontWeight: "700",
+    fontSize: moderateScale(18),
+    color: "black",
+    maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
+  },
+  userId: {
+    fontSize: moderateScale(12),
+    color: "#777",
+  },
+  doneBtn: {
+    backgroundColor: "#C19945",
+    width: "90%",
+    paddingVertical: verticalScale(12),
+    borderRadius: moderateScale(8),
+    alignItems: "center",
+    marginTop:scale(25)
+  },
+  doneBtnText: {
+    color: "#fff",
+    fontSize: moderateScale(16),
+    fontWeight: "700",
+  },
+})
 
 export { AppContext, AppProvider };

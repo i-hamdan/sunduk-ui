@@ -1,3 +1,6 @@
+
+
+
 import React, { useEffect, useState } from 'react';
 import { View, Text, Keyboard,StatusBar,Dimensions,Image,StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
@@ -23,7 +26,6 @@ import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
 import PhoneTransactionHistory from './Allcomponents/PhoneTransactioHistory';
 import ChatTransactionScreen from './Allcomponents/ChatTransactionScreen';
-
 // Import free icons
 import {
   HomeIcon,
@@ -45,9 +47,14 @@ import TransactionDetailsScreen from './Allcomponents/TransactionDetail/Transact
 import FilterScreen from './Allcomponents/FilterScreen';
 // import ReminderIconpage from './Allcomponents/Remindericonpage';
 import Reminderpage from "./Allcomponents/Reminderpage";
-import NewPayToMobile from './Allcomponents/NewPayToMobile'; 
-// import CreateMPINScreen from './Allcomponents/MPINScreen';
 import ManageReminderScreen from './Allcomponents/ManageReminderScreen';
+import NewPayToMobile from './Allcomponents/NewPayToMobile';
+import CreateMPINScreen from './Allcomponents/MPINScreen';
+import AuthMPIN from './Allcomponents/AuthMPIN';
+import ExternalAuthScreen from './Allcomponents/ExternalAuthScreen';
+
+
+
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -308,6 +315,7 @@ function MainTabs() {
 <Stack.Screen 
   name="ManageReminderScreen" 
   component={ManageReminderScreen} 
+ 
 />
 <Stack.Screen 
   name="Reminderpage" 
@@ -318,10 +326,20 @@ function MainTabs() {
   name="NewPayment" 
   component={NewPayToMobile} 
 />
-{/* <Stack.Screen 
+<Stack.Screen 
   name="CreateMPINScreen" 
   component={CreateMPINScreen} 
-/> */}
+/>
+<Stack.Screen
+  name="AuthMPIN"
+  component={AuthMPIN}
+  options={{ headerShown: false }}
+/>
+
+<Stack.Screen
+  name="ExternalAuthScreen"
+  component={ExternalAuthScreen}
+/>
 
           </Stack.Navigator>
       </NavigationContainer>
