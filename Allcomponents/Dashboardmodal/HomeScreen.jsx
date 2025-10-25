@@ -772,7 +772,7 @@ useFocusEffect(
                               name: externalLabel || "Unknown",
                               walletId: item.toWalletId || item.fromWalletId,
                               amount: item.amount,
-                              date: item.date || item.dateTime,
+                              date: item.dateTime,
                               transactionGroupId: item.transactionId,
                               moneytransfertype: topLine,
                               paymentMethod: paymentText,

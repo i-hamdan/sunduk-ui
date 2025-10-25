@@ -32,7 +32,8 @@ import { scale, verticalScale, moderateScale  } from "react-native-size-matters"
 import { RFValue } from "react-native-responsive-fontsize";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import DeleteImg from "../assets/addpotimages/delete.png";
+import BlockImg from "../assets/addpotimages/Block.png";
+import UnblockImg from "../assets/addpotimages/Unblock.png";
 
 import reminderimg from "../assets/reminderimg.png";
 import muteimg from "../assets/muteimg.png";
@@ -62,31 +63,14 @@ const [loading, setLoading] = useState(false);
   const flatListRef = useRef(null);
   const [inputText, setInputText] = useState("");
   const [chatData, setChatData] = useState(
-  //   [
-  //   { type: "date", id: "d1", text: "2 Sep 2025" },
-  //   { type: "receiverAmount", id: "ra1", amount: "500", time: "1:02 pm", status: "Received" },
-  //   { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
-  //   { type: "date", id: "d2", text: "3 Sep 2025" },
-  //   { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
-  //   {
-  //     type: "senderAmount",
-  //     id: "sa1",
-  //     amount: "100",
-  //     desc: "Electricity bill payment Sept",
-  //     time: "1:07 pm",
-  //     status: "Paid",
-  //     success: true,
-  //   },   
-  // ]
  [
   { type: "date", id: "d1", text: "2 Sep 2025" },
-
   {
     type: "receiverAmount",
     id: "ra1",
     amount: "500",
     time: "1:02 pm",
-    status: "Received",
+    status: "SUCCESS",
     success: true,
     transactionType: "CREDIT",
     fromWallet: "John Doe",
@@ -99,7 +83,6 @@ const [loading, setLoading] = useState(false);
     transactionId: "TXN1001",
     dateTime: "2025-09-02T13:02:00Z",
   },
-
   { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
 
   { type: "date", id: "d2", text: "3 Sep 2025" },
@@ -112,6 +95,25 @@ const [loading, setLoading] = useState(false);
     amount: "100",
     desc: "Electricity bill payment Sept",
     time: "1:07 pm",
+    status: "FAILED",
+    success: false,
+    transactionType: "DEBIT",
+    fromWallet: "My Wallet",
+    fromWalletId: "WALLET456",
+    fromWalletIcon: walletimg,
+    toWallet: "Electricity Board",
+    toWalletId: "WALLET789",
+    toWalletIcon: userimg,
+    paymentMethod: "Card",
+    transactionId: "TXN1002",
+    dateTime: "2025-09-03T13:07:00Z",
+  },
+  {
+    type: "senderAmount",
+    id: "sa2",
+    amount: "200",
+    desc: "Electricity bill payment Sept",
+    time: "1:08 pm",
     status: "Paid",
     success: true,
     transactionType: "DEBIT",
@@ -124,7 +126,7 @@ const [loading, setLoading] = useState(false);
     paymentMethod: "Card",
     transactionId: "TXN1002",
     dateTime: "2025-09-03T13:07:00Z",
-  },
+  },  
 ]
 );
 
@@ -172,7 +174,7 @@ const isUnblockMode = modalMode === "unblock";
         <Pressable style={Block.overlay} onPress={() => setBlockVisible(false)}>
             <Pressable style={Block.container}>
               {/* Success Icon */}
-              <Image source={DeleteImg} style={Block.Image} />
+              <Image source={isUnblockMode?UnblockImg:BlockImg} style={Block.Image} />
 
               {/* Title */}
               <Text style={Block.title}>Block this user</Text>
@@ -525,7 +527,7 @@ useEffect(() => {
             name: externalLabel || "Unknown",
             walletId: walletId,
             amount: tx.amount || item.amount,
-            date: tx.date || tx.dateTime || item.time || new Date().toISOString(),
+            date: tx.dateTime || new Date().toISOString(),
             transactionGroupId: tx.transactionId || tx.transactionGroupId || item.id,
             moneytransfertype: topLine,
             paymentMethod: paymentMethod,
@@ -608,7 +610,7 @@ useEffect(() => {
             name: externalLabel || "Unknown",
             walletId: walletId,
             amount: tx.amount || item.amount,
-            date: tx.date || tx.dateTime || item.time || new Date().toISOString(),
+            date: tx.dateTime || new Date().toISOString(),
             transactionGroupId: tx.transactionId || tx.transactionGroupId || item.id,
             moneytransfertype: topLine,
             paymentMethod: paymentMethod,
