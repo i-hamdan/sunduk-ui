@@ -522,7 +522,7 @@ useEffect(() => {
         return (
           <TouchableOpacity
                   onPress={() =>
-        navigation.navigate("TransactionDetailsScreen", {
+        navigation.navigate("TransactionDetailsScreenUser", {
           data: {
             name: externalLabel || "Unknown",
             walletId: walletId,
@@ -713,7 +713,12 @@ useEffect(() => {
                       <Text style={styles.menuText}>Mute</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={styles.menuItem}>
+                    <TouchableOpacity style={styles.menuItem}
+                      onPress={() => {
+                        setMenuVisible(false);
+                        navigation.navigate("ChatTransactionHistory", { contact });
+                      }}
+                    >
                       <Image source={hestoryimg} style={styles.menuIcon} />
                       <Text style={styles.menuText}>History</Text>
                     </TouchableOpacity>

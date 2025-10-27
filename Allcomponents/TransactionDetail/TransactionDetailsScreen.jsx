@@ -50,7 +50,7 @@ export default function TransactionDetailsScreen({ route, navigation }) {
 
   useFocusEffect(
     useCallback(() => {
-      return () => setShowDetails(false);
+   setShowDetails(true);
     }, [])
   );
 
@@ -159,11 +159,11 @@ export default function TransactionDetailsScreen({ route, navigation }) {
           <Text style={styles.paidToLabel}>
             {data.moneytransfertype === "Received From"
               ? "Received from"
-              : "Paid To"}
+              : "Paid to"}
           </Text>
 
           <View style={styles.paidToRow}>
-            {/* Sender Icon */}
+            {/* onether person icon */}
             <View style={styles.iconCircleLg}>
               <Image
                 source={
