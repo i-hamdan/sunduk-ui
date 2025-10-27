@@ -180,9 +180,6 @@ export default function TransactionDetailsScreen({ route, navigation }) {
             <View style={{ flex: 1, marginRight: moderateScale(24) }}>
               <Text style={styles.paidToId}>{data.leftsideId}</Text>
               <Text style={styles.paidToName}>{data.leftsideLabel}</Text>
-              <Text style={styles.paidToId}>
-                {data?.paymentMethod || "unknown"}
-              </Text>
             </View>
 
             <View style={{ alignItems: "flex-end" }}>
@@ -219,6 +216,9 @@ export default function TransactionDetailsScreen({ route, navigation }) {
                   <Text style={styles.walletText}>{data.rightsideLabel}</Text>
                   <Image style={styles.Image} source={data.rightsideImage} />
                 </View>
+                <Text style={styles.paidToId2}>
+                {data?.paymentMethod || "unknown"}
+                </Text>
                 {status.toLowerCase() === "failed" && (
                   <View style={styles.failedTag}>
                     <Text style={styles.failedTagText}>Failed</Text>
@@ -417,6 +417,7 @@ const styles = StyleSheet.create({
     color: "#000",
   },
   paidToId: { fontSize: moderateScale(12), color: "#999", marginTop: 2 },
+  paidToId2: { fontSize: moderateScale(12), color: "#999", marginTop: 2,textAlign:"right" },
   amount: { fontSize: moderateScale(15), fontWeight: "700", color: "#000" },
   walletText: { fontSize: moderateScale(11), color: "#777" },
   failedTag: {
