@@ -11,6 +11,10 @@ import {
   TouchableWithoutFeedback,
   KeyboardAvoidingView,
   Platform,
+  PermissionsAndroid,
+  Alert,
+  Share,
+  Linking,
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -32,7 +36,10 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AppContext } from "./ContextApi";
 import axios from "axios";
+import Contacts from "react-native-contacts";
 
+// Images
+import sundukLogo from '../assets/sunduqlogo.png'
 import fuel from "../assets/chatImages/fuel.png";
 import groceries from "../assets/chatImages/grocery.png";
 import scholarship from "../assets/chatImages/scholarship.png";
@@ -54,10 +61,10 @@ import potimg from "../assets/addpotimages/potimg.png";
 
 const ChatTransactionScreen = ({ navigation, route }) => {
   // Contact information from navigation params with fallback
-  const contact = route.params?.contact || {
-    name: "Abdullah Ahmed",
-    phone: "9899334317",
-  };
+  const { contact, isNewContact: isNewContactParam } = route.params;
+
+  console.log("Contact boolean:", isNewContactParam)
+  console.log("Contact:", contact);
 
   // Context data
   const { userData, BACKEND_URL } = useContext(AppContext);
@@ -71,6 +78,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   const [menuVisible, setMenuVisible] = useState(false);
   const flatListRef = useRef(null); // Reference for auto-scrolling chat
   const [inputText, setInputText] = useState(""); // Current input text
+  const [isNewContact, setIsNewContact] = useState(isNewContactParam ?? true); // Track if contact is new or saved
   const [isNumericInput, setIsNumericInput] = useState(false); // Detects if input is numeric
   const [errorMessage, setErrorMessage] = useState(""); // Error messages for validation
   const [showDropdown, setShowDropdown] = useState(false); // General dropdown state
@@ -80,6 +88,8 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   const [selectedTag, setSelectedTag] = useState(null);
   const [tagText, setTagText] = useState("");
   const [isInputFocused, setIsInputFocused] = useState(false); // Track input focus state
+  const [isInputActive, setIsInputActive] = useState(!isNewContactParam); // Input field active for saved contacts
+  const [isContactSaved, setIsContactSaved] = useState(false);
 
   const uuid = userData?.uuid;
 
@@ -135,23 +145,21 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
   // Sample chat data with different message/transaction types
   const [chatData, setChatData] = useState([
-    { type: "date", id: "d1", text: "2 Sep 2025" },
-    { type: "receiverAmount", id: "ra1", amount: "500", time: "1:02 pm", status: "Received" },
-    { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
-    { type: "date", id: "d2", text: "Today" },
-    { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
-    {
-      type: "senderAmount",
-      id: "sa1",
-      amount: "100",
-      desc: "Electricity bill payment Sept",
-      time: "1:07 pm",
-      status: "Paid",
-      success: true,
-    },
+    // { type: "date", id: "d1", text: "2 Sep 2025" },
+    // { type: "receiverAmount", id: "ra1", amount: "500", time: "1:02 pm", status: "Received" },
+    // { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
+    // { type: "date", id: "d2", text: "Today" },
+    // { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
+    // {
+    //   type: "senderAmount",
+    //   id: "sa1",
+    //   amount: "100",
+    //   desc: "Electricity bill payment Sept",
+    //   time: "1:07 pm",
+    //   status: "Paid",
+    //   success: true,
+    // },
   ]);
-
-
 
   // Make sure walletData and pots are already fetched
   const formattedPots = useMemo(() => {
@@ -197,12 +205,22 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   };
 
 
+  // Mask phone number (XXXXXX4972)
+  const maskPhoneNumber = (number) => {
+    if (!number) return "Unknown Number";
+    const digits = number.replace(/\D/g, ""); // Remove non-digit chars
+    const lastFour = digits.slice(-4);
+    const masked = "X".repeat(digits.length - 4) + lastFour;
+    return masked;
+  };
+
+
   const handleInputChange = (text) => {
     // Early return if text hasn't changed
     if (text === inputText) return;
 
     setInputText(text);
-    
+
     // Check if input is numeric (including decimal numbers)
     const numericRegex = /^\d*\.?\d*$/;
     const newIsNumericInput = numericRegex.test(text.trim()) && text.trim() !== "";
@@ -370,102 +388,238 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     }
   };
 
-  return (
-    <SafeAreaView style={styles.container}>
-      {/* Header Section - Contact info and menu - Fixed outside KeyboardAvoidingView */}
-      <View style={[styles.header, { marginTop: verticalScale(10) }]}>
-        <TouchableOpacity
-          style={{ marginLeft: scale(4) }}
-          onPress={() => navigation.goBack()}
-        >
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={28} color="black" strokeWidth={2}/>
-        </TouchableOpacity>
 
-        <View style={styles.headerInfo}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {contact.displayName
-                ? contact.displayName
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase()
-                : "AA"}
-            </Text>
-          </View>
-          <View>
-            <Text style={styles.contactName}>{contact.displayName || contact.name}</Text>
-            <Text style={styles.contactNumber}>
-              {contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone}
-            </Text>
-          </View>
+  const handleSaveContact = async (contact) => {
+    console.log("Save Contact:", contact)
+
+    try {
+      console.log("Save Contact:", contact);
+      // Ask for permission on Android
+      if (Platform.OS === "android") {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_CONTACTS,
+          {
+            title: "Contacts Permission",
+            message: "This app needs access to your contacts to save this number.",
+            buttonPositive: "OK",
+          }
+        );
+
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          Alert.alert("Permission Denied", "Cannot save contact without permission.");
+          return;
+        }
+      }
+
+      const phoneNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || "";
+      console.log(phoneNumber);
+
+
+      // Create contact object
+      const newContact = {
+        displayName: contact.displayName || "Unknown",
+        phoneNumbers: [{ label: "phone", number: phoneNumber }],
+        rawContactType: "local",
+      };
+
+      console.log(newContact, 'new contact')
+
+      // Open native contact form
+      Contacts.openContactForm(newContact)
+        .then((savedContact) => {
+          // This returns `undefined` if user cancels form.
+          if (savedContact) {
+            console.log("Success", "Contact saved successfully!");
+          } else {
+            console.log("Cancelled", "Contact was not saved.");
+          }
+        })
+        .catch((err) => {
+          console.error("Error opening contact form:", err);
+          Alert.alert("Error", "Failed to open contact form.");
+        });
+    } catch (error) {
+      console.error("Unexpected error:", error);
+      Alert.alert("Error", "Something went wrong.");
+    }
+  };
+
+  const handleSendInvite = async () => {
+    try {
+      const phoneNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || '';
+      const message = `Hey! I'm using SundukPay to send and receive money instantly. Join me! Download the app now: https://sundukpay.app`;
+
+      if (Platform.OS === 'android') {
+        await Share.share({
+          message: message,
+          title: 'Invite to SundukPay',
+          url: 'https://sundukpay.app',
+        });
+      } else {
+        // For iOS, we can use the SMS URL scheme
+        const url = `sms:${phoneNumber}&body=${encodeURIComponent(message)}`;
+        await Linking.openURL(url);
+      }
+    } catch (error) {
+      console.error('Error sharing:', error);
+      Alert.alert('Error', 'Failed to open sharing options. Please try again.');
+    }
+  }
+
+
+return (
+  <SafeAreaView style={styles.container}>
+    {/* Header Section - Contact info and menu - Fixed outside KeyboardAvoidingView */}
+    <View style={[styles.header, { marginTop: verticalScale(10) }]}>
+      <TouchableOpacity
+        style={{ marginLeft: scale(4) }}
+        onPress={() => navigation.goBack()}
+      >
+        <HugeiconsIcon icon={ArrowLeft02Icon} size={28} color="black" strokeWidth={2} />
+      </TouchableOpacity>
+
+      <View style={styles.headerInfo}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>
+            {contact.displayName
+              ? contact.displayName
+                .split(" ")
+                .map((n) => n[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase()
+              : "AA"}
+          </Text>
         </View>
-
-        <View style={{ flexDirection: "row", gap: scale(12) }}>
-          <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
-          <TouchableOpacity onPress={() => setMenuVisible(true)}>
-            <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
-          </TouchableOpacity>
+        <View>
+          <Text style={styles.contactName}>{contact.displayName || contact.name}</Text>
+          <Text style={styles.contactNumber}>
+            {contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone}
+          </Text>
         </View>
       </View>
 
-      {/* Popup Menu - Chat management options */}
-      <Modal transparent animationType="fade" visible={menuVisible}>
-        <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
-          <View style={styles.overlay}>
-            <TouchableWithoutFeedback>
-              <View style={styles.menuContainer}>
-                <TouchableOpacity
-                  style={styles.menuItem}
-                  onPress={() => {
-                    setMenuVisible(false);
-                    navigation.navigate("Reminderpage");
-                  }}
-                >
-                  <Image source={reminderimg} style={styles.menuIcon} />
-                  <Text style={styles.menuText}>Manage Reminder</Text>
-                </TouchableOpacity>
+      <View style={{ flexDirection: "row", gap: scale(12) }}>
+        <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
+        <TouchableOpacity onPress={() => setMenuVisible(true)}>
+          <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
+        </TouchableOpacity>
+      </View>
+    </View>
 
-                <TouchableOpacity style={styles.menuItem}>
-                  <Image source={muteimg} style={styles.menuIcon} />
-                  <Text style={styles.menuText}>Mute</Text>
-                </TouchableOpacity>
+    {/* Popup Menu - Chat management options */}
+    <Modal transparent animationType="fade" visible={menuVisible}>
+      <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+        <View style={styles.overlay}>
+          <TouchableWithoutFeedback>
+            <View style={styles.menuContainer}>
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={() => {
+                  setMenuVisible(false);
+                  navigation.navigate("Reminderpage");
+                }}
+              >
+                <Image source={reminderimg} style={styles.menuIcon} />
+                <Text style={styles.menuText}>Manage Reminder</Text>
+              </TouchableOpacity>
 
-                <TouchableOpacity style={styles.menuItem}>
-                  <Image source={hestoryimg} style={styles.menuIcon} />
-                  <Text style={styles.menuText}>History</Text>
-                </TouchableOpacity>
+              <TouchableOpacity style={styles.menuItem}>
+                <Image source={muteimg} style={styles.menuIcon} />
+                <Text style={styles.menuText}>Mute</Text>
+              </TouchableOpacity>
 
-                <TouchableOpacity style={styles.menuItem}>
-                  <Image source={blockimg} style={styles.menuIcon} />
-                  <Text style={styles.menuText}>Block</Text>
-                </TouchableOpacity>
-              </View>
-            </TouchableWithoutFeedback>
+              <TouchableOpacity style={styles.menuItem}>
+                <Image source={hestoryimg} style={styles.menuIcon} />
+                <Text style={styles.menuText}>History</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.menuItem}>
+                <Image source={blockimg} style={styles.menuIcon} />
+                <Text style={styles.menuText}>Block</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
+    </Modal>
+
+    {/* KeyboardAvoidingView wraps only the scrollable content and input */}
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={{ flex: 1 }}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
+    >
+      {isNewContact && (
+        <>
+        {!isContactSaved && (
+          <View style={styles.saveContact}>
+            <Text style={styles.saveContactText}>
+              {maskPhoneNumber(contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone)} is not in your contact
+            </Text>
+            <TouchableOpacity style={styles.saveButton}>
+              <Text style={styles.saveButtonText}
+                onPress={() => {
+                  handleSaveContact(contact)
+                  setIsContactSaved(true)
+                }}
+              >Save</Text>
+            </TouchableOpacity>
           </View>
-        </TouchableWithoutFeedback>
-      </Modal>
+        )}
+          {/* NON-UPI user screen */}
+          {!contact?.recipientUpiId && contact.recipientUpiId.trim() === '' ? (
+            <View style={styles.centerContent}>
+              <Image source={sundukLogo} style={styles.logoContainer} />
+              <Text style={styles.messageHeading}>No UPI ID linked with this number</Text>
+              <Text style={styles.messageSubHeading}>
+                This mobile number is not linked any UPI payment app .Please try making this payment after the user register with Sunduk Pay or any Other UPI app
+              </Text>
+              <TouchableOpacity
+                style={styles.continueButton}
+                onPress={handleSendInvite}>
+                <Text style={styles.continueButtonText}>Invite</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.centerContent}>
+              <Image source={sundukLogo} style={styles.logoContainer} />
+              <Text style={styles.messageHeading}>Number not in your contact</Text>
+              <Text style={styles.messageSubHeading}>Review details before transaction</Text>
+              <TouchableOpacity style={styles.continueButton}
+                onPress={() => {
+                  setIsInputActive(true)
+                  setIsNewContact(false)
+                }}
+              >
+                <Text style={styles.continueButtonText}>Continue to pay & chat</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </>
+      )}
+      {/* Chat Messages List - Main chat content area */}
+      <FlatList
+        ref={flatListRef}
+        data={chatData}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        contentContainerStyle={{ padding: scale(16), paddingBottom: scale(20), }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+        ListEmptyComponent={
+          !isNewContact &&
+          <View style={styles.emptyChatContainer}>
+            <Text style={styles.emptyChatText}>
+              The easiest way to interact is to start a chat or send a payment.
+            </Text>
+          </View>
+        }
+      />
 
-      {/* KeyboardAvoidingView wraps only the scrollable content and input */}
-      <KeyboardAvoidingView
-        behavior="padding"
-        style={{ flex: 1 }}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
-      >
-        {/* Chat Messages List - Main chat content area */}
-        <FlatList
-          ref={flatListRef}
-          data={chatData}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={{ padding: scale(16), paddingBottom: scale(20) }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
-        />
-
-        {/* Input Section - Smart input that adapts to content type */}
+      {/* Input Section - Smart input that adapts to content type */}
+      {!isNewContact && isInputActive && (
         <View style={styles.bottomInputWrapper}>
           {/* Show "Send money to" box only when numeric input */}
           {isNumericInput && (
@@ -474,7 +628,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
               <Text style={styles.sendMoneyBank}>
                 Banking name:{" "}
                 <Text style={styles.sendMoneyBankName}> {(contact.displayName || contact.name)?.toUpperCase()}</Text>
-                  <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505'/>
+                <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505' />
               </Text>
               <View style={styles.tagYourPaymentSection}>
                 <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
@@ -494,7 +648,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
                       ]}
                       onPress={() => {
                         setSelectedTag(item);
-                        setTagText(item.label);  
+                        setTagText(item.label);
                       }}
                     >
                       <Image source={item.img} style={styles.tagImage} />
@@ -505,12 +659,12 @@ const ChatTransactionScreen = ({ navigation, route }) => {
               {selectedTag && (
                 <View style={styles.selectedTagDisplay}>
                   <TextInput
-                  value={tagText}
-                  onChangeText={setTagText} 
-                  style={styles.selectedTagText}
+                    value={tagText}
+                    onChangeText={setTagText}
+                    style={styles.selectedTagText}
                   />
                 </View>
-                )}
+              )}
             </View>
           )}
 
@@ -624,9 +778,10 @@ const ChatTransactionScreen = ({ navigation, route }) => {
             <Text style={styles.errorText}>{errorMessage}</Text>
           ) : null}
         </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
+      )}
+    </KeyboardAvoidingView>
+  </SafeAreaView>
+);
 };
 
 export default ChatTransactionScreen;
@@ -674,6 +829,82 @@ const styles = StyleSheet.create({
   avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(16) },
   contactName: { fontWeight: "500", color: "#000", fontSize: RFValue(16) },
   contactNumber: { fontSize: RFValue(11), color: "gray" },
+
+  // New contact (user that is not saved in contact)
+  saveContact: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: scale(4),
+    paddingVertical: scale(12),
+    marginTop: scale(10),
+  },
+  saveContactText: {
+    color: '#000000',
+    fontSize: RFValue(15),
+    fontWeight: '500',
+    flex: 1,
+  },
+  saveButton: {
+    borderWidth: 1,
+    borderColor: '#C199454D',
+    height: scale(30),
+    width: scale(50),
+    borderRadius: scale(8),
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  saveButtonText: {
+    fontWeight: '600',
+    fontSize: RFValue(12),
+    color: '#C19945',
+    textAlign: 'center',
+  },
+  centerContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: scale(20),
+    paddingVertical: scale(180),
+  },
+  logoContainer: {
+    width: scale(80),
+    height: scale(80),
+    marginBottom: scale(10),
+    resizeMode: 'contain',
+  },
+  messageHeading: {
+    fontSize: RFValue(20),
+    fontWeight: '600',
+    color: '#000000',
+    textAlign: 'center',
+  },
+  messageSubHeading: {
+    fontSize: RFValue(14),
+    fontWeight: '400',
+    color: '#666666',
+    marginBottom: scale(10),
+    textAlign: 'center',
+  },
+  continueButton: {
+    backgroundColor: '#C7A348',
+    paddingVertical: scale(12),
+    paddingHorizontal: scale(24),
+    borderRadius: scale(12),
+    minWidth: scale(200),
+    alignItems: 'center',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  continueButtonText: {
+    color: '#FFFFFF',
+    fontSize: RFValue(16),
+    fontWeight: '600',
+  },
 
   // Modal overlay styling for menu popup
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.1)" },
@@ -1088,6 +1319,19 @@ const styles = StyleSheet.create({
   emptyPotsText: {
     fontSize: RFValue(12),
     color: "#999",
+    textAlign: "center",
+  },
+  emptyChatContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: scale(200),
+    paddingHorizontal: scale(8)
+  },
+  emptyChatText: {
+    color: "#00000075",
+    fontWeight: "400",
+    fontSize: RFValue(22),
     textAlign: "center",
   },
 });
