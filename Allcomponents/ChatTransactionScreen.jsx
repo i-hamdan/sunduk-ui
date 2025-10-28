@@ -37,6 +37,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppContext } from "./ContextApi";
 import axios from "axios";
 import Contacts from "react-native-contacts";
+import Mute from "./Mute";
 
 // Images
 import sundukLogo from '../assets/sunduqlogo.png'
@@ -90,6 +91,8 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   const [isInputFocused, setIsInputFocused] = useState(false); // Track input focus state
   const [isInputActive, setIsInputActive] = useState(!isNewContactParam); // Input field active for saved contacts
   const [isContactSaved, setIsContactSaved] = useState(false);
+  const [muteModalVisible, setMuteModalVisible] = useState(false); // Mute modal visibility
+  const [isMuted, setIsMuted] = useState(false); // Chat muted state
 
   const uuid = userData?.uuid;
 
@@ -466,6 +469,16 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     }
   }
 
+  // Handle mute success callback
+  const handleMuteSuccess = (action) => {
+    if (action === 'muted') {
+      setIsMuted(true);
+      console.log('User muted successfully');
+    } else if (action === 'unmuted') {
+      setIsMuted(false);
+      console.log('User unmuted successfully');
+    }
+  }
 
 return (
   <SafeAreaView style={styles.container}>
@@ -524,9 +537,15 @@ return (
                 <Text style={styles.menuText}>Manage Reminder</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.menuItem}>
+              <TouchableOpacity 
+                style={styles.menuItem}
+                onPress={() => {
+                  setMenuVisible(false);
+                  setMuteModalVisible(true);
+                }}
+              >
                 <Image source={muteimg} style={styles.menuIcon} />
-                <Text style={styles.menuText}>Mute</Text>
+                <Text style={styles.menuText}>{isMuted ? 'Unmute' : 'Mute'}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.menuItem}>
@@ -780,6 +799,15 @@ return (
         </View>
       )}
     </KeyboardAvoidingView>
+
+    {/* Mute Component */}
+    <Mute
+      visible={muteModalVisible}
+      onClose={() => setMuteModalVisible(false)}
+      contactName={contact.displayName || contact.name}
+      onMuteSuccess={handleMuteSuccess}
+      initialMuted={isMuted}
+    />
   </SafeAreaView>
 );
 };
