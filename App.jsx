@@ -23,6 +23,8 @@ import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
 import PhoneTransactionHistory from './Allcomponents/PhoneTransactioHistory';
 import ChatTransactionScreen from './Allcomponents/ChatTransactionScreen';
+import TransactionDetailsScreenUser from './Allcomponents/TransactionDetail/TransactionDetailsScreenUser';
+
 
 // Import free icons
 import {
@@ -48,6 +50,7 @@ import Reminderpage from "./Allcomponents/Reminderpage";
 import NewPayToMobile from './Allcomponents/NewPayToMobile'; 
 // import CreateMPINScreen from './Allcomponents/MPINScreen';
 import ManageReminderScreen from './Allcomponents/ManageReminderScreen';
+import ChatTransactionHistory from './Allcomponents/ChatTransactionHistory';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -298,11 +301,20 @@ function MainTabs() {
   name="TransactionDetailsScreen" 
   component={TransactionDetailsScreen} 
 />
+<Stack.Screen 
+  name="TransactionDetailsScreenUser" 
+  component={TransactionDetailsScreenUser} 
+/>
 
 <Stack.Screen
   name="ChatTransactionScreen"
   component={ChatTransactionScreen}
   options={{ headerShown: false }}
+/>
+
+<Stack.Screen
+  name="ChatTransactionHistory"
+  component={ChatTransactionHistory}
 />
 
 <Stack.Screen 

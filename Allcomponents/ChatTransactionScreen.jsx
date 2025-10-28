@@ -1,4 +1,4 @@
-import React, { useState, useRef, useContext, useEffect, useMemo } from "react";
+import React, { useState, useRef, useContext, useCallback, useEffect, useMemo } from "react";
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   TextInput,
   FlatList,
   Image,
-  Modal,
   TouchableWithoutFeedback,
   KeyboardAvoidingView,
   Platform,
@@ -15,6 +14,10 @@ import {
   Alert,
   Share,
   Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  ActivityIndicator
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -31,15 +34,20 @@ import {
   ArrowDown01Icon,
   CheckmarkCircle01Icon,
 } from "@hugeicons/core-free-icons";
-import { scale, verticalScale, moderateScale } from "react-native-size-matters";
-import { RFValue } from "react-native-responsive-fontsize";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { AppContext } from "./ContextApi";
 import axios from "axios";
 import Contacts from "react-native-contacts";
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import { RFValue } from "react-native-responsive-fontsize";
+import { SafeAreaView } from "react-native-safe-area-context";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useFocusEffect } from "@react-navigation/native";
+
 
 // Images
 import sundukLogo from '../assets/sunduqlogo.png'
+import BlockImg from "../assets/addpotimages/Block.png";
+import UnblockImg from "../assets/addpotimages/Unblock.png";
 import fuel from "../assets/chatImages/fuel.png";
 import groceries from "../assets/chatImages/grocery.png";
 import scholarship from "../assets/chatImages/scholarship.png";
@@ -61,7 +69,12 @@ import potimg from "../assets/addpotimages/potimg.png";
 
 const ChatTransactionScreen = ({ navigation, route }) => {
   // Contact information from navigation params with fallback
-  const { contact, isNewContact: isNewContactParam } = route.params;
+  const { isNewContact: isNewContactParam } = route.params;
+  const contact = route.params?.contact || {
+    displayName: "Abdullah Ahmed",
+    phoneNumbers: [{ number: "9899334317" }],
+    recipientUpiId: "tayyabk@ybl", // fallback sample UPI
+  };
 
   console.log("Contact boolean:", isNewContactParam)
   console.log("Contact:", contact);
@@ -90,6 +103,11 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   const [isInputFocused, setIsInputFocused] = useState(false); // Track input focus state
   const [isInputActive, setIsInputActive] = useState(!isNewContactParam); // Input field active for saved contacts
   const [isContactSaved, setIsContactSaved] = useState(false);
+  const [blockVisible, setBlockVisible] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [modalMode, setModalMode] = useState("block"); // can be "block" or "unblock"
+  const [loading, setLoading] = useState(false);
+
 
   const uuid = userData?.uuid;
 
@@ -107,684 +125,1198 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     pot: potimg,
     // Default fallback
     default: potimg,
-  };
+  }
 
-  const Tags = [
-    { id: '1', label: '#Fuel', img: fuel },
-    { id: '2', label: '#Scholarship', img: scholarship },
-    { id: '3', label: '#Groceries', img: groceries },
-    { id: '4', label: '#Rent', img: Homeimg },
-    { id: '5', label: '#Travel', img: aeroplaneimg },
-    { id: '6', label: '#Car', img: carimg },
-    { id: '7', label: '#Emergency', img: emergencyimg },
-  ]
+
+    const Tags = [
+      { id: '1', label: '#Fuel', img: fuel },
+      { id: '2', label: '#Scholarship', img: scholarship },
+      { id: '3', label: '#Groceries', img: groceries },
+      { id: '4', label: '#Rent', img: Homeimg },
+      { id: '5', label: '#Travel', img: aeroplaneimg },
+      { id: '6', label: '#Car', img: carimg },
+      { id: '7', label: '#Emergency', img: emergencyimg },
+    ]
 
   // Fetch wallet and pots data
   const fetchWallet = async () => {
-    try {
-      setPotsLoading(true);
-      const payload = { uuid, requestType: "FETCH_WALLET" };
-      const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
-      console.log("Wallet fetch response:", res.data);
+      try {
+        setPotsLoading(true);
+        const payload = { uuid, requestType: "FETCH_WALLET" };
+        const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+        console.log("Wallet fetch response:", res.data);
 
-      setWalletData(res.data);
-      setPots(res.data.subWallets);
-    } catch (error) {
-      console.error("Error fetching wallet:", error);
-    } finally {
-      setPotsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (uuid) {
-      fetchWallet();
-    }
-  }, [uuid]);
-
-
-  // Sample chat data with different message/transaction types
-  const [chatData, setChatData] = useState([
-    // { type: "date", id: "d1", text: "2 Sep 2025" },
-    // { type: "receiverAmount", id: "ra1", amount: "500", time: "1:02 pm", status: "Received" },
-    // { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
-    // { type: "date", id: "d2", text: "Today" },
-    // { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
-    // {
-    //   type: "senderAmount",
-    //   id: "sa1",
-    //   amount: "100",
-    //   desc: "Electricity bill payment Sept",
-    //   time: "1:07 pm",
-    //   status: "Paid",
-    //   success: true,
-    // },
-  ]);
-
-  // Make sure walletData and pots are already fetched
-  const formattedPots = useMemo(() => {
-    if (!walletData) return [];
-
-    return [
-      {
-        id: walletData.mainWalletId,
-        img: iconMap.mainwallet,
-        name: "Wallet",
-        balance: `${Number(walletData.balance || 0).toLocaleString("en-US")}`,
-      },
-      ...(
-        pots?.map(pot => ({
-          id: pot.subWalletId,
-          img: iconMap[pot.icon] || iconMap.default,
-          name: pot.subWalletName?.trim(),
-          balance: `${Number(pot.balance || 0).toLocaleString("en-US")}`,
-        })) || []
-      ),
-    ];
-  }, [walletData, pots]);
-
-
-  useEffect(() => {
-    if (formattedPots.length > 0 && !selectedPot) {
-      setSelectedPot(formattedPots[0]); // default = Wallet with amount
-    }
-  }, [formattedPots, selectedPot]);
-
-
-
-
-  // Get current time in hh:mm am/pm format
-  const getCurrentTime = () => {
-    const now = new Date();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    const ampm = hours >= 12 ? "pm" : "am";
-    const formattedHours = hours % 12 || 12;
-    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
-    return `${formattedHours}:${formattedMinutes} ${ampm}`;
-  };
-
-
-  // Mask phone number (XXXXXX4972)
-  const maskPhoneNumber = (number) => {
-    if (!number) return "Unknown Number";
-    const digits = number.replace(/\D/g, ""); // Remove non-digit chars
-    const lastFour = digits.slice(-4);
-    const masked = "X".repeat(digits.length - 4) + lastFour;
-    return masked;
-  };
-
-
-  const handleInputChange = (text) => {
-    // Early return if text hasn't changed
-    if (text === inputText) return;
-
-    setInputText(text);
-
-    // Check if input is numeric (including decimal numbers)
-    const numericRegex = /^\d*\.?\d*$/;
-    const newIsNumericInput = numericRegex.test(text.trim()) && text.trim() !== "";
-
-    // Only update state if isNumericInput actually changed to prevent unnecessary re-renders
-    if (newIsNumericInput !== isNumericInput) {
-      setIsNumericInput(newIsNumericInput);
-    }
-
-    // Clear error message first
-    setErrorMessage("");
-
-    // Check if character limit reached
-    if (text.length >= 230) {
-      setErrorMessage("Character limit reached (230 characters maximum)");
-    }
-
-    // Validate amount limits using the NEW calculated value
-    if (newIsNumericInput) {
-      const value = parseFloat(text);
-      if (value > 200000) {
-        setErrorMessage(" Amount cannot exceed AED 2,00,000");
+        setWalletData(res.data);
+        setPots(res.data.subWallets);
+      } catch (error) {
+        console.error("Error fetching wallet:", error);
+      } finally {
+        setPotsLoading(false);
       }
-    }
-  };
+    };
+
+    useEffect(() => {
+  if (uuid) {
+    fetchWallet();
+  }
+}, [uuid]);
 
 
-  const handleSend = () => {
-    const trimmed = inputText.trim();
-    if (!trimmed) return;
-    const time = getCurrentTime();
 
-    if (!isNaN(trimmed)) {
-      // Numeric input → Create transaction
-      const isPaid = Math.random() > 0.5; // Simulate payment success/failure
-      const newTx = {
-        id: Date.now().toString(),
-        type: "senderAmount",
-        amount: trimmed,
-        desc: selectedPot ? `${selectedPot.name} payment` : selectedItem?.label || "",
-        time,
-        status: isPaid ? "Paid" : "Failed",
-        success: isPaid,
-      };
-      setChatData((prev) => [...prev, newTx]);
-    } else {
-      // Text input → Create message
-      const newMsg = {
-        id: Date.now().toString(),
-        type: "senderMessage",
-        text: trimmed,
-        time,
-      };
-      setChatData((prev) => [...prev, newMsg]);
-    }
+const [chatData, setChatData] = useState(
+  [
+    { type: "date", id: "d1", text: "2 Sep 2025" },
+    {
+      type: "receiverAmount",
+      id: "ra1",
+      amount: "500",
+      time: "1:02 pm",
+      status: "SUCCESS",
+      success: true,
+      transactionType: "CREDIT",
+      fromWallet: "John Doe",
+      fromWalletId: "WALLET123",
+      fromWalletIcon: Walletimg,
+      toWallet: "My Wallet",
+      toWalletId: "WALLET456",
+      toWalletIcon: userimg,
+      paymentMethod: "UPI",
+      transactionId: "TXN1001",
+      dateTime: "2025-09-02T13:02:00Z",
+    },
+    { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
 
-    setInputText("");
+    { type: "date", id: "d2", text: "3 Sep 2025" },
 
-    // Auto-scroll to bottom after sending
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 100);
-  };
+    { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
 
-
-  const renderItem = ({ item }) => {
-    switch (item.type) {
-      case "date":
-        return <Text style={styles.dateDivider}>{item.text}</Text>;
-
-      case "senderMessage":
-        return (
-          <View style={styles.messageBubbleRight}>
-            <Text style={styles.messageTextRight}>{item.text}</Text>
-            <Text style={styles.timeText}>{item.time}</Text>
-          </View>
-        );
-
-      case "receiverMessage":
-        return (
-          <View style={styles.messageBubbleLeft}>
-            <Text style={styles.messageTextLeft}>{item.text}</Text>
-            <Text style={styles.timeTextLight}>{item.time}</Text>
-          </View>
-        );
-
-      case "senderAmount":
-        return (
-          <View
-            style={[
-              styles.transactionCard,
-              item.success ? styles.paidCard : styles.failedCard,
-              styles.rightAlign,
-            ]}
-          >
-            <View style={[styles.row, { justifyContent: "space-between" }]}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "baseline",
-                  gap: scale(1),
-                }}
-              >
-                <Text style={styles.AED}>AED</Text>
-                <Text style={[styles.amountText, { color: "#C7A348" }]}>{item.amount}</Text>
-              </View>
-              <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(16)} color="#C7A348" />
-            </View>
-
-            {item.desc ? (
-              <Text style={{ color: "gray", fontSize: RFValue(10), marginTop: 4 }}>
-                {item.desc}
-              </Text>
-            ) : null}
-
-            <View style={styles.separatorLight} />
-            <View style={styles.row}>
-              <HugeiconsIcon
-                icon={item.success ? CheckmarkCircle02Icon : CancelCircleIcon}
-                size={scale(15)}
-                color={item.success ? "#4BB543" : "#D9534F"}
-              />
-              <Text
-                style={[
-                  styles.statusText,
-                  { color: item.success ? "#4BB543" : "#D9534F" },
-                ]}
-              >
-                {item.status} at {item.time}
-              </Text>
-            </View>
-          </View>
-        );
-
-      case "receiverAmount":
-        return (
-          <View
-            style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}
-          >
-            <View style={[styles.row, { justifyContent: "space-between" }]}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "baseline",
-                  gap: scale(1),
-                }}
-              >
-                <Text style={[styles.AED, { color: "#FFFFFFA6" }]}>AED</Text>
-                <Text style={[styles.amountText, { color: "#fff" }]}>{item.amount}</Text>
-              </View>
-              <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(15)} color="#fff" />
-            </View>
-            <View style={styles.separator} />
-            <View style={styles.row}>
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={scale(15)} color="#fff" />
-              <Text style={[styles.statusText, { color: "#FFFFFFA6" }]}>
-                {item.status} at {item.time}
-              </Text>
-            </View>
-          </View>
-        );
-
-      default:
-        return null;
-    }
-  };
+    {
+      type: "senderAmount",
+      id: "sa1",
+      amount: "100",
+      desc: "Electricity bill payment Sept",
+      time: "1:07 pm",
+      status: "FAILED",
+      success: false,
+      transactionType: "DEBIT",
+      fromWallet: "My Wallet",
+      fromWalletId: "WALLET456",
+      fromWalletIcon: Walletimg,
+      toWallet: "Electricity Board",
+      toWalletId: "WALLET789",
+      toWalletIcon: userimg,
+      paymentMethod: "Card",
+      transactionId: "TXN1002",
+      dateTime: "2025-09-03T13:07:00Z",
+    },
+    {
+      type: "senderAmount",
+      id: "sa2",
+      amount: "200",
+      desc: "Electricity bill payment Sept",
+      time: "1:08 pm",
+      status: "Paid",
+      success: true,
+      transactionType: "DEBIT",
+      fromWallet: "My Wallet",
+      fromWalletId: "WALLET456",
+      fromWalletIcon: Walletimg,
+      toWallet: "Electricity Board",
+      toWalletId: "WALLET789",
+      toWalletIcon: userimg,
+      paymentMethod: "Card",
+      transactionId: "TXN1002",
+      dateTime: "2025-09-03T13:07:00Z",
+    },
+  ]
+);
 
 
-  const handleSaveContact = async (contact) => {
-    console.log("Save Contact:", contact)
+// Make sure walletData and pots are already fetched
+const formattedPots = useMemo(() => {
+  if (!walletData) return [];
 
-    try {
-      console.log("Save Contact:", contact);
-      // Ask for permission on Android
-      if (Platform.OS === "android") {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.WRITE_CONTACTS,
-          {
-            title: "Contacts Permission",
-            message: "This app needs access to your contacts to save this number.",
-            buttonPositive: "OK",
-          }
-        );
-
-        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-          Alert.alert("Permission Denied", "Cannot save contact without permission.");
-          return;
-        }
-      }
-
-      const phoneNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || "";
-      console.log(phoneNumber);
+  return [
+    {
+      id: walletData.mainWalletId,
+      img: iconMap.mainwallet,
+      name: "Wallet",
+      balance: `${Number(walletData.balance || 0).toLocaleString("en-US")}`,
+    },
+    ...(
+      pots?.map(pot => ({
+        id: pot.subWalletId,
+        img: iconMap[pot.icon] || iconMap.default,
+        name: pot.subWalletName?.trim(),
+        balance: `${Number(pot.balance || 0).toLocaleString("en-US")}`,
+      })) || []
+    ),
+  ];
+}, [walletData, pots]);
 
 
-      // Create contact object
-      const newContact = {
-        displayName: contact.displayName || "Unknown",
-        phoneNumbers: [{ label: "phone", number: phoneNumber }],
-        rawContactType: "local",
-      };
+useEffect(() => {
+  if (formattedPots.length > 0 && !selectedPot) {
+    setSelectedPot(formattedPots[0]); // default = Wallet with amount
+  }
+}, [formattedPots, selectedPot]);
 
-      console.log(newContact, 'new contact')
 
-      // Open native contact form
-      Contacts.openContactForm(newContact)
-        .then((savedContact) => {
-          // This returns `undefined` if user cancels form.
-          if (savedContact) {
-            console.log("Success", "Contact saved successfully!");
-          } else {
-            console.log("Cancelled", "Contact was not saved.");
-          }
-        })
-        .catch((err) => {
-          console.error("Error opening contact form:", err);
-          Alert.alert("Error", "Failed to open contact form.");
-        });
-    } catch (error) {
-      console.error("Unexpected error:", error);
-      Alert.alert("Error", "Something went wrong.");
-    }
-  };
 
-  const handleSendInvite = async () => {
-    try {
-      const phoneNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || '';
-      const message = `Hey! I'm using SundukPay to send and receive money instantly. Join me! Download the app now: https://sundukpay.app`;
 
-      if (Platform.OS === 'android') {
-        await Share.share({
-          message: message,
-          title: 'Invite to SundukPay',
-          url: 'https://sundukpay.app',
-        });
-      } else {
-        // For iOS, we can use the SMS URL scheme
-        const url = `sms:${phoneNumber}&body=${encodeURIComponent(message)}`;
-        await Linking.openURL(url);
-      }
-    } catch (error) {
-      console.error('Error sharing:', error);
-      Alert.alert('Error', 'Failed to open sharing options. Please try again.');
+// Get current time in hh:mm am/pm format
+const getCurrentTime = () => {
+  const now = new Date();
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const ampm = hours >= 12 ? "pm" : "am";
+  const formattedHours = hours % 12 || 12;
+  const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+  return `${formattedHours}:${formattedMinutes} ${ampm}`;
+};
+
+
+const handleInputChange = (text) => {
+  // Early return if text hasn't changed
+  if (text === inputText) return;
+
+  setInputText(text);
+
+  // Check if input is numeric (including decimal numbers)
+  const numericRegex = /^\d*\.?\d*$/;
+  const newIsNumericInput = numericRegex.test(text.trim()) && text.trim() !== "";
+
+  // Only update state if isNumericInput actually changed to prevent unnecessary re-renders
+  if (newIsNumericInput !== isNumericInput) {
+    setIsNumericInput(newIsNumericInput);
+  }
+
+  // Clear error message first
+  setErrorMessage("");
+
+  // Check if character limit reached
+  if (text.length >= 230) {
+    setErrorMessage("Character limit reached (230 characters maximum)");
+  }
+
+  // Validate amount limits using the NEW calculated value
+  if (newIsNumericInput) {
+    const value = parseFloat(text);
+    if (value > 200000) {
+      setErrorMessage(" Amount cannot exceed AED 2,00,000");
     }
   }
+};
+
+// Format time like "3:51 pm"
+const formatChatTime = (dateInput) => {
+  if (!dateInput) return getCurrentTime();
+  const date = new Date(dateInput);
+  const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  let hours = localTime.getHours();
+  const minutes = localTime.getMinutes().toString().padStart(2, "0");
+  const ampm = hours >= 12 ? "pm" : "am";
+  hours = hours % 12 || 12;
+
+  return `${hours}:${minutes} ${ampm}`;
+};
+
+
+const maskPhoneNumber = (phoneNumber) => {
+  // Example: +91 93406 61836
+  const digits = phoneNumber.replace(/\D/g, ""); // remove non-digits
+  const last4 = digits.slice(-4); // last 4 digits
+  const masked = "xxxxxx" + last4; // mask first 6 digits
+  return masked;
+};
+
+
+// Block Modal
+const BlockModal = () => {
+
+  const isUnblockMode = modalMode === "unblock";
+
+  return (
+    <Modal transparent visible={blockVisible} animationType="slide">
+      <Pressable style={Block.overlay} onPress={() => setBlockVisible(false)}>
+        <Pressable style={Block.container}>
+          {/* Success Icon */}
+          <Image source={isUnblockMode ? UnblockImg : BlockImg} style={Block.Image} />
+
+          {/* Title */}
+          <Text style={Block.title}>Block this user</Text>
+          <Text style={Block.subtitle1}>
+            {isUnblockMode
+              ? "If you unblock, this user will be able to transfer money and chat with you."
+              : "Once blocked, this user won't be able to message you or see your profile."}
+          </Text>
+
+          {/* Action buttons */}
+          <View style={Block.buttonsRow}>
+            <TouchableOpacity
+              style={[Block.doneBtnNO,]}
+              onPress={() => setBlockVisible(false)}
+            >
+              <Text style={Block.doneBtnTextNO}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[Block.doneBtnYES,]}
+              onPress={() => {
+                setIsBlocked((prev) => !prev);
+                setBlockVisible(false);
+                Alert.alert(
+                  isUnblockMode ? "Unblocked" : "Blocked",
+                  `${contact.displayName} has been ${isUnblockMode ? "unblocked" : "blocked"}.`
+                );
+              }}
+            >
+              <Text style={Block.doneBtnTextYES}>{isUnblockMode ? "Unblock" : "Block"}</Text>
+            </TouchableOpacity>
+          </View>
+
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+};
+
+
+
+// ---------------------- fetchChatTransactions ----------------------
+const fetchChatTransactions = async () => {
+  try {
+    setLoading(true); // ✅ start loader
+    console.log("🟡 fetchChatTransactions called for", contact?.recipientUpiId);
+
+    // 🔹 Get logged-in user
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+    if (!uuid) {
+      console.warn("⚠️ No user UUID - cannot fetch chat transactions");
+      return;
+    }
+
+    // 🔹 Prepare payload
+    const payload = {
+      recipientUpiId: contact?.recipientUpiId || "dfdf",
+      page: "0",
+      size: "50",
+      sortBy: "dateTime",
+      sortDirection: "desc",
+      requestType: "FETCH_TRANSACTIONS",
+      uuid,
+    };
+
+    console.log("📤 Fetch chat transactions payload:", payload);
+
+    // 🔹 API call
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+
+    console.log("📡 Response received, status:", res.status);
+    const data = await res.json();
+    console.log("📥 fetchChatTransactions response:", data);
+    console.log("🔍 Fetching transactions for:", contact.recipientUpiId, uuid);
+
+    // 🔹 Check for valid data
+    const transactions = Array.isArray(data?.transactionHistory)
+      ? data.transactionHistory
+      : [];
+
+    if (transactions.length === 0) {
+      setLoading(false);
+      console.log("⚠️ No transactions found for this contact");
+      return;
+    }
+
+    // 🔹 Transform backend data into chat messages
+    const newItems = transactions.map((tx) => {
+      const isCredit = tx.transactionType === "CREDIT";
+      const isMessage = tx.requestType === "SEND_MESSAGE" || tx.message;
+
+      const time =
+        tx.transactionDate || tx.dateTime
+          ? formatChatTime(tx.transactionDate || tx.dateTime)
+          : getCurrentTime();
+
+      if (isMessage) {
+        const fromIsMe = tx.fromUuid === uuid || tx.fromWallet === "My Wallet";
+        return {
+          id: tx.transactionId || `${tx.dateTime}_${Math.random()}`,
+          type: fromIsMe ? "senderMessage" : "receiverMessage",
+          text: tx.message || tx.text || "",
+          time,
+          raw: tx,
+        };
+      } else {
+        return {
+          id: tx.transactionId || `${tx.dateTime}_${Math.random()}`,
+          type: isCredit ? "receiverAmount" : "senderAmount",
+          amount:
+            tx.amount?.toString() ||
+            tx.transferredAmount?.toString() ||
+            "0",
+          status: tx.status === "FAILED" ? "Failed" : "Paid",
+          success: tx.status !== "FAILED",
+          pending: false,
+          time,
+          raw: tx,
+        };
+      }
+    });
+
+    // 🔹 Group messages by date
+    const grouped = {};
+    newItems.forEach((item) => {
+      const dateObj = new Date(item.raw?.dateTime || item.raw?.transactionDate || Date.now());
+      const localDate = new Date(dateObj.getTime() - dateObj.getTimezoneOffset() * 60000);
+
+      // Format date label (e.g., "Today", "2 Sep 2025")
+      const today = new Date();
+      const isToday =
+        localDate.getDate() === today.getDate() &&
+        localDate.getMonth() === today.getMonth() &&
+        localDate.getFullYear() === today.getFullYear();
+
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+      const dateLabel = isToday
+        ? "Today"
+        : `${localDate.getDate()} ${months[localDate.getMonth()]} ${localDate.getFullYear()}`;
+
+      if (!grouped[dateLabel]) grouped[dateLabel] = [];
+      grouped[dateLabel].push(item);
+    });
+
+
+
+    // Ensure "Today" always appears last (bottom of chat)
+    const sortedDateLabels = Object.keys(grouped).sort((a, b) => {
+      if (a === "Today") return 1;      // move Today to end
+      if (b === "Today") return -1;
+      // otherwise sort by actual date value
+      const aDate = new Date(grouped[a][0]?.raw?.dateTime || grouped[a][0]?.raw?.transactionDate || a);
+      const bDate = new Date(grouped[b][0]?.raw?.dateTime || grouped[b][0]?.raw?.transactionDate || b);
+      return aDate - bDate;
+    });
+
+    // 🔹 Create final chat array with date dividers
+    const mergedWithDates = [];
+    sortedDateLabels.forEach((dateLabel) => {
+      mergedWithDates.push({
+        type: "date",
+        id: `date_${dateLabel}`,
+        text: dateLabel,
+      });
+      grouped[dateLabel].forEach((msg) => mergedWithDates.push(msg));
+    });
+
+    // 🔹 Sort by time ascending
+    mergedWithDates.sort(
+      (a, b) =>
+        new Date(a.raw?.dateTime || a.time) - new Date(b.raw?.dateTime || b.time)
+    );
+
+    // ✅ Merge instead of replace, so new messages just append/update
+    setChatData((prev) => {
+      if (!prev || prev.length === 0) return mergedWithDates;
+
+      const prevIds = new Set(prev.map((m) => m.id));
+      const newMerged = mergedWithDates.filter((m) => !prevIds.has(m.id));
+      const combined = [...prev, ...newMerged];
+
+      // Sort again by date/time so order stays correct
+      combined.sort(
+        (a, b) =>
+          new Date(a.raw?.dateTime || a.time) - new Date(b.raw?.dateTime || b.time)
+      );
+
+      return combined;
+    });
+
+    setLoading(false); // ✅ stop loader at the end
+    console.log("✅ Chat data updated with", newItems.length, "new items");
+  } catch (err) {
+    console.error("❌ Error in fetchChatTransactions:", err);
+  }
+};
+
+
+// ---------------------- handleSend ----------------------
+const handleSend = async () => {
+  try {
+    const input = inputText.trim();
+    if (!input) return;
+
+    // Get stored user
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+    if (!uuid) {
+      Alert.alert("Error", "User not logged in or missing UUID.");
+      return;
+    }
+
+    setInputText(""); // clear input immediately
+
+    const isAmount = !isNaN(parseFloat(input)) && parseFloat(input) > 0;
+
+    if (isAmount) {
+      // ---- SEND AMOUNT ----
+      const body = {
+        uuid,
+        amount: parseFloat(input),
+        requestType: "TRANSFER_MONEY",
+        paymentMethod: "UPI",
+        recipientUpiId: contact.recipientUpiId,
+      };
+
+      console.log("📤 Sending amount:", body);
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+      console.log("📥 Amount Response:", data);
+
+      if (!res.ok) {
+        throw new Error(data?.message || "Server returned an error.");
+      }
+
+      Alert.alert("Success", `Sent AED ${body.amount} successfully.`);
+    } else {
+      // ---- SEND MESSAGE ----
+      const body = { message: input };
+      console.log("📤 Sending message:", body);
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+      console.log("📥 Message Response:", data);
+
+      if (!res.ok) {
+        throw new Error(data?.message || "Server returned an error.");
+      }
+    }
+
+    // ---- REFRESH CHAT/TRANSACTIONS ----
+    await fetchChatTransactions();
+
+  } catch (err) {
+    console.error("❌ handleSend error:", err);
+    Alert.alert("Error", err.message || "Something went wrong. Please try again.");
+  }
+};
+
+
+
+
+
+
+// ✅ Fetch transactions when screen is focused
+useFocusEffect(
+  useCallback(() => {
+    fetchChatTransactions();
+  }, [contact])
+);
+
+// 🔽 Auto-scroll only when a new message is added (not every render)
+useEffect(() => {
+  if (
+    flatListRef.current &&
+    !flatListRef.current.isUserScrolling && // only if user isn’t scrolling
+    chatData.length > 0
+  ) {
+    flatListRef.current.scrollToOffset({ offset: 0, animated: true });
+  }
+}, [chatData]);
+
+
+
+// 💬 Render chat items
+const renderItem = ({ item }) => {
+  switch (item.type) {
+    case "date":
+      return <Text style={styles.dateDivider}>{item.text}</Text>;
+
+    case "senderMessage":
+      return (
+        <View style={styles.messageBubbleRight}>
+          <Text style={styles.messageTextRight}>{item.text}</Text>
+          <Text style={styles.timeText}>{item.time}</Text>
+        </View>
+      );
+
+    case "receiverMessage":
+      return (
+        <View style={styles.messageBubbleLeft}>
+          <Text style={styles.messageTextLeft}>{item.text}</Text>
+          <Text style={styles.timeTextLight}>{item.time}</Text>
+        </View>
+      );
+
+    case "senderAmount": {
+      const tx = item.raw || item;
+      const isCredit = tx.transactionType === "CREDIT";
+      const topLine = isCredit ? "Received From" : "Paid To";
+
+      // Safe extractions and fallbacks
+      const externalLabel = isCredit ? tx.fromWallet || tx.fromWalletName : tx.toWallet || tx.toWalletName;
+      const selfLabel = isCredit ? tx.toWallet || tx.toWalletName : tx.fromWallet || tx.fromWalletName;
+      const walletId = tx.toWalletId || tx.fromWalletId;
+      const leftsideId = isCredit ? tx.fromWalletId : tx.toWalletId;
+      const rightsideId = isCredit ? tx.toWalletId : tx.fromWalletId;
+
+      // Attempt to reuse any icons passed from backend, otherwise fallback to default
+      const leftsideImage = userimg || null;
+      const rightsideImage = Walletimg || null;
+
+      const paymentMethod = tx.paymentMethod || tx.method || "UPI";
+      return (
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate("TransactionDetailsScreenUser", {
+              data: {
+                name: externalLabel || "Unknown",
+                walletId: walletId,
+                amount: tx.amount || item.amount,
+                date: tx.dateTime || new Date().toISOString(),
+                transactionGroupId: tx.transactionId || tx.transactionGroupId || item.id,
+                moneytransfertype: topLine,
+                paymentMethod: paymentMethod,
+                leftsideLabel: contact.displayName || "No name",
+                leftsideImage: leftsideImage,
+                leftsideId: contact.recipientUpiId || "no id",
+                rightsideLabel: selfLabel,
+                rightsideImage: rightsideImage,
+                rightsideId: rightsideId,
+              },
+              pot: { id: walletId, name: externalLabel },
+              status: tx.status === "FAILED" ? "failed" : "success",
+            })
+          }
+          activeOpacity={0.8}
+          style={[
+            styles.transactionCard,
+            item.pending
+              ? { backgroundColor: "#FFF7E0" }
+              : item.success
+                ? styles.paidCard
+                : styles.failedCard,
+            styles.rightAlign,
+          ]}
+        >
+          <View style={[styles.row, { justifyContent: "space-between" }]}>
+            <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
+              <Text style={styles.AED}>AED</Text>
+              <Text style={[styles.amountText, { color: "#C7A348" }]}>{item.amount}</Text>
+            </View>
+            <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(16)} color="#C7A348" />
+          </View>
+
+          <View style={styles.separatorLight} />
+          <View style={styles.row}>
+            <HugeiconsIcon
+              icon={
+                item.pending
+                  ? MoreVerticalIcon
+                  : item.success
+                    ? CheckmarkCircle02Icon
+                    : CancelCircleIcon
+              }
+              size={scale(15)}
+              color={item.pending ? "gray" : item.success ? "#4BB543" : "#D9534F"}
+            />
+            <Text
+              style={[
+                styles.statusText,
+                { color: item.pending ? "gray" : item.success ? "#4BB543" : "#D9534F" },
+              ]}
+            >
+              {item.status} {item.pending ? "" : `at ${item.time}`}
+            </Text>
+          </View>
+        </TouchableOpacity>
+      );
+    }
+    case "receiverAmount": {
+
+      const tx = item.raw || item;
+      const isCredit = tx.transactionType === "CREDIT";
+      const topLine = isCredit ? "Received From" : "Paid To";
+
+      const externalLabel = isCredit ? tx.fromWallet || tx.fromWalletName : tx.toWallet || tx.toWalletName;
+      const selfLabel = isCredit ? tx.toWallet || tx.toWalletName : tx.fromWallet || tx.fromWalletName;
+      const walletId = tx.toWalletId || tx.fromWalletId;
+      const leftsideId = isCredit ? tx.fromWalletId : tx.toWalletId;
+      const rightsideId = isCredit ? tx.toWalletId : tx.fromWalletId;
+
+      const leftsideImage = userimg || null;
+      const rightsideImage = Walletimg || null;
+
+      const paymentMethod = tx.paymentMethod || tx.method || "UPI";
+      return (
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate("TransactionDetailsScreen", {
+              data: {
+                name: externalLabel || "Unknown",
+                walletId: walletId,
+                amount: tx.amount || item.amount,
+                date: tx.dateTime || new Date().toISOString(),
+                transactionGroupId: tx.transactionId || tx.transactionGroupId || item.id,
+                moneytransfertype: topLine,
+                paymentMethod: paymentMethod,
+                leftsideLabel: contact.displayName || "no name",
+                leftsideImage: leftsideImage,
+                leftsideId: contact.recipientUpiId || "No id",
+                rightsideLabel: selfLabel,
+                rightsideImage: rightsideImage,
+                rightsideId: rightsideId,
+              },
+              pot: { id: walletId, name: externalLabel },
+              status: tx.status === "FAILED" ? "failed" : "success",
+            })
+          }
+          activeOpacity={0.8} style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
+          <View style={[styles.row, { justifyContent: "space-between" }]}>
+            <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
+              <Text style={[styles.AED, { color: "#FFFFFFA6" }]}>AED</Text>
+              <Text style={[styles.amountText, { color: "#fff" }]}>{item.amount}</Text>
+            </View>
+            <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(15)} color="#fff" />
+          </View>
+          <View style={styles.separator} />
+          <View style={styles.row}>
+            <HugeiconsIcon icon={CheckmarkCircle02Icon} size={scale(15)} color="#fff" />
+            <Text style={[styles.statusText, { color: "#FFFFFFA6" }]}>
+              {item.status} at {item.time}
+            </Text>
+          </View>
+        </TouchableOpacity>
+      );
+    }
+    default:
+      return null;
+  }
+};
+
+
+const handleSaveContact = async (contact) => {
+  try {
+    console.log("Save Contact:", contact);
+    // Ask for permission on Android
+    if (Platform.OS === "android") {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.WRITE_CONTACTS,
+        {
+          title: "Contacts Permission",
+          message: "This app needs access to your contacts to save this number.",
+          buttonPositive: "OK",
+        }
+      );
+
+      if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+        Alert.alert("Permission Denied", "Cannot save contact without permission.");
+        return;
+      }
+    }
+
+    const phoneNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || "";
+    console.log(phoneNumber);
+
+
+    // Create contact object
+    const newContact = {
+      displayName: contact.displayName || "Unknown",
+      phoneNumbers: [{ label: "phone", number: phoneNumber }],
+      rawContactType: "local",
+    };
+
+    console.log(newContact, 'new contact')
+
+    // Open native contact form
+    Contacts.openContactForm(newContact)
+      .then((savedContact) => {
+        // This returns `undefined` if user cancels form.
+        if (savedContact) {
+          console.log("Success", "Contact saved successfully!");
+        } else {
+          console.log("Cancelled", "Contact was not saved.");
+        }
+      })
+      .catch((err) => {
+        console.error("Error opening contact form:", err);
+        Alert.alert("Error", "Failed to open contact form.");
+      });
+  } catch (error) {
+    console.error("Unexpected error:", error);
+    Alert.alert("Error", "Something went wrong.");
+  }
+};
+
+const handleSendInvite = async () => {
+  try {
+    const phoneNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || '';
+    const message = `Hey! I'm using SundukPay to send and receive money instantly. Join me! Download the app now: https://sundukpay.app`;
+
+    if (Platform.OS === 'android') {
+      await Share.share({
+        message: message,
+        title: 'Invite to SundukPay',
+        url: 'https://sundukpay.app',
+      });
+    } else {
+      // For iOS, we can use the SMS URL scheme
+      const url = `sms:${phoneNumber}&body=${encodeURIComponent(message)}`;
+      await Linking.openURL(url);
+    }
+  } catch (error) {
+    console.error('Error sharing:', error);
+    Alert.alert('Error', 'Failed to open sharing options. Please try again.');
+  }
+}
 
 
 return (
   <SafeAreaView style={styles.container}>
-    {/* Header Section - Contact info and menu - Fixed outside KeyboardAvoidingView */}
-    <View style={[styles.header, { marginTop: verticalScale(10) }]}>
-      <TouchableOpacity
-        style={{ marginLeft: scale(4) }}
-        onPress={() => navigation.goBack()}
-      >
-        <HugeiconsIcon icon={ArrowLeft02Icon} size={28} color="black" strokeWidth={2} />
-      </TouchableOpacity>
-
-      <View style={styles.headerInfo}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {contact.displayName
-              ? contact.displayName
-                .split(" ")
-                .map((n) => n[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()
-              : "AA"}
-          </Text>
-        </View>
-        <View>
-          <Text style={styles.contactName}>{contact.displayName || contact.name}</Text>
-          <Text style={styles.contactNumber}>
-            {contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone}
-          </Text>
-        </View>
-      </View>
-
-      <View style={{ flexDirection: "row", gap: scale(12) }}>
-        <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
-        <TouchableOpacity onPress={() => setMenuVisible(true)}>
-          <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
+    <View style={{ flex: 1 }}>
+      {/* Header */}
+      <View style={[styles.header, { marginTop: verticalScale(10) }]}>
+        <TouchableOpacity style={{ marginLeft: scale(4) }} onPress={() => navigation.goBack()}>
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={28} color="black" />
         </TouchableOpacity>
-      </View>
-    </View>
 
-    {/* Popup Menu - Chat management options */}
-    <Modal transparent animationType="fade" visible={menuVisible}>
-      <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <View style={styles.menuContainer}>
-              <TouchableOpacity
-                style={styles.menuItem}
-                onPress={() => {
-                  setMenuVisible(false);
-                  navigation.navigate("Reminderpage");
-                }}
-              >
-                <Image source={reminderimg} style={styles.menuIcon} />
-                <Text style={styles.menuText}>Manage Reminder</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.menuItem}>
-                <Image source={muteimg} style={styles.menuIcon} />
-                <Text style={styles.menuText}>Mute</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.menuItem}>
-                <Image source={hestoryimg} style={styles.menuIcon} />
-                <Text style={styles.menuText}>History</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.menuItem}>
-                <Image source={blockimg} style={styles.menuIcon} />
-                <Text style={styles.menuText}>Block</Text>
-              </TouchableOpacity>
-            </View>
-          </TouchableWithoutFeedback>
+        <View style={styles.headerInfo}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {contact.displayName
+                ? contact.displayName
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()
+                : "AA"}
+            </Text>
+          </View>
+          <View>
+            <Text style={styles.contactName}>{contact.displayName}</Text>
+            <Text style={styles.contactNumber}>
+              {contact.phoneNumbers ? contact.phoneNumbers[0].number : ""}
+            </Text>
+          </View>
         </View>
-      </TouchableWithoutFeedback>
-    </Modal>
 
-    {/* KeyboardAvoidingView wraps only the scrollable content and input */}
-    <KeyboardAvoidingView
-      behavior="padding"
-      style={{ flex: 1 }}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
-    >
-      {isNewContact && (
-        <>
-        {!isContactSaved && (
-          <View style={styles.saveContact}>
-            <Text style={styles.saveContactText}>
-              {maskPhoneNumber(contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone)} is not in your contact
-            </Text>
-            <TouchableOpacity style={styles.saveButton}>
-              <Text style={styles.saveButtonText}
-                onPress={() => {
-                  handleSaveContact(contact)
-                  setIsContactSaved(true)
-                }}
-              >Save</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-          {/* NON-UPI user screen */}
-          {!contact?.recipientUpiId && contact.recipientUpiId.trim() === '' ? (
-            <View style={styles.centerContent}>
-              <Image source={sundukLogo} style={styles.logoContainer} />
-              <Text style={styles.messageHeading}>No UPI ID linked with this number</Text>
-              <Text style={styles.messageSubHeading}>
-                This mobile number is not linked any UPI payment app .Please try making this payment after the user register with Sunduk Pay or any Other UPI app
-              </Text>
-              <TouchableOpacity
-                style={styles.continueButton}
-                onPress={handleSendInvite}>
-                <Text style={styles.continueButtonText}>Invite</Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={styles.centerContent}>
-              <Image source={sundukLogo} style={styles.logoContainer} />
-              <Text style={styles.messageHeading}>Number not in your contact</Text>
-              <Text style={styles.messageSubHeading}>Review details before transaction</Text>
-              <TouchableOpacity style={styles.continueButton}
-                onPress={() => {
-                  setIsInputActive(true)
-                  setIsNewContact(false)
-                }}
-              >
-                <Text style={styles.continueButtonText}>Continue to pay & chat</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </>
-      )}
-      {/* Chat Messages List - Main chat content area */}
-      <FlatList
-        ref={flatListRef}
-        data={chatData}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        contentContainerStyle={{ padding: scale(16), paddingBottom: scale(20), }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
-        ListEmptyComponent={
-          !isNewContact &&
-          <View style={styles.emptyChatContainer}>
-            <Text style={styles.emptyChatText}>
-              The easiest way to interact is to start a chat or send a payment.
-            </Text>
-          </View>
-        }
-      />
+        <View style={{ flexDirection: "row", gap: scale(12) }}>
+          <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
+          <TouchableOpacity onPress={() => setMenuVisible(true)}>
+            <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
+          </TouchableOpacity>
+        </View>
+      </View>
 
-      {/* Input Section - Smart input that adapts to content type */}
-      {!isNewContact && isInputActive && (
-        <View style={styles.bottomInputWrapper}>
-          {/* Show "Send money to" box only when numeric input */}
-          {isNumericInput && (
-            <View style={styles.sendMoneyBox}>
-              <Text style={styles.sendMoneyTitle}>Send money to</Text>
-              <Text style={styles.sendMoneyBank}>
-                Banking name:{" "}
-                <Text style={styles.sendMoneyBankName}> {(contact.displayName || contact.name)?.toUpperCase()}</Text>
-                <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505' />
-              </Text>
-              <View style={styles.tagYourPaymentSection}>
-                <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
-                <FlatList
-                  data={Tags}
-                  keyExtractor={(item) => item.id}
-                  showsHorizontalScrollIndicator={false}
-                  horizontal
-                  keyboardShouldPersistTaps="always"
-                  contentContainerStyle={{ gap: scale(10), marginTop: scale(8), paddingLeft: scale(2) }}
-                  renderItem={({ item }) => (
-                    <TouchableOpacity
-                      activeOpacity={0.7}
-                      style={[
-                        styles.tagItem,
-                        selectedTag?.id === item.id && styles.tagItemSelected
-                      ]}
-                      onPress={() => {
-                        setSelectedTag(item);
-                        setTagText(item.label);
-                      }}
-                    >
-                      <Image source={item.img} style={styles.tagImage} />
-                    </TouchableOpacity>
-                  )}
-                />
+      {/* Popup Menu - Chat management options */}
+      <Modal transparent animationType="fade" visible={menuVisible}>
+        <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+          <View style={styles.overlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.menuContainer}>
+                <TouchableOpacity
+                  style={styles.menuItem}
+                  onPress={() => {
+                    setMenuVisible(false);
+                    navigation.navigate("Reminderpage");
+                  }}
+                >
+                  <Image source={reminderimg} style={styles.menuIcon} />
+                  <Text style={styles.menuText}>Manage Reminder</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.menuItem}>
+                  <Image source={muteimg} style={styles.menuIcon} />
+                  <Text style={styles.menuText}>Mute</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.menuItem}
+                  onPress={() => {
+                    setMenuVisible(false);
+                    navigation.navigate("ChatTransactionHistory", { contact });
+                  }}
+                >
+                  <Image source={hestoryimg} style={styles.menuIcon} />
+                  <Text style={styles.menuText}>History</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.menuItem}
+                  onPress={() => {
+                    setMenuVisible(false);
+                    setBlockVisible(true); // 👈 show block modal
+                    setModalMode(isBlocked ? "unblock" : "block"); // 👈 dynamically set mode
+                  }}>
+                  <Image source={blockimg} style={styles.menuIcon} />
+                  <Text style={styles.menuText}>{isBlocked ? "Unblock" : "Block"}</Text>
+                </TouchableOpacity>
               </View>
-              {selectedTag && (
-                <View style={styles.selectedTagDisplay}>
-                  <TextInput
-                    value={tagText}
-                    onChangeText={setTagText}
-                    style={styles.selectedTagText}
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+
+      {/* KeyboardAvoidingView wraps only the scrollable content and input */}
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
+      >
+        {isNewContact && (
+          <>
+            {!isContactSaved && (
+              <View style={styles.saveContact}>
+                <Text style={styles.saveContactText}>
+                  {maskPhoneNumber(contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone)} is not in your contact
+                </Text>
+                <TouchableOpacity style={styles.saveButton}>
+                  <Text style={styles.saveButtonText}
+                    onPress={() => {
+                      handleSaveContact(contact)
+                      setIsContactSaved(true)
+                    }}
+                  >Save</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {/* NON-UPI user screen */}
+            {!contact?.recipientUpiId && contact.recipientUpiId.trim() === '' ? (
+              <View style={styles.centerContent}>
+                <Image source={sundukLogo} style={styles.logoContainer} />
+                <Text style={styles.messageHeading}>No UPI ID linked with this number</Text>
+                <Text style={styles.messageSubHeading}>
+                  This mobile number is not linked any UPI payment app .Please try making this payment after the user register with Sunduk Pay or any Other UPI app
+                </Text>
+                <TouchableOpacity
+                  style={styles.continueButton}
+                  onPress={handleSendInvite}>
+                  <Text style={styles.continueButtonText}>Invite</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={styles.centerContent}>
+                <Image source={sundukLogo} style={styles.logoContainer} />
+                <Text style={styles.messageHeading}>Number not in your contact</Text>
+                <Text style={styles.messageSubHeading}>Review details before transaction</Text>
+                <TouchableOpacity style={styles.continueButton}
+                  onPress={() => {
+                    setIsInputActive(true)
+                    setIsNewContact(false)
+                  }}
+                >
+                  <Text style={styles.continueButtonText}>Continue to pay & chat</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </>
+        )}
+        {/* Chat Messages List - Main chat content area */}
+        <FlatList
+          ref={flatListRef}
+          data={chatData}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          contentContainerStyle={{ padding: scale(16), paddingBottom: scale(20), }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+          ListEmptyComponent={
+            !isNewContact &&
+            <View style={styles.emptyChatContainer}>
+              <Text style={styles.emptyChatText}>
+                The easiest way to interact is to start a chat or send a payment.
+              </Text>
+            </View>
+          }
+        />
+
+        {/* Input Section - Smart input that adapts to content type */}
+        {!isNewContact && isInputActive && (
+          <View style={styles.bottomInputWrapper}>
+            {/* Show "Send money to" box only when numeric input */}
+            {isNumericInput && (
+              <View style={styles.sendMoneyBox}>
+                <Text style={styles.sendMoneyTitle}>Send money to</Text>
+                <Text style={styles.sendMoneyBank}>
+                  Banking name:{" "}
+                  <Text style={styles.sendMoneyBankName}> {(contact.displayName || contact.name)?.toUpperCase()}</Text>
+                  <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505' />
+                </Text>
+                <View style={styles.tagYourPaymentSection}>
+                  <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
+                  <FlatList
+                    data={Tags}
+                    keyExtractor={(item) => item.id}
+                    showsHorizontalScrollIndicator={false}
+                    horizontal
+                    keyboardShouldPersistTaps="always"
+                    contentContainerStyle={{ gap: scale(10), marginTop: scale(8), paddingLeft: scale(2) }}
+                    renderItem={({ item }) => (
+                      <TouchableOpacity
+                        activeOpacity={0.7}
+                        style={[
+                          styles.tagItem,
+                          selectedTag?.id === item.id && styles.tagItemSelected
+                        ]}
+                        onPress={() => {
+                          setSelectedTag(item);
+                          setTagText(item.label);
+                        }}
+                      >
+                        <Image source={item.img} style={styles.tagImage} />
+                      </TouchableOpacity>
+                    )}
                   />
                 </View>
-              )}
-            </View>
-          )}
+                {selectedTag && (
+                  <View style={styles.selectedTagDisplay}>
+                    <TextInput
+                      value={tagText}
+                      onChangeText={setTagText}
+                      style={styles.selectedTagText}
+                    />
+                  </View>
+                )}
+              </View>
+            )}
 
-          <View style={[
-            styles.inputContainer,
-            isInputFocused ? styles.inputContainerFocused : styles.inputContainerUnfocused,
-            errorMessage ? styles.errorBorder : null
-          ]}>
-            <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-              {/* Conditionally show AED prefix only for numeric input */}
-              {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
-              <TextInput
-                value={inputText}
-                onChangeText={handleInputChange}
-                placeholder="Enter amount or chat"
-                placeholderTextColor="#C7A348"
-                keyboardType="default"
-                maxLength={230}
-                onFocus={() => setIsInputFocused(true)}
-                onBlur={() => setIsInputFocused(false)}
-                style={[
-                  styles.input,
-                  isNumericInput && { paddingLeft: scale(6) }, // Adjust padding for AED prefix
-                ]}
-              />
+            <View style={[
+              styles.inputContainer,
+              isInputFocused ? styles.inputContainerFocused : styles.inputContainerUnfocused,
+              errorMessage ? styles.errorBorder : null
+            ]}>
+              <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+                {/* Conditionally show AED prefix only for numeric input */}
+                {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
+                <TextInput
+                  value={inputText}
+                  onChangeText={handleInputChange}
+                  placeholder="Enter amount or chat"
+                  placeholderTextColor="#C7A348"
+                  keyboardType="default"
+                  maxLength={230}
+                  onFocus={() => setIsInputFocused(true)}
+                  onBlur={() => setIsInputFocused(false)}
+                  style={[
+                    styles.input,
+                    isNumericInput && { paddingLeft: scale(6) }, // Adjust padding for AED prefix
+                  ]}
+                />
 
-              {/* Show pot selection for numeric input, media icons for text input */}
-              {isNumericInput ? (
-                <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
-                  <TouchableOpacity
-                    style={styles.dropUpButton}
-                    onPress={() => setShowPotDropdown(!showPotDropdown)}
-                  >
-                    {selectedPot ? (
-                      <View style={styles.selectedPotContainer}>
-                        <Image source={selectedPot.img} style={styles.selectedPotIcon} />
-                        <View style={styles.selectedPotTextContainer}>
-                          <Text style={styles.selectedPotName} numberOfLines={1} ellipsizeMode="tail">
-                            {selectedPot.name}
-                          </Text>
-                          <Text style={styles.selectedPotAmount} numberOfLines={1} ellipsizeMode="tail">
-                            <Text style={styles.selectedPotAED}>AED</Text> {selectedPot.balance}
-                          </Text>
+                {/* Show pot selection for numeric input, media icons for text input */}
+                {isNumericInput ? (
+                  <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                    <TouchableOpacity
+                      style={styles.dropUpButton}
+                      onPress={() => setShowPotDropdown(!showPotDropdown)}
+                    >
+                      {selectedPot ? (
+                        <View style={styles.selectedPotContainer}>
+                          <Image source={selectedPot.img} style={styles.selectedPotIcon} />
+                          <View style={styles.selectedPotTextContainer}>
+                            <Text style={styles.selectedPotName} numberOfLines={1} ellipsizeMode="tail">
+                              {selectedPot.name}
+                            </Text>
+                            <Text style={styles.selectedPotAmount} numberOfLines={1} ellipsizeMode="tail">
+                              <Text style={styles.selectedPotAED}>AED</Text> {selectedPot.balance}
+                            </Text>
+                          </View>
                         </View>
-                      </View>
-                    ) : (
-                      <Text style={styles.dropUpText}>Select</Text>
-                    )}
-                    <HugeiconsIcon icon={ArrowDown01Icon} size={16} color="#666" />
-                  </TouchableOpacity>
-
-                  {/* Pot Selection Dropdown */}
-                  {showPotDropdown && (
-                    <View style={styles.dropUpContainer}>
-                      {formattedPots.length > 0 ? (
-                        <FlatList
-                          data={formattedPots}
-                          keyExtractor={(item) => item.id}
-                          renderItem={({ item }) => {
-                            const isSelected = selectedPot?.id === item.id;
-                            return (
-                              <TouchableOpacity
-                                style={[
-                                  styles.dropdownItem,
-                                  isSelected && styles.selectedDropdownItem
-                                ]}
-                                onPress={() => {
-                                  setSelectedPot(item);
-                                  setShowPotDropdown(false);
-                                }}
-                              >
-                                <View style={styles.itemLeft}>
-                                  <Image source={item.img} style={styles.dropdownIcon} />
-                                  <View>
-                                    <Text style={styles.dropdownLabel} ellipsizeMode="tail" numberOfLines={1}>{item.name}</Text>
-                                    <Text style={styles.dropdownAmount} ellipsizeMode="tail" numberOfLines={1}>
-                                      <Text style={styles.AEDstyle}>AED</Text> {item.balance}
-                                    </Text>
-                                  </View>
-                                </View>
-                              </TouchableOpacity>
-                            );
-                          }}
-                          showsVerticalScrollIndicator={false}
-                        />
                       ) : (
-                        <View style={styles.emptyPotsContainer}>
-                          <Text style={styles.emptyPotsText}>No pots available</Text>
-                        </View>
+                        <Text style={styles.dropUpText}>Select</Text>
                       )}
-                    </View>
-                  )}
+                      <HugeiconsIcon icon={ArrowDown01Icon} size={16} color="#666" />
+                    </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.greenSend} onPress={handleSend}>
-                    <Text style={{ color: "white", fontWeight: "500" }}>Send</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
-                  <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
-                  <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
-                  <TouchableOpacity style={styles.sendButton} onPress={handleSend}>
-                    <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
-                  </TouchableOpacity>
-                </View>
-              )}
+                    {/* Pot Selection Dropdown */}
+                    {showPotDropdown && (
+                      <View style={styles.dropUpContainer}>
+                        {formattedPots.length > 0 ? (
+                          <FlatList
+                            data={formattedPots}
+                            keyExtractor={(item) => item.id}
+                            renderItem={({ item }) => {
+                              const isSelected = selectedPot?.id === item.id;
+                              return (
+                                <TouchableOpacity
+                                  style={[
+                                    styles.dropdownItem,
+                                    isSelected && styles.selectedDropdownItem
+                                  ]}
+                                  onPress={() => {
+                                    setSelectedPot(item);
+                                    setShowPotDropdown(false);
+                                  }}
+                                >
+                                  <View style={styles.itemLeft}>
+                                    <Image source={item.img} style={styles.dropdownIcon} />
+                                    <View>
+                                      <Text style={styles.dropdownLabel} ellipsizeMode="tail" numberOfLines={1}>{item.name}</Text>
+                                      <Text style={styles.dropdownAmount} ellipsizeMode="tail" numberOfLines={1}>
+                                        <Text style={styles.AEDstyle}>AED</Text> {item.balance}
+                                      </Text>
+                                    </View>
+                                  </View>
+                                </TouchableOpacity>
+                              );
+                            }}
+                            showsVerticalScrollIndicator={false}
+                          />
+                        ) : (
+                          <View style={styles.emptyPotsContainer}>
+                            <Text style={styles.emptyPotsText}>No pots available</Text>
+                          </View>
+                        )}
+                      </View>
+                    )}
+
+                    <TouchableOpacity style={styles.greenSend} onPress={handleSend}>
+                      <Text style={{ color: "white", fontWeight: "500" }}>Send</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                    <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
+                    <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
+                    <TouchableOpacity style={styles.sendButton} onPress={handleSend}>
+                      <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            </View>
+            {/* Error message only */}
+            {errorMessage ? (
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            ) : null}
+          </View>
+        )}
+        {/* Chat List */}
+        {loading ? (
+          <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+            <ActivityIndicator size="large" color="#C7A348" />
+            <Text style={{ marginTop: scale(10), color: "#C7A348" }}>Loading...</Text>
+          </View>
+        ) : (
+          <FlatList
+            ref={flatListRef}
+            data={[...chatData].reverse()}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderItem}
+            inverted
+            showsVerticalScrollIndicator={false}
+            onScrollBeginDrag={() => (flatListRef.current.isUserScrolling = true)}
+            onMomentumScrollEnd={() => (flatListRef.current.isUserScrolling = false)}
+            ListEmptyComponent={() => (
+              <View style={{ alignItems: "center", marginTop: scale(40) }}>
+                <Text style={{ color: "gray" }}>No chat history yet</Text>
+              </View>
+            )}
+            contentContainerStyle={{
+              flexGrow: 1,
+              justifyContent: "flex-end",
+              paddingHorizontal: scale(16),
+              paddingBottom: verticalScale(20), // small padding is enough now
+              backgroundColor: "#fff",
+            }}
+            style={{ flex: 1 }}
+          />
+        )}
+
+        {/* Input */}
+        {/* Input Section */}
+        {isBlocked ? (
+          <View style={{ paddingHorizontal: scale(16), paddingBottom: verticalScale(10) }}>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                backgroundColor: "#fff",
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: "#C19945",
+                padding: scale(10),
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={{ color: "#000", fontSize: RFValue(18), fontWeight: "500" }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(0, 6)}</Text>
+                <Text style={{ color: "#000", fontSize: RFValue(15), fontWeight: "500", marginTop: scale(2) }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(6,)} has been blocked</Text>
+              </View>
+
+              <TouchableOpacity
+                onPress={() => {
+                  setModalMode("unblock"); // 👈 switch modal to unblock mode
+                  setBlockVisible(true);
+                }}
+                style={{
+                  borderWidth: 1,
+                  borderColor: "#E0C7A6",
+                  borderRadius: 8,
+                  paddingVertical: 4,
+                  paddingHorizontal: 10,
+                }}
+              >
+                <Text style={{ color: "#C19945", fontWeight: "600" }}>Unblock</Text>
+              </TouchableOpacity>
             </View>
           </View>
-          {/* Error message only */}
-          {errorMessage ? (
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          ) : null}
-        </View>
-      )}
-    </KeyboardAvoidingView>
-  </SafeAreaView>
-);
+        ) : (
+          <View style={styles.bottomInputWrapper}>
+            <View style={styles.inputContainer}>
+              <TextInput
+                value={inputText}
+                onChangeText={setInputText}
+                placeholder="Enter amount or chat"
+                placeholderTextColor="#C7A348"
+                style={styles.input}
+              />
+              <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
+                <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
+                <TouchableOpacity style={styles.sendButton} onPress={handleSend}>
+                  <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        )}
+
+    
+
+    <BlockModal />
+    </KeyboardAvoidingView >
+    </View>
+  </SafeAreaView>    
+)
 };
 
+
 export default ChatTransactionScreen;
+
+
+
 
 // (keep your same styles — no change)
 
@@ -942,10 +1474,10 @@ const styles = StyleSheet.create({
   // Date divider styling for chat timeline
   dateDivider: {
     alignSelf: "center",
-    color: "gray",
+    color: "#00000075",
     fontSize: RFValue(13),
     marginVertical: verticalScale(8),
-    fontWeight: "600",
+    fontWeight: "500",
   },
 
   // Message bubble styling - Different for sender/receiver
@@ -976,7 +1508,7 @@ const styles = StyleSheet.create({
     ...shadowStyle,
   },
   messageTextLeft: { color: "#fff", fontSize: RFValue(13) },
-  messageTextRight: { color: "#000", fontSize: RFValue(13), fontWeight: 700 },
+  messageTextRight: { color: "#000", fontSize: RFValue(13), fontWeight: "500" },
 
   // Time text styling for messages
   timeText: {
@@ -1335,6 +1867,132 @@ const styles = StyleSheet.create({
     color: "#00000075",
     fontWeight: "400",
     fontSize: RFValue(22),
+    textAlign: "center",
+  },
+});
+
+
+
+// BlockModal stylesheet 
+const Block = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  container: {
+    width: "95%",
+    backgroundColor: "#fff",
+    borderRadius: moderateScale(16),
+    alignItems: "center",
+    padding: moderateScale(20),
+    paddingBottom: moderateScale(25),
+  },
+  Image: {
+    width: scale(60),
+    height: scale(60),
+    resizeMode: "contain",
+    marginBottom: verticalScale(10),
+  },
+  title: {
+    fontSize: moderateScale(22),
+    fontWeight: "800",
+    color: "#000",
+    marginBottom: verticalScale(6),
+    textAlign: "center",
+  },
+  subtitle1: {
+    fontSize: moderateScale(14),
+    color: "#555",
+    textAlign: "center",
+    width: scale(250)
+  },
+  subtitle2: {
+    fontSize: moderateScale(14),
+    color: "#555",
+    marginBottom: verticalScale(20),
+    textAlign: "center",
+  },
+  userinfo: {
+    borderWidth: moderateScale(1),
+    borderColor: "rgba(193,153,69,0.5)",
+    marginBottom: verticalScale(20),
+    borderRadius: moderateScale(10),
+    padding: moderateScale(10),
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    width: "90%",
+  },
+  userboximgcontain: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: scale(55),
+    height: scale(55),
+    borderRadius: scale(55) / 2,
+    backgroundColor: "rgba(193, 153, 69, 0.4)",
+    marginRight: moderateScale(6),
+  },
+  avatar: {
+    width: scale(40),
+    height: scale(40),
+  },
+  userName: {
+    fontWeight: "700",
+    fontSize: moderateScale(18),
+    color: "black",
+    maxWidth: scale(120), // 👈 restrict width so amount/icon always fit
+  },
+  userId: {
+    fontSize: moderateScale(12),
+    color: "#777",
+  },
+  doneBtn: {
+    backgroundColor: "#C19945",
+    width: "90%",
+    paddingVertical: verticalScale(12),
+    borderRadius: moderateScale(8),
+    alignItems: "center",
+  },
+  doneBtnText: {
+    color: "#fff",
+    fontSize: moderateScale(16),
+    fontWeight: "700",
+  },
+  buttonsRow: {
+    flexDirection: "row",
+    marginTop: verticalScale(10),
+    width: "90%",
+    // gap: moderateScale(25),
+    justifyContent: "space-between"
+  },
+  doneBtnNO: {
+    backgroundColor: "#C19945",
+    width: "48%",
+    paddingVertical: verticalScale(12),  // scaled
+    borderRadius: moderateScale(8),      // scaled
+    alignItems: "center",
+  },
+  doneBtnYES: {
+    backgroundColor: "#fff",
+    borderColor: "#C19945",
+    borderWidth: moderateScale(1),
+    width: "48%",
+    paddingVertical: verticalScale(12),  // scaled
+    borderRadius: moderateScale(8),      // scaled
+    alignItems: "center",
+  },
+  doneBtnTextNO: {
+    color: "#fff",
+    fontSize: moderateScale(16),         // scaled
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  doneBtnTextYES: {
+    color: "#C19945",
+    fontSize: moderateScale(16),         // scaled
+    fontWeight: "700",
     textAlign: "center",
   },
 });
