@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   View,
   Text,
@@ -30,6 +30,7 @@ import {
 } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import Contacts from "react-native-contacts";
+import { AppContext } from "./ContextApi";
 
 const NewPayToMobile = () => {
   const navigation = useNavigation();
@@ -40,6 +41,7 @@ const NewPayToMobile = () => {
   const [toggleText, setToggleText] = useState("ABC");
   const [backendUser, setBackendUser] = useState(null);
   const [isSearching, setIsSearching] = useState(false);
+  const { BACKEND_URL } = useContext(AppContext);
 
 
   useEffect(() => {
@@ -187,11 +189,17 @@ const NewPayToMobile = () => {
   const fetchUserFromBackend = async (phoneNumber) => {
     try {
       const response = await axios.post(
-        "https://954203d86a66.ngrok-free.app/api/sunduk-service/search-contact",
-        { phone: phoneNumber },
+        `${BACKEND_URL}/api/sunduk-service/wallet`,
+        // payload
+        {
+          phone: phoneNumber,
+          requestType: 'SEARCH_CONTACTS',
+        },
+
         {
           headers: {
             "Content-Type": "application/json",
+            withCredentials: true,
           },
         }
       );
@@ -201,11 +209,13 @@ const NewPayToMobile = () => {
 
       const data = response.data;
 
-      if (data && data.name) {
+      if (data) {
         setBackendUser({
           displayName: data.name,
           phoneNumbers: [{ number: phoneNumber }],
+          recipientUpiId: data.recipientUpiId ?? '',
         });
+        console.log("backendUser:", backendUser)
       } else {
         setBackendUser(null);
       }
@@ -274,14 +284,21 @@ const NewPayToMobile = () => {
 
         {/* Show backend user if exists */}
         {backendUser && (
-          <TouchableOpacity key="backend-user" style={{ marginBottom: verticalScale(10) }}>
+          <TouchableOpacity key="backend-user" style={{ marginBottom: verticalScale(10) }}
+            onPress={() =>
+              navigation.navigate("ChatTransactionScreen", { contact: backendUser, isNewContact: true })
+            }
+          >
             <View style={styles.contactCard}>
               <View style={styles.avatarSmall}>
                 <Text style={styles.avatarText}>{getInitials(backendUser.displayName)}</Text>
               </View>
               <View style={styles.contactInfo}>
                 <View style={styles.badgeContainer}>
-                  <Text style={styles.badgeText}>New Contact</Text>
+                  <Text style={styles.badgeText}>{backendUser.recipientUpiId && backendUser.recipientUpiId.trim() !== ''
+                    ? 'New Contact'
+                    : 'No UPI'}
+                  </Text>
                 </View>
                 <Text style={styles.contactName}>
                   {highlightText(backendUser.displayName, search)}
@@ -309,7 +326,11 @@ const NewPayToMobile = () => {
             data={filteredContacts}
             keyExtractor={(item) => item.recordID}
             renderItem={({ item }) => (
-              <TouchableOpacity key={item.recordID}>
+              <TouchableOpacity key={item.recordID}
+                onPress={() =>
+                  navigation.navigate("ChatTransactionScreen", { contact: item, isNewContact: false })
+                }
+              >
                 <View key={item.recordID} style={styles.contactCard}>
                   <View style={styles.avatarSmall}>
                     <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
@@ -344,7 +365,7 @@ const NewPayToMobile = () => {
                   </View>
                 ) : (
                   <Text style={styles.noContactsText}>
-                    {search.trim() ? "No search result found" : ""}
+                    {search.trim() ? "" : ""}
                   </Text>
                 )}
               </View>

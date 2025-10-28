@@ -45,9 +45,9 @@ import TransactionDetailsScreen from './Allcomponents/TransactionDetail/Transact
 import FilterScreen from './Allcomponents/FilterScreen';
 // import ReminderIconpage from './Allcomponents/Remindericonpage';
 import Reminderpage from "./Allcomponents/Reminderpage";
+import NewPayToMobile from './Allcomponents/NewPayToMobile'; 
+// import CreateMPINScreen from './Allcomponents/MPINScreen';
 import ManageReminderScreen from './Allcomponents/ManageReminderScreen';
-import NewPayToMobile from './Allcomponents/NewPayToMobile';
-
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -308,7 +308,6 @@ function MainTabs() {
 <Stack.Screen 
   name="ManageReminderScreen" 
   component={ManageReminderScreen} 
- 
 />
 <Stack.Screen 
   name="Reminderpage" 
@@ -319,6 +318,11 @@ function MainTabs() {
   name="NewPayment" 
   component={NewPayToMobile} 
 />
+{/* <Stack.Screen 
+  name="CreateMPINScreen" 
+  component={CreateMPINScreen} 
+/> */}
+
           </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

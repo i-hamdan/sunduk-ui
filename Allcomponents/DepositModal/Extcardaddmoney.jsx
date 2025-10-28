@@ -104,6 +104,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
         sourceWalletId,
         targetWalletId: walletId, // Using the actual wallet ID
         remark,
+        paymentMethod: 'CARD',
       };
 
       await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
