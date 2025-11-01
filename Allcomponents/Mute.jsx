@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     View,
     Text,
@@ -21,7 +21,7 @@ const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = fal
     const [showUnmuteModal, setShowUnmuteModal] = useState(false);
 
     // Show appropriate modal based on current mute state
-    React.useEffect(() => {
+    useEffect(() => {
         // Keep local state in sync with parent when modal opens or parent changes
         if (typeof initialMuted === 'boolean') {
             setIsMuted(initialMuted);

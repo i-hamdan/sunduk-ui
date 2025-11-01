@@ -8,6 +8,8 @@ import { name as appName } from './app.json';
 import './global.css'
 import { AppProvider } from './Allcomponents/ContextApi';
 import './GlobalTextOverride.jsx'
+import 'text-encoding-polyfill';
+
 
 // ✅ Add polyfill here
 if (!Array.prototype.findLastIndex) {

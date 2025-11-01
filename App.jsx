@@ -23,6 +23,9 @@ import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
 import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
 import PhoneTransactionHistory from './Allcomponents/PhoneTransactioHistory';
 import ChatTransactionScreen from './Allcomponents/ChatTransactionScreen';
+import UserProfile from './Allcomponents/UserProfile/userProfile'
+import PersonalInfo from './Allcomponents/UserProfile/PersonalInfo';
+
 
 // Import free icons
 import {
@@ -317,6 +320,14 @@ function MainTabs() {
 <Stack.Screen 
   name="NewPayment" 
   component={NewPayToMobile} 
+/>
+<Stack.Screen 
+  name="UserProfile" 
+  component={UserProfile} 
+/>
+<Stack.Screen 
+  name="PersonalInfo" 
+  component={PersonalInfo} 
 />
 {/* <Stack.Screen 
   name="CreateMPINScreen" 
