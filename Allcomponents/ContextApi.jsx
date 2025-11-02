@@ -597,8 +597,6 @@ useEffect(() => {
               <Text style={deleteSuccessStyles.title}>Deleted Successfully</Text>
               <Text style={deleteSuccessStyles.subtitle1}>
                 Your selected Pot has been deleted
-              </Text>
-              <Text style={deleteSuccessStyles.subtitle2}>
                 successfully from the system.
               </Text>
 

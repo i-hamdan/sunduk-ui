@@ -249,7 +249,7 @@ function AddPot({ route }) {
                 onChangeText={handlePotNameChange}
                 placeholder="Enter your pot name"
                 placeholderTextColor="#C1994566"
-                 maxLength={13}   // 👈 This limits input to 12 characters
+                 maxLength={13}   //  This limits input to 12 characters
               />
               {potNameError ? <Text style={styles.errorText}>{potNameError}</Text> : null}
             </View>

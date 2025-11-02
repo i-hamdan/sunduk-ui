@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import {PermissionsAndroid, Platform} from 'react-native';
-
 import {
   View,
   Text,
@@ -34,6 +32,7 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
+// const BACKEND_URL = 'https://3e3caa0ca697.ngrok-free.app/api/sunduk-service';
 
 const Login = () => {
   const { setUserData,BACKEND_URL,Domain_URL } = useContext(AppContext);   //  safe context usage
@@ -124,45 +123,46 @@ const handleDeepLink = async ({ url }) => {
 
 
 // Fetch Contacts and send it to Backend
-
 const fetchAndSendContacts = async () => {
   try {
+    // Pehle AsyncStorage se user ka uuid nikaal lo
     const userDataStr = await AsyncStorage.getItem('userData');
     const userData = userDataStr ? JSON.parse(userDataStr) : null;
 
-    if (!userData || !userData.uuid) return;
-
-    // 👇 Permission check karo pehle
-    if (Platform.OS === 'android') {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
-      );
-
-      if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-        console.log('Contacts permission denied');
-        return;
-      }
+    if (!userData || !userData.uuid) {
+      console.error("UUID missing. Cannot send contacts.");
+      return;
     }
 
+    // Contacts fetch karo
     const contacts = await Contacts.getAll();
-    const formattedContacts = contacts.map(c => ({
-      name: c.displayName,
-      phone:
-        c.phoneNumbers && c.phoneNumbers.length > 0
-          ? c.phoneNumbers[0].number
-          : null,
-    }));
 
-    await axios.post(`${BACKEND_URL}/api/sunduk-service/upload-contact`, {
-      userId: userData.uuid,
-      contacts: formattedContacts,
-    });
+    const formattedContacts = contacts.map((c) => ({
+  name: c.displayName,
+  phone: c.phoneNumbers && c.phoneNumbers.length > 0 
+    ? c.phoneNumbers[0].number   // sirf pehla number
+    : null
+}));
+    console.log(" Contacts fetched:", formattedContacts.length);
+
+    // Send to backend with uuid + contacts
+    const res = await axios.post(
+      `${BACKEND_URL}/api/sunduk-service/upload-contact`,
+      {
+        userId: userData.uuid,          
+        contacts: formattedContacts,  
+      },
+      {
+        withCredentials: true,
+      }
+    );
+
+    console.log(" Contacts uploaded to backend", res.data);
 
   } catch (error) {
-    console.error('Error fetching/sending contacts', error);
-  }
+    console.error(" Error fetching/sending contacts", error);
+  }
 };
-
 
 
   // 🔹 Add Deep Link Listener - Only for Login URLs
