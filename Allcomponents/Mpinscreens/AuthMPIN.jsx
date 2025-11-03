@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   StyleSheet,
   Dimensions,
   StatusBar,
   Platform,
+  Image,
   Alert,
   ActivityIndicator,
 } from "react-native";
@@ -17,9 +17,8 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowLeft02Icon, MessageQuestionIcon } from "@hugeicons/core-free-icons";
 import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import MPINLOCKimg from "../assets/MPINLOCKimg.png";
-import { AppContext } from "./ContextApi";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppContext } from "../ContextApi"
+import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 
 const { width } = Dimensions.get("window");
 
@@ -43,22 +42,26 @@ const keyLetters = {
   0: "",
 };
 
-export default function CreateMPINScreen() {
+export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { ShowMPINSuccess, BACKEND_URL } = useContext(AppContext);
+  const { BACKEND_URL, showSuccess } = useContext(AppContext);
 
-  const [phase, setPhase] = useState("enter");
-  const [firstPin, setFirstPin] = useState("");
+  const {
+    uuid,
+    amount,
+    sourceWalletId,
+    targetWalletId,
+    potName,
+    targetWalletName,
+    sourcePotImg,
+    targetWalletImg,
+    remark,
+  } = route.params || {};
+
   const [pin, setPin] = useState("");
-  const [errorText, setErrorText] = useState("");
   const [loading, setLoading] = useState(false);
-  const [hideBack, setHideBack] = useState(false);
-
-  // Disable back button if coming directly from login
-  useEffect(() => {
-    if (route?.params?.fromLogin) setHideBack(true);
-  }, [route]);
+  const [errorText, setErrorText] = useState("");
 
   const handleKeyPress = (k) => {
     setErrorText("");
@@ -70,89 +73,80 @@ export default function CreateMPINScreen() {
     setPin((p) => p + k);
   };
 
-  useEffect(() => {
-    if (pin.length === 4) {
-      if (phase === "enter") {
-        setTimeout(() => {
-          setFirstPin(pin);
-          setPin("");
-          setPhase("confirm");
-        }, 150);
-      } else if (phase === "confirm") {
-        setTimeout(() => {
-          if (pin === firstPin) {
-            handleSuccess(pin);
-          } else {
-            setErrorText("MPIN numbers do not match");
-            setPin("");
-          }
-        }, 150);
-      }
+  const handleVerify = async () => {
+    if (pin.length !== 4) {
+      setErrorText("Please enter your 4-digit MPIN");
+      return;
     }
-  }, [pin, phase, firstPin]);
 
-  // ✅ MPIN Success + Backend Integration
-  const handleSuccess = async (finalPin) => {
+    if (!sourceWalletId || !targetWalletId || !uuid) {
+      Alert.alert("Error", "Missing transfer details. Please try again.");
+      return;
+    }
+
     try {
       setLoading(true);
 
-      // Get user UUID from AsyncStorage
-      const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const payload = {
+        uuid: uuid,
+        requestType: "TRANSFER_MONEY",
+        amount: String(amount),
+        sourceWalletId: sourceWalletId,
+        targetWalletId: targetWalletId,
+        mpin: pin,
+        remark:
+          remark ||
+          `Transfer from ${potName || "Pot"} to ${
+            targetWalletName || "Wallet"
+          }`,
+      };
 
-      if (!userData?.uuid) {
-        Alert.alert("Error", "User not found. Please log in again.");
-        setLoading(false);
-        return;
-      }
-
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/mpin`, {
+      const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          uuid: userData.uuid,
-          mpin: finalPin,
-          "mpinRequestType":"SET_MPIN"
-
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          "ngrok-skip-browser-warning": "true",
+        },
+        body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        throw new Error("Failed to set MPIN");
+      const data = await response.json();
+
+      const transactionDetails = {
+        amount: amount,
+        name: potName || "Pot",
+        transactionGroupId: data.transactionGroupId,
+        date: new Date().toLocaleString(),
+        rightsideLabel: potName,
+        rightsideImage: sourcePotImg,
+        rightsideId: sourceWalletId,
+        leftsideLabel: targetWalletName,
+        leftsideImage: targetWalletImg,
+        leftsideId: targetWalletId,
+        walletId: sourceWalletId,
+        moneytransfertype: "Withdrawal",
+        paymentMethod: "Internal",
+        remark: remark || payload.remark,
+      };
+
+      if (response.ok && (data.success || data.status === "SUCCESS")) {
+        showSuccess({
+          ...transactionDetails,
+          message: "Transfer Successful",
+        });
+        navigation.navigate("MainTabs");
+      } else {
+        // show only text, not modal
+        setErrorText("Invalid MPIN");
       }
-
-      const data = await res.json();
-      console.log("✅ MPIN Set Response:", data);
-
-      // Show success popup
-      ShowMPINSuccess({ name: "MPIN" });
-
-      // Reset states
-      setPin("");
-      setFirstPin("");
-      setPhase("enter");
-
-      // Optional navigation after success
-      setTimeout(() => {
-         navigation.navigate('MainTabs', {
-                                      screen: 'Home',
-                                      params: {
-                                        screen: 'HomeScreen',}})
-      }, 2000);
     } catch (error) {
-      console.error("❌ MPIN API Error:", error);
-      Alert.alert("Error", "Unable to set MPIN. Please try again later.");
+      console.error("Transfer error:", error);
+      Alert.alert("Error", "Network error. Please try again later.");
     } finally {
+      setPin("");
       setLoading(false);
     }
   };
-
-  // Dynamic caption under dots
-  const dynamicCaption =
-    phase === "enter" ? "Enter your four digit MPIN" : "Enter one more time";
-
-  const topNote =
-    "This MPIN will be used to authorize transactions and access your wallet";
 
   const renderDots = (value) => {
     const dots = [];
@@ -176,25 +170,14 @@ export default function CreateMPINScreen() {
 
       {/* Header */}
       <View style={styles.header}>
-        {!hideBack && (
-          <TouchableOpacity
-            onPress={() => {
-              if (phase === "confirm") {
-                setPhase("enter");
-                setFirstPin("");
-                setPin("");
-                setErrorText("");
-                return;
-              }
-              navigation.goBack?.();
-            }}
-            style={styles.backBtn}
-          >
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backBtn}
+        >
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
+        </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>Create MPIN</Text>
+        <Text style={styles.headerTitle}>Authorize MPIN</Text>
 
         <TouchableOpacity style={{ marginRight: scale(10) }}>
           <HugeiconsIcon
@@ -214,17 +197,21 @@ export default function CreateMPINScreen() {
             resizeMode="contain"
           />
 
-          <Text style={styles.title}>Create a 4 digit MPIN</Text>
-          <Text style={styles.smallNote}>{topNote}</Text>
+          <Text style={styles.title}>Enter your MPIN</Text>
+          <Text style={styles.smallNote}>
+            Please enter your 4-digit MPIN to authorize this transaction
+          </Text>
 
           {renderDots(pin)}
-
-          <Text style={styles.dynamicCaption}>{dynamicCaption}</Text>
 
           {errorText ? <Text style={styles.errorText}>{errorText}</Text> : null}
 
           {loading ? (
-            <ActivityIndicator size="large" color="#C19945" style={{ marginVertical: 12 }} />
+            <ActivityIndicator
+              size="large"
+              color="#C19945"
+              style={{ marginVertical: 12 }}
+            />
           ) : (
             <TouchableOpacity
               style={[
@@ -232,34 +219,9 @@ export default function CreateMPINScreen() {
                 { opacity: pin.length === 4 ? 1 : 0.8 },
               ]}
               activeOpacity={0.8}
-              onPress={() => {
-                if (phase === "enter") {
-                  if (pin.length < 4) {
-                    setErrorText("Enter your four digit MPIN");
-                    return;
-                  }
-                  setFirstPin(pin);
-                  setPin("");
-                  setPhase("confirm");
-                  return;
-                }
-                if (phase === "confirm") {
-                  if (pin.length < 4) {
-                    setErrorText("Enter one more time");
-                    return;
-                  }
-                  if (pin === firstPin) {
-                    handleSuccess(pin);
-                  } else {
-                    setErrorText("MPIN numbers do not match");
-                    setPin("");
-                  }
-                }
-              }}
+              onPress={handleVerify}
             >
-              <Text style={styles.primaryButtonText}>
-                {phase === "enter" ? "Continue" : "Confirm"}
-              </Text>
+              <Text style={styles.primaryButtonText}>Authorize</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -271,7 +233,6 @@ export default function CreateMPINScreen() {
               {row.map((key) => {
                 const isDel = key === "del";
                 const isEmpty = key === "emp";
-
                 return (
                   <View key={key + rIdx} style={styles.keyCellWrap}>
                     <View
@@ -307,7 +268,6 @@ export default function CreateMPINScreen() {
                         )}
                       </TouchableOpacity>
                     </View>
-                    <View style={styles.bottomBorder} />
                   </View>
                 );
               })}
@@ -319,7 +279,6 @@ export default function CreateMPINScreen() {
   );
 }
 
-// ========== STYLES ==========
 const GOLD = "#c79b4b";
 
 const styles = StyleSheet.create({
@@ -396,11 +355,6 @@ const styles = StyleSheet.create({
   },
   dotEmpty: { backgroundColor: "#fff" },
   dotFilled: { backgroundColor: "#d4a95f", borderColor: "#d4a95f" },
-  dynamicCaption: {
-    fontSize: RFValue(12),
-    color: "#555",
-    marginBottom: verticalScale(8),
-  },
   errorText: {
     color: "rgba(213, 18, 18, 1)",
     marginBottom: verticalScale(20),
@@ -449,7 +403,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: scale(2),
   },
-  bottomBorder: { bottom: 0, left: 0, right: 0, height: scale(2) },
   keyText: { fontSize: RFValue(20), color: "black", marginBottom: scale(1) },
   crossicone: {
     fontSize: RFValue(22),

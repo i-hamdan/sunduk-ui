@@ -810,7 +810,6 @@ export default HistoryScreen;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
-
   header: {
     width: "100%",
     flexDirection: "row",
@@ -819,20 +818,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(13),
+    // Added elevation/shadow to visually fix the header
     ...Platform.select({
-      ios: {
-        zIndex: 10,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.1,
-        shadowRadius: 1,
-      },
-      android: { elevation: 3 },
+        ios: { zIndex: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
+        android: { elevation: 3 },
     }),
   },
-
   title: { fontSize: RFValue(16), fontWeight: "700", color: "#C19945" },
-
   searchBar: {
     width: "90%",
     alignSelf: "center",
@@ -844,56 +836,25 @@ const styles = StyleSheet.create({
     marginVertical: verticalScale(15),
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: "#fff", // Important: set background color to prevent scroll content from showing through
+    // Added elevation/shadow to visually fix the search bar
     ...Platform.select({
-      ios: {
-        zIndex: 9,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 0.5,
-      },
-      android: { elevation: 2 },
+        ios: { zIndex: 9, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 0.5 },
+        android: { elevation: 2 },
     }),
   },
   sectionTitle: { fontSize: moderateScale(20), fontWeight: "500", color: "#000", marginBottom:scale(10)},
   viewAll: { fontSize: moderateScale(14), fontWeight: "500", color: "black" },
   transactionCard: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
     backgroundColor: "#fff",
-    borderRadius: scale(14),
-    paddingVertical: verticalScale(12),
-    paddingHorizontal: scale(15),
-    marginBottom: verticalScale(12),
-    borderWidth: 1,
-    borderColor: "rgba(193,153,69,0.25)",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 1,
-    // elevation: 1,
-    width: "95%",
-  },
-
-  transactionInfo: {
-    flex: 1,
-    marginHorizontal: scale(10),
-  },
-
-  transactionRight: {
-    alignItems: "flex-end",
-    justifyContent: "center",
-    minWidth: scale(80),
-  },
-
-  walletRow: {
-    flexDirection: "row",
+    borderRadius: scale(12),
+    padding: scale(12),
+    marginBottom: verticalScale(10),
     alignItems: "center",
-    marginTop: verticalScale(3),
+    borderColor: "rgba(193,153,69,0.3)",
+    borderWidth: 1,
   },
-
   avatar: {
     width: scale(50),
     height: scale(50),
@@ -903,7 +864,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(12),
   },
-
   avatarSmall: {
     width: scale(50),
     height: scale(50),
@@ -933,7 +893,6 @@ const styles = StyleSheet.create({
     padding: scale(12),
     marginBottom: verticalScale(10),
   },
-
   contactName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
   contactPhone: { fontSize: RFValue(12), color: "gray" },
   AED: { fontSize: RFValue(9), color: "gray" },

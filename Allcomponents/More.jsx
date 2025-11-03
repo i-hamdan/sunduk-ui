@@ -191,14 +191,14 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 <Text style={styles.quickLabel}>Scan{"\n"}QR</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity onPress={()=>navigation.navigate("Remindericonpage")} style={styles.quickBox}>
+              <TouchableOpacity onPress={()=>navigation.navigate("ManageReminderScreen")} style={styles.quickBox}>
                 <View style={styles.circleWrap}>
                   <Image source={BanktransferImg} style={styles.quickImage} />
                 </View>
                 <Text style={styles.quickLabel}>Bank{"\n"}transfer</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity  style={styles.quickBox}  onPress={()=>navigation.navigate("CreateMPINScreen")} >
+              <TouchableOpacity  style={styles.quickBox}  onPress={()=>navigation.navigate("ChangeMPINScreen")} >
                 <View style={styles.circleWrap}>
                   <Image source={selftranferimg} style={styles.quickImage} />
                 </View>

@@ -36,7 +36,7 @@ const PayMoneyModal = ({
 
   const uuid = userData?.uuid;
   const amountRef = useRef("");
-
+const paymentMethod="CARD"
   // 🧭 Handle status bar color
   useFocusEffect(
     useCallback(() => {
@@ -98,6 +98,8 @@ const PayMoneyModal = ({
         pot,
         remark,
         cameFromHome,
+        paymentMethod
+        
       });
     } catch (error) {
       console.error("Navigation error:", error);

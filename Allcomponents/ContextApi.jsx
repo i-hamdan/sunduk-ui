@@ -42,14 +42,15 @@ const AppProvider = (props) => {
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
   const [walletBalance, setWalletBalance] = useState(0);
   const [pots, setPots] = useState([]);
-  const [walletId, setWalletId] = useState(null);      // ✅ Add walletId
-  const [mainWalletId, setMainWalletId] = useState(null); // ✅ Add mainWalletId
+  const [walletId, setWalletId] = useState(null);      //  Add walletId
+  const [mainWalletId, setMainWalletId] = useState(null); //  Add mainWalletId
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
-  const BACKEND_URL = "https://60d3535f674b.ngrok-free.app"
-  const Domain_URL = "60d3535f674b.ngrok-free.app"
+  const BACKEND_URL = "https://43af82641e74.ngrok-free.app"
 
+
+  const Domain_URL = "43af82641e74.ngrok-free.app"
   
   // 🔹 Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
@@ -197,16 +198,16 @@ const ShowMPINSuccess = (data) => {
         {modalData && (
           <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}       // Prevent overlay press
           >
-            {/* ✅ Success Icon */}
+            {/*  Success Icon */}
             <View style={styles.iconWrapper}>
               <Image style={styles.Image} source={Successfull} />
             </View>
 
-            {/* ✅ Title & Date */}
+            {/*  Title & Date */}
             <Text style={styles.title}>Transfer Successful</Text>
             <Text style={styles.dateText}>{modalData?.date}</Text>
 
-            {/* ✅ User Info */}
+            {/*  User Info */}
             <View style={styles.userinfo}>
               <View style={styles.userBox}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -245,7 +246,7 @@ const ShowMPINSuccess = (data) => {
                   </View>
                 </View>
 
-                {/* ✅ Amount */}
+                {/*  Amount */}
                 <View>
                   <Text style={styles.amountLabel}>Amount</Text>
                   <View style={styles.amountRow}>
@@ -279,7 +280,7 @@ const ShowMPINSuccess = (data) => {
                 </View>
               </View>
 
-              {/* ✅ Actions */}
+              {/*  Actions */}
               <View style={styles.actionRow}>
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
@@ -340,7 +341,7 @@ const ShowMPINSuccess = (data) => {
               </View>
             </View>
 
-            {/* ✅ Done Button */}
+            {/*  Done Button */}
             <TouchableOpacity style={styles.doneBtn} onPress={hideSuccess}>
               <Text style={styles.doneBtnText}>Done</Text>
             </TouchableOpacity>
@@ -363,16 +364,16 @@ const ShowMPINSuccess = (data) => {
         {modalData && (
           <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}       // Prevent overlay press 
           >
-            {/* ✅ Success Icon */}
+            {/*  Success Icon */}
             <View style={styles.iconWrapper}>
               <Image style={styles.Image} source={Failedimg} />
             </View>
 
-            {/* ✅ Title & Date */}
+            {/*  Title & Date */}
             <Text style={styles.title}>Transfer Failed</Text>
             <Text style={styles.dateText}>{modalData?.date}</Text>
 
-            {/* ✅ User Info */}
+            {/* User Info */}
             <View style={styles.userinfo}>
               <View style={styles.userBox}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -730,11 +731,14 @@ const ShowMPINSuccess = (data) => {
 
               {/* Title */}
              <View style={{}}> 
-              <Text style={MpinSuccessStyles.title}>MPIN Set Successfully</Text>
-              <Text style={MpinSuccessStyles.subtitle1}>
-                   You can now use it to access your account and authorize transactions.
-                   {modalData.name}
+              <Text style={MpinSuccessStyles.title}>
+                {modalData.title}
               </Text>
+           <Text style={MpinSuccessStyles.subtitle1}>
+
+  {modalData.name}
+</Text>
+
            </View>
               {/* Done Button */}
               <TouchableOpacity

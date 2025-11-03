@@ -20,9 +20,10 @@ import CookieManager from "@react-native-cookies/cookies";
 import axios from "axios";
 import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import { AppContext } from "../Allcomponents/ContextApi";
-import MPINLOCKimg from "../assets/MPINLOCKimg.png";
+import { AppContext } from "../../Allcomponents/ContextApi";
+import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import { SafeAreaView } from "react-native-safe-area-context";
+import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 
 const { width } = Dimensions.get("window");
 
@@ -50,7 +51,7 @@ const ExternalAuthMPIN = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { BACKEND_URL, showSuccess, showFailed } = useContext(AppContext);
-  const { uuid, amount, pot, remark, cameFromHome } = route.params || {};
+  const { uuid, amount, pot, remark, cameFromHome,paymentMethod } = route.params || {};
 
   const [pin, setPin] = useState("");
   const [errorText, setErrorText] = useState("");
@@ -90,6 +91,7 @@ const ExternalAuthMPIN = () => {
         remark: remark || `Payment to external via card`,
         targetWalletId: "wallet123",
         mpin: pin,
+        paymentMethod
       };
 
       const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
@@ -148,7 +150,7 @@ const ExternalAuthMPIN = () => {
             moneytransfertype: "Payment To",
             paymentMethod: "Card",
             leftsideLabel: latest.toWallet,
-            leftsideImage: require("../assets/addpotimages/Card.png"),
+            leftsideImage: require("../../assets/addpotimages/Card.png"),
             leftsideId: latest.toWalletId || "externalid",
             rightsideLabel: pot.name,
             rightsideImage: pot.img,

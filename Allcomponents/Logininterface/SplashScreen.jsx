@@ -38,7 +38,7 @@ const SplashScreen = ({ navigation }) => {
             Sunduk is a mobile application that your
             modern wallet & saving partner
           </Text>
-        </View>
+        </View> 
       </View>
     </SafeAreaView>
   );
