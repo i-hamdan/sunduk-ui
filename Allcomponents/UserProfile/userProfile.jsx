@@ -173,7 +173,9 @@ export default function UserProfile({ navigation }) {
           </TouchableOpacity>
 
           {/* Change MPIN */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity style={styles.itemRow}
+          onPress={()=>navigation.navigate("ChangeMPINScreen")}
+          >
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={SecurityCheckIcon} size={scale(24)} color="#C19945" />
