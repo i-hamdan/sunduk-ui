@@ -128,7 +128,7 @@ const Pot = () => {
           img: iconMap[normalizeIcon(w.icon)] || potimg,
           mainWalletId: data.mainWalletId,
         }));
-
+   
         setPots(mappedPots);
       }
     } catch (error) {

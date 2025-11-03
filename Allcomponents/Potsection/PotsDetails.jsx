@@ -60,7 +60,7 @@ import DepositInternalpot from "../DepositModal/DepositInternalpot";
 import DepositExternalwallet from "../DepositModal/DepositExternalwallet";
 import AddMoneyModal from "../DepositModal/Extcardaddmoney";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
-
+// import MPINConfirmationModal from './MPINConfirmationModal'; 
 // import { useNavigation } from "@react-navigation/native";
 
 
@@ -1072,13 +1072,14 @@ if(cameFromHome==true){
         pot={pot}
       />
 
-       <PayMoneyModal
-         visible={showExternalCardModal}
-         onClose={() => setShowExternalCardModal(false)}
-         pot={pot}
-         cameFromHome={false}
-       />
 
+
+<PayMoneyModal
+    visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
+    onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
+    pot={pot}
+    cameFromHome={false}
+/>
 
       <DepositInternalwallet
         visible={showDepositInternalWalletModal}

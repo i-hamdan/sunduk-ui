@@ -11,11 +11,15 @@ buildscript {
         google()
         mavenCentral()
     }
-dependencies {
-    classpath("com.android.tools.build:gradle:8.3.0")
-    classpath("com.facebook.react:react-native-gradle-plugin")
-    classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
-}
+
+    dependencies {
+        classpath("com.android.tools.build:gradle:8.3.0")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+
+        // ✅ Add this line for Firebase
+        classpath("com.google.gms:google-services:4.4.2")
+    }
 }
 
 apply plugin: "com.facebook.react.rootproject"

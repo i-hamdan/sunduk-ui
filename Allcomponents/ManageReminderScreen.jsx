@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -6,8 +6,10 @@ import {
   StyleSheet,
   ScrollView,
   Platform,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -18,110 +20,227 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
+import axios from "axios";
+
+const BASE_URL = "https://43af82641e74.ngrok-free.app/api/sunduk-service/wallet";
 
 const ManageReminderScreen = () => {
   const navigation = useNavigation();
   const [reminders, setReminders] = useState([]);
-  const timerRef = useRef(null);
+  const [loading, setLoading] = useState(false);
 
-  // ✅ Load reminders when screen focuses
-  useEffect(() => {
-    const loadReminders = async () => {
-      try {
-        const storedReminders = await AsyncStorage.getItem("reminders");
-        if (storedReminders) {
-          setReminders(JSON.parse(storedReminders));
-        } else {
-          setReminders([]);
-        }
-      } catch (error) {
-        console.log("Error loading reminders:", error);
+  // Fetch reminders
+  const loadReminders = useCallback(async () => {
+    setLoading(true);
+    try {
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+      if (!uuid) {
+        console.warn("⚠️ UUID missing. Cannot fetch reminders.");
+        setLoading(false);
+        return;
       }
-    };
 
-    const unsubscribe = navigation.addListener("focus", loadReminders);
-    return unsubscribe;
-  }, [navigation]);
 
-  // ✅ Auto-refresh daily at midnight
-  useEffect(() => {
-    const now = new Date();
-    const msUntilMidnight =
-      new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) -
-      now;
+      const payload = {
+        requestType: "FETCH_REMINDERS",
+        uuid,
+        page: "0",
+        size: "5",
+        sortBy: "startDate",
+        sortDirection: "desc",
+      };
 
-    // Set timeout until midnight, then refresh daily
-    timerRef.current = setTimeout(() => {
-      setReminders((prev) => [...prev]); // Re-render to update countdowns
+      const response = await axios.post(BASE_URL, payload, {
+        headers: { "Content-Type": "application/json" },
+      });
 
-      // After first trigger, refresh every 24h
-      timerRef.current = setInterval(() => {
-        setReminders((prev) => [...prev]);
-      }, 24 * 60 * 60 * 1000);
-    }, msUntilMidnight);
+      const list = response.data?.reminders || response.data || [];
+      // Normalize id field (backend may return reminderId)
+      const normalized = list.map((r) => ({
+        ...r,
+        id: r.id ?? r.reminderId,
+      }));
 
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        clearInterval(timerRef.current);
-      }
-    };
+      setReminders(normalized);
+      await AsyncStorage.setItem("reminders", JSON.stringify(normalized));
+    } catch (err) {
+      console.log("⚠️ Error fetching reminders:", err?.message);
+      const cached = await AsyncStorage.getItem("reminders");
+      if (cached) setReminders(JSON.parse(cached));
+    } finally {
+      setLoading(false);
+    }
+
+
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      loadReminders();
+    }, [loadReminders])
+  );
+
   // Delete reminder
-  const deleteReminder = async (id) => {
-    try {
-      const filtered = reminders.filter((item) => item.id !== id);
-      setReminders(filtered);
-      await AsyncStorage.setItem("reminders", JSON.stringify(filtered));
-    } catch (error) {
-      console.log("Error deleting reminder:", error);
-    }
+  const deleteReminder = async (reminderId) => {
+    Alert.alert("Confirm Deletion", "Are you sure you want to delete this reminder?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          setLoading(true);
+          try {
+            const storedUser = await AsyncStorage.getItem("userData");
+            const userData = storedUser ? JSON.parse(storedUser) : null;
+            const uuid = userData?.uuid;
+
+
+            const payload = {
+              requestType: "DELETE_REMINDER",
+              reminderId,
+              uuid,
+            };
+
+            const response = await axios.post(BASE_URL, payload, {
+              headers: { "Content-Type": "application/json" },
+            });
+
+            if (response.status === 200) {
+              const updated = reminders.filter((r) => r.id !== reminderId);
+              setReminders(updated);
+              await AsyncStorage.setItem("reminders", JSON.stringify(updated));
+              Alert.alert("Success", "Reminder deleted successfully.");
+            } else {
+              throw new Error("Server did not confirm deletion");
+            }
+          } catch (err) {
+            console.log("⚠️ Delete error:", err?.message);
+            Alert.alert("Offline", "Could not connect. Deleting locally.");
+            const updated = reminders.filter((r) => r.id !== reminderId);
+            setReminders(updated);
+            await AsyncStorage.setItem("reminders", JSON.stringify(updated));
+          } finally {
+            setLoading(false);
+          }
+        },
+      },
+    ]);
+
+
   };
 
-  // ✅ Calculate remaining days
+  // Calculate remaining days
   const getDaysLeft = (item) => {
-    if (!item.date) return "N/A";
+    if (!item.startDate) return "N/A";
 
     const today = new Date();
-    const startDate = new Date(item.date);
-    let totalDays = 0;
+    today.setHours(0, 0, 0, 0);
 
-    switch (item.duration) {
-      case "Daily":
-        totalDays = 1;
-        break;
-      case "Weekly":
-        totalDays = 7;
-        break;
-      case "Monthly":
-        totalDays = 30;
-        break;
-      case "Yearly":
-        totalDays = 365;
-        break;
-      default:
-        totalDays = 0;
+    const startDate = new Date(item.startDate);
+    startDate.setHours(0, 0, 0, 0);
+
+    const durationDays = { DAILY: 1, WEEKLY: 7, MONTHLY: 30, YEARLY: 365 };
+    const stepDays = durationDays[item.duration?.toUpperCase()] || 0;
+
+    let nextDueDate = new Date(startDate);
+
+    while (nextDueDate < today) {
+      if (item.duration?.toUpperCase() === "MONTHLY")
+        nextDueDate.setMonth(nextDueDate.getMonth() + 1);
+      else if (item.duration?.toUpperCase() === "YEARLY")
+        nextDueDate.setFullYear(nextDueDate.getFullYear() + 1);
+      else nextDueDate.setDate(nextDueDate.getDate() + stepDays);
+      if (nextDueDate.getFullYear() > today.getFullYear() + 5) break;
     }
+    const diffDays = Math.ceil(
+      (nextDueDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+    );
+    if (diffDays <= 0) return "Due today!";
+    if (diffDays === 1) return "1 day";
+    return `${diffDays} days`;
+  };
 
-    const nextDueDate = new Date(startDate);
-    nextDueDate.setDate(startDate.getDate() + totalDays);
+  const renderContent = () => {
+    if (loading)
+      return (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color="#C19945" />
+          <Text style={styles.statusText}>Loading Reminders...</Text>
+        </View>
+      );
 
-    const diffTime = nextDueDate - today;
-    const remainingDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    if (remainingDays <= 0) {
-      return "Due today!";
-    } else if (remainingDays === 1) {
-      return "1 day";
-    } else {
-      return `${remainingDays} days`;
-    }
+    if (!reminders?.length)
+      return (
+        <View style={styles.centerContainer}>
+          <Text style={{ color: "#666" }}>No reminders yet. Add one!</Text>
+        </View>
+      );
+
+    return (
+      reminders.map((item) => (
+        <View key={item.id} style={styles.card}>
+          <View style={styles.row}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {item.name
+                  ? item.name
+                    .split(" ")
+                    .map((w) => w[0])
+                    .join("")
+                    .toUpperCase()
+                  : "R"}
+              </Text>
+            </View>
+            <View style={{ flex: 1, marginTop: scale(10) }}>
+              <Text style={styles.name}>{item.name || "Reminder"}</Text>
+              <Text style={styles.number}>
+                {item.number || `Starts: ${item.startDate}`}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => deleteReminder(item.id)}
+              disabled={loading}
+            >
+              <HugeiconsIcon
+                icon={Delete02Icon}
+                size={moderateScale(30)}
+                color="rgba(213, 18, 18, 1)"
+              />
+            </TouchableOpacity>
+          </View>
+
+          {item.remark ? (
+            <>
+              <Text style={styles.remarkLabel}>Remark</Text>
+              <Text style={styles.remarkText}>{item.remark}</Text>
+            </>
+          ) : null}
+
+          <View
+            style={{
+              backgroundColor: "rgba(193, 153, 69, 0.3)",
+              height: scale(1),
+              marginVertical: verticalScale(10),
+            }}
+          />
+          <Text style={styles.nextDue}>
+            Next Due:{' '}
+            {item.amount
+              ? `AED ${item.amount} in ${getDaysLeft(item)}`
+              : `In ${getDaysLeft(item)}`}
+          </Text>
+
+        </View>
+      )));
+
+
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <HugeiconsIcon
@@ -129,9 +248,10 @@ const ManageReminderScreen = () => {
             size={moderateScale(20)}
             color="#000"
           />
-        </TouchableOpacity>
 
+        </TouchableOpacity>
         <Text style={styles.headerTitle}>Manage Reminder</Text>
+
         <HugeiconsIcon
           icon={MessageQuestionIcon}
           size={moderateScale(20)}
@@ -139,106 +259,35 @@ const ManageReminderScreen = () => {
         />
       </View>
 
-      {/* Body */}
+
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
       >
-        {reminders.length === 0 ? (
-          <Text style={{ textAlign: "center", color: "#666", marginTop: 20 }}>
-            No reminders yet. Add one!
-          </Text>
-        ) : (
-          reminders.map((item) => (
-            <View key={item.id} style={styles.card}>
-              {/* Top Row */}
-              <View style={styles.row}>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>
-                    {item.name
-                      ? item.name
-                          .split(" ")
-                          .map((w) => w[0])
-                          .join("")
-                          .toUpperCase()
-                      : "?"}
-                  </Text>
-                </View>
+        {renderContent()}
 
-                <View style={{ flex: 1,marginTop: scale(10),}}>
-                  <Text style={styles.name}>{item.name}</Text>
-                  <Text style={styles.number}>{item.number}</Text>
-                </View>
 
-                <TouchableOpacity onPress={() => deleteReminder(item.id)}>
-                  <HugeiconsIcon
-                    icon={Delete02Icon}
-                    size={moderateScale(30)}
-                    color="rgba(213, 18, 18, 1)"
-                  />
-                </TouchableOpacity>
-              </View>
-
-              {/* Remark */}
-              {item.remark ? (
-                <>
-                  <Text style={styles.remarkLabel}>Remark</Text>
-                  <Text style={styles.remarkText}>{item.remark}</Text>
-                </>
-              ) : null}
-
-              <Text
-                style={{
-                  backgroundColor: "rgba(193, 153, 69, 0.3)",
-                  height: scale(1),
-                  marginBottom: scale(5),
-                }}
-              ></Text>
-
-              {/* Next Due */}
-              <Text style={styles.nextDue}>
-                Next Due:{" "}
-                {item.amount ? (
-                  <Text>
-                    <Text style={styles.currency}>
-                      {item.dueType || (
-                        <Text style={{ color: "black", fontSize: scale(10) }}>
-                          AED
-                        </Text>
-                      )}{" "}
-                      {item.amount}
-                    </Text>{" "}
-                    in {getDaysLeft(item)}
-                  </Text>
-                ) : (
-                  <Text>In {getDaysLeft(item)}</Text>
-                )}
-              </Text>
-            </View>
-          ))
-        )}
-
-        {/* Add Reminder Button */}
         <TouchableOpacity
           style={styles.addButton}
           onPress={() => navigation.navigate("Reminderpage")}
           activeOpacity={0.8}
+          disabled={loading}
         >
+
           <Text style={styles.addText}>Add Reminder</Text>
+
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
+
+
   );
 };
 
 export default ManageReminderScreen;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-
+  container: { flex: 1, backgroundColor: "#fff" },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -253,27 +302,22 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.1,
         shadowRadius: 1,
       },
-      android: {
-        elevation: 3,
-      },
+      android: { elevation: 3 },
     }),
   },
-
   headerTitle: {
     fontSize: RFValue(18),
     fontWeight: "700",
     color: "#C19945",
   },
-
   scrollContainer: {
     padding: scale(15),
     paddingBottom: verticalScale(25),
   },
-
   card: {
     backgroundColor: "#fff",
     borderWidth: 1,
-    borderColor: "rgba(193, 153, 69, 0.3  )",
+    borderColor: "rgba(193, 153, 69, 0.3)",
     borderRadius: scale(10),
     padding: scale(12),
     marginBottom: verticalScale(15),
@@ -282,13 +326,11 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 4,
   },
-
   row: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: verticalScale(7),
   },
-
   avatar: {
     width: scale(45),
     height: scale(45),
@@ -298,43 +340,27 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(10),
   },
-  avatarText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: RFValue(14),
-  },
-  name: {
-    fontSize: RFValue(14),
-    fontWeight: "500",
-    color: "#000",
-  },
+  avatarText: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },
+  name: { fontSize: RFValue(14), fontWeight: "500", color: "#000" },
   number: {
     fontSize: RFValue(12),
     color: "rgba(0, 0, 0, 0.46)",
     fontWeight: "500",
   },
-
   remarkLabel: {
     fontSize: RFValue(12),
     color: "rgba(0, 0, 0, 0.46)",
     fontWeight: "500",
+    marginTop: verticalScale(5),
   },
-  remarkText: {
-    fontSize: RFValue(12),
-    color: "#000",
-  },
-
+  remarkText: { fontSize: RFValue(12), color: "#000" },
   nextDue: {
     fontSize: RFValue(12),
     color: "rgba(0, 0, 0, 0.46)",
     fontWeight: "500",
-    marginTop:scale(9)
+    marginTop: scale(9),
   },
-  currency: {
-    color: "#C19945",
-    fontWeight: "500",
-  },
-
+  currency: { color: "#C19945", fontWeight: "500" },
   addButton: {
     backgroundColor: "#C19945",
     borderRadius: scale(8),
@@ -346,5 +372,16 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: RFValue(14),
     fontWeight: "700",
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    minHeight: verticalScale(150),
+  },
+  statusText: {
+    fontSize: RFValue(14),
+    color: "#555",
+    marginTop: verticalScale(15),
   },
 });

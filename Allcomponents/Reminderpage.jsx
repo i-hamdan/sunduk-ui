@@ -11,6 +11,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
+// NOTE: HugeiconsIcon import is assumed to be available
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   ArrowLeft02Icon,
@@ -22,6 +23,13 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
+// --- START: Configuration and Custom State ---
+
+// You have provided the specific backend URL
+const BACKEND_URL = "https://43af82641e74.ngrok-free.app"
+  
+// --- END: Configuration and Custom State ---
+
 const Reminderpage = () => {
   const navigation = useNavigation();
 
@@ -30,6 +38,7 @@ const Reminderpage = () => {
   const [duration, setDuration] = useState("");
   const [remark, setRemark] = useState("");
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [loading, setLoading] = useState(false); // Added loading state
 
   const durationOptions = ["Daily", "Weekly", "Monthly", "Yearly"];
 
@@ -38,45 +47,85 @@ const Reminderpage = () => {
     if (selectedDate) {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      if (selectedDate < today) {
+
+      // Check if selected date is today or a future date
+      if (selectedDate.getTime() < today.getTime()) {
         Alert.alert("Invalid Date", "Please select today or a future date");
         return;
       }
-      const formatted = selectedDate.toLocaleDateString();
+      
+      // Format date to YYYY-MM-DD string, as required by the backend (startDate)
+      const year = selectedDate.getFullYear();
+      const month = String(selectedDate.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed
+      const day = String(selectedDate.getDate()).padStart(2, '0');
+      const formatted = `${year}-${month}-${day}`; 
+
       setDate(formatted);
     }
   };
 
   const handleSave = async () => {
+    // 1. Validation
     if (!date || !duration) {
       Alert.alert("Missing Fields", "Please select date and duration!");
       return;
     }
 
-    const reminderData = {
-      id: Date.now().toString(),
-      amount,
-      date,
-      duration,
-      remark,
-      name: "Abdullah Ahmed",
-      number: "9893834317",
-    };
+    setLoading(true);
 
     try {
-      const existingReminders = await AsyncStorage.getItem("reminders");
-      const reminders = existingReminders ? JSON.parse(existingReminders) : [];
-      reminders.push(reminderData);
-      await AsyncStorage.setItem("reminders", JSON.stringify(reminders));
+      // 2. Fetch User Data for UUID
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
 
-      Alert.alert("Success", "Reminder saved successfully!", [
-        {
-          text: "OK",
-          onPress: () => navigation.navigate("ManageReminderScreen"),
-        },
-      ]);
-    } catch (error) {
-      console.error("Error saving reminder:", error);
+      if (!uuid) {
+        Alert.alert(
+          "Authentication Error",
+          "User data not found. Please log in."
+        );
+        return;
+      }
+
+      // 3. Construct Request Body matching the backend payload
+      const reminderData = {
+        requestType: "ADD_REMINDER",
+        uuid,
+        amount: amount || "0", // Send '0' if optional amount is empty
+        startDate: date, // Mapped frontend 'date' state to backend 'startDate'
+        duration: duration.toUpperCase(), // Converted duration to uppercase
+        remark: remark || "No remark provided",
+      };
+
+      // 4. API Call to Backend
+      const fullUrl = `${BACKEND_URL}/api/sunduk-service/wallet`;
+      console.log("Sending request to:", fullUrl);
+
+      const res = await fetch(fullUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(reminderData),
+      });
+
+      const data = await res.json();
+      console.log("Reminder Add response:", data);
+if (res.ok && data.success) {
+  navigation.navigate("ManageReminderScreen");
+}
+
+else {
+        // Handle API error case
+        Alert.alert(
+          "Error",
+          data.message || "Failed to save reminder due to a server error."
+        );
+      }
+    } catch (err) {
+      console.error("Error saving reminder:", err);
+      Alert.alert("Network Error", "Could not connect to the server.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -107,8 +156,9 @@ const Reminderpage = () => {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.card}>
-          {/* Profile */}
+          {/* Profile (Placeholder/Derived from user data) */}
           <View style={styles.profileRow}>
+            {/* Displaying name/number here is fine as it's UI only, not API payload */}
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>AH</Text>
             </View>
@@ -131,16 +181,17 @@ const Reminderpage = () => {
             onChangeText={setAmount}
           />
 
-          {/* Start on */}
+          {/* Start on (Date Picker Trigger) */}
           <Text style={styles.label}>Start on</Text>
           <TouchableOpacity
             style={styles.inputWrapper}
             onPress={() => setShowDatePicker(true)}
             activeOpacity={0.8}
+            disabled={loading} // Disable interaction while saving
           >
             <TextInput
               style={styles.inputBox}
-              placeholder="Enter your Date"
+              placeholder="Select your Date"
               placeholderTextColor="rgba(193, 153, 69, 0.3)"
               value={date}
               editable={false}
@@ -165,6 +216,7 @@ const Reminderpage = () => {
                   item === "Yearly" && { flexBasis: "45%" },
                 ]}
                 onPress={() => setDuration(item)}
+                disabled={loading} // Disable interaction while saving
               >
                 <Text
                   style={[
@@ -183,17 +235,30 @@ const Reminderpage = () => {
             Remark <Text style={styles.optional}>(optional)</Text>
           </Text>
           <TextInput
-            style={[styles.input, { textAlignVertical: "top" }]}
+            style={[
+              styles.input,
+              { textAlignVertical: "top", height: verticalScale(80) },
+            ]}
             placeholder="Enter your remark"
             placeholderTextColor="rgba(193, 153, 69, 0.3)"
             value={remark}
             multiline
             onChangeText={setRemark}
+            editable={!loading} // Disable editing while saving
           />
 
           {/* Save Button */}
-          <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-            <Text style={styles.saveText}>Save</Text>
+          <TouchableOpacity
+            style={[
+              styles.saveButton,
+              loading && { backgroundColor: "rgba(193, 153, 69, 0.5)" },
+            ]}
+            onPress={handleSave}
+            disabled={loading}
+          >
+            <Text style={styles.saveText}>
+              {loading ? "Saving..." : "Save"}
+            </Text>
           </TouchableOpacity>
         </View>
       </KeyboardAwareScrollView>

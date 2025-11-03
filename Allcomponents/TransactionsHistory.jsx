@@ -104,7 +104,7 @@ useFocusEffect(
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "applic ation/json" },
         credentials: "include",
         body: JSON.stringify({
           requestType: "FETCH_TRANSACTIONS",

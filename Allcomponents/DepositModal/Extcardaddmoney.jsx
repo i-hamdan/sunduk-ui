@@ -100,6 +100,8 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
       const payload = {
         uuid,
         requestType: "TRANSFER_MONEY",
+        "paymentMethod":"CARD",
+
         amount,
         sourceWalletId,
         targetWalletId: walletId, // Using the actual wallet ID
@@ -137,7 +139,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
         page: "0",
         size: "1",
         sortBy: "dateTime",
-        sortDirection: "desc"
+        sortDirection: "desc",
       };
 
       const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
@@ -545,3 +547,4 @@ const styles = StyleSheet.create({
   transferText: { fontWeight: "500", color: "#fff", fontSize: moderateScale(15), textAlign: "center" },
 });
 
+ 

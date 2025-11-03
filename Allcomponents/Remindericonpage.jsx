@@ -9,7 +9,7 @@ const ReminderIconpage = () => {
   return (
     <View style={styles.container}>
      
-      <TouchableOpacity onPress={() => navigation.navigate("Reminderpage")}>
+      <TouchableOpacity onPress={() => navigation.navigate("ManageReminderScreen")}>
             
         {/* <Image source={reminderimg} style={styles.icon} /> */}
         <Text style={styles.text}>menu</Text>
