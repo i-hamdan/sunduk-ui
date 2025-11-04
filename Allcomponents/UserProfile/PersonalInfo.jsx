@@ -15,7 +15,7 @@ import {
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft02Icon, MessageQuestionIcon, Edit01Icon, Edit02Icon, EditUser02Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, MessageQuestionIcon, Edit01Icon, Edit02Icon, EditUser02Icon, Calendar03Icon, EyeSlashIcon, EyeIcon } from "@hugeicons/core-free-icons";
 import DateTimePicker from '@react-native-community/datetimepicker';
 
 const GOLD = "#C19945";
@@ -26,6 +26,14 @@ const PersonalInfoScreen = ({ navigation }) => {
     const [isEditingAddress, setIsEditingAddress] = useState(false);
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [selectedDate, setSelectedDate] = useState(new Date());
+    const [revealedFields, setRevealedFields] = useState({
+        fullName: false,
+        dob: false,
+        email: false,
+        mobile: false,
+        presentAddress: false,
+        permanentAddress: false
+    });
 
     const [userInfo, setUserInfo] = useState({
         fullName: userData?.fullName || "",
@@ -36,8 +44,27 @@ const PersonalInfoScreen = ({ navigation }) => {
         permanentAddress: "",
     });
 
-    const maskInfo = {
+    const handleRevealField = (fieldName) => {
+        navigation.navigate("AuthMPIN", {
+            requestType: `VIEW_${fieldName.toUpperCase()}`,
+            onSuccess: () => {
+                setRevealedFields(prev => ({
+                    ...prev,
+                    [fieldName]: !prev[fieldName]
+                }));
+            }
+        });
+    };
 
+    const getDisplayValue = (fieldName, value, maskFn) => {
+        if (revealedFields[fieldName]) {
+            return value || 'Not set';
+        }
+        return maskFn(value) || (fieldName === 'dob' ? 'Please tell us your date of birth' : 
+                               fieldName === 'mobile' ? 'Please tell us your number' : 'Not set');
+    };
+
+    const maskInfo = {
         name: (fullName) => {
             if (!fullName) return "";
             const parts = fullName.trim().split(" ");
@@ -52,19 +79,19 @@ const PersonalInfoScreen = ({ navigation }) => {
 
         dob: (dob) => {
             if (!dob) return "";
-  
-  // Handle both JS Date objects and formatted strings
-  let dateObj;
-  if (dob instanceof Date) {
-    dateObj = dob;
-  } else {
-    const parsed = new Date(dob);
-    if (isNaN(parsed.getTime())) return "";
-    dateObj = parsed;
-  }
 
-  const year = dateObj.getFullYear();
-  return `**-**-${year}`; // Example: **-**-1998
+            // Handle both JS Date objects and formatted strings
+            let dateObj;
+            if (dob instanceof Date) {
+                dateObj = dob;
+            } else {
+                const parsed = new Date(dob);
+                if (isNaN(parsed.getTime())) return "";
+                dateObj = parsed;
+            }
+
+            const year = dateObj.getFullYear();
+            return `**-**-${year}`; // Example: **-**-1998
         },
 
         email: (email) => {
@@ -84,20 +111,20 @@ const PersonalInfoScreen = ({ navigation }) => {
 
         address: (address) => {
             if (!address) return "";
-            
+
             // Split by comma and trim each part
             const parts = address.split(",").map(p => p.trim()).filter(Boolean);
-            
+
             // If no address parts, return masked
             if (parts.length === 0) return "****";
-            
+
             // For all addresses, only show the last part (usually city/state/country)
             const lastPart = parts[parts.length - 1] || "";
-            
+
             // Count the number of characters to mask (everything except last part + 2 characters of last part)
             const maskedLength = address.length - Math.min(2, lastPart.length);
             const maskedText = "*".repeat(maskedLength);
-            
+
             return maskedText + lastPart.slice(-2);
         }
 
@@ -118,18 +145,25 @@ const PersonalInfoScreen = ({ navigation }) => {
     };
 
     const handlePersonalUpdate = () => {
-        setIsEditingPersonal(!isEditingPersonal);
         if (!isEditingPersonal) {
-            // Save changes when clicking Update
-            // You can add save logic here if needed
+            // Navigate to MPIN verification before allowing edit
+            navigation.navigate("AuthMPIN", {
+                requestType: "EDIT_PERSONAL",
+                onSuccess: () => setIsEditingPersonal(true), // callback to enable editing after verification
+            });
+        } else {
+            setIsEditingPersonal(false);
         }
     };
 
     const handleAddressUpdate = () => {
-        setIsEditingAddress(!isEditingAddress);
         if (!isEditingAddress) {
-            // Save changes when clicking Update
-            // You can add save logic here if needed
+            navigation.navigate("AuthMPIN", {
+                requestType: "EDIT_ADDRESS",
+                onSuccess: () => setIsEditingAddress(true),
+            });
+        } else {
+            setIsEditingAddress(false);
         }
     };
 
@@ -224,127 +258,214 @@ const PersonalInfoScreen = ({ navigation }) => {
                                 }
                             />
                         ) : (
-                            <Text style={styles.input}>{maskInfo.name(userInfo.fullName)}</Text>
-                        )}
-
-                        <Text style={styles.label}>DOB</Text>
-                        {isEditingPersonal ? (
-                            <TouchableOpacity
-                                style={styles.dateInputContainer}
-                                onPress={showDatepicker}
-                                activeOpacity={1}
-                            >
-                                <View pointerEvents="none">
-                                    <TextInput
-                                        style={[styles.inputEdit, styles.dateInput]}
-                                        value={formatDate(userInfo.dob)}
-                                        placeholder="Please tell us your date of birth"
-                                        placeholderTextColor='#C19945'
-                                        editable={false}
-                                        pointerEvents="none"
+                            <View style={styles.fieldWithIcon}>
+                                <Text style={styles.input}>
+                                    {getDisplayValue('fullName', userInfo.fullName, maskInfo.name)}
+                                </Text>
+                                <TouchableOpacity 
+                                    onPress={() => handleRevealField('fullName')}
+                                    style={styles.eyeIcon}
+                                >
+                                    <HugeiconsIcon
+                                        icon={revealedFields.fullName ? EyeSlashIcon : EyeIcon}
+                                        size={moderateScale(20)}
+                                        color="#C19945"
                                     />
-                                </View>
-                                <View style={styles.calendarIconContainer}>
-                                    <HugeiconsIcon icon={Calendar03Icon} color="#C19945" size={RFValue(22)} />
-                                </View>
-                                {showDatePicker && (
-                                    <DateTimePicker
-                                        value={selectedDate}
-                                        mode="date"
-                                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                                        onChange={onDateChange}
-                                        maximumDate={new Date()}
-                                    />
-                                )}
-                            </TouchableOpacity>
-                        ) : (
-                            <Text style={styles.input}>{maskInfo.dob(formatDate(userInfo.dob)) || 'Please tell us your date of birth'}</Text>
+                                </TouchableOpacity>
+                            </View>
                         )}
 
-                        <Text style={styles.label}>Email Address</Text>
-                        {isEditingPersonal ? (
-                            <TextInput
-                                style={styles.inputEdit}
-                                value={userInfo.email}
-                                onChangeText={(text) => setUserInfo({ ...userInfo, email: text })}
-                            />
-                        ) : (
-                            <Text style={styles.input}>{maskInfo.email(userInfo.email) || 'Not set'}</Text>
-                        )}
-
-                        <Text style={styles.label}>Mobile Number</Text>
-                        {isEditingPersonal ? (
-                            <TextInput
-                                style={styles.inputEdit}
-                                value={userInfo.mobile}
-                                onChangeText={(text) => setUserInfo({ ...userInfo, mobile: text })}
-                                keyboardType="phone-pad"
-                                placeholder="Please tell us your number"
-                                placeholderTextColor='#C19945'
-                            />
-                        ) : (
-                            <Text style={styles.input}>{maskInfo.phone(userInfo.mobile) || 'Please tell us your number'}</Text>
-                        )}
-                    </View>
-                </View>
-
-                {/* Address Details Card */}
-                <View style={styles.card}>
-                    <View style={styles.cardHeader}>
-                        <Text style={styles.cardTitle}>Addresses</Text>
-                        <TouchableOpacity onPress={handleAddressUpdate}>
-                            <Text style={[
-                                styles.editText,
-                                isEditingAddress ? styles.updateText : styles.editTextActive
-                            ]}>
-                                {isEditingAddress ? "Update" : "Edit"}
-                            </Text>
+                    <Text style={styles.label}>DOB</Text>
+                    {isEditingPersonal ? (
+                        <TouchableOpacity
+                            style={styles.dateInputContainer}
+                            onPress={showDatepicker}
+                            activeOpacity={1}
+                        >
+                            <View pointerEvents="none">
+                                <TextInput
+                                    style={[styles.inputEdit, styles.dateInput]}
+                                    value={formatDate(userInfo.dob)}
+                                    placeholder="Please tell us your date of birth"
+                                    placeholderTextColor='#C19945'
+                                    editable={false}
+                                    pointerEvents="none"
+                                />
+                            </View>
+                            <View style={styles.calendarIconContainer}>
+                                <HugeiconsIcon icon={Calendar03Icon} color="#C19945" size={RFValue(22)} />
+                            </View>
+                            {showDatePicker && (
+                                <DateTimePicker
+                                    value={selectedDate}
+                                    mode="date"
+                                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                                    onChange={onDateChange}
+                                    maximumDate={new Date()}
+                                />
+                            )}
                         </TouchableOpacity>
-                    </View>
-
-                    <View style={styles.fieldContainer}>
-                        <Text style={styles.label}>Present Address</Text>
-                        {isEditingAddress ? (
-                            <TextInput
-                                style={[styles.inputEdit, { minHeight: 40 }]}
-                                value={userInfo.presentAddress}
-                                placeholder="Please tell us your present address"
-                                placeholderTextColor='#C19945'
-                                onChangeText={(text) =>
-                                    setUserInfo({ ...userInfo, presentAddress: text })
-                                }
-                                multiline
-                            />
-                        ) : (
-                            <Text style={[styles.input, { marginBottom: 16 }]}>
-                                {maskInfo.address(userInfo.presentAddress) || 'Please tell us your present address'}
-                            </Text>
-                        )}
-
-                        <Text style={[styles.label, { marginTop: 8 }]}>
-                            Permanent Address
-                        </Text>
-                        {isEditingAddress ? (
-                            <TextInput
-                                style={[styles.inputEdit, { minHeight: 60, textAlignVertical: 'top' }]}
-                                value={userInfo.permanentAddress}
-                                placeholder="Please tell us your permanent address"
-                                placeholderTextColor='#C19945'
-                                onChangeText={(text) =>
-                                    setUserInfo({ ...userInfo, permanentAddress: text })
-                                }
-                                multiline
-                            />
-                        ) : (
+                    ) : (
+                        <View style={styles.fieldWithIcon}>
                             <Text style={styles.input}>
-                                {maskInfo.address(userInfo.permanentAddress) || 'Please tell us your permanent address'}
+                                {getDisplayValue('dob', formatDate(userInfo.dob), (val) => maskInfo.dob(val))}
                             </Text>
-                        )}
-                    </View>
+                            <TouchableOpacity 
+                                onPress={() => handleRevealField('dob')}
+                                style={styles.eyeIcon}
+                            >
+                                <HugeiconsIcon
+                                    icon={revealedFields.dob ? EyeSlashIcon : EyeIcon}
+                                    size={moderateScale(20)}
+                                    color="#C19945"
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    )}
+
+                    <Text style={styles.label}>Email Address</Text>
+                    {isEditingPersonal ? (
+                        <TextInput
+                            style={styles.inputEdit}
+                            value={userInfo.email}
+                            onChangeText={(text) => setUserInfo({ ...userInfo, email: text })}
+                        />
+                    ) : (
+                        <View style={styles.fieldWithIcon}>
+                            <Text style={styles.input}>
+                                {getDisplayValue('email', userInfo.email, maskInfo.email)}
+                            </Text>
+                            <TouchableOpacity 
+                                onPress={() => handleRevealField('email')}
+                                style={styles.eyeIcon}
+                            >
+                                <HugeiconsIcon
+                                    icon={revealedFields.email ? EyeSlashIcon : EyeIcon}
+                                    size={moderateScale(20)}
+                                    color="#C19945"
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    )}
+
+                    <Text style={styles.label}>Mobile Number</Text>
+                    {isEditingPersonal ? (
+                        <TextInput
+                            style={styles.inputEdit}
+                            value={userInfo.mobile}
+                            onChangeText={(text) => setUserInfo({ ...userInfo, mobile: text })}
+                            keyboardType="phone-pad"
+                            placeholder="Please tell us your number"
+                            placeholderTextColor='#C19945'
+                        />
+                    ) : (
+                        <View style={styles.fieldWithIcon}>
+                            <Text style={styles.input}>
+                                {getDisplayValue('mobile', userInfo.mobile, maskInfo.phone)}
+                            </Text>
+                            <TouchableOpacity 
+                                onPress={() => handleRevealField('mobile')}
+                                style={styles.eyeIcon}
+                            >
+                                <HugeiconsIcon
+                                    icon={revealedFields.mobile ? EyeSlashIcon : EyeIcon}
+                                    size={moderateScale(20)}
+                                    color="#C19945"
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    )}
                 </View>
-            </ScrollView>
-        </SafeAreaView>
-    );
+            </View>
+
+            {/* Address Details Card */}
+            <View style={styles.card}>
+                <View style={styles.cardHeader}>
+                    <Text style={styles.cardTitle}>Addresses</Text>
+                    <TouchableOpacity onPress={handleAddressUpdate}>
+                        <Text style={[
+                            styles.editText,
+                            isEditingAddress ? styles.updateText : styles.editTextActive
+                        ]}>
+                            {isEditingAddress ? "Update" : "Edit"}
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+
+                <View style={styles.fieldContainer}>
+                    <Text style={styles.label}>Present Address</Text>
+                    {isEditingAddress ? (
+                        <TextInput
+                            style={[styles.inputEdit, { minHeight: 40 }]}
+                            value={userInfo.presentAddress}
+                            placeholder="Please tell us your present address"
+                            placeholderTextColor='#C19945'
+                            onChangeText={(text) =>
+                                setUserInfo({ ...userInfo, presentAddress: text })
+                            }
+                            multiline
+                        />
+                    ) : (
+                        <View style={styles.fieldWithIcon}>
+                            <Text style={[styles.input, { marginBottom: 16, flex: 1 }]}>
+                                {revealedFields.presentAddress ? 
+                                    (userInfo.presentAddress || 'Please tell us your present address') : 
+                                    (maskInfo.address(userInfo.presentAddress) || 'Please tell us your present address')
+                                }
+                            </Text>
+                            <TouchableOpacity 
+                                onPress={() => handleRevealField('presentAddress')}
+                                style={styles.eyeIcon}
+                            >
+                                <HugeiconsIcon
+                                    icon={revealedFields.presentAddress ? EyeSlashIcon : EyeIcon}
+                                    size={moderateScale(20)}
+                                    color="#C19945"
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    )}
+
+                    <Text style={[styles.label, { marginTop: 8 }]}>
+                        Permanent Address
+                    </Text>
+                    {isEditingAddress ? (
+                        <TextInput
+                            style={[styles.inputEdit, { minHeight: 60, textAlignVertical: 'top' }]}
+                            value={userInfo.permanentAddress}
+                            placeholder="Please tell us your permanent address"
+                            placeholderTextColor='#C19945'
+                            onChangeText={(text) =>
+                                setUserInfo({ ...userInfo, permanentAddress: text })
+                            }
+                            multiline
+                        />
+                    ) : (
+                        <View style={styles.fieldWithIcon}>
+                            <Text style={[styles.input, { flex: 1 }]}>
+                                {revealedFields.permanentAddress ? 
+                                    (userInfo.permanentAddress || 'Please tell us your permanent address') : 
+                                    (maskInfo.address(userInfo.permanentAddress) || 'Please tell us your permanent address')
+                                }
+                            </Text>
+                            <TouchableOpacity 
+                                onPress={() => handleRevealField('permanentAddress')}
+                                style={styles.eyeIcon}
+                            >
+                                <HugeiconsIcon
+                                    icon={revealedFields.permanentAddress ? EyeSlashIcon : EyeIcon}
+                                    size={moderateScale(20)}
+                                    color="#C19945"
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    )}
+                </View>
+            </View>
+        </ScrollView>
+    </SafeAreaView>
+);
+
 };
 
 export default PersonalInfoScreen;
@@ -457,6 +578,12 @@ const styles = StyleSheet.create({
         marginTop: verticalScale(5),
         width: '100%',
         paddingHorizontal: scale(0),
+    },
+    fieldWithIcon:{
+        flexDirection:'row',
+        alignItems:'flex-start',
+        justifyContent:'space-between',
+        marginRight:scale(14)
     },
     label: {
         fontSize: RFValue(14),

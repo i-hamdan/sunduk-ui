@@ -30,11 +30,13 @@ import { AppContext } from "../ContextApi";
 import QRCode from 'react-native-qrcode-svg';
 import { Copy01Icon } from "@hugeicons/core-free-icons";
 import  Clipboard  from '@react-native-clipboard/clipboard';
+import LogoutModal from "./LogoutModal";
 
 
 export default function UserProfile({ navigation }) {
-  const { userData } = useContext(AppContext);
+  const { userData, setUserData } = useContext(AppContext);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const upiId = `${userData?.name?.toLowerCase().replace(/\s+/g, '')}@sunduqpay`;
 
@@ -218,7 +220,10 @@ export default function UserProfile({ navigation }) {
           </TouchableOpacity>
 
           {/* Logout (no chevron) */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => setShowLogoutModal(true)}
+          >
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={LogoutCircle01Icon} size={scale(24)} color="#C19945" />
@@ -231,6 +236,12 @@ export default function UserProfile({ navigation }) {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      
+      <LogoutModal
+        visible={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+      />
+
     </SafeAreaView>
   );
 }

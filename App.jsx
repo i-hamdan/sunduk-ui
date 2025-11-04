@@ -62,7 +62,7 @@ const PotsStackNav = createNativeStackNavigator();
 const { width } = Dimensions.get('window');
 
 function App() {
-  const BACKEND_URL = "https://43af82641e74.ngrok-free.app"
+  const BACKEND_URL = "https://99c08d6f3782.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
 
