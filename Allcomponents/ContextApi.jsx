@@ -47,10 +47,10 @@ const AppProvider = (props) => {
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
-  const BACKEND_URL = "https://43af82641e74.ngrok-free.app"
+  const BACKEND_URL = "https://4d3bb7519b93.ngrok-free.app"
 
 
-  const Domain_URL = "43af82641e74.ngrok-free.app"
+  const Domain_URL = "4d3bb7519b93.ngrok-free.app"
   
   // 🔹 Global modal states
   const [successVisible, setSuccessVisible] = useState(false);

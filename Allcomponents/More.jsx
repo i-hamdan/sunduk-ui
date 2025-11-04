@@ -214,7 +214,7 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
               <Text style={styles.viewAllbill}>View All</Text>
             </View>
             <View style={styles.billsRow}>
-              <TouchableOpacity style={styles.billBox}>
+              <TouchableOpacity style={styles.billBox}  onPress={()=>navigation.navigate("ChatSocket")}>
                 <View style={styles.circleWrap}>
                   <Image source={rechargeimg} style={styles.billImage} />
                 </View>

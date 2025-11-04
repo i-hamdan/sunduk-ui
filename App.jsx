@@ -8,7 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { scale, moderateScale } from 'react-native-size-matters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';  // 🔥 Added FCM import
-
+import ChatSocket from './Allcomponents/ChatSocket';
 
 // Import your screens
 import Home from './Allcomponents/More';
@@ -48,12 +48,27 @@ import more from './assets/NavigationBar/More.png';
 import payment from './assets/NavigationBar/Payment.png';
 import pots from './assets/NavigationBar/Pots.png';
 
+import { TextEncoder, TextDecoder } from "text-encoding";
+
+
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
-const { width } = Dimensions.get('window');
+
+
+
+if (typeof global.TextEncoder === "undefined") {
+  global.TextEncoder = TextEncoder;
+}
+if (typeof global.TextDecoder === "undefined") {
+  global.TextDecoder = TextDecoder;
+}
+
+const { width } = Dimensions.get('window')  
 
 function App() {
+
 const BACKEND_URL = "https://43af82641e74.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
@@ -306,6 +321,9 @@ if (unsubscribeOnOpen) unsubscribeOnOpen();
             <Stack.Screen name="ForgotMpinScreen" component={ForgotMpinScreen} />
             <Stack.Screen name="VerifyOtpScreen" component={VerifyOtpScreen} />
             <Stack.Screen name="ResetMpinScreen" component={ResetMpinScreen} />
+            <Stack.Screen name="ChatSocket" component={ChatSocket} />
+
+           
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaProvider>

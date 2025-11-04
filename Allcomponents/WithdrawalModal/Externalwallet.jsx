@@ -37,7 +37,7 @@ const Externalwallet = ({ visible, onClose, pot }) => {
       }, 50);
   
       return () => clearTimeout(timeout);
-    }, [])
+  },[])
   );
 
 const handleTransfer = () => {

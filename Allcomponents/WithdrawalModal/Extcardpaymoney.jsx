@@ -37,7 +37,7 @@ const PayMoneyModal = ({
   const uuid = userData?.uuid;
   const amountRef = useRef("");
 const paymentMethod="CARD"
-  // 🧭 Handle status bar color
+  // Handle status bar color
   useFocusEffect(
     useCallback(() => {
       const timeout = setTimeout(() => {

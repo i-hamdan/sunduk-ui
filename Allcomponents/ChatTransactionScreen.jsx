@@ -27,6 +27,7 @@ import {
 import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import reminderimg from "../assets/reminderimg.png";
 import muteimg from "../assets/muteimg.png";
@@ -61,16 +62,16 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     },
   ]);
 
-// 🕒 Get current time (formatted cleanly like "9:53 am")
-const getCurrentTime = () => {
-  const now = new Date();
-  const hours = now.getHours();
-  const minutes = now.getMinutes();
-  const ampm = hours >= 12 ? "pm" : "am";
-  const formattedHours = hours % 12 || 12;
-  const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
-  return `${formattedHours}:${formattedMinutes} ${ampm}`;
-};
+  // 🕒 Get current time (formatted cleanly like "9:53 am")
+  const getCurrentTime = () => {
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const ampm = hours >= 12 ? "pm" : "am";
+    const formattedHours = hours % 12 || 12;
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+    return `${formattedHours}:${formattedMinutes} ${ampm}`;
+  };
 
   // 🚀 Handle send button
   const handleSend = () => {
@@ -80,7 +81,7 @@ const getCurrentTime = () => {
 
     if (!isNaN(trimmed)) {
       // numeric → transaction
-       const isPaid = Math.random() > 0.5;
+      const isPaid = Math.random() > 0.5;
       const newTx = {
         id: Date.now().toString(),
         type: "senderAmount",
@@ -234,11 +235,11 @@ const getCurrentTime = () => {
                 <Text style={styles.avatarText}>
                   {contact.displayName
                     ? contact.displayName
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")
-                        .slice(0, 2)
-                        .toUpperCase()
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()
                     : "AA"}
                 </Text>
               </View>
@@ -264,16 +265,71 @@ const getCurrentTime = () => {
               <View style={styles.overlay}>
                 <TouchableWithoutFeedback>
                   <View style={styles.menuContainer}>
-                    <TouchableOpacity
-                      style={styles.menuItem}
-                      onPress={() => {
-                        setMenuVisible(false);
-                        navigation.navigate("Reminderpage");
-                      }}
-                    >
-                      <Image source={reminderimg} style={styles.menuIcon} />
-                      <Text style={styles.menuText}>Manage Reminder</Text>
-                    </TouchableOpacity>
+<TouchableOpacity
+  style={styles.menuItem}
+  onPress={async () => {
+    try {
+      setMenuVisible(false);
+      const contactName = contact.displayName || contact.name;
+      const contactNumber = contact.phoneNumbers
+        ? contact.phoneNumbers[0].number
+        : contact.phone;
+
+      // Small delay so menu closes smoothly
+      setTimeout(async () => {
+        const BASE_URL = "https://4d3bb7519b93.ngrok-free.app/api/sunduk-service/wallet";
+
+        // Fetch reminders for this contact
+        const storedUser = await AsyncStorage.getItem("userData");
+        const userData = storedUser ? JSON.parse(storedUser) : null;
+        const uuid = userData?.uuid;
+
+        const payload = {
+          requestType: "FETCH_REMINDERS",
+          uuid,
+          contactNumber,
+          page: "0",
+          size: "1",
+          sortBy: "startDate",
+          sortDirection: "desc",
+        };
+
+        const response = await fetch(BASE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+        const reminders = data?.reminders || data || [];
+
+        // 🧠 Navigation logic
+        if (reminders.length > 0) {
+          navigation.navigate("ManageReminderScreen", {
+            contactName,
+            contactNumber,
+          });
+        } else {
+          navigation.navigate("Reminderpage", {
+            contactName,
+            contactNumber,
+          });
+        }
+      }, 150);
+    } catch (err) {
+      console.error("⚠️ Error checking reminders:", err);
+      navigation.navigate("Reminderpage", {
+        contactName: contact.displayName || contact.name,
+        contactNumber: contact.phoneNumbers
+          ? contact.phoneNumbers[0].number
+          : contact.phone,
+      });
+    }
+  }}
+>
+  <Image source={reminderimg} style={styles.menuIcon} />
+  <Text style={styles.menuText}>Manage Reminder</Text>
+</TouchableOpacity>
 
                     <TouchableOpacity style={styles.menuItem}>
                       <Image source={muteimg} style={styles.menuIcon} />
@@ -347,27 +403,27 @@ const shadowStyle = {
 };
 
 const styles = StyleSheet.create({
-  container: {  
-   flex: 1,
-  backgroundColor: "#fff", 
-},
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
 
   header: {
-  width: "100%",
-  flexDirection: "row",
-  justifyContent: "space-between",
-  alignItems: "center",
-  backgroundColor: "#fff",
-  paddingHorizontal: scale(10),
-  paddingVertical: verticalScale(10),
-  // Added elevation/shadow to visually fix the header
-  ...Platform.select({
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(10),
+    // Added elevation/shadow to visually fix the header
+    ...Platform.select({
       ios: { zIndex: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
       android: { elevation: 3 },
-  }),
-},
-  headerInfo: {flexDirection: "row", alignItems: "center", flex: 1 },
- avatar: {
+    }),
+  },
+  headerInfo: { flexDirection: "row", alignItems: "center", flex: 1 },
+  avatar: {
     width: scale(40),
     height: scale(40),
     borderRadius: scale(20),
@@ -377,8 +433,8 @@ const styles = StyleSheet.create({
     marginHorizontal: scale(10),
   },
   avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(16) },
-  contactName: { fontWeight: "500", color: "#000",fontSize: RFValue(16) },
-  contactNumber: { fontSize: RFValue(11), color: "gray" },
+  contactName: { fontWeight: "500", color: "#000", fontSize: RFValue(16) },
+  contactNumber: { fontSize: RFValue(11), color: "gray" },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.1)" },
   menuContainer: {
     position: "absolute",
@@ -438,10 +494,10 @@ const styles = StyleSheet.create({
     borderColor: "#F2E2E2",
     paddingHorizontal: scale(16),
     marginHorizontal: scale(6), // ✅ added horizontal margin
-     ...shadowStyle, // ✅ added shadow
+    ...shadowStyle, // ✅ added shadow
   },
   messageTextLeft: { color: "#fff", fontSize: RFValue(13) },
-  messageTextRight: { color: "#000", fontSize: RFValue(13),fontWeight:700 },
+  messageTextRight: { color: "#000", fontSize: RFValue(13), fontWeight: 700 },
 
   /* ⏱️ Time Texts */
   timeText: {
@@ -466,7 +522,7 @@ const styles = StyleSheet.create({
     marginHorizontal: scale(6), // ✅ added horizontal margin 
     maxWidth: "80%",
     paddingHorizontal: scale(16),
-     ...shadowStyle, // ✅ added shadow
+    ...shadowStyle, // ✅ added shadow
   },
   failedCard: {
     backgroundColor: "#FFFFFF",
@@ -487,7 +543,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: scale(20),
     borderTopRightRadius: scale(20),
     borderBottomLeftRadius: 0,
-    borderBottomRightRadius:scale(20),
+    borderBottomRightRadius: scale(20),
     overflow: "hidden",
     gap: scale(8),
   },
@@ -501,7 +557,7 @@ const styles = StyleSheet.create({
     gap: scale(8),
   },
 
-  row: { flexDirection: "row", alignItems: "center",gap:scale(4) },
+  row: { flexDirection: "row", alignItems: "center", gap: scale(4) },
   amountText: { fontWeight: "700", fontSize: RFValue(16), color: "#000" },
   AED: { fontWeight: "600", fontSize: RFValue(11), color: "#000", },
   failedText: { fontSize: RFValue(11), color: "#D9534F", marginLeft: 4 },
@@ -509,13 +565,13 @@ const styles = StyleSheet.create({
   separator: { height: 0.9, backgroundColor: "white", marginTop: 6 },
   separatorLight: { height: 0.9, backgroundColor: "#EBD79B", marginTop: 6 },
   bottomInputWrapper: {
-  position: "absolute",
-  bottom: scale(0),
-  left: scale(0) ,
-  right: scale(0),
-  paddingVertical: scale(8),
-  backgroundColor: "#fff",
-},
+    position: "absolute",
+    bottom: scale(0),
+    left: scale(0),
+    right: scale(0),
+    paddingVertical: scale(8),
+    backgroundColor: "#fff",
+  },
 
   inputContainer: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#C7A348", borderRadius: 20, paddingHorizontal: 15, paddingVertical: 6, marginHorizontal: 10, backgroundColor: "#fff" },
   input: { flex: 1, fontSize: RFValue(13), color: "#000", marginRight: 8 },
