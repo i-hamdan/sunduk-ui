@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -10,15 +10,18 @@ import {
   Image,
   Alert,
   ActivityIndicator,
+  Modal,
+  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowLeft02Icon, MessageQuestionIcon } from "@hugeicons/core-free-icons";
-import { scale, verticalScale } from "react-native-size-matters";
+import { scale, verticalScale ,moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import { AppContext } from "../ContextApi"
+import { AppContext } from "../ContextApi";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
+import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
 
 const { width } = Dimensions.get("window");
 
@@ -62,6 +65,24 @@ export default function AuthMPINScreen() {
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorText, setErrorText] = useState("");
+
+  // 🔐 modal states
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalMessage, setModalMessage] = useState("");
+
+  // 🔄 scale animation for modal
+  const scaleAnim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (modalVisible) {
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 6,
+        useNativeDriver: true,
+      }).start();
+    } else {
+      scaleAnim.setValue(0);
+    }
+  }, [modalVisible]);
 
   const handleKeyPress = (k) => {
     setErrorText("");
@@ -112,6 +133,25 @@ export default function AuthMPINScreen() {
 
       const data = await response.json();
 
+      const message = data?.message?.toLowerCase() || "";
+
+      if (!response.ok || data?.status === "FAIL") {
+        // 🔥 check if backend error is MPIN related
+        if (
+          message.includes("blocked") ||
+          message.includes("locked") ||
+          message.includes("incorrect")
+        ) {
+          setModalMessage(data?.message || "Your MPIN is locked temporarily.");
+          setModalVisible(true);
+        } else {
+          setErrorText(data?.message || "Invalid MPIN");
+        }
+        setPin("");
+        return;
+      }
+
+      // ✅ success
       const transactionDetails = {
         amount: amount,
         name: potName || "Pot",
@@ -129,16 +169,11 @@ export default function AuthMPINScreen() {
         remark: remark || payload.remark,
       };
 
-      if (response.ok && (data.success || data.status === "SUCCESS")) {
-        showSuccess({
-          ...transactionDetails,
-          message: "Transfer Successful",
-        });
-        navigation.navigate("MainTabs");
-      } else {
-        // show only text, not modal
-        setErrorText("Invalid MPIN");
-      }
+      showSuccess({
+        ...transactionDetails,
+        message: "Transfer Successful",
+      });
+      navigation.navigate("MainTabs");
     } catch (error) {
       console.error("Transfer error:", error);
       Alert.alert("Error", "Network error. Please try again later.");
@@ -170,10 +205,7 @@ export default function AuthMPINScreen() {
 
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backBtn}
-        >
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
         </TouchableOpacity>
 
@@ -207,17 +239,10 @@ export default function AuthMPINScreen() {
           {errorText ? <Text style={styles.errorText}>{errorText}</Text> : null}
 
           {loading ? (
-            <ActivityIndicator
-              size="large"
-              color="#C19945"
-              style={{ marginVertical: 12 }}
-            />
+            <ActivityIndicator size="large" color="#C19945" style={{ marginVertical: 12 }} />
           ) : (
             <TouchableOpacity
-              style={[
-                styles.primaryButton,
-                { opacity: pin.length === 4 ? 1 : 0.8 },
-              ]}
+              style={[styles.primaryButton, { opacity: pin.length === 4 ? 1 : 0.8 }]}
               activeOpacity={0.8}
               onPress={handleVerify}
             >
@@ -275,6 +300,63 @@ export default function AuthMPINScreen() {
           ))}
         </View>
       </View>
+
+      {/* 🔐 Error / Lock Modal */}
+     <Modal visible={modalVisible} transparent animationType="fade">
+             <View style={styles.overlay}>
+               <View style={styles.modalBox}>
+                 <Image source={faildimg} style={styles.modalImage} />
+                 <Text style={styles.modalTitle}>Incorrect MPIN</Text>
+                 <Text style={styles.modalSubtitle}>{modalMessage}</Text>
+     
+                 <View style={styles.btnRow}>
+                   {modalMessage.toLowerCase().includes("attempt") ? (
+                     <>
+                  <TouchableOpacity
+  style={styles.doneBtn}
+  onPress={() => {
+    setModalVisible(false);
+    setPin("");        // 🧹 Clear MPIN dots
+    setErrorText("");  // 🧹 Also clear any error text
+  }}
+>
+  <Text style={styles.doneBtnText}>Retry</Text>
+</TouchableOpacity>
+     
+                       <TouchableOpacity
+                         style={styles.outlineBtn}
+                         onPress={() => {
+                           setModalVisible(false);
+                           navigation.navigate("ForgotMpinScreen");
+                         }}
+                       >
+                         <Text style={styles.outlineBtnText}>Forgot MPIN ?</Text>
+                       </TouchableOpacity>
+                     </>
+                   ) : (
+                     <>
+                       <TouchableOpacity
+                         style={styles.doneBtn}
+                         onPress={() => {
+                           setModalVisible(false);
+                           navigation.navigate("ForgotMpinScreen");
+                         }}
+                       >
+                         <Text style={styles.doneBtnText}>Forgot MPIN ?</Text>
+                       </TouchableOpacity>
+     
+                       <TouchableOpacity
+                         style={styles.outlineBtn}
+                         onPress={() => setModalVisible(false)}
+                       >
+                         <Text style={styles.outlineBtnText}>Close</Text>
+                       </TouchableOpacity>
+                     </>
+                   )}
+                 </View>
+               </View>
+             </View>
+     </Modal>
     </SafeAreaView>
   );
 }
@@ -418,4 +500,48 @@ const styles = StyleSheet.create({
     color: "black",
     marginTop: scale(-8),
   },
+
+  // 🔐 Modal styling (same as ChangeMPIN)
+ overlay: {
+     flex: 1,
+     backgroundColor: "rgba(0,0,0,0.5)",
+     justifyContent: "center",
+     alignItems: "center",
+   },
+   modalBox: {
+     width: "95%",
+     backgroundColor: "#fff",
+     borderRadius: moderateScale(16),
+     alignItems: "center",
+     padding: moderateScale(35),
+   },
+   modalImage: { width: scale(75), height: scale(75), resizeMode: "contain", marginBottom: 10 },
+   modalTitle: { fontSize: moderateScale(20), fontWeight: "700", color: "#000" },
+   modalSubtitle: {
+     fontSize: moderateScale(13),
+     color: "#555",
+     textAlign: "center",
+     marginVertical: scale(10),
+     paddingHorizontal: scale(10),
+   },
+   btnRow: { flexDirection: "row", gap:scale(20), width: "100%" },
+   doneBtn: {
+     flex: 1,
+     backgroundColor: "#C19945",
+     paddingVertical: verticalScale(10),
+     borderRadius: moderateScale(8),
+     alignItems: "center",
+     // marginHorizontal: scale(4),
+   },
+   doneBtnText: { color: "#fff", fontWeight: "700" },
+   outlineBtn: {
+     flex: 1,
+     borderWidth: 1,
+     borderColor: "#C19945",
+     paddingVertical: verticalScale(7),
+     borderRadius: moderateScale(8),
+     alignItems: "center",
+     marginHorizontal: scale(4),
+   },
+   outlineBtnText: { color: "#C19945", fontWeight:"500"},
 });

@@ -226,6 +226,8 @@ const HistoryScreen = () => {
           contact.displayName.toLowerCase().includes(lowerCaseText)
         );
         setFilteredContacts(filtered);
+        console.log("FilteredContacts",filteredContacts)
+        console.log("Filtered",filtered)
       }
     }, 300), 
     [contacts]
@@ -470,9 +472,17 @@ const handlePress = () => {
   // Component to render individual contact row for FlatList
  const renderContactCard = ({ item }) => (
   <TouchableOpacity key={item.recordID} style={styles.contactCard}
-    onPress={() =>
-    navigation.navigate("ChatTransactionScreen", { contact: item })
-  }
+   onPress={() =>{
+    const phone = item.phoneNumbers?.[0]?.number || "";
+      const normalizedPhone = phone.replace(/\s+/g, ""); // remove spaces
+      const contactToSend = {
+        ...item,
+        recipientUpiId: item.recipientUpiId ?? normalizedPhone ?? "",
+      };
+
+      navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact:false});
+  }}
+  
   >
     <View style={styles.avatarSmall}>
       <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>

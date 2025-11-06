@@ -17,12 +17,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowLeft02Icon, MessageQuestionIcon } from "@hugeicons/core-free-icons";
-import { scale, verticalScale } from "react-native-size-matters";
+import { scale, verticalScale,moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import { AppContext } from "../ContextApi";
-// import { XCircle } from "lucide-react-native"; //  icon
+import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
 
 const { width } = Dimensions.get("window");
 
@@ -54,8 +54,10 @@ export default function ChangeMPINScreen() {
   const [oldPin, setOldPin] = useState("");
   const [newPin, setNewPin] = useState("");
   const [pin, setPin] = useState("");
+  const [errorText, setErrorText] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // modal states
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
 
@@ -72,6 +74,7 @@ export default function ChangeMPINScreen() {
   };
 
   const handleKeyPress = (k) => {
+    setErrorText("");
     if (k === "del") {
       setPin((p) => p.slice(0, -1));
       return;
@@ -91,8 +94,7 @@ export default function ChangeMPINScreen() {
       if (pin === newPin) {
         await handleResetMPIN(oldPin, newPin);
       } else {
-        setModalMessage("New MPIN numbers do not match");
-        setModalVisible(true);
+        setErrorText("New MPIN numbers do not match");
         triggerShake();
         setPin("");
       }
@@ -121,22 +123,33 @@ export default function ChangeMPINScreen() {
       });
 
       const data = await res.json();
-      if (!res.ok || data?.status === "FAIL") {
-        const backendMsg = data?.message || "Incorrect MPIN entered";
-        setModalMessage(backendMsg);
-        setModalVisible(true);
-        triggerShake();
-        setPin("");
-        return;
-      }
+    if (!res.ok || data?.status === "FAIL") {
+  const message = data?.message || "Incorrect MPIN entered";
+
+  // Show modal for both incorrect MPIN and locked MPIN
+  if (
+    message.toLowerCase().includes("blocked") ||
+    message.toLowerCase().includes("locked") ||
+    message.toLowerCase().includes("incorrect")
+  ) {
+    setModalMessage(message);
+    setModalVisible(true);
+  } else {
+    setErrorText(message);
+    triggerShake();
+  }
+
+  setPin("");
+  return;
+}
 
       setOldPin(oldEnteredPin);
       setPin("");
       setPhase("new");
+      setErrorText("");
     } catch (error) {
       console.error("Verify MPIN Error:", error);
-      setModalMessage("Something went wrong. Try again.");
-      setModalVisible(true);
+      setErrorText("Something went wrong. Try again.");
       triggerShake();
     } finally {
       setLoading(false);
@@ -148,11 +161,6 @@ export default function ChangeMPINScreen() {
       setLoading(true);
       const storedUser = await AsyncStorage.getItem("userData");
       const userData = storedUser ? JSON.parse(storedUser) : null;
-
-      if (!userData?.uuid) {
-        Alert.alert("Error", "User not found. Please log in again.");
-        return;
-      }
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/mpin`, {
         method: "POST",
@@ -168,9 +176,7 @@ export default function ChangeMPINScreen() {
       const data = await res.json();
 
       if (!res.ok || data?.status === "FAIL") {
-        const backendMsg = data?.message || "Invalid old MPIN";
-        setModalMessage(backendMsg);
-        setModalVisible(true);
+        setErrorText(data?.message || "Invalid old MPIN");
         triggerShake();
         setPhase("old");
         setPin("");
@@ -192,8 +198,7 @@ export default function ChangeMPINScreen() {
       }, 2000);
     } catch (error) {
       console.error("Reset MPIN API Error:", error);
-      setModalMessage("Something went wrong. Please try again.");
-      setModalVisible(true);
+      setErrorText("Something went wrong. Please try again.");
       triggerShake();
     } finally {
       setLoading(false);
@@ -210,22 +215,10 @@ export default function ChangeMPINScreen() {
     const dots = [];
     for (let i = 0; i < 4; i++) {
       dots.push(
-        <View
-          key={i}
-          style={[
-            styles.dot,
-            i < value.length ? styles.dotFilled : styles.dotEmpty,
-          ]}
-        />
+        <View key={i} style={[styles.dot, i < value.length ? styles.dotFilled : styles.dotEmpty]} />
       );
     }
-    return (
-      <Animated.View
-        style={[styles.dotsContainer, { transform: [{ translateX: shakeAnim }] }]}
-      >
-        {dots}
-      </Animated.View>
-    );
+    return <Animated.View style={[styles.dotsContainer, { transform: [{ translateX: shakeAnim }] }]}>{dots}</Animated.View>;
   };
 
   return (
@@ -239,11 +232,13 @@ export default function ChangeMPINScreen() {
             if (phase === "confirm") {
               setPhase("new");
               setPin("");
+              setErrorText("");
               return;
             }
             if (phase === "new") {
               setPhase("old");
               setPin("");
+              setErrorText("");
               return;
             }
             navigation.goBack?.();
@@ -256,11 +251,7 @@ export default function ChangeMPINScreen() {
         <Text style={styles.headerTitle}>Change MPIN</Text>
 
         <TouchableOpacity style={{ marginRight: scale(10) }}>
-          <HugeiconsIcon
-            icon={MessageQuestionIcon}
-            size={scale(20)}
-            color="rgba(193, 153, 69, 0.8)"
-          />
+          <HugeiconsIcon icon={MessageQuestionIcon} size={scale(20)} color="rgba(193, 153, 69, 0.8)" />
         </TouchableOpacity>
       </View>
 
@@ -274,26 +265,19 @@ export default function ChangeMPINScreen() {
 
           {renderDots(pin)}
 
-          <Text style={styles.dynamicCaption}>{getCaption()}</Text>
+          {errorText ? <Text style={styles.errorText}>{errorText}</Text> : <Text style={styles.dynamicCaption}>{getCaption()}</Text>}
 
           {phase === "old" && (
             <TouchableOpacity
               onPress={() => navigation.navigate("ForgotMpinScreen")}
-              style={{
-                alignSelf: "flex-end",
-                marginRight: scale(12),
-                marginTop: verticalScale(40),
-              }}
+              style={{ alignSelf: "flex-end", marginRight: scale(12), marginTop: verticalScale(40) }}
             >
               <Text style={styles.forgotText}>Forgot MPIN ?</Text>
             </TouchableOpacity>
           )}
 
           <TouchableOpacity
-            style={[
-              styles.continueBtn,
-              { opacity: pin.length === 4 ? 1 : 0.4 },
-            ]}
+            style={[styles.continueBtn, { opacity: pin.length === 4 ? 1 : 0.4 }]}
             onPress={handleContinue}
             disabled={pin.length !== 4 || loading}
             activeOpacity={0.7}
@@ -301,38 +285,48 @@ export default function ChangeMPINScreen() {
             <Text style={styles.continueText}>Continue</Text>
           </TouchableOpacity>
 
-          {loading && (
-            <ActivityIndicator size="large" color="#C19945" style={{ marginVertical: 12 }} />
-          )}
+          {loading && <ActivityIndicator size="large" color="#C19945" style={{ marginVertical: 12 }} />}
         </View>
 
-        {/* Custom Keypad */}
+        {/* Keypad */}
         <View style={styles.keypadContainer}>
           {keypadKeys.map((row, rIdx) => (
             <View key={rIdx} style={styles.keypadRow}>
               {row.map((key) => {
                 const isDel = key === "del";
                 const isEmpty = key === "emp";
-
                 return (
-                  <TouchableOpacity
-                    key={key + rIdx}
-                    style={[
-                      styles.keyCell,
-                      { backgroundColor: isEmpty ? "transparent" : "#fff" },
-                    ]}
-                    onPress={() => handleKeyPress(key)}
-                    disabled={isEmpty}
-                  >
-                    {isDel ? (
-                      <Text style={styles.keyText}>⌫</Text>
-                    ) : !isEmpty ? (
-                      <>
-                        <Text style={styles.keyText}>{key}</Text>
-                        <Text style={styles.keySubText}>{keyLetters[key]}</Text>
-                      </>
-                    ) : null}
-                  </TouchableOpacity>
+                  <View key={key + rIdx} style={styles.keyCellWrap}>
+                    <View
+                      style={{
+                        width: (width - scale(29)) / 3,
+                        height: verticalScale(42),
+                        justifyContent: "center",
+                        alignItems: "center",
+                        backgroundColor:
+                          isDel || isEmpty ? "rgba(255, 244, 228, 1)" : "rgba(137, 138, 141, 1)",
+                        borderRadius: scale(9),
+                      }}
+                    >
+                      <TouchableOpacity
+                        activeOpacity={0.7}
+                        style={styles.keyCell}
+                        onPress={() => handleKeyPress(key)}
+                        disabled={isEmpty}
+                      >
+                        {isDel ? (
+                          <Text style={styles.crossicone}>⌫</Text>
+                        ) : isEmpty ? (
+                          <View style={styles.crossicone} />
+                        ) : (
+                          <>
+                            <Text style={styles.keyText}>{key}</Text>
+                            <Text style={styles.keySubText}>{keyLetters[key] || ""}</Text>
+                          </>
+                        )}
+                      </TouchableOpacity>
+                    </View>
+                  </View>
                 );
               })}
             </View>
@@ -340,63 +334,64 @@ export default function ChangeMPINScreen() {
         </View>
       </View>
 
-      {/* Modal */}
-      <Modal visible={modalVisible} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            {/* <XCircle size={60} color="#D31212" style={{ marginBottom: 10 }} /> */}
+      {/* 🔐 Error / Lock Modal */}
+    {/* 🔐 Error / Lock Modal */}
+<Modal visible={modalVisible} transparent animationType="fade">
+        <View style={styles.overlay}>
+          <View style={styles.modalBox}>
+            <Image source={faildimg} style={styles.modalImage} />
             <Text style={styles.modalTitle}>Incorrect MPIN</Text>
-            <Text style={styles.modalMessage}>{modalMessage}</Text>
+            <Text style={styles.modalSubtitle}>{modalMessage}</Text>
 
-            {modalMessage?.toLowerCase().includes("locked") ||
-            modalMessage?.toLowerCase().includes("blocked") ||
-            modalMessage?.toLowerCase().includes("too many") ? (
-              <View style={styles.modalButtons}>
-                <TouchableOpacity
-                  style={[styles.modalBtn, { backgroundColor: "#f4f0e6" }]}
-                  onPress={() => {
-                    setModalVisible(false);
-                    navigation.navigate("ForgotMpinScreen");
-                  }}
-                >
-                  <Text style={[styles.modalBtnText, { color: "#C19945" }]}>
-                    Forgot MPIN ?
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.modalBtn, { backgroundColor: "#C19945" }]}
-                  onPress={() => setModalVisible(false)}
-                >
-                  <Text style={styles.modalBtnText}>Close</Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <View style={styles.modalButtons}>
-                <TouchableOpacity
-                  style={[styles.modalBtn, { backgroundColor: "#C19945" }]}
-                  onPress={() => {
-                    setModalVisible(false);
-                    setPin("");
-                  }}
-                >
-                  <Text style={styles.modalBtnText}>Retry</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.modalBtn, { backgroundColor: "#f4f0e6" }]}
-                  onPress={() => {
-                    setModalVisible(false);
-                    navigation.navigate("ForgotMpinScreen");
-                  }}
-                >
-                  <Text style={[styles.modalBtnText, { color: "#C19945" }]}>
-                    Forgot MPIN ?
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
+            <View style={styles.btnRow}>
+              {modalMessage.toLowerCase().includes("attempt") ? (
+                <>
+             <TouchableOpacity
+  style={styles.doneBtn}
+  onPress={() => {
+    setModalVisible(false);
+    setPin("");        // 🧹 Clear MPIN dots
+    setErrorText("");  // 🧹 Also clear any error text
+  }}
+>
+  <Text style={styles.doneBtnText}>Retry</Text>
+</TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.outlineBtn}
+                    onPress={() => {
+                      setModalVisible(false);
+                      navigation.navigate("ForgotMpinScreen");
+                    }}
+                  >
+                    <Text style={styles.outlineBtnText}>Forgot MPIN ?</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <TouchableOpacity
+                    style={styles.doneBtn}
+                    onPress={() => {
+                      setModalVisible(false);
+                      navigation.navigate("ForgotMpinScreen");
+                    }}
+                  >
+                    <Text style={styles.doneBtnText}>Forgot MPIN ?</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.outlineBtn}
+                    onPress={() => setModalVisible(false)}
+                  >
+                    <Text style={styles.outlineBtnText}>Close</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
           </View>
         </View>
-      </Modal>
+</Modal>
+
+
     </SafeAreaView>
   );
 }
@@ -409,52 +404,82 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    marginBottom: verticalScale(15),
+    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
     paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(10),
     backgroundColor: "#fff",
-    elevation: 5,
+    ...Platform.select({
+      ios: { shadowColor: "gray", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 3 },
+      android: { elevation: 6 },
+    }),
   },
   backBtn: { width: scale(20), height: scale(36), justifyContent: "center", alignItems: "center" },
-  headerTitle: { fontSize: RFValue(19), fontWeight: "500", color: "#C19945" },
+  headerTitle: { fontSize: RFValue(19), fontWeight: "500", color: "rgba(193,153,69,1)" },
   content: { paddingHorizontal: scale(24), alignItems: "center" },
-  lockImage: { width: scale(64), height: scale(64), marginVertical: verticalScale(12) },
+  lockImage: { width: scale(64), height: scale(64), marginTop: verticalScale(8), marginBottom: verticalScale(12) },
   title: { fontSize: RFValue(18), fontWeight: "600", color: "#222" },
-  smallNote: { fontSize: RFValue(10), color: "#6C7278", marginVertical: verticalScale(8) },
-  dotsContainer: { flexDirection: "row", marginVertical: verticalScale(12) },
+  smallNote: { fontSize: RFValue(10), fontWeight: "500", color: "rgba(108,114,120,1)", textAlign: "center", marginTop: verticalScale(6), marginBottom: verticalScale(12) },
+  dotsContainer: { flexDirection: "row", marginTop: verticalScale(12), marginBottom: verticalScale(8) },
   dot: { width: scale(20), height: scale(20), borderRadius: scale(10), marginHorizontal: scale(8), borderWidth: 1, borderColor: "#d4c7b0" },
   dotEmpty: { backgroundColor: "#fff" },
-  dotFilled: { backgroundColor: "#d4a95f" },
-  dynamicCaption: { fontSize: RFValue(10), color: "#6C7278", marginBottom: verticalScale(8), fontWeight: "500" },
-  continueBtn: {
-    backgroundColor: "#c79b4b",
-    marginTop: verticalScale(20),
-    width: width - scale(65),
-    height: verticalScale(44),
-    borderRadius: scale(8),
-    justifyContent: "center",
-    alignItems: "center",
-  },
+  dotFilled: { backgroundColor: "#d4a95f", borderColor: "#d4a95f" },
+  dynamicCaption: { fontSize: RFValue(10), color: "rgba(108,114,120,1)", marginBottom: verticalScale(8), fontWeight: "500" },
+  errorText: { color: "rgba(213,18,18,1)", marginTop: verticalScale(4), marginBottom: verticalScale(8), fontSize: RFValue(11), fontWeight: "500" },
+  continueBtn: { backgroundColor: "#c79b4b", marginTop: verticalScale(20), width: width - scale(65), height: verticalScale(44), borderRadius: scale(8), justifyContent: "center", alignItems: "center" },
   continueText: { color: "#fff", fontWeight: "600", fontSize: RFValue(14) },
   forgotText: { fontSize: RFValue(10), color: "black", textAlign: "center", fontWeight: "500" },
-  keypadContainer: {
-    backgroundColor: "rgba(255, 244, 228, 0.91)",
-    paddingBottom: verticalScale(4),
-  },
-  keypadRow: { flexDirection: "row", justifyContent: "space-around", paddingVertical: verticalScale(4) },
-  keyCell: {
-    width: (width - scale(29)) / 3,
-    height: verticalScale(52),
+  keypadContainer: { marginTop: verticalScale(18), paddingHorizontal: scale(5), paddingVertical: scale(8), paddingBottom: verticalScale(4), backgroundColor: "rgba(255, 244, 228, 0.91)", position: "absolute", left: 0, right: 0, bottom: 0, justifyContent: "flex-end" },
+  keypadRow: { flexDirection: "row", justifyContent: "space-around", paddingVertical: verticalScale(2) },
+  keyCellWrap: { position: "relative", overflow: "hidden" },
+  keyCell: { width: (width - scale(29)) / 3, height: verticalScale(42), justifyContent: "center", alignItems: "center", backgroundColor: "#fff", borderRadius: scale(9), position: "absolute", bottom: scale(2) },
+  keyText: { fontSize: RFValue(20), color: "black", marginBottom: scale(1) },
+  keySubText: { fontSize: RFValue(8.5), color: "black", marginTop: scale(-8) },
+  crossicone: { fontSize: RFValue(22), color: "rgba(80, 85, 92, 1)", backgroundColor: "rgba(255, 244, 228, 1)", width: scale(200), height: scale(55), textAlign: "center", textAlignVertical: "center" },
+
+  // Modal styling (same as AuthMPIN UI)
+// Modal
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: scale(9),
   },
-  keyText: { fontSize: RFValue(20), color: "black" },
-  keySubText: { fontSize: RFValue(8), color: "black", marginTop: scale(-4) },
-  // Modal Styles
-  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", alignItems: "center" },
-  modalContent: { width: "80%", backgroundColor: "#fff", borderRadius: 12, alignItems: "center", paddingVertical: 25, paddingHorizontal: 15, elevation: 8 },
-  modalTitle: { fontSize: RFValue(16), fontWeight: "700", color: "#D31212", marginBottom: 6 },
-  modalMessage: { textAlign: "center", fontSize: RFValue(12), color: "#444", marginBottom: 16 },
-  modalButtons: { flexDirection: "row", justifyContent: "space-between", width: "100%", paddingHorizontal: 10 },
-  modalBtn: { flex: 1, marginHorizontal: 5, paddingVertical: 10, borderRadius: 6, alignItems: "center" },
-  modalBtnText: { color: "#fff", fontSize: RFValue(12), fontWeight: "600" },
+  modalBox: {
+    width: "95%",
+    backgroundColor: "#fff",
+    borderRadius: moderateScale(16),
+    alignItems: "center",
+    padding: moderateScale(35),
+  },
+  modalImage: { width: scale(75), height: scale(75), resizeMode: "contain", marginBottom: 10 },
+  modalTitle: { fontSize: moderateScale(20), fontWeight: "700", color: "#000" },
+  modalSubtitle: {
+    fontSize: moderateScale(13),
+    color: "#555",
+    textAlign: "center",
+    marginVertical: scale(10),
+    paddingHorizontal: scale(10),
+  },
+  btnRow: { flexDirection: "row", gap:scale(20), width: "100%" },
+  doneBtn: {
+    flex: 1,
+    backgroundColor: "#C19945",
+    paddingVertical: verticalScale(10),
+    borderRadius: moderateScale(8),
+    alignItems: "center",
+    // marginHorizontal: scale(4),
+  },
+  doneBtnText: { color: "#fff", fontWeight: "700" },
+  outlineBtn: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: "#C19945",
+    paddingVertical: verticalScale(7),
+    borderRadius: moderateScale(8),
+    alignItems: "center",
+    marginHorizontal: scale(4),
+  },
+  outlineBtnText: { color: "#C19945", fontWeight:"500"},
+
 });

@@ -31,6 +31,7 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
+// const BACKEND_URL = 'https://3e3caa0ca697.ngrok-free.app/api/sunduk-service';
 
 const Login = () => {
   const { setUserData, BACKEND_URL, Domain_URL } = useContext(AppContext);

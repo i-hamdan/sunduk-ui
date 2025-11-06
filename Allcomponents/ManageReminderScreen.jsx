@@ -22,7 +22,7 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import axios from "axios";
 
-const BASE_URL = "https://4d3bb7519b93.ngrok-free.app/api/sunduk-service/wallet";
+const BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/wallet";
 
 const ManageReminderScreen = () => {
   const navigation = useNavigation();

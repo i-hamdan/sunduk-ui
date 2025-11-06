@@ -31,7 +31,6 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
     }, [])
   );
 
-  const remainingAmount = pot ? Math.max(0, pot.goal - (pot.saved || 0)) : Infinity;
 
   const handleDeposit = async () => {
     if (!amount || parseFloat(amount) <= 0) {
@@ -46,13 +45,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
       return;
     }
 
-    // Check if deposit exceeds the pot's goal
-    if (pot && depositAmount > remainingAmount) {
-      return Alert.alert(
-        "Goal limit exceeded",
-        `You can only add up to AED ${remainingAmount.toLocaleString()} to this pot.`
-      );
-    }
+    
 
     // Fetch user UUID
     const storedUser = await AsyncStorage.getItem("userData");
@@ -230,12 +223,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
             </View>
 
             {/* Amount Input */}
-            <Text style={styles.label}>Amount</Text>
-            {pot && pot.goal > 0 && (
-              <Text style={{ fontSize: scale(11), color: '#444', marginBottom: verticalScale(5) }}>
-                Remaining amount to goal: AED {remainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </Text>
-            )}
+      
             <TextInput
               disableFullscreenUI
               placeholder="Enter your amount"

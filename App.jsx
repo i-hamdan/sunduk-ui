@@ -22,14 +22,28 @@ import CurrencyConverter from './Allcomponents/CurrencyConvertor';
 import Paytomobile from './Allcomponents/Paytomobile';
 import ContactList from './Allcomponents/ContactList';
 import QRScannerScreen from './Allcomponents/QRscanner';
-import UserDetailsScreen from './Allcomponents/UserDetailsScreen';
-import { navigationRef } from './Allcomponents/RootNavigation';
+import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
+import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
 import PhoneTransactionHistory from './Allcomponents/PhoneTransactioHistory';
 import ChatTransactionScreen from './Allcomponents/ChatTransactionScreen';
+import UserProfile from './Allcomponents/UserProfile/userProfile'
+import PersonalInfo from './Allcomponents/UserProfile/PersonalInfo';
+import TransactionDetailsScreenUser from './Allcomponents/TransactionDetail/TransactionDetailsScreenUser';
+
+
+// import images
+import currency from "./assets/NavigationBar/Currency.png";
+import home from "./assets/NavigationBar/Home.png";
+import more from "./assets/NavigationBar/More.png";
+import payment from "./assets/NavigationBar/Payment.png";
+import pots from "./assets/NavigationBar/Pots.png";
+
+
 import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
 import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
 import TransactionDetailsScreen from './Allcomponents/TransactionDetail/TransactionDetailsScreen';
 import FilterScreen from './Allcomponents/FilterScreen';
+import ChatTransactionHistory from './Allcomponents/ChatTransactionHistory';
 import Reminderpage from './Allcomponents/Reminderpage';
 import ManageReminderScreen from './Allcomponents/ManageReminderScreen';
 import NewPayToMobile from './Allcomponents/NewPayToMobile';
@@ -41,12 +55,6 @@ import VerifyOtpScreen from './Allcomponents/Mpinscreens/VerifyOtpScreen';
 import ChangeMPINScreen from './Allcomponents/Mpinscreens/ChangeMPINScreen';
 import ResetMpinScreen from './Allcomponents/Mpinscreens/ResetMpinScreen';
 
-// import images
-import currency from './assets/NavigationBar/Currency.png';
-import home from './assets/NavigationBar/Home.png';
-import more from './assets/NavigationBar/More.png';
-import payment from './assets/NavigationBar/Payment.png';
-import pots from './assets/NavigationBar/Pots.png';
 
 import { TextEncoder, TextDecoder } from "text-encoding";
 
@@ -69,97 +77,97 @@ const { width } = Dimensions.get('window')
 
 function App() {
 
-const BACKEND_URL = "https://43af82641e74.ngrok-free.app"
+const BACKEND_URL = "https://wallet.sundukpay.com"
 
   const keyboardVisibleRef = useRef(false);
 
   //  Added FCM setup useEffect
 
-useEffect(() => {
-let unsubscribeOnMessage = null;
-let unsubscribeOnOpen = null;
+  useEffect(() => {
+    let unsubscribeOnMessage = null;
+    let unsubscribeOnOpen = null;
 
-const setupFCM = async () => {
-try {
-// ✅ Step 1 — Ask for notification permission (iOS + Android 13+)
-const authStatus = await messaging().requestPermission();
-const enabled =
-authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+    const setupFCM = async () => {
+      try {
+        // ✅ Step 1 — Ask for notification permission (iOS + Android 13+)
+        const authStatus = await messaging().requestPermission();
+        const enabled =
+          authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+          authStatus === messaging.AuthorizationStatus.PROVISIONAL;
 
-  if (!enabled) {
-    console.log("🚫 Notification permission not granted");
-    return;
-  }
+        if (!enabled) {
+          console.log("🚫 Notification permission not granted");
+          return;
+        }
 
-  // ✅ Step 2 — Get FCM token
-  const token = await messaging().getToken();
-  console.log("🔥 FCM TOKEN:", token);
-  if (!token) {
-    console.warn("⚠️ No FCM token received");
-    return;
-  }
+        // ✅ Step 2 — Get FCM token
+        const token = await messaging().getToken();
+        console.log("🔥 FCM TOKEN:", token);
+        if (!token) {
+          console.warn("⚠️ No FCM token received");
+          return;
+        }
 
-  // ✅ Step 3 — Save token locally
-  await AsyncStorage.setItem("fcmToken", token);
+        // ✅ Step 3 — Save token locally
+        await AsyncStorage.setItem("fcmToken", token);
 
-  // ✅ Step 4 — Send token to backend
-  const userDataRaw = await AsyncStorage.getItem("userData");
-  const userData = userDataRaw ? JSON.parse(userDataRaw) : null;
-  if (!userData?.uuid) {
-    console.warn("⚠️ Missing userData or UUID");
-    return;
-  }
+        // ✅ Step 4 — Send token to backend
+        const userDataRaw = await AsyncStorage.getItem("userData");
+        const userData = userDataRaw ? JSON.parse(userDataRaw) : null;
+        if (!userData?.uuid) {
+          console.warn("⚠️ Missing userData or UUID");
+          return;
+        }
 
-  console.log("📤 Sending token to backend...");
-  const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      uuid: userData.uuid,
-      fcmToken: token,
-      requestType: "UPDATE_FCM_TOKEN",
-    }),
-  });
+        console.log("📤 Sending token to backend...");
+        const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            uuid: userData.uuid,
+            fcmToken: token,
+            requestType: "UPDATE_FCM_TOKEN",
+          }),
+        });
 
-  console.log("✅ Token sent to backend:", response.status);
-  const text = await response.text();
-  console.log("📦 Backend response:", text);
+        console.log("✅ Token sent to backend:", response.status);
+        const text = await response.text();
+        console.log("📦 Backend response:", text);
 
-  // ✅ Step 5 — Foreground notifications
-  unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
-    console.log("📩 Foreground notification:", remoteMessage);
-    Alert.alert(
-      remoteMessage.notification?.title || "New Notification",
-      remoteMessage.notification?.body || "You have a new message."
-    );
-  });
+        // ✅ Step 5 — Foreground notifications
+        unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
+          console.log("📩 Foreground notification:", remoteMessage);
+          Alert.alert(
+            remoteMessage.notification?.title || "New Notification",
+            remoteMessage.notification?.body || "You have a new message."
+          );
+        });
 
-  // ✅ Step 6 — When user taps a notification (background → foreground)
-  unsubscribeOnOpen = messaging().onNotificationOpenedApp((remoteMessage) => {
-    console.log("🔔 Notification opened:", remoteMessage);
-  });
+        // ✅ Step 6 — When user taps a notification (background → foreground)
+        unsubscribeOnOpen = messaging().onNotificationOpenedApp((remoteMessage) => {
+          console.log("🔔 Notification opened:", remoteMessage);
+        });
 
-  // ✅ Step 7 — When app is launched by tapping a notification (quit state)
-  const initialMessage = await messaging().getInitialNotification();
-  if (initialMessage) {
-    console.log("🚀 App opened by notification:", initialMessage);
-  }
+        // ✅ Step 7 — When app is launched by tapping a notification (quit state)
+        const initialMessage = await messaging().getInitialNotification();
+        if (initialMessage) {
+          console.log("🚀 App opened by notification:", initialMessage);
+        }
 
-} catch (err) {
-  console.error("❌ setupFCM error:", err);
-}
+      } catch (err) {
+        console.error("❌ setupFCM error:", err);
+      }
 
-};
+    };
 
-setupFCM();
+    setupFCM();
 
-// ✅ Clean up listeners on unmount
-return () => {
-if (unsubscribeOnMessage) unsubscribeOnMessage();
-if (unsubscribeOnOpen) unsubscribeOnOpen();
-};
-}, []);
+    // ✅ Clean up listeners on unmount
+    return () => {
+      if (unsubscribeOnMessage) unsubscribeOnMessage();
+      if (unsubscribeOnOpen) unsubscribeOnOpen();
+    };
+  }, []);
 
 
   // Keyboard listener
@@ -305,12 +313,17 @@ if (unsubscribeOnOpen) unsubscribeOnOpen();
             <Stack.Screen name="SplashScreen" component={SplashScreen} />
             <Stack.Screen name="Login" component={Login} />
             <Stack.Screen name="MainTabs" component={MainTabs} />
+
+            <Stack.Screen name="UserProfile" component={UserProfile} />
+            <Stack.Screen name="PersonalInfo" component={PersonalInfo} />
+
             <Stack.Screen name="QRscreen" component={QRScannerScreen} />
             <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
             <Stack.Screen name="Paytomobile" component={Paytomobile} />
             <Stack.Screen name="PhoneTransactionHistory" component={PhoneTransactionHistory} />
             <Stack.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
             <Stack.Screen name="ChatTransactionScreen" component={ChatTransactionScreen} />
+            <Stack.Screen name="ChatTransactionHistory" component={ChatTransactionHistory} />
             <Stack.Screen name="ManageReminderScreen" component={ManageReminderScreen} />
             <Stack.Screen name="Reminderpage" component={Reminderpage} />
             <Stack.Screen name="NewPayment" component={NewPayToMobile} />
@@ -349,4 +362,3 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
 });
-  

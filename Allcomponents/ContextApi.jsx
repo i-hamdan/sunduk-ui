@@ -47,10 +47,10 @@ const AppProvider = (props) => {
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
-  const BACKEND_URL = "https://4d3bb7519b93.ngrok-free.app"
+  const BACKEND_URL = "https://wallet.sundukpay.com"
 
 
-  const Domain_URL = "4d3bb7519b93.ngrok-free.app"
+  const Domain_URL = "wallet.sundukpay.com"
   
   // 🔹 Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
@@ -606,8 +606,6 @@ const ShowMPINSuccess = (data) => {
               <Text style={deleteSuccessStyles.title}>Deleted Successfully</Text>
               <Text style={deleteSuccessStyles.subtitle1}>
                 Your selected Pot has been deleted
-              </Text>
-              <Text style={deleteSuccessStyles.subtitle2}>
                 successfully from the system.
               </Text>
 
@@ -757,7 +755,46 @@ const ShowMPINSuccess = (data) => {
     );
   };
 
+//    const Mpinfaild = () => {
 
+//     return (
+//       <Modal transparent visible={successMPINVisible} animationType="slide">
+//         <Pressable style={MpinSuccessStyles.overlay} onPress={()=>{
+//             setSuccessMPINVisible(false);
+//              setModalData(null);
+//         }}>
+//           {modalData && (
+//             <Pressable style={MpinSuccessStyles.container}>
+//               {/* Success Icon */}
+//               <Image source={Successfull} style={MpinSuccessStyles.Image} />
+
+//               {/* Title */}
+//              <View style={{}}> 
+//               <Text style={MpinSuccessStyles.title}>
+//                 {modalData.title}
+//               </Text>
+//            <Text style={MpinSuccessStyles.subtitle1}>
+
+//   {modalData.name}
+// </Text>
+
+//            </View>
+//               {/* Done Button */}
+//               <TouchableOpacity
+//                 style={MpinSuccessStyles.doneBtn}
+//                 onPress={()=>{
+//                   setSuccessMPINVisible(false)
+//                   setModalData(null)
+//                 }}
+//               >
+//                 <Text style={MpinSuccessStyles.doneBtnText}>Done</Text>
+//               </TouchableOpacity>
+//             </Pressable>
+//           )}
+//         </Pressable>
+//       </Modal>
+//     );
+//   };
 
 
 

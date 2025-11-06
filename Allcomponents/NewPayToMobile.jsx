@@ -6,11 +6,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  SafeAreaView,
   Platform,
   ActivityIndicator,
 } from "react-native";
-
 import axios from "axios";
 
 import { useNavigation } from "@react-navigation/native";
@@ -31,6 +29,7 @@ import {
 import { RFValue } from "react-native-responsive-fontsize";
 import Contacts from "react-native-contacts";
 import { AppContext } from "./ContextApi";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const NewPayToMobile = () => {
   const navigation = useNavigation();
@@ -189,8 +188,13 @@ const NewPayToMobile = () => {
   const fetchUserFromBackend = async (phoneNumber) => {
     try {
       const response = await axios.post(
-        `${BACKEND_URL}/api/sunduk-service/search-contact`,
-        { phone: phoneNumber },
+        `${BACKEND_URL}/api/sunduk-service/wallet`,
+        // payload
+        {
+          phone: phoneNumber,
+          requestType: 'SEARCH_CONTACTS',
+        },
+
         {
           headers: {
             "Content-Type": "application/json",
@@ -204,11 +208,13 @@ const NewPayToMobile = () => {
 
       const data = response.data;
 
-      if (data && data.name) {
+      if (data) {
         setBackendUser({
           displayName: data.name,
           phoneNumbers: [{ number: phoneNumber }],
+          recipientUpiId: data.recipientUpiId ?? '',
         });
+        console.log("backendUser:", backendUser)
       } else {
         setBackendUser(null);
       }
@@ -279,7 +285,7 @@ const NewPayToMobile = () => {
         {backendUser && (
           <TouchableOpacity key="backend-user" style={{ marginBottom: verticalScale(10) }}
             onPress={() =>
-              navigation.navigate("ChatTransactionScreen", { contact: backendUser })
+              navigation.navigate("ChatTransactionScreen", { contact: backendUser, isNewContact: true })
             }
           >
             <View style={styles.contactCard}>
@@ -288,7 +294,10 @@ const NewPayToMobile = () => {
               </View>
               <View style={styles.contactInfo}>
                 <View style={styles.badgeContainer}>
-                  <Text style={styles.badgeText}>New Contact</Text>
+                  <Text style={styles.badgeText}>{backendUser.recipientUpiId && backendUser.recipientUpiId.trim() !== ''
+                    ? 'New Contact'
+                    : 'No UPI'}
+                  </Text>
                 </View>
                 <Text style={styles.contactName}>
                   {highlightText(backendUser.displayName, search)}
@@ -318,7 +327,7 @@ const NewPayToMobile = () => {
             renderItem={({ item }) => (
               <TouchableOpacity key={item.recordID}
                 onPress={() =>
-                  navigation.navigate("ChatTransactionScreen", { contact: item })
+                  navigation.navigate("ChatTransactionScreen", { contact: item, isNewContact: false })
                 }
               >
                 <View key={item.recordID} style={styles.contactCard}>
