@@ -322,6 +322,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             <Stack.Screen name="PhoneTransactionHistory" component={PhoneTransactionHistory} />
             <Stack.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
             <Stack.Screen name="ChatTransactionScreen" component={ChatTransactionScreen} />
+            <Stack.Screen name="TransactionDetailsScreenUser" component={TransactionDetailsScreenUser} />
             <Stack.Screen name="ChatTransactionHistory" component={ChatTransactionHistory} />
             <Stack.Screen name="ManageReminderScreen" component={ManageReminderScreen} />
             <Stack.Screen name="Reminderpage" component={Reminderpage} />

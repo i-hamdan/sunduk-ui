@@ -1049,7 +1049,7 @@ const onMessageReceived = (message) => {
         return (
           <TouchableOpacity
             onPress={() =>
-              navigation.navigate("TransactionDetailsScreen", {
+              navigation.navigate("TransactionDetailsScreenUser", {
                 data: {
                   name: externalLabel || "Unknown",
                   walletId: walletId,
