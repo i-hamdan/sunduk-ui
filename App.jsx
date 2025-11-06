@@ -8,7 +8,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { scale, moderateScale } from 'react-native-size-matters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';  // 🔥 Added FCM import
-import ChatSocket from './Allcomponents/ChatSocket';
 
 // Import your screens
 import Home from './Allcomponents/More';
@@ -54,8 +53,8 @@ import ForgotMpinScreen from './Allcomponents/Mpinscreens/ForgotMpinScreen';
 import VerifyOtpScreen from './Allcomponents/Mpinscreens/VerifyOtpScreen';
 import ChangeMPINScreen from './Allcomponents/Mpinscreens/ChangeMPINScreen';
 import ResetMpinScreen from './Allcomponents/Mpinscreens/ResetMpinScreen';
-
-
+import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
+import TermsAndConditions from './Allcomponents/TermsAndConditions';
 
 
 
@@ -334,8 +333,14 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             <Stack.Screen name="ForgotMpinScreen" component={ForgotMpinScreen} />
             <Stack.Screen name="VerifyOtpScreen" component={VerifyOtpScreen} />
             <Stack.Screen name="ResetMpinScreen" component={ResetMpinScreen} />
-            <Stack.Screen name="ChatSocket" component={ChatSocket} />
-
+<Stack.Screen 
+  name="TermsAndConditions" 
+  component={TermsAndConditions} 
+/>
+<Stack.Screen 
+  name="PrivacyPolicyPage" 
+  component={PrivacyPolicyPage} 
+/>
            
           </Stack.Navigator>
         </NavigationContainer>
