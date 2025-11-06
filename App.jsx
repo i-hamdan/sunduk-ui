@@ -56,7 +56,6 @@ import ChangeMPINScreen from './Allcomponents/Mpinscreens/ChangeMPINScreen';
 import ResetMpinScreen from './Allcomponents/Mpinscreens/ResetMpinScreen';
 
 
-import { TextEncoder, TextDecoder } from "text-encoding";
 
 
 
@@ -66,13 +65,14 @@ const PotsStackNav = createNativeStackNavigator();
 
 
 
+import { TextEncoder, TextDecoder } from "text-encoding";
+
 if (typeof global.TextEncoder === "undefined") {
   global.TextEncoder = TextEncoder;
 }
 if (typeof global.TextDecoder === "undefined") {
   global.TextDecoder = TextDecoder;
 }
-
 const { width } = Dimensions.get('window')  
 
 function App() {
