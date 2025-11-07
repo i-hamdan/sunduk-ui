@@ -47,10 +47,10 @@ const AppProvider = (props) => {
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
-  const BACKEND_URL = "https://wallet.sundukpay.com"
+  const BACKEND_URL = "https://61c8ab6f4289.ngrok-free.app"
 
 
-  const Domain_URL = "wallet.sundukpay.com"
+  const Domain_URL = "61c8ab6f4289.ngrok-free.app"
   
   // 🔹 Global modal states
   const [successVisible, setSuccessVisible] = useState(false);

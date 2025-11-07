@@ -111,6 +111,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   const [modalMode, setModalMode] = useState("block"); // can be "block" or "unblock"
   const [loading, setLoading] = useState(false);
 const [isSocketConnected, setIsSocketConnected] = useState(false);
+const [myUserId, setMyUserId] = useState(null);
 
   const uuid = userData?.uuid;
 
@@ -558,6 +559,7 @@ const fetchChatHistory = async () => {
   try {
     setLoading(true);
 
+    // 🧠 Get user and contact info
     const storedUser = await AsyncStorage.getItem("userData");
     const userData = storedUser ? JSON.parse(storedUser) : null;
     const senderId = userData?.phoneNumber;
@@ -581,6 +583,7 @@ const fetchChatHistory = async () => {
 
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     const data = await res.json();
+    console.log("📦 fetchChatHistory response:", data);
 
     if (!Array.isArray(data)) {
       console.warn("⚠️ Invalid chat history format:", data);
@@ -588,46 +591,97 @@ const fetchChatHistory = async () => {
       return;
     }
 
-    // 🔹 Format today like backend → "4 Nov 2025"
-const today = new Date();
-const day = today.getDate();
-const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const month = monthNames[today.getMonth()];
-const year = today.getFullYear();
-const todayFormatted = `${day} ${month} ${year}`;
+    // 🔹 Format today like backend → "7 Nov 2025"
+    const today = new Date();
+    const day = today.getDate();
+    const monthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+    const month = monthNames[today.getMonth()];
+    const year = today.getFullYear();
+    const todayFormatted = `${day} ${month} ${year}`;
 
-console.log(todayFormatted,"daddddddddddddddddddddddddddddddddddddddsd")
     // 🔹 Group messages by date (replace today's date with "Today")
     const grouped = {};
 
-    data.forEach((msg) => {
-      let dateLabel = msg.date?.trim() || "Unknown Date";
-      if (dateLabel === todayFormatted) dateLabel = "Today"; // 👈 replace today's label
+    data.forEach((item) => {
+      const msgType = item.type;
+      const msgData = item.data;
+      if (!msgData) return;
 
-      const message = {
-        id: msg.messageId || Math.random().toString(),
-        type: msg.senderId === senderId ? "senderMessage" : "receiverMessage",
-        text: msg.content || "",
-        time: msg.time || "",
-        raw: msg,
-      };
+      let dateLabel = msgData.date?.trim() || "Unknown Date";
+      // Normalize long month names like “07 November 2025” → “7 Nov 2025”
+      try {
+        const parsed = new Date(dateLabel);
+        if (!isNaN(parsed)) {
+          const d = parsed.getDate();
+          const m = monthNames[parsed.getMonth()];
+          const y = parsed.getFullYear();
+          dateLabel = `${d} ${m} ${y}`;
+        }
+      } catch (e) { }
+
+      if (dateLabel === todayFormatted) dateLabel = "Today";
+
+      let message = null;
+
+      // 📨 If it's a CHAT message
+      if (msgType === "CHAT") {
+        message = {
+          id: msgData.messageId || Math.random().toString(),
+          type:
+            msgData.senderId === senderId
+              ? "senderMessage"
+              : "receiverMessage",
+          text: msgData.content || "",
+          time: msgData.time || "",
+          raw: msgData,
+          category: "CHAT",
+        };
+      }
+
+      // 💸 If it's a TRANSACTION
+      else if (msgType === "TRANSACTION") {
+        const enrichedData = {
+          transactionId: msgData.transactionId || msgData.transactionGroupId,
+          transactionType: msgData.transactionType || "DEBIT",
+          amount: msgData.amount?.toString() || "0",
+          fromWallet: msgData.fromWallet,
+          fromWalletId: msgData.fromWalletId || msgData.sourceWalletId,
+          toWallet: msgData.toWallet,
+          toWalletId: msgData.toWalletId || msgData.destinationWalletId,
+          paymentMethod: msgData.paymentMethod || "PHONE_NUMBER",
+          status: msgData.status || "PENDING", // Default status
+          dateTime: msgData.dateTime || new Date().toISOString(),
+          description: msgData.description || "Transfer",
+          fromPhoneNumber: msgData.fromPhoneNumber,
+          toPhoneNumber: msgData.toPhoneNumber,
+          fromWalletIcon: msgData.fromWalletIcon || "mainWallet",
+          toWalletIcon: msgData.toWalletIcon || "external",
+          raw: msgData,
+          category: "TRANSACTION",
+        };
+
+        message = enrichedData;
+      }
+
+      if (!message) return;
 
       if (!grouped[dateLabel]) grouped[dateLabel] = [];
       grouped[dateLabel].push(message);
     });
 
-    // 🔹 Sort dates: older first, "Today" last
-    const dateLabels = Object.keys(grouped).sort((a, b) => {
-      if (a === "Today") return 1;
-      if (b === "Today") return -1;
-      // Convert "4 Nov 2025" → Date for sorting
-      return new Date(a) - new Date(b);
-    });
-
-    // 🔹 Merge date headers & messages
+    // 🔹 Keep order as backend gives (already sorted)
+    const dateLabels = Object.keys(grouped);
     const mergedWithDates = [];
+
     dateLabels.forEach((label) => {
-      mergedWithDates.push({ type: "date", id: `date_${label}`, text: label });
+      mergedWithDates.push({
+        type: "date",
+        id: `date_${label}`,
+        text: label,
+      });
       grouped[label].forEach((m) => mergedWithDates.push(m));
     });
 
@@ -635,15 +689,12 @@ console.log(todayFormatted,"daddddddddddddddddddddddddddddddddddddddsd")
     setChatData(mergedWithDates);
     setLoading(false);
 
-    console.log("✅ Chat history updated with", data.length, "messages");
+    console.log("✅ Chat history updated with", data.length, "items");
   } catch (error) {
     console.error("❌ fetchChatHistory error:", error);
     setLoading(false);
   }
 };
-
-
-
 
 
 
@@ -656,11 +707,11 @@ const handleSend = async () => {
 
     const storedUser = await AsyncStorage.getItem("userData");
     const userData = storedUser ? JSON.parse(storedUser) : null;
-    const senderId = userData?.phoneNumber; // backend senderId
-    const receiverId = contact.phoneNumbers[0]?.number;
 
-    console.log(userData, "checking senderId userDataaaaaaaaaaaaaaaaaaaaaaa");
-    console.log(receiverId, "checking receiverIdddddddddddddddddddddddddddd");
+    const senderId = userData?.uuid; // ✅ use UUID from login response
+    const senderPhone = userData?.phoneNumber;
+    const receiverId = contact.phoneNumbers[0]?.number;
+    const sourceWalletId = selectedPot?.id; // ✅ pot or wallet selected in your UI
 
     if (!senderId || !receiverId) {
       Alert.alert("Error", "Missing sender or receiver ID.");
@@ -669,7 +720,8 @@ const handleSend = async () => {
 
     setInputText(""); // clear text input immediately
 
-    const isAmount = !isNaN(parseFloat(input)) && parseFloat(input) > 0;
+       // 🟢 Check if the input is a valid amount (only numbers allowed)
+    const isAmount = /^[0-9]*\.?[0-9]+$/.test(input); // This ensures only valid amounts like "12", "12.34", etc.
 
     // 🟢 Normal text message
     if (!isAmount) {
@@ -679,14 +731,14 @@ const handleSend = async () => {
       }
 
       const messageObj = {
-        senderId,
+        senderId: senderPhone,
         receiverId,
         content: input,
       };
 
-      sendMessageWS(messageObj); // 👈 send to websocket
+      sendMessageWS(messageObj); // send over WebSocket
 
-      // 🟣 Add same date logic as onMessageReceived
+      // locally add message bubble
       setChatData((prev) => {
         const newMsg = {
           id: Date.now().toString(),
@@ -696,90 +748,144 @@ const handleSend = async () => {
           raw: messageObj,
         };
 
-        const msgDate = new Date(); // local send time
-        const localDate = new Date(msgDate.getTime() - msgDate.getTimezoneOffset() * 60000);
-
-        const today = new Date();
-        const isToday =
-          localDate.getDate() === today.getDate() &&
-          localDate.getMonth() === today.getMonth() &&
-          localDate.getFullYear() === today.getFullYear();
-
-        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const dateLabel = isToday
-          ? "Today"
-          : `${localDate.getDate()} ${months[localDate.getMonth()]} ${localDate.getFullYear()}`;
-
+        const dateLabel = getDateLabel();
         const hasDateHeader = prev.some((item) => item.type === "date" && item.text === dateLabel);
 
         let updated = [...prev];
-
-        // Add new date header if not already present
         if (!hasDateHeader) {
-          updated.push({
-            type: "date",
-            id: `date_${dateLabel}`,
-            text: dateLabel,
-          });
+          updated.push({ type: "date", id: `date_${dateLabel}`, text: dateLabel });
         }
-
-        // Add message itself
         updated.push(newMsg);
-
-        // Sort chronologically
-        updated.sort(
-          (a, b) =>
-            new Date(a.raw?.timestamp || a.time) - new Date(b.raw?.timestamp || b.time)
-        );
-
         return updated;
       });
+      return;
     }
-
-    // 💰 Amount message (payment flow)
+else if (isAmount && parseFloat(input) <= 0) {
+  Alert.alert("Invalid Amount", "Please enter an amount greater than zero.");
+  return;
+}
+    // 💰 Amount message (Payment flow)
     else {
+      const amount = parseFloat(input);
+
+      // add pending message immediately
+      const tempId = Date.now().toString();
       setChatData((prev) => {
-        const msgDate = new Date();
-        const localDate = new Date(msgDate.getTime() - msgDate.getTimezoneOffset() * 60000);
-
-        const today = new Date();
-        const isToday =
-          localDate.getDate() === today.getDate() &&
-          localDate.getMonth() === today.getMonth() &&
-          localDate.getFullYear() === today.getFullYear();
-
-        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const dateLabel = isToday
-          ? "Today"
-          : `${localDate.getDate()} ${months[localDate.getMonth()]} ${localDate.getFullYear()}`;
-
+        const dateLabel = getDateLabel();
         const hasDateHeader = prev.some((item) => item.type === "date" && item.text === dateLabel);
-
         let updated = [...prev];
-
         if (!hasDateHeader) {
-          updated.push({
-            type: "date",
-            id: `date_${dateLabel}`,
-            text: dateLabel,
-          });
+          updated.push({ type: "date", id: `date_${dateLabel}`, text: dateLabel });
         }
-
         updated.push({
-          id: Date.now().toString(),
+          id: tempId,
           type: "senderAmount",
-          amount: input,
+          amount: amount.toString(),
           status: "Pending",
-          success: true,
+          pending: true,
           time: getCurrentTime(),
         });
         return updated;
       });
+
+      // 🔥 Call backend API
+      const payload = {
+        senderId, // UUID
+        receiverId,
+        amount: amount.toString(),
+        sourceWalletId, // pot/wallet id
+        paymentMethod: "PHONE_NUMBER",
+        requestType: "TRANSFER_MONEY",
+      };
+
+      console.log("💸 Sending money payload:", payload);
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+
+const result = await res.json();
+console.log("💰 Wallet transfer result:", result);
+console.log(result, "send amount transactionnnnnnnnnnnnnnnnnnnnnnn");
+
+const success = res.ok;
+
+// 🧩 Extract the first transaction safely
+const txData =
+  result?.transactionHistory?.[0] ||
+  result?.data ||
+  result ||
+  {};
+
+const enrichedData = {
+  transactionId: txData.transactionId,
+  transactionType: txData.transactionType || "DEBIT",
+  amount: txData.amount?.toString() || amount.toString(),
+  fromWallet: txData.fromWallet,
+  fromWalletId: txData.fromWalletId || sourceWalletId,
+  toWallet: txData.toWallet,
+  toWalletId: txData.toWalletId,
+  paymentMethod: txData.paymentMethod || "PHONE_NUMBER",
+  status: txData.status || (success ? "SUCCESS" : "FAILED"),
+  date: txData.date || new Date().toLocaleDateString(),
+  dateTime: txData.dateTime || new Date().toISOString(),
+  description: txData.description || "Transfer",
+  fromPhoneNumber: txData.fromPhoneNumber,
+  toPhoneNumber: txData.toPhoneNumber,
+  fromWalletIcon: txData.fromWalletIcon,
+  toWalletIcon: txData.toWalletIcon,
+  raw: txData,
+};
+
+// ✅ Update the pending message bubble with full transaction details
+setChatData((prev) =>
+  prev.map((msg) =>
+    msg.id === tempId
+      ? {
+          ...msg,
+          status: success ? "SUCCESS" : "FAILED",
+          pending: false,
+          success,
+          time: getCurrentTime(),
+          raw: enrichedData, // 💾 store entire enriched data for renderItem
+          transactionType: enrichedData.transactionType,
+          fromWallet: enrichedData.fromWallet,
+          toWallet: enrichedData.toWallet,
+          fromWalletId: enrichedData.fromWalletId,
+          toWalletId: enrichedData.toWalletId,
+          paymentMethod: enrichedData.paymentMethod,
+          dateTime: enrichedData.dateTime,
+          description: enrichedData.description,
+        }
+      : msg
+  )
+);
+
     }
   } catch (err) {
     console.error("❌ handleSend error:", err);
     Alert.alert("Error", err.message || "Something went wrong.");
   }
+};
+
+// 🕒 Helper: formatted date label (Today / 6 Nov 2025)
+const getDateLabel = () => {
+  const now = new Date();
+  const months = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+  const today = new Date();
+  const isToday =
+    now.getDate() === today.getDate() &&
+    now.getMonth() === today.getMonth() &&
+    now.getFullYear() === today.getFullYear();
+  return isToday
+    ? "Today"
+    : `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
 };
 
 

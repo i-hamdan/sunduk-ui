@@ -33,7 +33,7 @@ import TransactionDetailsScreenUser from './Allcomponents/TransactionDetail/Tran
 // import images
 import currency from "./assets/NavigationBar/Currency.png";
 import home from "./assets/NavigationBar/Home.png";
-import more from "./assets/NavigationBar/More.png";
+import Invest from "./assets/NavigationBar/Invest.png";
 import payment from "./assets/NavigationBar/Payment.png";
 import pots from "./assets/NavigationBar/Pots.png";
 
@@ -55,7 +55,7 @@ import ChangeMPINScreen from './Allcomponents/Mpinscreens/ChangeMPINScreen';
 import ResetMpinScreen from './Allcomponents/Mpinscreens/ResetMpinScreen';
 import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
 import TermsAndConditions from './Allcomponents/TermsAndConditions';
-
+import InvestDashBoard from './Allcomponents/InvestDashBoard';
 
 
 const Stack = createNativeStackNavigator();
@@ -238,7 +238,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             else if (route.name === 'Pots') Logo = pots;
             else if (route.name === 'Currency') Logo = currency;
             else if (route.name === 'Payment') Logo = payment;
-            else if (route.name === 'More') Logo = more;
+            else if (route.name === 'Invest') Logo = Invest;
 
             return (
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
@@ -298,8 +298,8 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             },
           })}
         />
+        <Tab.Screen name="Invest" component={InvestDashBoard} />
         <Tab.Screen name="Payment" component={Home} />
-        <Tab.Screen name="More" component={Home} />
       </Tab.Navigator>
     );
   }

@@ -310,7 +310,7 @@ You can block cookies by activating the setting on your browser that allows you 
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}><Text style={styles.titleHighlight}>Sunduk{"\n"}</Text>Terms and Conditions</Text>
+          <Text style={styles.title}><Text style={styles.titleHighlight}>Sunduk{"\n"}</Text>Terms and{"\n"}Conditions</Text>
         </View>
 
       <ScrollView
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(20),
     backgroundColor: "#fff",
     paddingHorizontal: scale(14),
-    paddingVertical: verticalScale(10),
+    paddingVertical: verticalScale(14),
     shadowColor: "gray",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -370,20 +370,20 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   titleHighlight: {
-    fontSize: RFValue(48),
+    fontSize: RFValue(56),
     fontWeight: '500',
     color: '#C19945', // gold-like accent color
     letterSpacing: scale(0.5),
   },
   title: {
     fontSize: RFValue(56),
-    fontWeight: '500',
+    fontWeight: "600",
     color: '#000',
     textAlign:"center",
     // width:"80%",
-    lineHeight: verticalScale(45),
+    lineHeight: verticalScale(50),
     letterSpacing: scale(0.5),
-
+    // fontFamily: 'Poppins', 
   },
   effectiveDate: {
     fontWeight: '600',
