@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext, useCallback } from "react";
+import React from "react";
 import {
   View,
   Text,
@@ -6,366 +6,394 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  Dimensions,
   Platform,
-
 } from "react-native";
 import { RFValue } from "react-native-responsive-fontsize";
-import { scale, verticalScale, moderateScale } from "react-native-size-matters";
-import { ProgressBar } from "react-native-paper";
-import { AppContext } from "./ContextApi"; // adjust path if needed
-import notyetimg from "../assets/notyet.png";
+import { scale, verticalScale } from "react-native-size-matters";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LineChart, PieChart } from "react-native-chart-kit";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
-  ArrowLeft02Icon,
   MessageQuestionIcon,
   MoreVerticalIcon,
-  AutoConversationsIcon
+  AutoConversationsIcon,
 } from "@hugeicons/core-free-icons";
 
-
-// Pot images (same set you used in Pots.jsx) — adjust paths if needed
-import potimg from "../assets/addpotimages/potimg.png";
-import carimg from "../assets/addpotimages/carimg.png";
-import Homeimg from "../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../assets/addpotimages/eduactionimg.png";
-import Walletimg from "../assets/addpotimages/Wallet.png";
-import userimg from "../assets/addpotimages/user.png";
-
-const { width } = Dimensions.get("window");
-
-const iconMap = {
-  car: carimg,
-  home: Homeimg,
-  aeroplane: aeroplaneimg,
-  vacation: aeroplaneimg,
-  emergency: emergencyimg,
-  hajj: hajjimg,
-  education: eduactionimg,
-  mainwallet: Walletimg,
-  wallet: Walletimg,
-  external: userimg,
-  pot: potimg,
-};
-
-const normalizeIcon = (iconName) =>
-  (iconName || "").toString().trim().toLowerCase().replace(/\s/g, "").replace(/[0-9]/g, "");
-
-const InvestDashBoard = ({ navigation }) => {
-  const { BACKEND_URL } = useContext(AppContext); // keep if you use backend
-  const [pots, setPots] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-
-  // Fetch wallets (same idea as your Pots component)
-  const fetchWallets = useCallback(async () => {
-    try {
-      if (!refreshing) setLoading(true);
-      // If you don't want to call backend right now, comment below and use sample data
-      const storedUser = await globalThis?.AsyncStorage?.getItem?.("userData") || null;
-      // fallback: try regular AsyncStorage import if global not available
-      // const storedUser = await AsyncStorage.getItem("userData");
-      let uuid = null;
-      if (storedUser) {
-        try {
-          const userData = JSON.parse(storedUser);
-          uuid = userData?.uuid;
-        } catch (e) {
-          // ignore parse error
-        }
-      }
-
-      if (!uuid) {
-        // If no userData found or for dev: use sample data
-        const sample = [
-          { id: "1", name: "Car", saved: 2500, goal: 5000, icon: "car" },
-          { id: "2", name: "Emergency", saved: 8000, goal: 10000, icon: "emergency" },
-          { id: "3", name: "Hajj", saved: 2500, goal: 4000, icon: "hajj" },
-          { id: "4", name: "Education", saved: 5000, goal: 7000, icon: "education" },
-        ];
-        const mapped = sample.map((w) => ({
-          ...w,
-          img: iconMap[normalizeIcon(w.icon)] || potimg,
-          progress: w.goal ? w.saved / w.goal : 0,
-        }));
-        setPots(mapped);
-        return;
-      }
-
-      // If you have backend, uncomment this block & set BACKEND_URL in AppContext
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ requestType: "FETCH_WALLET", uuid }),
-      });
-      const data = await res.json();
-      if (res.ok && data && Array.isArray(data.subWallets)) {
-        const mapped = data.subWallets.map((w) => ({
-          id: w.subWalletId,
-          name: w.subWalletName,
-          saved: w.balance || 0,
-          goal: w.targetBalance || 0,
-          goalDate: w.targetDate,
-          progress: w.targetBalance ? (w.balance || 0) / w.targetBalance : 0,
-          img: iconMap[normalizeIcon(w.icon)] || potimg,
-        }));
-        setPots(mapped);
-      } else {
-        setPots([]);
-      }
-    } catch (err) {
-      console.warn("fetchWallets error:", err);
-      setPots([]);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [BACKEND_URL, refreshing]);
-
-  useEffect(() => {
-    fetchWallets();
-  }, [fetchWallets]);
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await fetchWallets();
-  };
-
-  // Render pot card row similar to your design
-  const renderPotItem = ({ item }) => (
-    <View style={styles.potRow}>
-      <View style={styles.potLeft}>
-        <View style={styles.potIconWrap}>
-          <Image source={item.img || potimg} style={styles.potIcon} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.potName} numberOfLines={1}>
-            {item.name}
-          </Text>
-          <Text style={styles.potSubtitle}>
-            AED {Number(item.saved || 0).toLocaleString()} • goal AED {Number(item.goal || 0).toLocaleString()}
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.potRight}>
-        <Text style={styles.potSaved}>AED {Number(item.saved || 0).toLocaleString()}</Text>
-        <TouchableOpacity style={styles.investBtn} onPress={() => navigation.navigate("PotsDetails", { pot: item })}>
-          <Text style={styles.investText}>Invest Now</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-
+export default function InvestmentScreen() {
   return (
     <SafeAreaView style={styles.root}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={{ padding: 6 }}>
-          <Text style={styles.headerBack}>‹</Text>
-        </TouchableOpacity>
-        <Text style={styles.screenTitle}>Investment</Text>
-        <View style={{ width: scale(36) }} />
-      </View>
-
       <ScrollView
-        contentContainerStyle={{ paddingBottom: verticalScale(80) }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={["#C7A348"]} />}
+        contentContainerStyle={{ paddingBottom: verticalScale(50) }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Insights row */}
-        <View style={styles.rowWrap}>
-          <View style={styles.insightCard}>
-            <Text style={styles.insightTitle}>Sharia Insights</Text>
-            <Text style={styles.insightValue}>View All</Text>
-            <View style={styles.insightFooter}>
-              <Text style={styles.smallMuted}>Balance</Text>
-              <Text style={styles.bigValue}>AED 10,500</Text>
+        {/* HEADER */}
+        <View style={styles.topHeader}>
+          <Text style={styles.headerTitle}>Investment</Text>
+          <View style={styles.topHeaderRight}>
+            <TouchableOpacity>
+              <HugeiconsIcon
+                icon={MessageQuestionIcon}
+                size={24}
+                color="#C19945"
+              />
+            </TouchableOpacity>
+            <TouchableOpacity style={{ marginLeft: scale(14) }}>
+              <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="#000" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* INSIGHTS SECTION */}
+        <View style={styles.insightsContainer}>
+          <View
+            style={[
+              styles.insightBlock,
+              {
+                flex: 0.63,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+              },
+            ]}
+          >
+            <View style={[styles.insightHeader, { flexDirection: "column" }]}>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={styles.insightHeading}>Sharia</Text>
+                <Text style={styles.insightHeading}> Insights</Text>
+              </View>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={styles.insightSubtext}>Grow</Text>
+                <Text style={styles.insightSubtext}> The</Text>
+                <Text style={styles.insightSubtext}> Halal</Text>
+                <Text style={styles.insightSubtext}> Way</Text>
+              </View>
             </View>
+            <TouchableOpacity>
+              <Text style={styles.viewAllText}>View All</Text>
+            </TouchableOpacity>
           </View>
 
-          <View style={[styles.insightCard, { marginLeft: scale(12) }]}>
-            <Text style={styles.insightTitle}>Risk Insights</Text>
-            <Text style={styles.insightValue}>View All</Text>
-            <View style={styles.insightFooter}>
-              <Text style={styles.smallMuted}>Returns</Text>
-              <Text style={styles.bigValue}>AED 0.00</Text>
+          <View style={[styles.insightBlock2, { flex: 0.35 }]}>
+            <View style={styles.insightHeader2}>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={styles.insightHeading}>Risk</Text>
+                <Text style={styles.insightHeading}> Insights</Text>
+              </View>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={styles.insightSubtext}>Know.</Text>
+                <Text style={styles.insightSubtext}> Invest.</Text>
+                <Text style={styles.insightSubtext}> Grow.</Text>
+              </View>
             </View>
           </View>
         </View>
 
-        {/* Performance / Graph card */}
-        <View style={styles.performanceCard}>
-          <Text style={styles.sectionLabel}>Performance</Text>
+        {/* BALANCE & RETURNS CARDS */}
+        <View style={styles.balanceContainer}>
+          <View style={styles.balanceCard}>
+            <View style={styles.row}>
+              <View style={styles.balanceIconBox}>
+                <Image
+                  source={require("../assets/addpotimages/Wallet.png")}
+                  style={styles.balanceIcon}
+                />
+              </View>
+              <Text style={styles.balanceLabel}>Balance</Text>
+            </View>
+            <Text style={styles.balanceValue}>
+              <Text style={{ fontSize: RFValue(9), color: "gray" }}>AED</Text>{" "}
+              10,500
+            </Text>
+            <View
+              style={{
+                justifyContent: "space-between",
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+            >
+              <Text style={styles.balanceSub}>Just started </Text>
+              <Text style={styles.balanceHighlight}>Calculating</Text>
+            </View>
+          </View>
 
-          {/* Graph placeholder */}
-          <View style={styles.graphWrap}>
-            {/* If you have a chart library you can render it here (react-native-svg + react-native-svg-charts) */}
-            <View style={styles.graphPlaceholder}>
-              <Text style={styles.graphText}>Not enough data to show graph yet</Text>
+          <View style={[styles.balanceCard, { marginLeft: scale(10) }]}>
+            <View style={styles.row}>
+              <View style={styles.balanceIconBox}>
+                <HugeiconsIcon
+                  icon={AutoConversationsIcon}
+                  size={24}
+                  color="#0A800E"
+                />
+              </View>
+              <Text style={styles.balanceLabel}>Returns</Text>
+            </View>
+            <Text style={styles.balanceValue}>
+              <Text style={{ fontSize: RFValue(9), color: "gray" }}>AED</Text>{" "}
+              0.00
+            </Text>
+            <View
+              style={{
+                justifyContent: "space-between",
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+            >
+              <Text style={styles.balanceSub}>We invested till</Text>
+              <Text
+                style={[styles.balanceHighlight, { color: "#C19945" }]}
+              >
+                <Text style={{ fontSize: RFValue(7), color: "gray" }}>AED</Text>{" "}
+                10,500
+              </Text>
             </View>
           </View>
         </View>
 
-        {/* Pots header */}
-        <View style={[styles.sectionHeader, { marginTop: verticalScale(10) }]}>
-          <Text style={styles.sectionTitle}>Pot</Text>
-          <TouchableOpacity onPress={() => navigation.navigate("Pots")}>
-            <Text style={styles.viewAll}>View All</Text>
-          </TouchableOpacity>
-        </View>
+{/* PERFORMANCE SECTION */}
+<View style={styles.performanceContainer}>
+  <Text style={styles.performanceHeading}>Performance</Text>
 
-        {/* Pots list */}
-        <View style={{ paddingHorizontal: scale(12) }}>
-          {loading ? (
-            <ActivityIndicator size="large" color="#C7A348" style={{ marginTop: verticalScale(20) }} />
-          ) : pots.length === 0 ? (
-            <View style={styles.emptyWrapper}>
-              <Image source={notyetimg} style={styles.notyet} />
-              <Text style={styles.emptyText}>No pots yet — start by creating one</Text>
-              <TouchableOpacity style={styles.addPotBtn} onPress={() => navigation.navigate("Addpot")}>
-                <Text style={styles.addPotText}>Create Pot</Text>
-              </TouchableOpacity>
+  <View style={styles.performanceCard}>
+    <View style={styles.chartWrapper}>
+      {/* Background bars */}
+      <Image
+        source={require("../assets/addpotimages/Card.png")}
+        style={styles.performanceBars}
+      />
+
+      {/* Overlay graph line */}
+      <Image
+        source={require("../assets/addpotimages/Graphline.png")}
+        style={styles.graphLine}
+      />
+    </View>
+
+    <Text style={styles.noDataText}>
+      Not enough data to shown graph yet
+    </Text>
+  </View>
+</View>
+
+
+        {/* POT SECTION */}
+        <View style={styles.potContainer}>
+          <View style={styles.potHeader}>
+            <Text style={styles.potHeading}>Pot</Text>
+            <TouchableOpacity>
+              <Text style={styles.viewAllText}>View All</Text>
+            </TouchableOpacity>
+          </View>
+
+          {[
+            { name: "High", amount: "2,500", status: "Just beginning" },
+            { name: "Emergency", amount: "8,000", status: "Just beginning" },
+            { name: "Hajj", amount: "2,500", status: "Growing" },
+            { name: "Education", amount: "5,000", status: "Growing" },
+            { name: "Travel", amount: "5,600", status: "Growing" },
+          ].map((item, index) => (
+            <View key={index} style={styles.potCard}>
+              <View style={styles.potLeft}>
+                <Image
+                  source={require("../assets/addpotimages/carimg.png")}
+                  style={styles.potIcon}
+                />
+                <View>
+                  <Text style={styles.potName}>{item.name}</Text>
+                  <Text style={styles.potAmount}>
+                    <Text style={{ fontSize: RFValue(9), color: "gray" }}>
+                      AED
+                    </Text>{" "}
+                    {item.amount}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.potRight}>
+                <Text style={styles.potStatus}>{item.status}</Text>
+                <TouchableOpacity style={styles.investNowBtn}>
+                  <Text style={styles.investNowText}>Invest Now</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          ) : (
-            <FlatList
-              data={pots}
-              keyExtractor={(i) => i.id?.toString() || i.name}
-              renderItem={renderPotItem}
-              ItemSeparatorComponent={() => <View style={{ height: verticalScale(12) }} />}
-              contentContainerStyle={{ paddingBottom: verticalScale(24) }}
-            />
-          )}
+          ))}
         </View>
       </ScrollView>
     </SafeAreaView>
   );
-};
+}
 
-export default InvestDashBoard;
-
+/* --------------------- STYLES --------------------- */
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#ffffff" },
-  header: {
-    height: verticalScale(56),
+  root: { flex: 1, backgroundColor: "#fff" },
+  topHeader: {
     flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: scale(12),
-    justifyContent: "space-between",
-    borderBottomWidth: 1,
-    borderBottomColor: "#f2f2f2",
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(12),
+    marginTop: verticalScale(10),
     backgroundColor: "#fff",
+    ...Platform.select({
+      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 4 },
+      android: { elevation: 4 },
+    }),
   },
-  headerBack: { fontSize: RFValue(20), color: "#C7A348", fontWeight: "700" },
-  screenTitle: { fontSize: RFValue(16), fontWeight: "700", color: "#000" },
+  headerTitle: { fontSize: RFValue(22), fontWeight: "600", color: "#C19945" },
+  topHeaderRight: { flexDirection: "row", alignItems: "center" },
 
-  rowWrap: {
-    paddingHorizontal: scale(12),
-    marginTop: verticalScale(12),
+  insightsContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
+    marginTop: verticalScale(14),
+    paddingHorizontal: scale(6),
   },
+  insightBlock: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    paddingVertical: verticalScale(6),
+    paddingHorizontal: scale(12),
+    borderWidth: 1,
+    borderColor: "rgba(199, 163, 72, 0.2)",
+    ...Platform.select({
+      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
+      android: { elevation: 2 },
+    }),
+  },
+  insightBlock2: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    paddingVertical: verticalScale(6),
+    paddingHorizontal: scale(10),
+    borderWidth: 1,
+    borderColor: "rgba(199, 163, 72, 0.2)",
+    ...Platform.select({
+      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
+      android: { elevation: 2 },
+    }),
+  },
+  insightHeader: { alignItems: "center" },
+  insightHeader2: { alignItems: "center", marginRight: scale(10) },
+  insightHeading: { fontSize: RFValue(16), fontWeight: "600", color: "#000" },
+  insightSubtext: { fontSize: RFValue(8), color: "gray" },
+  viewAllText: { fontSize: RFValue(9), color: "#C7A348", fontWeight: "600" },
 
-  insightCard: {
+  balanceContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: scale(14),
+    marginTop: verticalScale(14),
+  },
+  balanceCard: {
     flex: 1,
     backgroundColor: "#fff",
     borderRadius: 12,
-    padding: scale(12),
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
+    paddingVertical: verticalScale(14),
+    paddingHorizontal: scale(14),
     borderWidth: 1,
-    borderColor: "#f2f2f2",
+    borderColor: "rgba(199, 163, 72, 0.2)",
+    ...Platform.select({
+      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
+      android: { elevation: 2 },
+    }),
   },
-  insightTitle: { fontSize: RFValue(12), color: "#333", fontWeight: "600" },
-  insightValue: { fontSize: RFValue(11), color: "#C7A348", fontWeight: "600", marginTop: 4 },
-  insightFooter: { marginTop: verticalScale(8) },
-  smallMuted: { fontSize: RFValue(10), color: "gray" },
-  bigValue: { fontSize: RFValue(18), fontWeight: "700", marginTop: 6 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: verticalScale(4),
+    justifyContent: "space-between",
+  },
+  balanceIconBox: {
+    width: scale(40),
+    height: scale(40),
+    borderRadius: scale(20),
+    borderWidth: 1,
+    borderColor: "rgba(199, 163, 72, 0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(10),
+  },
+  balanceIcon: { width: scale(30), height: scale(30), resizeMode: "contain" },
+  balanceLabel: { fontSize: RFValue(11), color: "#000", fontWeight: "600" },
+  balanceValue: {
+    fontSize: RFValue(16),
+    fontWeight: "700",
+    color: "#000",
+    marginBottom: verticalScale(4),
+  },
+  balanceSub: { fontSize: RFValue(8), color: "gray" },
+  balanceHighlight: { fontSize: RFValue(8), color: "#0A800E", fontWeight: "600" },
 
-  performanceCard: {
-    marginTop: verticalScale(12),
-    marginHorizontal: scale(12),
+// PERFORMANCE
+performanceContainer: {
+  marginTop: verticalScale(20),
+  paddingHorizontal: scale(16),
+},
+performanceHeading: {
+  fontSize: RFValue(13),
+  fontWeight: "700",
+  color: "#000",
+  marginBottom: verticalScale(6),
+},
+performanceCard: {
+  borderWidth: 1,
+  borderColor: "rgba(199, 163, 72, 0.2)",
+  borderRadius: 12,
+  backgroundColor: "#fff",
+  alignItems: "center",
+  paddingVertical: verticalScale(16),
+},
+chartWrapper: {
+  position: "relative",
+  width: "90%",
+  height: verticalScale(120),
+  justifyContent: "center",
+  alignItems: "center",
+},
+performanceBars: {
+  width: "100%",
+  height: "100%",
+  resizeMode: "contain",
+},
+graphLine: {
+  position: "absolute",
+  width: "70%",
+  height: "70%",
+  resizeMode: "contain",
+},
+noDataText: {
+  fontSize: RFValue(9),
+  color: "gray",
+  marginTop: verticalScale(10),
+},
+
+  // POT
+  potContainer: { marginTop: verticalScale(20), paddingHorizontal: scale(16) },
+  potHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(8) },
+  potHeading: { fontSize: RFValue(13), fontWeight: "700", color: "#000" },
+  potCard: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     backgroundColor: "#fff",
     borderRadius: 12,
-    padding: scale(14),
-    borderWidth: 1,
-    borderColor: "#f2f2f2",
-    elevation: 1,
-  },
-  sectionLabel: { fontSize: RFValue(12), color: "#333", fontWeight: "600" },
-  graphWrap: { marginTop: verticalScale(10), minHeight: verticalScale(140), justifyContent: "center" },
-  graphPlaceholder: {
-    height: verticalScale(120),
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#eee",
-    backgroundColor: "#fafafa",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  graphText: { color: "gray", fontSize: RFValue(12) },
-
-  sectionHeader: {
-    marginTop: verticalScale(16),
-    paddingHorizontal: scale(12),
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  sectionTitle: { fontSize: RFValue(14), color: "#000", fontWeight: "700" },
-  viewAll: { fontSize: RFValue(12), color: "#C7A348", fontWeight: "600" },
-
-  // Pots list styles
-  potRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#fff",
     padding: scale(12),
-    borderRadius: 10,
+    marginBottom: verticalScale(10),
     borderWidth: 1,
-    borderColor: "#f2f2f2",
+    borderColor: "rgba(199,163,72,0.2)",
+    ...Platform.select({
+      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
+      android: { elevation: 2 },
+    }),
   },
-  potLeft: { flexDirection: "row", alignItems: "center", flex: 1 },
-  potIconWrap: {
-    width: scale(46),
-    height: scale(46),
-    borderRadius: scale(12),
-    backgroundColor: "#fff",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#f2f2f2",
-    marginRight: scale(12),
+  potLeft: { flexDirection: "row", alignItems: "center" },
+  potIcon: { width: scale(40), height: scale(40), marginRight: scale(10) },
+  potName: { fontSize: RFValue(12), fontWeight: "700", color: "#000" },
+  potAmount: { fontSize: RFValue(11), color: "#000" },
+  potRight: { alignItems: "flex-end" },
+  potStatus: { fontSize: RFValue(8), color: "gray", marginBottom: verticalScale(4) },
+  investNowBtn: {
+    backgroundColor: "#0A800E",
+    borderRadius: 8,
+    paddingVertical: verticalScale(4),
+    paddingHorizontal: scale(10),
   },
-  potIcon: { width: scale(36), height: scale(36), resizeMode: "contain" },
-  potName: { fontSize: RFValue(13), fontWeight: "700", color: "#000" },
-  potSubtitle: { fontSize: RFValue(11), color: "gray", marginTop: verticalScale(4) },
-
-  potRight: { alignItems: "flex-end", width: scale(110) },
-  potSaved: { fontSize: RFValue(13), fontWeight: "700", color: "#000" },
-  investBtn: {
-    marginTop: verticalScale(8),
-    backgroundColor: "#2DBE60",
-    paddingVertical: verticalScale(6),
-    paddingHorizontal: scale(12),
-    borderRadius: 20,
-  },
-  investText: { color: "#fff", fontWeight: "700", fontSize: RFValue(11) },
-
-  emptyWrapper: { alignItems: "center", paddingVertical: verticalScale(30) },
-  notyet: { width: scale(160), height: scale(120), resizeMode: "contain", marginBottom: verticalScale(12) },
-  emptyText: { color: "gray", fontSize: RFValue(13), marginBottom: verticalScale(12) },
-  addPotBtn: { backgroundColor: "#C7A348", paddingHorizontal: scale(18), paddingVertical: verticalScale(8), borderRadius: 20 },
-  addPotText: { color: "#fff", fontWeight: "700" },
+  investNowText: { fontSize: RFValue(8), color: "#fff", fontWeight: "600" },
 });

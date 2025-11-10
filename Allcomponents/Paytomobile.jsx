@@ -304,7 +304,7 @@ const HistoryScreen = () => {
   // Use backend icons directly
   const externalLabel = isCredit ? item.fromWallet : item.toWallet;
   const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-
+  const number = isCredit ? item.fromPhoneNumber : item.toPhoneNumber
   const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
   const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
 
@@ -337,7 +337,7 @@ const handlePress = () => {
     transactionGroupId: item.transactionId,
   });
 
-  navigation.navigate('TransactionDetailsScreen', {
+  navigation.navigate('TransactionDetailsScreenUser', {
     data: {
      name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
@@ -380,7 +380,7 @@ const handlePress = () => {
         >
           {externalLabel || "Unknown"}
         </Text>
-        <Text>686886868</Text>
+        <Text>{number}</Text>
       </View>
 
       {/* Right Side */}
@@ -576,6 +576,7 @@ const handlePress = () => {
   // Use backend icons directly
   const externalLabel = isCredit ? item.fromWallet : item.toWallet;
   const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+  const number = isCredit ? item.fromPhoneNumber : item.toPhoneNumber
 
   const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
   const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
@@ -609,7 +610,7 @@ const handlePress = () => {
     transactionGroupId: item.transactionId,
   });
 
-  navigation.navigate('TransactionDetailsScreen', {
+  navigation.navigate('TransactionDetailsScreenUser', {
     data: {
      name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
@@ -652,7 +653,7 @@ const handlePress = () => {
         >
           {externalLabel || "Unknown"}
         </Text>
-        <Text>686886868</Text>
+        <Text>{number}</Text>
       </View>
 
       {/* Right Side */}

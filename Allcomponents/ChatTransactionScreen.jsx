@@ -44,6 +44,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
 import { connectWebSocket, sendMessageWS, disconnectWebSocket} from "../src/utils/socket"
+import eventBus from "../src/utils/eventBus";
 
 // Images
 import sundukLogo from '../assets/sunduqlogo.png'
@@ -78,10 +79,10 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   };
 
   console.log("Contact boolean:", isNewContactParam)
-  console.log("Contact:", contact);
+  console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
 
   // Context data
-  const { userData, BACKEND_URL,Domain_URL } = useContext(AppContext);
+  const { userData, BACKEND_URL,Domain_URL, setWithdrawalDepositCheck } = useContext(AppContext);
 
   // Local state for pots data
   const [pots, setPots] = useState([]);
@@ -335,6 +336,25 @@ const [myUserId, setMyUserId] = useState(null);
   };
 
 
+function formatPhoneNumber(number) {
+  if (!number) return "";
+
+  // 1️⃣ Remove all spaces and non-digit characters (except +)
+  let cleaned = number.replace(/\s+/g, "").replace(/[^0-9+]/g, "");
+
+  // 2️⃣ If number does not start with '+', add +91
+  if (!cleaned.startsWith("+")) {
+    cleaned = "+91" + cleaned;
+  }
+
+  // 3️⃣ Handle case where number accidentally has leading zeros
+  cleaned = cleaned.replace(/^(\+91)0+/, "$1");
+
+  return cleaned;
+}
+
+
+
   // Block Modal
   const BlockModal = () => {
 
@@ -562,8 +582,8 @@ const fetchChatHistory = async () => {
     // 🧠 Get user and contact info
     const storedUser = await AsyncStorage.getItem("userData");
     const userData = storedUser ? JSON.parse(storedUser) : null;
-    const senderId = userData?.phoneNumber;
-    const receiverId = contact?.phoneNumbers?.[0]?.number;
+    const senderId = userData?.uuid;
+    const receiverId = formatPhoneNumber(contact?.phoneNumbers?.[0]?.number);
 
     if (!senderId || !receiverId) {
       console.warn("⚠️ Missing senderId or receiverId in fetchChatHistory");
@@ -643,7 +663,38 @@ const fetchChatHistory = async () => {
 
       // 💸 If it's a TRANSACTION
       else if (msgType === "TRANSACTION") {
+          const isSender =
+          msgData.fromPhoneNumber === userData?.phoneNumber ||
+          msgData.transactionType === "DEBIT";
+    
+        if (isSender){
+setWithdrawalDepositCheck("Withdrawal")
+        }  
+
+  const status =
+    msgData.status === "FAILED"
+      ? "Failed"
+      : msgData.status === "SUCCESS"
+      ? (isSender ? "Paid" : "Received")
+      : "Pending";
+
+  // ⏰ Format time like "1:07 pm"
+const formattedTime = (() => {
+  if (!msgData.dateTime) return "";
+
+  const date = new Date(msgData.dateTime);
+  let hours = date.getHours();
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+  const ampm = hours >= 12 ? "pm" : "am";
+  hours = hours % 12 || 12; // convert to 12-hour format, making 0 → 12
+  return `${hours}:${minutes} ${ampm}`;
+})();
         const enrichedData = {
+          id:msgData.transactionId || msgData.transactionGroupId || `tx_${Math.random().toString(36).slice(2)}`,
+          type: isSender ? "senderAmount" : "receiverAmount", // ✅ Required for renderer
+          status,
+          success: status !== "FAILED",
+          time: formattedTime,
           transactionId: msgData.transactionId || msgData.transactionGroupId,
           transactionType: msgData.transactionType || "DEBIT",
           amount: msgData.amount?.toString() || "0",
@@ -652,7 +703,6 @@ const fetchChatHistory = async () => {
           toWallet: msgData.toWallet,
           toWalletId: msgData.toWalletId || msgData.destinationWalletId,
           paymentMethod: msgData.paymentMethod || "PHONE_NUMBER",
-          status: msgData.status || "PENDING", // Default status
           dateTime: msgData.dateTime || new Date().toISOString(),
           description: msgData.description || "Transfer",
           fromPhoneNumber: msgData.fromPhoneNumber,
@@ -661,11 +711,12 @@ const fetchChatHistory = async () => {
           toWalletIcon: msgData.toWalletIcon || "external",
           raw: msgData,
           category: "TRANSACTION",
+          paymentTag:msgData.paymentTag
         };
 
         message = enrichedData;
+        console.log(message,"messageeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeees")
       }
-
       if (!message) return;
 
       if (!grouped[dateLabel]) grouped[dateLabel] = [];
@@ -709,8 +760,8 @@ const handleSend = async () => {
     const userData = storedUser ? JSON.parse(storedUser) : null;
 
     const senderId = userData?.uuid; // ✅ use UUID from login response
-    const senderPhone = userData?.phoneNumber;
-    const receiverId = contact.phoneNumbers[0]?.number;
+    const senderPhone = userData?.uuid;
+    const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number);
     const sourceWalletId = selectedPot?.id; // ✅ pot or wallet selected in your UI
 
     if (!senderId || !receiverId) {
@@ -765,106 +816,31 @@ else if (isAmount && parseFloat(input) <= 0) {
   return;
 }
     // 💰 Amount message (Payment flow)
-    else {
-      const amount = parseFloat(input);
+else {
+  const amount = parseFloat(input);
+  const tempId = Date.now().toString();
+ const paymentTag = tagText ? tagText : ""; // ✅ new field
+  // navigate to AuthMPIN to authorize the transfer
+navigation.navigate("AuthMPIN", {
+  fromChat: true,
+  tempId,
+  senderId,
+  senderPhone,
+  receiverId,
+  receiverName: contact?.displayName || receiverId,
+  receiverImg: contact?.photo || null,
+  amount: amount.toString(),
+  sourceWalletId,
+  sourcePotImg: selectedPot?.img || null,
+  sourcePotName: selectedPot?.name || "Pot",
+  targetWalletId: receiverId, // or backend’s destination identifier
+  targetWalletName: contact?.displayName || "unknown",
+  remark: `Chat transfer of ${amount}`,
+  paymentTag:paymentTag,
+});
 
-      // add pending message immediately
-      const tempId = Date.now().toString();
-      setChatData((prev) => {
-        const dateLabel = getDateLabel();
-        const hasDateHeader = prev.some((item) => item.type === "date" && item.text === dateLabel);
-        let updated = [...prev];
-        if (!hasDateHeader) {
-          updated.push({ type: "date", id: `date_${dateLabel}`, text: dateLabel });
-        }
-        updated.push({
-          id: tempId,
-          type: "senderAmount",
-          amount: amount.toString(),
-          status: "Pending",
-          pending: true,
-          time: getCurrentTime(),
-        });
-        return updated;
-      });
-
-      // 🔥 Call backend API
-      const payload = {
-        senderId, // UUID
-        receiverId,
-        amount: amount.toString(),
-        sourceWalletId, // pot/wallet id
-        paymentMethod: "PHONE_NUMBER",
-        requestType: "TRANSFER_MONEY",
-      };
-
-      console.log("💸 Sending money payload:", payload);
-
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-
-const result = await res.json();
-console.log("💰 Wallet transfer result:", result);
-console.log(result, "send amount transactionnnnnnnnnnnnnnnnnnnnnnn");
-
-const success = res.ok;
-
-// 🧩 Extract the first transaction safely
-const txData =
-  result?.transactionHistory?.[0] ||
-  result?.data ||
-  result ||
-  {};
-
-const enrichedData = {
-  transactionId: txData.transactionId,
-  transactionType: txData.transactionType || "DEBIT",
-  amount: txData.amount?.toString() || amount.toString(),
-  fromWallet: txData.fromWallet,
-  fromWalletId: txData.fromWalletId || sourceWalletId,
-  toWallet: txData.toWallet,
-  toWalletId: txData.toWalletId,
-  paymentMethod: txData.paymentMethod || "PHONE_NUMBER",
-  status: txData.status || (success ? "SUCCESS" : "FAILED"),
-  date: txData.date || new Date().toLocaleDateString(),
-  dateTime: txData.dateTime || new Date().toISOString(),
-  description: txData.description || "Transfer",
-  fromPhoneNumber: txData.fromPhoneNumber,
-  toPhoneNumber: txData.toPhoneNumber,
-  fromWalletIcon: txData.fromWalletIcon,
-  toWalletIcon: txData.toWalletIcon,
-  raw: txData,
-};
-
-// ✅ Update the pending message bubble with full transaction details
-setChatData((prev) =>
-  prev.map((msg) =>
-    msg.id === tempId
-      ? {
-          ...msg,
-          status: success ? "SUCCESS" : "FAILED",
-          pending: false,
-          success,
-          time: getCurrentTime(),
-          raw: enrichedData, // 💾 store entire enriched data for renderItem
-          transactionType: enrichedData.transactionType,
-          fromWallet: enrichedData.fromWallet,
-          toWallet: enrichedData.toWallet,
-          fromWalletId: enrichedData.fromWalletId,
-          toWalletId: enrichedData.toWalletId,
-          paymentMethod: enrichedData.paymentMethod,
-          dateTime: enrichedData.dateTime,
-          description: enrichedData.description,
-        }
-      : msg
-  )
-);
-
-    }
+  return;
+}
   } catch (err) {
     console.error("❌ handleSend error:", err);
     Alert.alert("Error", err.message || "Something went wrong.");
@@ -918,7 +894,7 @@ useEffect(() => {
     });
   }, []);
 
-  // ✅ Handle WebSocket connection on focus
+// ✅ Handle WebSocket connection on focus
 // ✅ Unified useFocusEffect for chat history, transactions & WebSocket
 useFocusEffect(
   useCallback(() => {
@@ -934,8 +910,8 @@ useFocusEffect(
       // 🔌 Now connect WebSocket for live chat
       const storedUser = await AsyncStorage.getItem("userData");
       const userData = storedUser ? JSON.parse(storedUser) : null;
-      const userIdToUse = userData?.phoneNumber || userData?.uuid || "unknownUser";
-      const receiverId = contact.phoneNumbers[0]?.number;
+      const userIdToUse = userData?.uuid || userData?.uuid || "unknownUser";
+      const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number);
 
       console.log("🚀 Connecting WebSocket for user:", userIdToUse);
       console.log("🎯 Connecting with receiver:", receiverId);
@@ -1020,6 +996,39 @@ const onMessageReceived = (message) => {
 };
 
 
+// 🧩 Listen for chat transfer status updates emitted from AuthMPIN
+useEffect(() => {
+  const handleTxUpdate = ({ tempId, success, enrichedData }) => {
+    console.log("📩 Received CHAT_TX_UPDATEEEEEEEEEEEEEEEEE:", enrichedData.paymentTag);
+
+    setChatData((prev) => {
+      const dateLabel = new Date().toLocaleDateString();
+      const hasDateHeader = prev.some(
+        (item) => item.type === "date" && item.text === dateLabel
+      );
+
+      const newMsg = {
+        id: tempId,
+        type: "senderAmount",
+        amount: enrichedData?.amount || "0",
+        status: success ? "Success" : "Failed",
+        enrichedData,
+        time: new Date(enrichedData?.dateTime || new Date()).toLocaleTimeString(),
+      };
+
+      let updated = [...prev];
+      if (!hasDateHeader) {
+        updated.push({ type: "date", id: `date_${dateLabel}`, text: dateLabel });
+      }
+      updated.push(newMsg);
+      return updated;
+    });
+  };
+
+  eventBus.on("CHAT_TX_UPDATE", handleTxUpdate);
+  return () => eventBus.removeListener("CHAT_TX_UPDATE", handleTxUpdate);
+}, []);
+
 
   // ✅ Scroll to bottom when a new message arrives
   // useEffect(() => {
@@ -1063,7 +1072,7 @@ const onMessageReceived = (message) => {
         const walletId = tx.toWalletId || tx.fromWalletId;
         const leftsideId = isCredit ? tx.fromWalletId : tx.toWalletId;
         const rightsideId = isCredit ? tx.toWalletId : tx.fromWalletId;
-
+        const paymentTag = tx.paymentTag ? tx.paymentTag : null
         // Attempt to reuse any icons passed from backend, otherwise fallback to default
         const leftsideImage = userimg || null;
         const rightsideImage = Walletimg || null;
@@ -1095,6 +1104,7 @@ const onMessageReceived = (message) => {
             activeOpacity={0.8}
             style={[
               styles.transactionCard,
+              paymentTag && {padding:scale(12)},
               item.pending
                 ? { backgroundColor: "#FFF7E0" }
                 : item.success
@@ -1103,14 +1113,16 @@ const onMessageReceived = (message) => {
               styles.rightAlign,
             ]}
           >
-            <View style={[styles.row, { justifyContent: "space-between" }]}>
+            <View style={[styles.row, { justifyContent: "space-between", }]}>
               <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
                 <Text style={styles.AED}>AED</Text>
                 <Text style={[styles.amountText, { color: "#C7A348" }]}>{item.amount}</Text>
               </View>
-              <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(16)} color="#C7A348" />
+              <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="#C7A348" />
             </View>
-
+            {paymentTag &&
+               <Text>{paymentTag}</Text>
+            }
             <View style={styles.separatorLight} />
             <View style={styles.row}>
               <HugeiconsIcon
@@ -1121,13 +1133,13 @@ const onMessageReceived = (message) => {
                       ? CheckmarkCircle02Icon
                       : CancelCircleIcon
                 }
-                size={scale(15)}
-                color={item.pending ? "gray" : item.success ? "#4BB543" : "#D9534F"}
+                size={scale(18)}
+                color={item.pending ? "gray" : item.success ? "#0A800EC2" : "#D9534F"}
               />
               <Text
                 style={[
                   styles.statusText,
-                  { color: item.pending ? "gray" : item.success ? "#4BB543" : "#D9534F" },
+                  { color: item.pending ? "gray" : item.success ? "#0A800E75" : "#D9534F" },
                 ]}
               >
                 {item.status} {item.pending ? "" : `at ${item.time}`}
@@ -1181,11 +1193,11 @@ const onMessageReceived = (message) => {
                 <Text style={[styles.AED, { color: "#FFFFFFA6" }]}>AED</Text>
                 <Text style={[styles.amountText, { color: "#fff" }]}>{item.amount}</Text>
               </View>
-              <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(15)} color="#fff" />
+              <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="#fff" />
             </View>
             <View style={styles.separator} />
             <View style={styles.row}>
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={scale(15)} color="#fff" />
+              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={scale(18)} color="#fff" />
               <Text style={[styles.statusText, { color: "#FFFFFFA6" }]}>
                 {item.status} at {item.time}
               </Text>
@@ -1423,7 +1435,7 @@ const onMessageReceived = (message) => {
                   <TouchableOpacity style={styles.menuItem}
                     onPress={() => {
                       setMenuVisible(false);
-                      navigation.navigate("ChatTransactionHistory", { contact });
+                      navigation.navigate("ChatTransactionHistory", { contact,receiverId:formatPhoneNumber(contact?.phoneNumbers?.[0]?.number)});
                     }}
                   >
                     <Image source={hestoryimg} style={styles.menuIcon} />
@@ -1983,7 +1995,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     marginHorizontal: scale(6),
     maxWidth: "80%",
-    paddingHorizontal: scale(16),
+    paddingHorizontal: scale(22),
     ...shadowStyle,
   },
   failedCard: {
@@ -2022,10 +2034,10 @@ const styles = StyleSheet.create({
 
   // Common layout utilities
   row: { flexDirection: "row", alignItems: "center", gap: scale(4) },
-  amountText: { fontWeight: "700", fontSize: RFValue(16), color: "#000" },
-  AED: { fontWeight: "600", fontSize: RFValue(11), color: "#000", },
+  amountText: { fontWeight: "700", fontSize: RFValue(18), color: "#000" },
+  AED: { fontWeight: "600", fontSize: RFValue(12), color: "#000", },
   failedText: { fontSize: RFValue(11), color: "#D9534F", marginLeft: 4 },
-  statusText: { fontSize: RFValue(11), marginLeft: 4 },
+  statusText: { fontSize: RFValue(12), marginLeft: 4 },
   separator: { height: 0.9, backgroundColor: "white", marginTop: 6 },
   separatorLight: { height: 0.9, backgroundColor: "#EBD79B", marginTop: 6 },
 
