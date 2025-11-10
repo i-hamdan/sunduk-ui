@@ -213,6 +213,7 @@ const [myUserId, setMyUserId] = useState(null);
         paymentMethod: "Card",
         transactionId: "TXN1002",
         dateTime: "2025-09-03T13:07:00Z",
+        paymentTag:"this is a payment #fuel"
       },
       {
         type: "senderAmount",
@@ -1072,12 +1073,16 @@ useEffect(() => {
         const walletId = tx.toWalletId || tx.fromWalletId;
         const leftsideId = isCredit ? tx.fromWalletId : tx.toWalletId;
         const rightsideId = isCredit ? tx.toWalletId : tx.fromWalletId;
-        const paymentTag = tx.paymentTag ? tx.paymentTag : null
+        const paymentTag = tx.paymentTag ? tx.paymentTag : ""
         // Attempt to reuse any icons passed from backend, otherwise fallback to default
         const leftsideImage = userimg || null;
         const rightsideImage = Walletimg || null;
-
         const paymentMethod = tx.paymentMethod || tx.method || "UPI";
+
+          // 🧩 Split tag and optional message
+       const match = paymentTag.match(/^#(\S+)\s*(.*)$/);
+       const tag = match ? match[1] : "";              // e.g. "fuel"
+       const rest = match && match[2] ? match[2] : ""; // e.g. "this is payment for bill"
         return (
           <TouchableOpacity
             onPress={() =>
@@ -1113,16 +1118,40 @@ useEffect(() => {
               styles.rightAlign,
             ]}
           >
-            <View style={[styles.row, { justifyContent: "space-between", }]}>
+            <View style=
+            {[styles.row, { justifyContent: "space-between", }]}>
               <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
                 <Text style={styles.AED}>AED</Text>
                 <Text style={[styles.amountText, { color: "#C7A348" }]}>{item.amount}</Text>
               </View>
               <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="#C7A348" />
             </View>
-            {paymentTag &&
-               <Text>{paymentTag}</Text>
-            }
+              {paymentTag && (() => {
+                  const shortText =
+    paymentTag.length > 25
+      ? paymentTag.substring(0, 25) + "..."
+      : paymentTag
+              return  (<Text 
+                numberOfLines={1} // ⛔ show single line only
+                // ellipsizeMode="tail" // ➕ add "..." at the end
+                style={{ flexWrap: "wrap", marginTop: scale(6)}}>
+                  {shortText.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
+                    const isTag = part.startsWith("#");
+                    return (
+                      <Text
+                        key={index}
+                        style={{
+                          color: isTag ? "#C7A348" : "#00000075", // 🟡 Yellow for tag, gray for normal text
+                          fontWeight: isTag ? "600" : "400",
+                          fontSize: scale(13),
+                        }}
+                      >
+                        {part}
+                      </Text>
+                    );
+                  })}
+                </Text>)
+      })()}
             <View style={styles.separatorLight} />
             <View style={styles.row}>
               <HugeiconsIcon

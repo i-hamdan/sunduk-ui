@@ -100,9 +100,9 @@ signingConfigs {
     }
     release {
         storeFile file("my-upload-key.keystore")  // ye wahi file jo tumne CMD me generate kiya
-        storePassword "Sundukpay"                // tumhara password
+        storePassword "sunduk"                // tumhara password
         keyAlias "my-key-alias"                  // alias jo tumne use kiya
-        keyPassword "Sundukpay"                  // same password dobara
+        keyPassword "sunduk"                  // same password dobara
     }
 }
     buildTypes {
