@@ -54,8 +54,7 @@ import ForgotMpinScreen from './Allcomponents/Mpinscreens/ForgotMpinScreen';
 import VerifyOtpScreen from './Allcomponents/Mpinscreens/VerifyOtpScreen';
 import ChangeMPINScreen from './Allcomponents/Mpinscreens/ChangeMPINScreen';
 import ResetMpinScreen from './Allcomponents/Mpinscreens/ResetMpinScreen';
-
-
+import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
 
 
 
@@ -335,6 +334,8 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             <Stack.Screen name="VerifyOtpScreen" component={VerifyOtpScreen} />
             <Stack.Screen name="ResetMpinScreen" component={ResetMpinScreen} />
             <Stack.Screen name="ChatSocket" component={ChatSocket} />
+            <Stack.Screen name="PotInvestScreen" component={PotInvestScreen} />
+
 
            
           </Stack.Navigator>

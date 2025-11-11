@@ -122,15 +122,18 @@ useFocusEffect(
       if (res.ok && data) {
         // Directly set transaction history
         setTransactions(data.transactionHistory || []);
+  console.log(
+    "transctionalllll",data.transactionHistory || "mhi he"
+  );
+
       }
     } catch (err) {
       console.error("Error fetching transactions:", err);
-      setTransactions([]); // clear old transactions before fetching
+      // setTransactions([]); // clear old transactions before fetching
     } finally {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     fetchTransactions();
   }, [filters]);    // re-fetch when filters change
