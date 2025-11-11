@@ -8,7 +8,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { scale, moderateScale } from 'react-native-size-matters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';  // 🔥 Added FCM import
-import ChatSocket from './Allcomponents/ChatSocket';
 
 // Import your screens
 import Home from './Allcomponents/More';
@@ -34,7 +33,7 @@ import TransactionDetailsScreenUser from './Allcomponents/TransactionDetail/Tran
 // import images
 import currency from "./assets/NavigationBar/Currency.png";
 import home from "./assets/NavigationBar/Home.png";
-import more from "./assets/NavigationBar/More.png";
+import Invest from "./assets/NavigationBar/Invest.png";
 import payment from "./assets/NavigationBar/Payment.png";
 import pots from "./assets/NavigationBar/Pots.png";
 
@@ -56,6 +55,9 @@ import ChangeMPINScreen from './Allcomponents/Mpinscreens/ChangeMPINScreen';
 import ResetMpinScreen from './Allcomponents/Mpinscreens/ResetMpinScreen';
 import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
 
+import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
+import TermsAndConditions from './Allcomponents/TermsAndConditions';
+import InvestDashBoard from './Allcomponents/InvestDashBoard';
 
 
 const Stack = createNativeStackNavigator();
@@ -238,7 +240,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             else if (route.name === 'Pots') Logo = pots;
             else if (route.name === 'Currency') Logo = currency;
             else if (route.name === 'Payment') Logo = payment;
-            else if (route.name === 'More') Logo = more;
+            else if (route.name === 'Invest') Logo = Invest;
 
             return (
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
@@ -298,8 +300,8 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             },
           })}
         />
+        <Tab.Screen name="Invest" component={InvestDashBoard} />
         <Tab.Screen name="Payment" component={Home} />
-        <Tab.Screen name="More" component={Home} />
       </Tab.Navigator>
     );
   }
@@ -322,6 +324,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             <Stack.Screen name="PhoneTransactionHistory" component={PhoneTransactionHistory} />
             <Stack.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
             <Stack.Screen name="ChatTransactionScreen" component={ChatTransactionScreen} />
+            <Stack.Screen name="TransactionDetailsScreenUser" component={TransactionDetailsScreenUser} />
             <Stack.Screen name="ChatTransactionHistory" component={ChatTransactionHistory} />
             <Stack.Screen name="ManageReminderScreen" component={ManageReminderScreen} />
             <Stack.Screen name="Reminderpage" component={Reminderpage} />
@@ -333,10 +336,17 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             <Stack.Screen name="ForgotMpinScreen" component={ForgotMpinScreen} />
             <Stack.Screen name="VerifyOtpScreen" component={VerifyOtpScreen} />
             <Stack.Screen name="ResetMpinScreen" component={ResetMpinScreen} />
-            <Stack.Screen name="ChatSocket" component={ChatSocket} />
             <Stack.Screen name="PotInvestScreen" component={PotInvestScreen} />
 
 
+<Stack.Screen 
+  name="TermsAndConditions" 
+  component={TermsAndConditions} 
+/>
+<Stack.Screen 
+  name="PrivacyPolicyPage" 
+  component={PrivacyPolicyPage} 
+/>
            
           </Stack.Navigator>
         </NavigationContainer>

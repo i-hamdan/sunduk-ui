@@ -22,6 +22,7 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { AppContext } from "../ContextApi";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
+import eventBus from "../../src/utils/eventBus"; // adjust path if needed
 
 const { width } = Dimensions.get("window");
 
@@ -49,6 +50,7 @@ export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { BACKEND_URL, showSuccess } = useContext(AppContext);
+// 🔄 Add these new fields to detect chat-initiated MPIN authorization
 
   const {
     uuid,
@@ -60,6 +62,14 @@ export default function AuthMPINScreen() {
     sourcePotImg,
     targetWalletImg,
     remark,
+    fromChat,
+    senderId,
+    receiverId,
+    tempId,
+  receiverName,   // <-- add
+  receiverImg,    // <-- add
+  sourcePotName,  // optional if you passed it
+  paymentTag
   } = route.params || {};
 
   const [pin, setPin] = useState("");
@@ -100,7 +110,7 @@ export default function AuthMPINScreen() {
       return;
     }
 
-    if (!sourceWalletId || !targetWalletId || !uuid) {
+    if (!fromChat && (!sourceWalletId || !targetWalletId || !uuid)) {
       Alert.alert("Error", "Missing transfer details. Please try again.");
       return;
     }
@@ -108,6 +118,91 @@ export default function AuthMPINScreen() {
     try {
       setLoading(true);
 
+    // ---------------- Chat-initiated transfer ----------------
+    if (fromChat && senderId && receiverId && tempId) {
+      const payload = {
+        senderId,
+        receiverId,
+        amount: String(amount),
+        sourceWalletId,
+        paymentMethod: "PHONE_NUMBER",
+        requestType: "TRANSFER_MONEY",
+        mpin: pin,
+        remark: remark || `Chat transfer of ${amount}`,
+        paymentTag
+      };
+console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await res.json();
+      console.log("💰 Wallet transfer resultttttttttt:", result);
+      const success = res.ok
+
+      const txData =
+        result?.transactionHistory?.[0] ||
+        result?.data ||
+        result ||
+        {};
+
+      const enrichedData = {
+        transactionId: txData.transactionId || result?.transactionGroupId || null,
+        transactionType: txData.transactionType || "DEBIT",
+        amount: txData.amount?.toString() || String(amount),
+        fromWallet: txData.fromWallet || sourcePotName || "You",
+        fromWalletId: txData.fromWalletId || sourceWalletId,
+        fromWalletIcon: txData.fromWalletIcon || sourcePotImg || null,
+        toWallet: txData.toWallet || receiverName || receiverId,
+        toWalletId: txData.toWalletId || receiverId,
+        toWalletIcon: txData.toWalletIcon || receiverImg || null,
+        paymentMethod: txData.paymentMethod || "PHONE_NUMBER",
+        status: txData.status || (success ? "SUCCESS" : "FAILED"),
+        date: txData.date || new Date().toLocaleDateString(),
+        dateTime: txData.dateTime || new Date().toISOString(),
+        description: txData.description || remark || "Chat transfer",
+        raw: txData,
+        paymentTag:txData.paymentTag || null
+      };
+     console.log("📢 emitting CHAT_TX_UPDATE enrichedData.paymentTag:", enrichedData.paymentTag);
+      // notify chat screen to update the pending bubble
+      eventBus.emit("CHAT_TX_UPDATE", { tempId, success, enrichedData });
+
+      if (success) {
+        // build transactionDetails in same shape as your pot-flow so Success modal works
+        const transactionDetails = {
+          amount: amount,
+          name: receiverName || receiverId,
+          transactionGroupId: result?.transactionGroupId || enrichedData.transactionId,
+          date: new Date().toLocaleString(),
+          rightsideLabel: sourcePotName || "Pot",
+          rightsideImage: sourcePotImg || null,
+          rightsideId: sourceWalletId,
+          leftsideLabel: receiverName || receiverId,
+          leftsideImage: receiverImg || null,
+          leftsideId: receiverId,
+          walletId: sourceWalletId,
+          moneytransfertype: "Withdrawal",
+          paymentMethod: enrichedData.paymentMethod || "PHONE_NUMBER",
+          remark: remark || `Chat transfer of ${amount}`,
+        };
+
+        showSuccess({
+          ...transactionDetails,
+          message: "Transfer Successful",
+        });
+
+        navigation.goBack(); // return to Chat screen
+        return; // important: stop here so non-chat flow does not run
+      } else {
+        Alert.alert("Transfer Failed", result?.message || "Transaction failed");
+        return;
+      }
+    }
+
+      
       const payload = {
         uuid: uuid,
         requestType: "TRANSFER_MONEY",
@@ -182,6 +277,11 @@ export default function AuthMPINScreen() {
       setLoading(false);
     }
   };
+
+
+
+
+
 
   const renderDots = (value) => {
     const dots = [];

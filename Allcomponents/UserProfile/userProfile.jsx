@@ -144,11 +144,11 @@ export default function UserProfile({ navigation }) {
                 <Text style={styles.itemSubtitle}>Account statement and more</Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C1994 54D" />
           </TouchableOpacity>
 
           {/* Terms & Condition */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity style={styles.itemRow} onPress={()=>navigation.navigate("TermsAndConditions")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={NoteIcon} size={scale(24)} color="#C19945" />
@@ -162,7 +162,7 @@ export default function UserProfile({ navigation }) {
           </TouchableOpacity>
 
           {/* Privacy & Policy (no chevron) */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity style={styles.itemRow} onPress={()=>navigation.navigate("PrivacyPolicyPage")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={PolicyIcon} size={scale(24)} color="#C19945" />

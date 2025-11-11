@@ -47,6 +47,7 @@ const AppProvider = (props) => {
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
+  // https://wallet.sundukpay.com
   const BACKEND_URL = "https://wallet.sundukpay.com"
 
 

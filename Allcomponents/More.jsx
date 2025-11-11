@@ -191,7 +191,7 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 <Text style={styles.quickLabel}>Scan{"\n"}QR</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity onPress={()=>navigation.navigate("ManageReminderScreen")} style={styles.quickBox}>
+              <TouchableOpacity  style={styles.quickBox}>
                 <View style={styles.circleWrap}>
                   <Image source={BanktransferImg} style={styles.quickImage} />
                 </View>
@@ -214,7 +214,7 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
               <Text style={styles.viewAllbill}>View All</Text>
             </View>
             <View style={styles.billsRow}>
-              <TouchableOpacity style={styles.billBox}  onPress={()=>navigation.navigate("ChatSocket")}>
+              <TouchableOpacity style={styles.billBox}>
                 <View style={styles.circleWrap}>
                   <Image source={rechargeimg} style={styles.billImage} />
                 </View>
@@ -226,7 +226,7 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 </View>
                 <Text style={styles.billLabel}>Electricity</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.billBox}>
+              <TouchableOpacity style={styles.billBox} >
                 <View style={styles.circleWrap}>
                   <Image source={Broadbandimg} style={styles.billImage} />
                 </View>
