@@ -7,9 +7,10 @@ import {
   Image,
   ScrollView,
   Platform,
+  Dimensions,
 } from "react-native";
 import { RFValue } from "react-native-responsive-fontsize";
-import { scale, verticalScale } from "react-native-size-matters";
+import { scale, verticalScale,moderateScale } from "react-native-size-matters";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -17,6 +18,9 @@ import {
   MoreVerticalIcon,
   AutoConversationsIcon,
 } from "@hugeicons/core-free-icons";
+
+
+const { width } = Dimensions.get("window");
 
 export default function InvestmentScreen() {
   return (
@@ -43,49 +47,48 @@ export default function InvestmentScreen() {
         </View>
 
         {/* INSIGHTS SECTION */}
-        <View style={styles.insightsContainer}>
-          <View
-            style={[
-              styles.insightBlock,
-              {
-                flex: 0.63,
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-              },
-            ]}
-          >
-            <View style={[styles.insightHeader, { flexDirection: "column" }]}>
-              <View style={{ flexDirection: "row" }}>
-                <Text style={styles.insightHeading}>Sharia</Text>
-                <Text style={styles.insightHeading}> Insights</Text>
-              </View>
-              <View style={{ flexDirection: "row" }}>
-                <Text style={styles.insightSubtext}>Grow</Text>
-                <Text style={styles.insightSubtext}> The</Text>
-                <Text style={styles.insightSubtext}> Halal</Text>
-                <Text style={styles.insightSubtext}> Way</Text>
-              </View>
-            </View>
-            <TouchableOpacity>
-              <Text style={styles.viewAllText}>View All</Text>
-            </TouchableOpacity>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.insightsScroll}
+    >
+      {/* Sharia Insights */}
+      <View style={styles.insightBlock}>
+        <View style={styles.insightHeader}>
+          <View style={{ flexDirection: "row" }}>
+            <Text style={styles.insightHeading}>Sharia</Text>
+            <Text style={styles.insightHeading}> Insights</Text>
           </View>
-
-          <View style={[styles.insightBlock2, { flex: 0.35 }]}>
-            <View style={styles.insightHeader2}>
-              <View style={{ flexDirection: "row" }}>
-                <Text style={styles.insightHeading}>Risk</Text>
-                <Text style={styles.insightHeading}> Insights</Text>
-              </View>
-              <View style={{ flexDirection: "row" }}>
-                <Text style={styles.insightSubtext}>Know.</Text>
-                <Text style={styles.insightSubtext}> Invest.</Text>
-                <Text style={styles.insightSubtext}> Grow.</Text>
-              </View>
-            </View>
+          <View style={{ flexDirection: "row" }}>
+            <Text style={styles.insightSubtext}>Grow</Text>
+            <Text style={styles.insightSubtext}> The</Text>
+            <Text style={styles.insightSubtext}> Halal</Text>
+            <Text style={styles.insightSubtext}> Way</Text>
           </View>
         </View>
+        <TouchableOpacity>
+          <Text style={[styles.viewAllText, { color: "#C19945" }]}>View All</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Risk Insights */}
+      <View style={styles.insightBlock}>
+        <View style={styles.insightHeader}>
+          <View style={{ flexDirection: "row" }}>
+            <Text style={styles.insightHeading}>Risk</Text>
+            <Text style={styles.insightHeading}> Insights</Text>
+          </View>
+          <View style={{ flexDirection: "row" }}>
+            <Text style={styles.insightSubtext}>Know.</Text>
+            <Text style={styles.insightSubtext}> Invest.</Text>
+            <Text style={styles.insightSubtext}> Grow.</Text>
+          </View>
+        </View>
+        <TouchableOpacity>
+          <Text style={[styles.viewAllText, { color: "#C19945" }]}>View All</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
 
         {/* BALANCE & RETURNS CARDS */}
         <View style={styles.balanceContainer}>
@@ -156,20 +159,10 @@ export default function InvestmentScreen() {
     <View style={styles.chartWrapper}>
       {/* Background bars */}
       <Image
-        source={require("../assets/addpotimages/Card.png")}
+        source={require("../assets/Graphinitialimg.png")}
         style={styles.performanceBars}
       />
-
-      {/* Overlay graph line */}
-      <Image
-        source={require("../assets/addpotimages/Graphline.png")}
-        style={styles.graphLine}
-      />
     </View>
-
-    <Text style={styles.noDataText}>
-      Not enough data to shown graph yet
-    </Text>
   </View>
 </View>
 
@@ -184,19 +177,38 @@ export default function InvestmentScreen() {
           </View>
 
           {[
-            { name: "High", amount: "2,500", status: "Just beginning" },
-            { name: "Emergency", amount: "8,000", status: "Just beginning" },
-            { name: "Hajj", amount: "2,500", status: "Growing" },
-            { name: "Education", amount: "5,000", status: "Growing" },
-            { name: "Travel", amount: "5,600", status: "Growing" },
+            { name: "umrah", amount: "2,500", status: "Just beginning",Growyourfunds:"+1200" },
+            { name: "Emergency", amount: "8,000", status: "Just beginning",Growyourfunds:"+4000",investType:"High",ProfitLoss:"Its beginning" },
+            { name: "Hajj", amount: "8,712,", status: "Growing",Growyourfunds:"+1200",investType:"Medium",ProfitLoss:"aed +712(+7.51%)" },
+            { name: "Education", amount: "5,000", status: "Growing",Growyourfunds:"+2800" },
+            { name: "Travel", amount: "5,600", status: "Growing",Growyourfunds:"+2400",investType:"Low",ProfitLoss:"aed +312(+3.51%)"  },
           ].map((item, index) => (
             <View key={index} style={styles.potCard}>
               <View style={styles.potLeft}>
+                <View style={{
+                      width: scale(50),
+    height: scale(50),
+    borderRadius: scale(25),
+    backgroundColor: "#C199454D",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: verticalScale(10),
+    borderWidth: 1,
+    borderColor: "#C199454D",
+    marginRight:verticalScale(8),
+                }}>
                 <Image
                   source={require("../assets/addpotimages/carimg.png")}
                   style={styles.potIcon}
-                />
+                  />
+                  </View>
                 <View>
+                  { item.investType &&                 
+                  <View style={styles.listItem}>
+                     <Text style={[styles.bullet,{color:item.investType === "High"? "#B5179E" :item.investType === "Medium"? "#FD9F47" : "#F4C430",fontWeight:"500",fontSize: RFValue(12),}]}>{"\u2022"}</Text>
+                     <Text style={{color:item.investType === "High"? "#B5179E" :item.investType === "Medium"? "#FD9F47" : "#F4C430",fontWeight:"500",fontSize: RFValue(12),}}>{item.investType}</Text>
+                  </View>
+                 }
                   <Text style={styles.potName}>{item.name}</Text>
                   <Text style={styles.potAmount}>
                     <Text style={{ fontSize: RFValue(9), color: "gray" }}>
@@ -245,35 +257,46 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(14),
     paddingHorizontal: scale(6),
   },
-  insightBlock: {
+  // insightBlock: {
+  //   backgroundColor: "#fff",
+  //   borderRadius: 8,
+  //   paddingVertical: verticalScale(6),
+  //   paddingHorizontal: scale(12),
+    // borderWidth: 1,
+    // borderColor: "rgba(199, 163, 72, 0.2)",
+    // ...Platform.select({
+    //   ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
+    //   android: { elevation: 2 },
+    // }),
+  // },
+    insightBlock: {
+    width: width * 0.7, // each card takes 70% of screen width
     backgroundColor: "#fff",
-    borderRadius: 8,
-    paddingVertical: verticalScale(6),
-    paddingHorizontal: scale(12),
     borderWidth: 1,
+    borderRadius: 8,
+    padding: scale(12),
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowRadius: 6,
     borderColor: "rgba(199, 163, 72, 0.2)",
     ...Platform.select({
       ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
       android: { elevation: 2 },
     }),
+    
   },
-  insightBlock2: {
-    backgroundColor: "#fff",
-    borderRadius: 8,
-    paddingVertical: verticalScale(6),
+  insightsScroll: {
     paddingHorizontal: scale(10),
-    borderWidth: 1,
-    borderColor: "rgba(199, 163, 72, 0.2)",
-    ...Platform.select({
-      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
-      android: { elevation: 2 },
-    }),
-  },
+    gap: scale(6), // adds space between cards
+    marginTop:verticalScale(10)
+},
   insightHeader: { alignItems: "center" },
   insightHeader2: { alignItems: "center", marginRight: scale(10) },
   insightHeading: { fontSize: RFValue(16), fontWeight: "600", color: "#000" },
   insightSubtext: { fontSize: RFValue(8), color: "gray" },
-  viewAllText: { fontSize: RFValue(9), color: "#C7A348", fontWeight: "600" },
+  viewAllText: { fontSize: RFValue(14), color: "#000", fontWeight: "500" },
 
   balanceContainer: {
     flexDirection: "row",
@@ -327,15 +350,12 @@ performanceContainer: {
   paddingHorizontal: scale(16),
 },
 performanceHeading: {
-  fontSize: RFValue(13),
-  fontWeight: "700",
+  fontSize: RFValue(15),
+  fontWeight: "500",
   color: "#000",
   marginBottom: verticalScale(6),
 },
 performanceCard: {
-  borderWidth: 1,
-  borderColor: "rgba(199, 163, 72, 0.2)",
-  borderRadius: 12,
   backgroundColor: "#fff",
   alignItems: "center",
   paddingVertical: verticalScale(16),
@@ -343,7 +363,7 @@ performanceCard: {
 chartWrapper: {
   position: "relative",
   width: "90%",
-  height: verticalScale(120),
+  height: verticalScale(140),
   justifyContent: "center",
   alignItems: "center",
 },
@@ -365,9 +385,9 @@ noDataText: {
 },
 
   // POT
-  potContainer: { marginTop: verticalScale(20), paddingHorizontal: scale(16) },
+  potContainer: { paddingHorizontal: scale(16) },
   potHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(8) },
-  potHeading: { fontSize: RFValue(13), fontWeight: "700", color: "#000" },
+  potHeading: { fontSize: RFValue(15), fontWeight: "500", color: "#000" },
   potCard: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -384,7 +404,11 @@ noDataText: {
     }),
   },
   potLeft: { flexDirection: "row", alignItems: "center" },
-  potIcon: { width: scale(40), height: scale(40), marginRight: scale(10) },
+  potIcon: { 
+        width: scale(38),
+    height: scale(38),
+    resizeMode: "contain",
+   },
   potName: { fontSize: RFValue(12), fontWeight: "700", color: "#000" },
   potAmount: { fontSize: RFValue(11), color: "#000" },
   potRight: { alignItems: "flex-end" },
@@ -396,4 +420,14 @@ noDataText: {
     paddingHorizontal: scale(10),
   },
   investNowText: { fontSize: RFValue(8), color: "#fff", fontWeight: "600" },
+    listItem: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  bullet: {
+    fontSize: moderateScale(18),
+    lineHeight: verticalScale(22),
+    marginRight: scale(2),
+  },
+
 });
