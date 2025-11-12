@@ -209,7 +209,7 @@ if(txData.transactionLevel === "EXTERNAL"){
           walletId: sourceWalletId,
           moneytransfertype: "Withdrawal",
           paymentMethod:  paymentText || "PHONE",
-          remark: remark || `Chat transfer of ${amount}`,
+          remark: txData.paymentTag || null ,
         };
 
         showSuccess({

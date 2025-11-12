@@ -49,7 +49,7 @@ const AppProvider = (props) => {
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
   // https://wallet.sundukpay.com
-  const Domain_URL = `ba444fe08b9c.ngrok-free.app`
+  const Domain_URL = `wallet.sundukpay.com`
   const BACKEND_URL = `https://${Domain_URL}`
   
   
