@@ -45,13 +45,14 @@ const AppProvider = (props) => {
   const [walletId, setWalletId] = useState(null);      //  Add walletId
   const [mainWalletId, setMainWalletId] = useState(null); //  Add mainWalletId
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
+  const [camefromchatscreen, setcamefromchatscreen] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
  
   // https://wallet.sundukpay.com
-  const BACKEND_URL = "https://wallet.sundukpay.com"
-
-
-  const Domain_URL = "wallet.sundukpay.com"
+  const Domain_URL = `ba444fe08b9c.ngrok-free.app`
+  const BACKEND_URL = `https://${Domain_URL}`
+  
+  
   
   // 🔹 Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
@@ -143,6 +144,7 @@ const ShowMPINSuccess = (data) => {
   const hideSuccess = () => {
     setSuccessVisible(false);
     resetForm();
+    // setcamefromchatscreen(false)
   };
 
   const hideFailed = () => {
@@ -287,6 +289,14 @@ const ShowMPINSuccess = (data) => {
                   onPress={() => {
                     if (RootNavigation.navigationRef?.isReady()) {
                          if (cameFromHome) {
+                            if(camefromchatscreen){
+                            RootNavigation.navigate('TransactionDetailsScreenUser',{
+                                 data: modalData,
+                                 pot: selectedToPot,
+                                 status: 'success',                          
+                           });    
+                            }
+                          else{
                            RootNavigation.navigate('MainTabs', {
                              screen: 'Home',
                              params: {
@@ -298,6 +308,8 @@ const ShowMPINSuccess = (data) => {
                                },
                              },
                            });
+                          }
+
                          } else {
                            RootNavigation.navigate('MainTabs', {
                              screen: 'Pots',
@@ -310,9 +322,11 @@ const ShowMPINSuccess = (data) => {
                                },
                              },
                            });
+
                          }
                       hideSuccess()
                     }
+                    setcamefromchatscreen(false)
                   }}>
                   <View style={styles.iconcontainer}>
                     <HugeiconsIcon
@@ -826,6 +840,8 @@ const ShowMPINSuccess = (data) => {
         useAppStatusBar,   // for statusbar
         cameFromHome, 
         setCameFromHome,
+        camefromchatscreen, 
+        setcamefromchatscreen,
         potsDetailRefresh, 
         setpotsDetailRefresh,
         ShowMPINSuccess,

@@ -1411,7 +1411,7 @@ useEffect(() => {
       }}
       style={{ flex: 1 }}
 />
-          )}
+  )}
 
           {/* Input */}
           {/* Input Section */}
@@ -1675,6 +1675,7 @@ const styles = StyleSheet.create({
       ios: { zIndex: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
       android: { elevation: 3 },
     }),
+    marginBottom:verticalScale(1)
   },
   headerInfo: { flexDirection: "row", alignItems: "center", flex: 1 },
   avatar: {

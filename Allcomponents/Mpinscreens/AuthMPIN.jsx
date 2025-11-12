@@ -19,7 +19,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowLeft02Icon, MessageQuestionIcon } from "@hugeicons/core-free-icons";
 import { scale, verticalScale ,moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import { AppContext } from "../ContextApi";
+import { AppContext, } from "../ContextApi";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
 import eventBus from "../../src/utils/eventBus"; // adjust path if needed
@@ -49,7 +49,7 @@ const keyLetters = {
 export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess } = useContext(AppContext);
+  const { BACKEND_URL, showSuccess, setcamefromchatscreen } = useContext(AppContext);
 // 🔄 Add these new fields to detect chat-initiated MPIN authorization
 
   const {
@@ -79,6 +79,8 @@ export default function AuthMPINScreen() {
   // 🔐 modal states
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
+
+
 
   // 🔄 scale animation for modal
   const scaleAnim = useRef(new Animated.Value(0)).current;
@@ -148,6 +150,24 @@ console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
         result ||
         {};
 
+  // ✅ Decide payment method text
+  let paymentText = null
+
+if(txData.transactionLevel === "EXTERNAL"){
+  if(txData.paymentMethod=="PHONE_NUMBER"){
+    paymentText = "Mobile"
+  }else if(txData.paymentMethod=="CARD"){
+    paymentText = "Card"
+  }else{
+    paymentText= txData.paymentMethod
+  }
+}else{
+  paymentText="Internal"
+}
+
+
+
+
       const enrichedData = {
         transactionId: txData.transactionId || result?.transactionGroupId || null,
         transactionType: txData.transactionType || "DEBIT",
@@ -158,7 +178,7 @@ console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
         toWallet: txData.toWallet || receiverName || receiverId,
         toWalletId: txData.toWalletId || receiverId,
         toWalletIcon: txData.toWalletIcon || receiverImg || null,
-        paymentMethod: txData.paymentMethod || "PHONE_NUMBER",
+        paymentMethod: paymentText || "PHONE",
         status: txData.status || (success ? "SUCCESS" : "FAILED"),
         date: txData.date || new Date().toLocaleDateString(),
         dateTime: txData.dateTime || new Date().toISOString(),
@@ -171,12 +191,15 @@ console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
       eventBus.emit("CHAT_TX_UPDATE", { tempId, success, enrichedData });
 
       if (success) {
+
+        setcamefromchatscreen(true);
+
         // build transactionDetails in same shape as your pot-flow so Success modal works
         const transactionDetails = {
           amount: amount,
           name: receiverName || receiverId,
           transactionGroupId: result?.transactionGroupId || enrichedData.transactionId,
-          date: new Date().toLocaleString(),
+          date: txData.dateTime || new Date().toLocaleString(),
           rightsideLabel: sourcePotName || "Pot",
           rightsideImage: sourcePotImg || null,
           rightsideId: sourceWalletId,
@@ -185,7 +208,7 @@ console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
           leftsideId: receiverId,
           walletId: sourceWalletId,
           moneytransfertype: "Withdrawal",
-          paymentMethod: enrichedData.paymentMethod || "PHONE_NUMBER",
+          paymentMethod:  paymentText || "PHONE",
           remark: remark || `Chat transfer of ${amount}`,
         };
 
