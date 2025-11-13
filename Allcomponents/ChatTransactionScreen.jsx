@@ -1214,7 +1214,7 @@ useEffect(() => {
 
       // Small delay so menu closes smoothly
       setTimeout(async () => {
-        const BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/wallet";
+        const BASE_URL = "https://ba444fe08b9c.ngrok-free.app/api/sunduk-service/wallet";
 
         const storedUser = await AsyncStorage.getItem("userData");
         const userData = storedUser ? JSON.parse(storedUser) : null;

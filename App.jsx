@@ -53,6 +53,8 @@ import ForgotMpinScreen from './Allcomponents/Mpinscreens/ForgotMpinScreen';
 import VerifyOtpScreen from './Allcomponents/Mpinscreens/VerifyOtpScreen';
 import ChangeMPINScreen from './Allcomponents/Mpinscreens/ChangeMPINScreen';
 import ResetMpinScreen from './Allcomponents/Mpinscreens/ResetMpinScreen';
+import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
+
 import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
 import TermsAndConditions from './Allcomponents/TermsAndConditions';
 import InvestDashBoard from './Allcomponents/InvestDashBoard';
@@ -70,13 +72,13 @@ if (typeof global.TextEncoder === "undefined") {
   global.TextEncoder = TextEncoder;
 }
 if (typeof global.TextDecoder === "undefined") {
-  global.TextDecoder = TextDecoder;
+  global.TextDecoder = TextDecoder;
 }
-const { width } = Dimensions.get('window')  
+const { width } = Dimensions.get('window')
 
 function App() {
 
-const BACKEND_URL = "https://wallet.sundukpay.com"
+  const BACKEND_URL = "https://ba444fe08b9c.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
 
@@ -334,15 +336,10 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
             <Stack.Screen name="ForgotMpinScreen" component={ForgotMpinScreen} />
             <Stack.Screen name="VerifyOtpScreen" component={VerifyOtpScreen} />
             <Stack.Screen name="ResetMpinScreen" component={ResetMpinScreen} />
-<Stack.Screen 
-  name="TermsAndConditions" 
-  component={TermsAndConditions} 
-/>
-<Stack.Screen 
-  name="PrivacyPolicyPage" 
-  component={PrivacyPolicyPage} 
-/>
-           
+            <Stack.Screen name="PotInvestScreen" component={PotInvestScreen} />
+            <Stack.Screen name="TermsAndConditions" component={TermsAndConditions} />
+            <Stack.Screen  name="PrivacyPolicyPage"  component={PrivacyPolicyPage}/>
+
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaProvider>

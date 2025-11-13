@@ -22,7 +22,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
-const BACKEND_URL = "https://wallet.sundukpay.com";
+const BACKEND_URL = "https://ba444fe08b9c.ngrok-free.app";
 
 const Reminderpage = () => {
   const navigation = useNavigation();

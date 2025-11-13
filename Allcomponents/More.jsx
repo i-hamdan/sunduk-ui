@@ -220,9 +220,9 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 </View>
                 <Text style={styles.billLabel}>Recharge</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.billBox}>
+              <TouchableOpacity  onPress={()=>navigation.navigate("PotInvestScreen")} style={styles.billBox}>
                 <View style={styles.circleWrap}>
-                  <Image source={Electricityimg} style={styles.billImage} />
+                  <Image source={Electricityimg}  style={styles.billImage} />
                 </View>
                 <Text style={styles.billLabel}>Electricity</Text>
               </TouchableOpacity>
