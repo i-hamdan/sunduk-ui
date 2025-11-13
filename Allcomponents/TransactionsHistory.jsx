@@ -104,7 +104,7 @@ useFocusEffect(
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
-        headers: { "Content-Type": "applic ation/json" },
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
           requestType: "FETCH_TRANSACTIONS",
@@ -119,6 +119,9 @@ useFocusEffect(
       });
 
       const data = await res.json();
+       console.log(
+             data ,"ye heeeeee dataaaa"
+  );
       if (res.ok && data) {
         // Directly set transaction history
         setTransactions(data.transactionHistory || []);

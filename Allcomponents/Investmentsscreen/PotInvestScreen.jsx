@@ -22,6 +22,7 @@ import {
    ArrowUp02Icon,
    CheckmarkCircle01Icon
 } from "@hugeicons/core-free-icons";
+
 import {
   scale,
   verticalScale,
@@ -37,6 +38,7 @@ import { black } from "react-native-paper/lib/typescript/styles/themes/v2/colors
 import investimg from "../../assets/investimg.png"
 import bankimg from "../../assets/addpotimages/Bank.png"
 import emergencyimg from "../../assets/addpotimages/emergencyimg.png"
+import { SafeAreaView } from "react-native-safe-area-context";
 
 
 const screenWidth = Dimensions.get("window").width;
@@ -83,7 +85,8 @@ const panResponder = useRef(
   const emergencyProgress = emergencyGoal ? emergencySaved / emergencyGoal : 0;
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView
+ style={styles.container}>
       {/* Header */}
       <View style={[styles.header, { marginTop: verticalScale(20) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -734,7 +737,7 @@ const panResponder = useRef(
                   <Text style={styles.depositButtonText}>Add Money</Text>
                 </TouchableOpacity>
               </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -1038,7 +1041,8 @@ const styles = StyleSheet.create({
   borderWidth: 1,
     borderColor: "rgba(193, 153, 69, 0.1)",
     backgroundColor: "white",
-    elevation: 2 // zaroori hai Android par shadow dikhne ke liye
+    // elevation:10, // zaroori hai Android par shadow dikhne ke liye
+    shadowColor: "rgba(193, 153, 69, 0.1)"    
 },
 investmentSection: {
   // marginTop: verticalScale(1),
