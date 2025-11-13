@@ -103,7 +103,7 @@ export default function InvestmentScreen() {
               <Text style={styles.balanceLabel}>Balance</Text>
             </View>
             <Text style={styles.balanceValue}>
-              <Text style={{ fontSize: RFValue(9), color: "gray" }}>AED</Text>{" "}
+              <Text style={{ fontSize: moderateScale(10), color: "gray" }}>AED</Text>{" "}
               10,500
             </Text>
             <View
@@ -130,7 +130,7 @@ export default function InvestmentScreen() {
               <Text style={styles.balanceLabel}>Returns</Text>
             </View>
             <Text style={styles.balanceValue}>
-              <Text style={{ fontSize: RFValue(9), color: "gray" }}>AED</Text>{" "}
+              <Text style={{ fontSize: moderateScale(10), color: "gray" }}>AED</Text>{" "}
               0.00
             </Text>
             <View
@@ -144,7 +144,7 @@ export default function InvestmentScreen() {
               <Text
                 style={[styles.balanceHighlight, { color: "#C19945" }]}
               >
-                <Text style={{ fontSize: RFValue(7), color: "gray" }}>AED</Text>{" "}
+                <Text style={{ fontSize: moderateScale(9), color: "gray" }}>AED</Text>{" "}
                 10,500
               </Text>
             </View>
@@ -178,10 +178,10 @@ export default function InvestmentScreen() {
 
           {[
             { name: "umrah", amount: "2,500", status: "Just beginning",Growyourfunds:"+1200" },
-            { name: "Emergency", amount: "8,000", status: "Just beginning",Growyourfunds:"+4000",investType:"High",ProfitLoss:"Its beginning" },
-            { name: "Hajj", amount: "8,712,", status: "Growing",Growyourfunds:"+1200",investType:"Medium",ProfitLoss:"aed +712(+7.51%)" },
+            { name: "Emergency", amount: "8,000", status: "Just beginning",Growyourfunds:"+4000",investType:"High",ProfitandLoss:"Its beginning" },
+            { name: "Hajj", amount: "8,712,", status: "Growing",Growyourfunds:"+1200",investType:"Medium",ProfitandLoss:"AED +712(+7.51%)" },
             { name: "Education", amount: "5,000", status: "Growing",Growyourfunds:"+2800" },
-            { name: "Travel", amount: "5,600", status: "Growing",Growyourfunds:"+2400",investType:"Low",ProfitLoss:"aed +312(+3.51%)"  },
+            { name: "Travel", amount: "5,600", status: "Growing",Growyourfunds:"+2400",investType:"Low",ProfitandLoss:"AED +312(+3.51%)"  },
           ].map((item, index) => (
             <View key={index} style={styles.potCard}>
               <View style={styles.potLeft}>
@@ -205,24 +205,32 @@ export default function InvestmentScreen() {
                 <View>
                   { item.investType &&                 
                   <View style={styles.listItem}>
-                     <Text style={[styles.bullet,{color:item.investType === "High"? "#B5179E" :item.investType === "Medium"? "#FD9F47" : "#F4C430",fontWeight:"500",fontSize: RFValue(12),}]}>{"\u2022"}</Text>
-                     <Text style={{color:item.investType === "High"? "#B5179E" :item.investType === "Medium"? "#FD9F47" : "#F4C430",fontWeight:"500",fontSize: RFValue(12),}}>{item.investType}</Text>
+                     <Text style={[styles.bullet,{color:item.investType === "High"? "#B5179E" :item.investType === "Medium"? "#FD9F47" : "#F4C430",fontWeight:"500",fontSize: moderateScale(12),}]}>{"\u2022"}</Text>
+                     <Text style={{color:item.investType === "High"? "#B5179E" :item.investType === "Medium"? "#FD9F47" : "#F4C430",fontWeight:"500",fontSize: moderateScale(12),}}>{item.investType}</Text>
                   </View>
                  }
                   <Text style={styles.potName}>{item.name}</Text>
                   <Text style={styles.potAmount}>
-                    <Text style={{ fontSize: RFValue(9), color: "gray" }}>
+                    <Text style={{ fontSize: moderateScale(9), color: "gray" }}>
                       AED
                     </Text>{" "}
                     {item.amount}
                   </Text>
+                  { !item.ProfitandLoss &&  
+                  <Text style={{ color: "gray" ,fontSize: moderateScale(10),}}>Returns are not guaranteed.Based on moderate risk portfolio</Text>
+                  } 
+
                 </View>
               </View>
               <View style={styles.potRight}>
-                <Text style={styles.potStatus}>{item.status}</Text>
-                <TouchableOpacity style={styles.investNowBtn}>
+                <Text style={styles.potStatus}>{item.ProfitandLoss?item.ProfitandLoss:item.Growyourfunds}</Text>
+              { !item.ProfitandLoss && 
+                  <Text style={styles.potStatus}>in year</Text>
+                }
+               { !item.ProfitandLoss && 
+               <TouchableOpacity style={styles.investNowBtn}>
                   <Text style={styles.investNowText}>Invest Now</Text>
-                </TouchableOpacity>
+                </TouchableOpacity>}
               </View>
             </View>
           ))}
@@ -248,7 +256,7 @@ const styles = StyleSheet.create({
       android: { elevation: 4 },
     }),
   },
-  headerTitle: { fontSize: RFValue(22), fontWeight: "600", color: "#C19945" },
+  headerTitle: { fontSize: moderateScale(22), fontWeight: "600", color: "#C19945" },
   topHeaderRight: { flexDirection: "row", alignItems: "center" },
 
   insightsContainer: {
@@ -257,18 +265,6 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(14),
     paddingHorizontal: scale(6),
   },
-  // insightBlock: {
-  //   backgroundColor: "#fff",
-  //   borderRadius: 8,
-  //   paddingVertical: verticalScale(6),
-  //   paddingHorizontal: scale(12),
-    // borderWidth: 1,
-    // borderColor: "rgba(199, 163, 72, 0.2)",
-    // ...Platform.select({
-    //   ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
-    //   android: { elevation: 2 },
-    // }),
-  // },
     insightBlock: {
     width: width * 0.7, // each card takes 70% of screen width
     backgroundColor: "#fff",
@@ -294,9 +290,9 @@ const styles = StyleSheet.create({
 },
   insightHeader: { alignItems: "center" },
   insightHeader2: { alignItems: "center", marginRight: scale(10) },
-  insightHeading: { fontSize: RFValue(16), fontWeight: "600", color: "#000" },
-  insightSubtext: { fontSize: RFValue(8), color: "gray" },
-  viewAllText: { fontSize: RFValue(14), color: "#000", fontWeight: "500" },
+  insightHeading: { fontSize: moderateScale(18), fontWeight: "600", color: "#000" },
+  insightSubtext: { fontSize: moderateScale(10), color: "gray" },
+  viewAllText: { fontSize: moderateScale(13), color: "#000", fontWeight: "600" },
 
   balanceContainer: {
     flexDirection: "row",
@@ -316,6 +312,7 @@ const styles = StyleSheet.create({
       ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
       android: { elevation: 2 },
     }),
+    gap:verticalScale(4)
   },
   row: {
     flexDirection: "row",
@@ -334,15 +331,15 @@ const styles = StyleSheet.create({
     marginRight: scale(10),
   },
   balanceIcon: { width: scale(30), height: scale(30), resizeMode: "contain" },
-  balanceLabel: { fontSize: RFValue(11), color: "#000", fontWeight: "600" },
+  balanceLabel: { fontSize: moderateScale(13), color: "#000", fontWeight: "600" },
   balanceValue: {
-    fontSize: RFValue(16),
+    fontSize: moderateScale(17),
     fontWeight: "700",
     color: "#000",
     marginBottom: verticalScale(4),
   },
-  balanceSub: { fontSize: RFValue(8), color: "gray" },
-  balanceHighlight: { fontSize: RFValue(8), color: "#0A800E", fontWeight: "600" },
+  balanceSub: { fontSize: moderateScale(11), color: "gray" },
+  balanceHighlight: { fontSize: moderateScale(11), color: "#0A800E", fontWeight: "600" },
 
 // PERFORMANCE
 performanceContainer: {
@@ -350,8 +347,8 @@ performanceContainer: {
   paddingHorizontal: scale(16),
 },
 performanceHeading: {
-  fontSize: RFValue(15),
-  fontWeight: "500",
+  fontSize: moderateScale(16),
+  fontWeight: "600",
   color: "#000",
   marginBottom: verticalScale(6),
 },
@@ -379,7 +376,7 @@ graphLine: {
   resizeMode: "contain",
 },
 noDataText: {
-  fontSize: RFValue(9),
+  fontSize: moderateScale(9),
   color: "gray",
   marginTop: verticalScale(10),
 },
@@ -387,7 +384,7 @@ noDataText: {
   // POT
   potContainer: { paddingHorizontal: scale(16) },
   potHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(8) },
-  potHeading: { fontSize: RFValue(15), fontWeight: "500", color: "#000" },
+  potHeading: { fontSize: moderateScale(16), fontWeight: "600", color: "#000" },
   potCard: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -403,23 +400,23 @@ noDataText: {
       android: { elevation: 2 },
     }),
   },
-  potLeft: { flexDirection: "row", alignItems: "center" },
+  potLeft: { flexDirection: "row", alignItems: "center", },
   potIcon: { 
         width: scale(38),
     height: scale(38),
     resizeMode: "contain",
    },
-  potName: { fontSize: RFValue(12), fontWeight: "700", color: "#000" },
-  potAmount: { fontSize: RFValue(11), color: "#000" },
+  potName: { fontSize: moderateScale(12), fontWeight: "700", color: "#000" },
+  potAmount: { fontSize: moderateScale(11), color: "#000" },
   potRight: { alignItems: "flex-end" },
-  potStatus: { fontSize: RFValue(8), color: "gray", marginBottom: verticalScale(4) },
+  potStatus: { fontSize: moderateScale(8), color: "gray", marginBottom: verticalScale(4) },
   investNowBtn: {
     backgroundColor: "#0A800E",
     borderRadius: 8,
     paddingVertical: verticalScale(4),
     paddingHorizontal: scale(10),
   },
-  investNowText: { fontSize: RFValue(8), color: "#fff", fontWeight: "600" },
+  investNowText: { fontSize: moderateScale(8), color: "#fff", fontWeight: "600" },
     listItem: {
     flexDirection: "row",
     alignItems: "center",

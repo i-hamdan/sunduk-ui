@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(18),
     lineHeight: verticalScale(22),
     marginRight: scale(8),
-    color:"#00000075"
+    color: '#00000075',
   },
   itemText: {
     flex: 1,

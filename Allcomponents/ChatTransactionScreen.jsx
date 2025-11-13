@@ -912,10 +912,6 @@ useEffect(() => {
         const rightsideImage = Walletimg || null;
         const paymentMethod = tx.paymentMethod || tx.method || "UPI";
 
-          // 🧩 Split tag and optional message
-       const match = paymentTag.match(/^#(\S+)\s*(.*)$/);
-       const tag = match ? match[1] : "";              // e.g. "fuel"
-       const rest = match && match[2] ? match[2] : ""; // e.g. "this is payment for bill"
         return (
           <TouchableOpacity
             onPress={() =>
@@ -934,6 +930,7 @@ useEffect(() => {
                   rightsideLabel: selfLabel,
                   rightsideImage: rightsideImage,
                   rightsideId: rightsideId,
+                  remark: paymentTag || null
                 },
                 pot: { id: walletId, name: externalLabel },
                 status: tx.status === "FAILED" ? "failed" : "success",
@@ -1411,7 +1408,7 @@ useEffect(() => {
       }}
       style={{ flex: 1 }}
 />
-          )}
+  )}
 
           {/* Input */}
           {/* Input Section */}
@@ -1675,6 +1672,7 @@ const styles = StyleSheet.create({
       ios: { zIndex: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
       android: { elevation: 3 },
     }),
+    marginBottom:verticalScale(1)
   },
   headerInfo: { flexDirection: "row", alignItems: "center", flex: 1 },
   avatar: {
