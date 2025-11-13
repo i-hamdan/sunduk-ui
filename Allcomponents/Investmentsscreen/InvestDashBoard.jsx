@@ -98,7 +98,7 @@ export default function InvestmentScreen() {
             <View style={styles.row}>
               <View style={styles.balanceIconBox}>
                 <Image
-                  source={require("../assets/addpotimages/Wallet.png")}
+                  source={require("../../assets/addpotimages/Wallet.png")}
                   style={styles.balanceIcon}
                 />
               </View>
@@ -161,7 +161,7 @@ export default function InvestmentScreen() {
             <View style={styles.chartWrapper}>
               {/* Background bars */}
               <Image
-                source={require("../assets/Graphinitialimg.png")}
+                source={require("../../assets/Graphinitialimg.png")}
                 style={styles.performanceBars}
               />
             </View>
@@ -194,7 +194,7 @@ export default function InvestmentScreen() {
               <View style={styles.potLeft}>
                 <View style={styles.potLeft2}>
                   <View style={styles.potIconWrap}>
-                    <Image source={require("../assets/addpotimages/carimg.png")} style={styles.potIcon} />
+                    <Image source={require("../../assets/addpotimages/carimg.png")} style={styles.potIcon} />
                   </View>
 
                   <View style={styles.potLeftContent}>
