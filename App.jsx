@@ -5,7 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { scale, moderateScale } from 'react-native-size-matters';
+import { scale, moderateScale,verticalScale } from 'react-native-size-matters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';  // 🔥 Added FCM import
 
@@ -78,7 +78,7 @@ const { width } = Dimensions.get('window')
 
 function App() {
 
-  const BACKEND_URL = "https://ba444fe08b9c.ngrok-free.app"
+const BACKEND_URL = "https://2a639cbb4abb.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
 
@@ -220,91 +220,105 @@ function App() {
     );
   }
 
-  function MainTabs() {
-    const insets = useSafeAreaInsets();
-    return (
-      <Tab.Navigator
-        initialRouteName="Pots"
-        screenOptions={({ route }) => ({
-          headerShown: false,
-          tabBarStyle: {
-            borderTopWidth: 1,
-            elevation: 5,
-            height: 70 + insets.bottom,
-            paddingBottom: insets.bottom > 0 ? insets.bottom - 4 : 6,
-            borderTopColor:"#C199454D",
-          },
-          tabBarIcon: ({ focused }) => {
-            let Logo;
-            if (route.name === 'Home') Logo = home;
-            else if (route.name === 'Pots') Logo = pots;
-            else if (route.name === 'Currency') Logo = currency;
-            else if (route.name === 'Payment') Logo = payment;
-            else if (route.name === 'Invest') Logo = Invest;
+//  import React, { useRef } from 'react';
+// import { View, Text, Image, Dimensions, Platform } from 'react-native';
+// import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+// import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-            return (
-              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
-                {focused && !keyboardVisibleRef.current && (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: -6,
-                      width: 45,
-                      height: 3,
-                      backgroundColor: '#C7A348',
-                      borderRadius: 2,
-                    }}
-                  />
-                )}
+// const { width } = Dimensions.get('window');
+// const Tab = createBottomTabNavigator();
+
+function MainTabs() {
+  const insets = useSafeAreaInsets();
+  const keyboardVisibleRef = useRef(false);
+
+  return (
+    <Tab.Navigator
+      initialRouteName="Pots"
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarStyle: {
+          borderTopWidth: scale(2),
+          elevation: 5,
+          height: verticalScale(65) + insets.bottom,
+          paddingBottom: insets.bottom > 0 ? insets.bottom - 4 : verticalScale(6),
+          borderTopColor: '#C199454D',
+          backgroundColor: '#fff',
+        },
+        tabBarIcon: ({ focused }) => {
+          let Logo;
+          if (route.name === 'Home') Logo = home;
+          else if (route.name === 'Pots') Logo = pots;
+          else if (route.name === 'Currency') Logo = currency;
+          else if (route.name === 'Payment') Logo = payment;
+          else if (route.name === 'Invest') Logo = Invest;
+
+          return (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
+              {focused && !keyboardVisibleRef.current && (
                 <View
-                  style={[
-                    styles.option,
-                    {
-                      backgroundColor: focused ? 'rgba(193, 153, 69, 0.3)' : 'transparent',
-                      borderWidth: focused ? 1 : 0,
-                    },
-                  ]}
-                >
-                  <Image source={Logo} style={styles.Image} />
-                </View>
-                <Text
                   style={{
-                    fontSize: 14,
-                    fontWeight: focused ? '600' : '400',
-                    color: focused ? '#C7A348' : 'gray',
-                    marginTop: 3,
-                    textAlign: 'center',
-                    includeFontPadding: false,
-                    width: '100%',
+                    position: 'absolute',
+                    top: -verticalScale(6),
+                    width: scale(45),
+                    height: verticalScale(3),
+                    backgroundColor: '#C7A348',
+                    borderRadius: scale(2),
                   }}
-                >
-                  {route.name}
-                </Text>
+                />
+              )}
+              <View
+                style={[{
+                  backgroundColor: focused ? 'rgba(193, 153, 69, 0.3)' : 'transparent',
+                  borderWidth: focused ? 1 : 0,
+                },styles.option]}
+              >
+                <Image
+                  source={Logo}
+                  style={styles.Image}
+                />
               </View>
-            );
+              <Text
+                style={{
+                  fontSize: moderateScale(12),
+                  fontWeight: focused ? '600' : '400',
+                  color: focused ? '#C7A348' : 'gray',
+                  marginTop: verticalScale(4),
+                  textAlign: 'center',
+                  includeFontPadding: false,
+                  width: '100%',
+                }}
+                numberOfLines={1}
+              >
+                {route.name}
+              </Text>
+            </View>
+          );
+        },
+        tabBarLabel: () => null,
+        tabBarHideOnKeyboard: true,
+      })}
+    >
+      <Tab.Screen name="Home" component={HomescreenStack} />
+      <Tab.Screen name="Currency" component={CurrencyConverter} />
+      <Tab.Screen
+        name="Pots"
+        component={PotsStack}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.reset({ index: 0, routes: [{ name: 'PotsMain' }] });
+            navigation.navigate('Pots', { screen: 'PotsMain' });
           },
-          tabBarLabel: () => null,
-          tabBarHideOnKeyboard: true,
         })}
-      >
-        <Tab.Screen name="Home" component={HomescreenStack} />
-        <Tab.Screen name="Currency" component={CurrencyConverter} />
-        <Tab.Screen
-          name="Pots"
-          component={PotsStack}
-          listeners={({ navigation }) => ({
-            tabPress: (e) => {
-              e.preventDefault();
-              navigation.reset({ index: 0, routes: [{ name: 'PotsMain' }] });
-              navigation.navigate('Pots', { screen: 'PotsMain' });
-            },
-          })}
-        />
-        <Tab.Screen name="Invest" component={InvestDashBoard} />
-        <Tab.Screen name="Payment" component={Home} />
-      </Tab.Navigator>
-    );
-  }
+      />
+      <Tab.Screen name="Invest" component={InvestDashBoard} />
+      <Tab.Screen name="Payment" component={Home} />
+    </Tab.Navigator>
+  );
+}
+
+
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -355,7 +369,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: moderateScale(10),
     borderColor: 'rgba(199, 163, 72, 0.5)',
-    borderRadius: 50,
+    borderRadius:50,
     maxWidth: scale(34),
     maxHeight: scale(34),
   },

@@ -181,9 +181,9 @@ export default function InvestmentScreen() {
           {[
             { name: "umrah", amount: "2,500", status: "Just beginning", Growyourfunds: "+1200" },
             { name: "Emergency", amount: "8,000", status: "Just beginning", Growyourfunds: "+4000", investType: "High", ProfitandLoss: "Its beginning" },
-            { name: "Hajj", amount: "8,712", status: "Growing", Growyourfunds: "+1200", investType: "Medium", ProfitandLoss: "AED +712(+7.51%)" },
+            { name: "Hajj", amount: "8,712", status: "Growing", Growyourfunds: "+1200", investType: "Medium", ProfitandLoss: "+712(+7.51%)" },
             { name: "Education", amount: "5,000", status: "Growing", Growyourfunds: "+2800" },
-            { name: "Travel", amount: "5,600", status: "Growing", Growyourfunds: "+2400", investType: "Low", ProfitandLoss: "AED +312(+3.51%)" },
+            { name: "Travel", amount: "5,600", status: "Growing", Growyourfunds: "+2400", investType: "Low", ProfitandLoss: "+312(+3.51%)" },
           ].map((item, index) => (
             <View key={index} style={styles.potCard}>
               {/* LEFT: icon + text (takes remaining space) */}
@@ -247,13 +247,13 @@ export default function InvestmentScreen() {
 
               {/* RIGHT: fixed width column for status / grow / button */}
               <View style={styles.potRight}>
-                <View style={{alignItems:"center"}}>
+                <View style={{alignItems: "flex-end",}}>
                  {!item.ProfitandLoss && (
                   <Text style={styles.potStatusSuffix}>Grow your funcds faster</Text>
                 )}
-                 <View style={{flexDirection:"row",}}>
+                 <View style={{flexDirection:"row"}}>
                 <Text style={styles.potStatus}>
-                  {item.ProfitandLoss ? item.ProfitandLoss : item.Growyourfunds}
+                  <Text>AED</Text>{item.ProfitandLoss ? item.ProfitandLoss : item.Growyourfunds}
                 </Text>
                    <HugeiconsIcon
                   icon={AutoConversationsIcon}
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#fff",
     borderRadius: 12,
-    paddingVertical: verticalScale(10),
+    paddingVertical: verticalScale(8),
     paddingHorizontal: scale(12),
     marginBottom: verticalScale(12),
     borderWidth: 1,
@@ -461,12 +461,12 @@ const styles = StyleSheet.create({
     width: scale(50),
     height: scale(50),
     borderRadius: scale(25),
-    backgroundColor: "#F8F4EE",
+    backgroundColor: "#C199454D",
     justifyContent: "center",
     alignItems: "center",
     marginRight: scale(12),
     borderWidth: 1,
-    borderColor: "rgba(193,153,69,0.12)",
+    borderColor: "rgba(199, 163, 72, 0.2)",
   },
 
   potIcon: {
@@ -531,8 +531,8 @@ const styles = StyleSheet.create({
   investNowBtn: {
     backgroundColor: "#0A800EC2",
     borderRadius: 8,
-    paddingVertical: verticalScale(6),
-    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(8),
+    paddingHorizontal: scale(14),
     marginTop: verticalScale(8),
     alignSelf: "flex-end",
   },
