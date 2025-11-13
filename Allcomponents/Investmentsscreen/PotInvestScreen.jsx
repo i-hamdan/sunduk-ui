@@ -1036,7 +1036,7 @@ const styles = StyleSheet.create({
  pieSection: {
   marginTop: verticalScale(12),
   alignItems: "center",
-  width: scale(400),
+  width:'49%',
   paddingVertical: scale(20),
   borderWidth: 2,
     borderColor: "rgba(193, 153, 69, 0.1)",
@@ -1061,8 +1061,8 @@ paddingTop:scale(30)
 annualSection: {
   marginTop: verticalScale(12),
   alignItems: "center",
-  width: scale(400),
-  borderWidth: 2,
+  width:'48.50%',
+  borderWidth: 3,
   borderColor: "rgba(193, 153, 69, 0.1)",
 
 },
