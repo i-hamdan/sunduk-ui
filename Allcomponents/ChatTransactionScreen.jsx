@@ -437,7 +437,7 @@ const fetchChatHistory = async () => {
 
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     const data = await res.json();
-    console.log("📦 fetchChatHistory response:", data);
+    console.log("📦 fetchChatHistory responseeeeeeeeeeeeeeeeeessssss:", data);
 
     if (!Array.isArray(data)) {
       console.warn("⚠️ Invalid chat history format:", data);

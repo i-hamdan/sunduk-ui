@@ -228,11 +228,11 @@ function App() {
         screenOptions={({ route }) => ({
           headerShown: false,
           tabBarStyle: {
-            borderTopWidth: 0,
+            borderTopWidth: 1,
             elevation: 5,
             height: 70 + insets.bottom,
             paddingBottom: insets.bottom > 0 ? insets.bottom - 4 : 6,
-            backgroundColor: '#fff',
+            borderTopColor:"#C199454D",
           },
           tabBarIcon: ({ focused }) => {
             let Logo;

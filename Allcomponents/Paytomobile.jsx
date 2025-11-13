@@ -26,7 +26,7 @@ import {
   ArrowRight02Icon,
   ArrowUp02Icon,
   ArrowDown02Icon,
-  MoreVerticalIcon
+  Settings01Icon,
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -250,21 +250,27 @@ const HistoryScreen = () => {
   // --- UI Component Blocks ---
 
   // Component for the fixed header
-  const HeaderComponent = (
-    <View style={[styles.header, { marginTop: verticalScale(20) }]}>
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
-      </TouchableOpacity>
-      <Text style={styles.title}>Pay to mobile</Text>
-                <View style={{ flexDirection: "row", gap: scale(12) }}>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
-              <TouchableOpacity onPress={() => setMenuVisible(true)}>
-                <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
-              </TouchableOpacity>
-            </View>
-
-    </View>
-  );
+      {/* Header */}
+ const HeaderComponent = (
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(24)} />
+        </TouchableOpacity>
+        <Text style={styles.title}>Pay to mobile</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: scale(15) }}>
+          <TouchableOpacity>
+            <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} color="black" />
+          </TouchableOpacity>
+          <TouchableOpacity>
+            <HugeiconsIcon
+              icon={MessageQuestionIcon}
+              size={moderateScale(20)}
+              color="#C19945"
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+)
 
   // Component for the fixed search bar
   const SearchComponent = (editable = true) => (
@@ -826,16 +832,29 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#fff",
+    marginBottom: verticalScale(15),
+    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
     paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(13),
-    // Added elevation/shadow to visually fix the header
+    paddingVertical: verticalScale(10),
+    backgroundColor: "#fff",
+
     ...Platform.select({
-        ios: { zIndex: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
-        android: { elevation: 3 },
+      ios: {
+        shadowColor: "gray",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 3,
+      },
+      android: {
+        elevation: 6,
+      },
     }),
   },
-  title: { fontSize: RFValue(16), fontWeight: "700", color: "#C19945" },
+    title: {
+    fontSize: moderateScale(24),
+    fontWeight: "500",
+    color: "#C19945",
+  },
   searchBar: {
     width: "90%",
     alignSelf: "center",
@@ -844,7 +863,7 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(10),
     paddingVertical: moderateScale(3),
     paddingHorizontal: moderateScale(10),
-    marginVertical: verticalScale(15),
+    marginTop: verticalScale(10),
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#fff", // Important: set background color to prevent scroll content from showing through
