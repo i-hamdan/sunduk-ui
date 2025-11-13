@@ -184,7 +184,10 @@ export default function InvestmentScreen() {
             { name: "Hajj", amount: "8,712", status: "Growing", Growyourfunds: "+1200", investType: "Medium", ProfitandLoss: "+712(+7.51%)" },
             { name: "Education", amount: "5,000", status: "Growing", Growyourfunds: "+2800" },
             { name: "Travel", amount: "5,600", status: "Growing", Growyourfunds: "+2400", investType: "Low", ProfitandLoss: "+312(+3.51%)" },
-          ].map((item, index) => (
+          ]
+            // 🔽 Sort: ones with investType come first
+          .sort((a, b) => (b.investType ? 1 : 0) - (a.investType ? 1 : 0))
+          .map((item, index) => (
             <View key={index} style={styles.potCard}>
               {/* LEFT: icon + text (takes remaining space) */}
 
@@ -223,7 +226,7 @@ export default function InvestmentScreen() {
                     <Text style={styles.potName}>{item.name}</Text>
 
                     <Text style={styles.potAmount}>
-                      <Text style={{ fontSize: moderateScale(9), color: "gray" }}>AED</Text>{" "}
+                      <Text style={{ fontSize: moderateScale(10), color: "#00000075",fontWeight:"500" }}>AED</Text>{" "}
                       {item.amount}
                     </Text>
                   </View>
@@ -232,14 +235,14 @@ export default function InvestmentScreen() {
 
                 {/* small helper text under amount */}
                 {!item.ProfitandLoss && (
-                  <View style={{flexDirection:"row",alignItems:"center",gap:scale(4),width:"100%"}}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: scale(4), width: "100%"}}>
                     <HugeiconsIcon
                       icon={InformationCircleIcon}
-                      size={scale(20)}
+                      size={moderateScale(20)}
                       color="#00000075"
                     />
                     <Text style={styles.potNote}>
-                      Returns are not guaranteed. Based on moderate risk portfolio
+                      Returns are not Guarantee.Based on moderate risk portfolio
                     </Text>
                   </View>
                 )}
@@ -247,21 +250,25 @@ export default function InvestmentScreen() {
 
               {/* RIGHT: fixed width column for status / grow / button */}
               <View style={styles.potRight}>
-                <View style={{alignItems: "flex-end",}}>
-                 {!item.ProfitandLoss && (
-                  <Text style={styles.potStatusSuffix}>Grow your funcds faster</Text>
-                )}
-                 <View style={{flexDirection:"row"}}>
-                <Text style={styles.potStatus}>
-                  <Text>AED</Text>{item.ProfitandLoss ? item.ProfitandLoss : item.Growyourfunds}
-                </Text>
-                   <HugeiconsIcon
-                  icon={AutoConversationsIcon}
-                  size={18}
-                  color="#0A800E"
-                />
+                <View style={{ alignItems: "flex-end", }}>
+                  {!item.ProfitandLoss ? (
+                    <Text style={styles.potStatusSuffix}>Grow your fund faster</Text>
+                  ):(<Text style={styles.potStatusSuffix}>Over All Loss & Profit</Text>)}
+                  <View style={{ flexDirection: "row",gap:scale(4) }}>
+                    <View style={{flexDirection:"row",alignItems:"center",gap:scale(1)}}>
+                      <Text style={{
+                        fontSize: moderateScale(9),
+                        color: "#00000075",
+                        textAlign: "right",
+                      }}>{item.ProfitandLoss !== "Its beginning"?"AED":""}</Text><Text style={styles.amount}>{item.ProfitandLoss ? item.ProfitandLoss : item.Growyourfunds}</Text>
+                    </View>
+                    <HugeiconsIcon
+                      icon={AutoConversationsIcon}
+                      size={moderateScale(18)}
+                      color="#0A800E"
+                    />
+                  </View>
                 </View>
-                  </View> 
 
                 {!item.ProfitandLoss && (
                   <Text style={styles.potStatusSuffix}>in year</Text>
@@ -402,8 +409,8 @@ const styles = StyleSheet.create({
   },
   chartWrapper: {
     position: "relative",
-    width: "90%",
-    height: verticalScale(140),
+    width: "95%",
+    height: verticalScale(150),
     justifyContent: "center",
     alignItems: "center",
   },
@@ -446,16 +453,11 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(12),
     borderWidth: 1,
     borderColor: "rgba(199,163,72,0.18)",
-    // light shadow
-    ...Platform.select({
-      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 },
-      android: { elevation: 2 },
-    }),
   },
 
   /* left area takes remaining space */
   potLeft: { alignItems: "center", flex: 1, },
-  potLeft2: { flexDirection: "row", alignItems: "center",flex: 1, },
+  potLeft2: { flexDirection: "row", alignItems: "center", flex: 1, },
 
   potIconWrap: {
     width: scale(50),
@@ -484,25 +486,25 @@ const styles = StyleSheet.create({
   listItem: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: verticalScale(4),
   },
 
   bullet: {
     fontSize: moderateScale(12),
     lineHeight: verticalScale(16),
-    marginRight: scale(6),
+    marginRight: scale(2),
   },
 
-  potName: { fontSize: moderateScale(13), fontWeight: "700", color: "#000" },
+  potName: { fontSize: moderateScale(14), fontWeight: "600", color: "#000" },
 
-  potAmount: { fontSize: moderateScale(11), color: "#000", marginTop: verticalScale(4) },
+  potAmount: { fontSize: moderateScale(16), color: "#000",fontWeight: "700", },
 
   potNote: {
-    color: "gray",
+    color: "#00000075",
     fontSize: moderateScale(10),
     marginTop: verticalScale(6),
     flexWrap: "wrap",
-    width:"85%",
+    fontWeight:"500",
+    width: "85%",
   },
 
   /* RIGHT: fixed width column so it never overflows */
@@ -513,26 +515,26 @@ const styles = StyleSheet.create({
     marginLeft: scale(6),
   },
 
-  potStatus: {
-    fontSize: moderateScale(11),
-    color: "gray",
+  amount: {
+    fontSize: moderateScale(14),
+    color: "#0A800E",
     textAlign: "right",
     flexWrap: "wrap",
-    maxWidth: scale(120),
+    fontWeight:"600",
   },
 
   potStatusSuffix: {
-    fontSize: moderateScale(10),
+    fontSize: moderateScale(11),
     color: "gray",
-    marginTop: verticalScale(4),
     textAlign: "right",
+    fontWeight: "500"
   },
 
   investNowBtn: {
     backgroundColor: "#0A800EC2",
     borderRadius: 8,
-    paddingVertical: verticalScale(8),
-    paddingHorizontal: scale(14),
+    paddingVertical: verticalScale(9),
+    paddingHorizontal: scale(16),
     marginTop: verticalScale(8),
     alignSelf: "flex-end",
   },
