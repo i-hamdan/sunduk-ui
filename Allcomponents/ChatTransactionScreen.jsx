@@ -1201,19 +1201,19 @@ useEffect(() => {
               <TouchableWithoutFeedback>
                 <View style={styles.menuContainer}>
 <TouchableOpacity
-  activeOpacity={1} // 👈 keeps full opacity even when pressed
+  activeOpacity={1}
   style={styles.menuItem}
   onPress={async () => {
     try {
       setMenuVisible(false);
-      const contactName = contact.displayName || contact.name;
+      const contactName = contact.displayName
       const contactNumber = contact.phoneNumbers
         ? contact.phoneNumbers[0].number
         : contact.phone;
 
       // Small delay so menu closes smoothly
       setTimeout(async () => {
-        const BASE_URL = "https://ba444fe08b9c.ngrok-free.app/api/sunduk-service/wallet";
+        const BASE_URL = "https://2a639cbb4abb.ngrok-free.app/api/sunduk-service/wallet";
 
         const storedUser = await AsyncStorage.getItem("userData");
         const userData = storedUser ? JSON.parse(storedUser) : null;
@@ -1234,8 +1234,9 @@ useEffect(() => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+console.log("this contact name",contact.displayName);
 
-        // ✅ Read text first to avoid JSON parse crash
+
         const text = await response.text();
 
         if (!response.ok) {
@@ -1255,8 +1256,9 @@ useEffect(() => {
 
         if (reminders.length > 0) {
           navigation.navigate("ManageReminderScreen", {
-            contactName,
             contactNumber,
+            contactName,
+            refresh: true, // ✅ Auto reload on open
           });
         } else {
           navigation.navigate("Reminderpage", {
@@ -1279,6 +1281,7 @@ useEffect(() => {
   <Image source={reminderimg} style={styles.menuIcon} />
   <Text style={styles.menuText}>Manage Reminder</Text>
 </TouchableOpacity>
+
 
                   <TouchableOpacity 
                     style={styles.menuItem}

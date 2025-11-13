@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -22,7 +22,7 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import axios from "axios";
 
-const BASE_URL = "https://ba444fe08b9c.ngrok-free.app/api/sunduk-service/wallet";
+const BASE_URL = "https://2a639cbb4abb.ngrok-free.app/api/sunduk-service/wallet";
 
 const ManageReminderScreen = () => {
   const navigation = useNavigation();
@@ -69,11 +69,17 @@ const ManageReminderScreen = () => {
   }, [contactNumber]);
 
   // 🔁 Fetch on screen focus
-  useFocusEffect(
-    useCallback(() => {
+useFocusEffect(
+  useCallback(() => {
+    const timer = setTimeout(() => {
+      console.log("🔄 Refreshing reminders after short delay...");
       loadReminders();
-    }, [loadReminders])
-  );
+    }, 1000); // ⏱️ 1-second wait for backend to commit new reminder
+
+    return () => clearTimeout(timer);
+  }, [loadReminders])
+);
+
 
   // 🗑️ Delete reminder
   const deleteReminder = async (reminderId) => {
@@ -150,6 +156,15 @@ const ManageReminderScreen = () => {
     return `${diffDays} days`;
   };
 
+useEffect(() => {
+  if (route.params?.refresh) {
+    loadReminders();  // 👈 call backend fetch
+    // Optionally remove the flag to prevent infinite reload
+    navigation.setParams({ refresh: false });
+  }
+}, [route.params?.refresh]);
+
+
   const renderContent = () => {
     if (loading)
       return (
@@ -180,12 +195,12 @@ const ManageReminderScreen = () => {
                 : "R"}
             </Text>
           </View>
-         <View style={{ flex: 1 }}>
-  <Text style={styles.name}>{contactName || "Unknown Contact"}</Text>
-  <Text style={styles.number}>{contactNumber || "No number"}</Text>
-
+        <View style={{ flex: 1 }}>
+  <Text style={styles.name}>{item.contactName || contactName || "Unknown Contact"}</Text>
+  <Text style={styles.number}>{item.contactNumber || contactNumber || "No number"}</Text>
 
 </View>
+
 
           <TouchableOpacity onPress={() => deleteReminder(item.id)} disabled={loading}>
             <HugeiconsIcon
@@ -238,9 +253,19 @@ const ManageReminderScreen = () => {
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(20)} color="#000" />
-        </TouchableOpacity>
+    <TouchableOpacity
+  onPress={() => {
+    if (route.params?.fromReminderCreation) {
+      navigation.navigate("ChatTransactionScreen"); // 👈 Go directly to chat
+    } else {
+      navigation.goBack(); // default
+    }
+  }}
+>
+  <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(20)} color="#000" />
+</TouchableOpacity>
+
+
         <Text style={styles.headerTitle}>Manage Reminder</Text>
         <HugeiconsIcon icon={MessageQuestionIcon} size={moderateScale(20)} color="#C19945" />
       </View>
@@ -389,10 +414,12 @@ badgeContainer: {
   borderTopLeftRadius: scale(10),
   borderBottomRightRadius: scale(11),
   borderTopRightRadius: scale(11),
-  paddingHorizontal: scale(4),
-  paddingVertical: scale(1),
+  paddingHorizontal: scale(3),
+  paddingVertical: scale(0),
   alignSelf: "flex-start",
-  marginRight: scale(20),
+  marginRight: scale(29),
+  marginTop:scale(35),
+  marginLeft:scale(-5),
   
 
   //  Shadow (golden glow)

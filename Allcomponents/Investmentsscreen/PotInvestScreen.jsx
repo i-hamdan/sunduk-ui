@@ -1036,12 +1036,12 @@ const styles = StyleSheet.create({
  pieSection: {
   marginTop: verticalScale(12),
   alignItems: "center",
-  width: 400,
+  width: scale(400),
   paddingVertical: scale(20),
-  borderWidth: 1,
+  borderWidth: 2,
     borderColor: "rgba(193, 153, 69, 0.1)",
     backgroundColor: "white",
-    // elevation:10, // zaroori hai Android par shadow dikhne ke liye
+    elevation:2, // zaroori hai Android par shadow dikhne ke liye
     shadowColor: "rgba(193, 153, 69, 0.1)"    
 },
 investmentSection: {
@@ -1061,8 +1061,8 @@ paddingTop:scale(30)
 annualSection: {
   marginTop: verticalScale(12),
   alignItems: "center",
-  width: 400,
-  borderWidth: 1,
+  width: scale(400),
+  borderWidth: 2,
   borderColor: "rgba(193, 153, 69, 0.1)",
 
 },
