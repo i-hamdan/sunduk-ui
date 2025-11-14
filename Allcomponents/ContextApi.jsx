@@ -48,8 +48,8 @@ const AppProvider = (props) => {
   const [camefromchatscreen, setcamefromchatscreen] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false);
 
-  // https://2a639cbb4abb.ngrok-free.app
-  const Domain_URL = `2a639cbb4abb.ngrok-free.app`
+  // https://wallet.sundukpay.com
+  const Domain_URL = `wallet.sundukpay.com`
   const BACKEND_URL = `https://${Domain_URL}`
 
 

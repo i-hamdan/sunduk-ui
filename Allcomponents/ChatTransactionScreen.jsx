@@ -437,7 +437,7 @@ const fetchChatHistory = async () => {
 
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     const data = await res.json();
-    console.log("📦 fetchChatHistory response:", data);
+    console.log("📦 fetchChatHistory responseeeeeeeeeeeeeeeeeessssss:", data);
 
     if (!Array.isArray(data)) {
       console.warn("⚠️ Invalid chat history format:", data);
@@ -1214,7 +1214,7 @@ useEffect(() => {
 
       // Small delay so menu closes smoothly
       setTimeout(async () => {
-        const BASE_URL = "https://2a639cbb4abb.ngrok-free.app/api/sunduk-service/wallet";
+        const BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/wallet";
 
         const storedUser = await AsyncStorage.getItem("userData");
         const userData = storedUser ? JSON.parse(storedUser) : null;
@@ -1323,7 +1323,7 @@ console.log("this contact name",contact.displayName);
         {/* KeyboardAvoidingView wraps only the scrollable content and input */}
         <KeyboardAvoidingView
           behavior="padding"
-          style={{ flex: 1 }}
+          style={{ flex:1}}
           keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
         >
           {isNewContact && (

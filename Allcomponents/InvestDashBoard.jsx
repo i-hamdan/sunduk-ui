@@ -10,13 +10,15 @@ import {
   Dimensions,
 } from "react-native";
 import { RFValue } from "react-native-responsive-fontsize";
-import { scale, verticalScale,moderateScale } from "react-native-size-matters";
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   MessageQuestionIcon,
   MoreVerticalIcon,
   AutoConversationsIcon,
+  InformationCircleIcon,
+
 } from "@hugeicons/core-free-icons";
 
 
@@ -47,48 +49,48 @@ export default function InvestmentScreen() {
         </View>
 
         {/* INSIGHTS SECTION */}
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.insightsScroll}
-    >
-      {/* Sharia Insights */}
-      <View style={styles.insightBlock}>
-        <View style={styles.insightHeader}>
-          <View style={{ flexDirection: "row" }}>
-            <Text style={styles.insightHeading}>Sharia</Text>
-            <Text style={styles.insightHeading}> Insights</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.insightsScroll}
+        >
+          {/* Sharia Insights */}
+          <View style={styles.insightBlock}>
+            <View style={styles.insightHeader}>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={styles.insightHeading}>Sharia</Text>
+                <Text style={styles.insightHeading}> Insights</Text>
+              </View>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={styles.insightSubtext}>Grow</Text>
+                <Text style={styles.insightSubtext}> The</Text>
+                <Text style={styles.insightSubtext}> Halal</Text>
+                <Text style={styles.insightSubtext}> Way</Text>
+              </View>
+            </View>
+            <TouchableOpacity>
+              <Text style={[styles.viewAllText, { color: "#C19945" }]}>View All</Text>
+            </TouchableOpacity>
           </View>
-          <View style={{ flexDirection: "row" }}>
-            <Text style={styles.insightSubtext}>Grow</Text>
-            <Text style={styles.insightSubtext}> The</Text>
-            <Text style={styles.insightSubtext}> Halal</Text>
-            <Text style={styles.insightSubtext}> Way</Text>
-          </View>
-        </View>
-        <TouchableOpacity>
-          <Text style={[styles.viewAllText, { color: "#C19945" }]}>View All</Text>
-        </TouchableOpacity>
-      </View>
 
-      {/* Risk Insights */}
-      <View style={styles.insightBlock}>
-        <View style={styles.insightHeader}>
-          <View style={{ flexDirection: "row" }}>
-            <Text style={styles.insightHeading}>Risk</Text>
-            <Text style={styles.insightHeading}> Insights</Text>
+          {/* Risk Insights */}
+          <View style={styles.insightBlock}>
+            <View style={styles.insightHeader}>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={styles.insightHeading}>Risk</Text>
+                <Text style={styles.insightHeading}> Insights</Text>
+              </View>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={styles.insightSubtext}>Know.</Text>
+                <Text style={styles.insightSubtext}> Invest.</Text>
+                <Text style={styles.insightSubtext}> Grow.</Text>
+              </View>
+            </View>
+            <TouchableOpacity>
+              <Text style={[styles.viewAllText, { color: "#C19945" }]}>View All</Text>
+            </TouchableOpacity>
           </View>
-          <View style={{ flexDirection: "row" }}>
-            <Text style={styles.insightSubtext}>Know.</Text>
-            <Text style={styles.insightSubtext}> Invest.</Text>
-            <Text style={styles.insightSubtext}> Grow.</Text>
-          </View>
-        </View>
-        <TouchableOpacity>
-          <Text style={[styles.viewAllText, { color: "#C19945" }]}>View All</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+        </ScrollView>
 
         {/* BALANCE & RETURNS CARDS */}
         <View style={styles.balanceContainer}>
@@ -151,20 +153,20 @@ export default function InvestmentScreen() {
           </View>
         </View>
 
-{/* PERFORMANCE SECTION */}
-<View style={styles.performanceContainer}>
-  <Text style={styles.performanceHeading}>Performance</Text>
+        {/* PERFORMANCE SECTION */}
+        <View style={styles.performanceContainer}>
+          <Text style={styles.performanceHeading}>Performance</Text>
 
-  <View style={styles.performanceCard}>
-    <View style={styles.chartWrapper}>
-      {/* Background bars */}
-      <Image
-        source={require("../assets/Graphinitialimg.png")}
-        style={styles.performanceBars}
-      />
-    </View>
-  </View>
-</View>
+          <View style={styles.performanceCard}>
+            <View style={styles.chartWrapper}>
+              {/* Background bars */}
+              <Image
+                source={require("../assets/Graphinitialimg.png")}
+                style={styles.performanceBars}
+              />
+            </View>
+          </View>
+        </View>
 
 
         {/* POT SECTION */}
@@ -177,64 +179,105 @@ export default function InvestmentScreen() {
           </View>
 
           {[
-            { name: "umrah", amount: "2,500", status: "Just beginning",Growyourfunds:"+1200" },
-            { name: "Emergency", amount: "8,000", status: "Just beginning",Growyourfunds:"+4000",investType:"High",ProfitandLoss:"Its beginning" },
-            { name: "Hajj", amount: "8,712,", status: "Growing",Growyourfunds:"+1200",investType:"Medium",ProfitandLoss:"AED +712(+7.51%)" },
-            { name: "Education", amount: "5,000", status: "Growing",Growyourfunds:"+2800" },
-            { name: "Travel", amount: "5,600", status: "Growing",Growyourfunds:"+2400",investType:"Low",ProfitandLoss:"AED +312(+3.51%)"  },
+            { name: "umrah", amount: "2,500", status: "Just beginning", Growyourfunds: "+1200" },
+            { name: "Emergency", amount: "8,000", status: "Just beginning", Growyourfunds: "+4000", investType: "High", ProfitandLoss: "Its beginning" },
+            { name: "Hajj", amount: "8,712", status: "Growing", Growyourfunds: "+1200", investType: "Medium", ProfitandLoss: "AED +712(+7.51%)" },
+            { name: "Education", amount: "5,000", status: "Growing", Growyourfunds: "+2800" },
+            { name: "Travel", amount: "5,600", status: "Growing", Growyourfunds: "+2400", investType: "Low", ProfitandLoss: "AED +312(+3.51%)" },
           ].map((item, index) => (
             <View key={index} style={styles.potCard}>
+              {/* LEFT: icon + text (takes remaining space) */}
+
               <View style={styles.potLeft}>
-                <View style={{
-                      width: scale(50),
-    height: scale(50),
-    borderRadius: scale(25),
-    backgroundColor: "#C199454D",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: verticalScale(10),
-    borderWidth: 1,
-    borderColor: "#C199454D",
-    marginRight:verticalScale(8),
-                }}>
-                <Image
-                  source={require("../assets/addpotimages/carimg.png")}
-                  style={styles.potIcon}
-                  />
+                <View style={styles.potLeft2}>
+                  <View style={styles.potIconWrap}>
+                    <Image source={require("../assets/addpotimages/carimg.png")} style={styles.potIcon} />
                   </View>
-                <View>
-                  { item.investType &&                 
-                  <View style={styles.listItem}>
-                     <Text style={[styles.bullet,{color:item.investType === "High"? "#B5179E" :item.investType === "Medium"? "#FD9F47" : "#F4C430",fontWeight:"500",fontSize: moderateScale(12),}]}>{"\u2022"}</Text>
-                     <Text style={{color:item.investType === "High"? "#B5179E" :item.investType === "Medium"? "#FD9F47" : "#F4C430",fontWeight:"500",fontSize: moderateScale(12),}}>{item.investType}</Text>
+
+                  <View style={styles.potLeftContent}>
+                    {item.investType && (
+                      <View style={styles.listItem}>
+                        <Text style={[
+                          styles.bullet,
+                          {
+                            color: item.investType === "High" ? "#B5179E"
+                              : item.investType === "Medium" ? "#FD9F47"
+                                : "#F4C430",
+                            fontWeight: "500",
+                            fontSize: moderateScale(12),
+                          }
+                        ]}>{"\u2022"}</Text>
+
+                        <Text style={{
+                          color: item.investType === "High" ? "#B5179E"
+                            : item.investType === "Medium" ? "#FD9F47"
+                              : "#F4C430",
+                          fontWeight: "500",
+                          fontSize: moderateScale(12),
+                        }}>
+                          {item.investType}
+                        </Text>
+                      </View>
+                    )}
+
+                    <Text style={styles.potName}>{item.name}</Text>
+
+                    <Text style={styles.potAmount}>
+                      <Text style={{ fontSize: moderateScale(9), color: "gray" }}>AED</Text>{" "}
+                      {item.amount}
+                    </Text>
                   </View>
-                 }
-                  <Text style={styles.potName}>{item.name}</Text>
-                  <Text style={styles.potAmount}>
-                    <Text style={{ fontSize: moderateScale(9), color: "gray" }}>
-                      AED
-                    </Text>{" "}
-                    {item.amount}
-                  </Text>
-                  { !item.ProfitandLoss &&  
-                  <Text style={{ color: "gray" ,fontSize: moderateScale(10),}}>Returns are not guaranteed.Based on moderate risk portfolio</Text>
-                  } 
 
                 </View>
+
+                {/* small helper text under amount */}
+                {!item.ProfitandLoss && (
+                  <View style={{flexDirection:"row",alignItems:"center",gap:scale(4),width:"100%"}}>
+                    <HugeiconsIcon
+                      icon={InformationCircleIcon}
+                      size={scale(20)}
+                      color="#00000075"
+                    />
+                    <Text style={styles.potNote}>
+                      Returns are not guaranteed. Based on moderate risk portfolio
+                    </Text>
+                  </View>
+                )}
               </View>
+
+              {/* RIGHT: fixed width column for status / grow / button */}
               <View style={styles.potRight}>
-                <Text style={styles.potStatus}>{item.ProfitandLoss?item.ProfitandLoss:item.Growyourfunds}</Text>
-              { !item.ProfitandLoss && 
-                  <Text style={styles.potStatus}>in year</Text>
-                }
-               { !item.ProfitandLoss && 
-               <TouchableOpacity style={styles.investNowBtn}>
-                  <Text style={styles.investNowText}>Invest Now</Text>
-                </TouchableOpacity>}
+                <View style={{alignItems:"center"}}>
+                 {!item.ProfitandLoss && (
+                  <Text style={styles.potStatusSuffix}>Grow your funcds faster</Text>
+                )}
+                 <View style={{flexDirection:"row",}}>
+                <Text style={styles.potStatus}>
+                  {item.ProfitandLoss ? item.ProfitandLoss : item.Growyourfunds}
+                </Text>
+                   <HugeiconsIcon
+                  icon={AutoConversationsIcon}
+                  size={18}
+                  color="#0A800E"
+                />
+                </View>
+                  </View> 
+
+                {!item.ProfitandLoss && (
+                  <Text style={styles.potStatusSuffix}>in year</Text>
+                )}
+
+                {/* if no ProfitandLoss show button */}
+                {!item.ProfitandLoss && (
+                  <TouchableOpacity style={styles.investNowBtn}>
+                    <Text style={styles.investNowText}>Invest Now</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
           ))}
         </View>
+
       </ScrollView>
     </SafeAreaView>
   );
@@ -265,7 +308,7 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(14),
     paddingHorizontal: scale(6),
   },
-    insightBlock: {
+  insightBlock: {
     width: width * 0.7, // each card takes 70% of screen width
     backgroundColor: "#fff",
     borderWidth: 1,
@@ -281,13 +324,13 @@ const styles = StyleSheet.create({
       ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
       android: { elevation: 2 },
     }),
-    
+
   },
   insightsScroll: {
     paddingHorizontal: scale(10),
     gap: scale(6), // adds space between cards
-    marginTop:verticalScale(10)
-},
+    marginTop: verticalScale(10)
+  },
   insightHeader: { alignItems: "center" },
   insightHeader2: { alignItems: "center", marginRight: scale(10) },
   insightHeading: { fontSize: moderateScale(18), fontWeight: "600", color: "#000" },
@@ -312,7 +355,7 @@ const styles = StyleSheet.create({
       ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
       android: { elevation: 2 },
     }),
-    gap:verticalScale(4)
+    gap: verticalScale(4)
   },
   row: {
     flexDirection: "row",
@@ -341,90 +384,158 @@ const styles = StyleSheet.create({
   balanceSub: { fontSize: moderateScale(11), color: "gray" },
   balanceHighlight: { fontSize: moderateScale(11), color: "#0A800E", fontWeight: "600" },
 
-// PERFORMANCE
-performanceContainer: {
-  marginTop: verticalScale(20),
-  paddingHorizontal: scale(16),
-},
-performanceHeading: {
-  fontSize: moderateScale(16),
-  fontWeight: "600",
-  color: "#000",
-  marginBottom: verticalScale(6),
-},
-performanceCard: {
-  backgroundColor: "#fff",
-  alignItems: "center",
-  paddingVertical: verticalScale(16),
-},
-chartWrapper: {
-  position: "relative",
-  width: "90%",
-  height: verticalScale(140),
-  justifyContent: "center",
-  alignItems: "center",
-},
-performanceBars: {
-  width: "100%",
-  height: "100%",
-  resizeMode: "contain",
-},
-graphLine: {
-  position: "absolute",
-  width: "70%",
-  height: "70%",
-  resizeMode: "contain",
-},
-noDataText: {
-  fontSize: moderateScale(9),
-  color: "gray",
-  marginTop: verticalScale(10),
-},
+  // PERFORMANCE
+  performanceContainer: {
+    marginTop: verticalScale(20),
+    paddingHorizontal: scale(16),
+  },
+  performanceHeading: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#000",
+    marginBottom: verticalScale(6),
+  },
+  performanceCard: {
+    backgroundColor: "#fff",
+    alignItems: "center",
+    paddingVertical: verticalScale(16),
+  },
+  chartWrapper: {
+    position: "relative",
+    width: "90%",
+    height: verticalScale(140),
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  performanceBars: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "contain",
+  },
+  graphLine: {
+    position: "absolute",
+    width: "70%",
+    height: "70%",
+    resizeMode: "contain",
+  },
+  noDataText: {
+    fontSize: moderateScale(9),
+    color: "gray",
+    marginTop: verticalScale(10),
+  },
 
   // POT
   potContainer: { paddingHorizontal: scale(16) },
-  potHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(8) },
-  potHeading: { fontSize: moderateScale(16), fontWeight: "600", color: "#000" },
-  potCard: {
+
+  potHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    marginBottom: verticalScale(8),
+  },
+
+  potHeading: { fontSize: moderateScale(16), fontWeight: "600", color: "#000" },
+
+  potCard: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: "#fff",
     borderRadius: 12,
-    padding: scale(12),
-    marginBottom: verticalScale(10),
+    paddingVertical: verticalScale(10),
+    paddingHorizontal: scale(12),
+    marginBottom: verticalScale(12),
     borderWidth: 1,
-    borderColor: "rgba(199,163,72,0.2)",
+    borderColor: "rgba(199,163,72,0.18)",
+    // light shadow
     ...Platform.select({
-      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
+      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 },
       android: { elevation: 2 },
     }),
   },
-  potLeft: { flexDirection: "row", alignItems: "center", },
-  potIcon: { 
-        width: scale(38),
-    height: scale(38),
-    resizeMode: "contain",
-   },
-  potName: { fontSize: moderateScale(12), fontWeight: "700", color: "#000" },
-  potAmount: { fontSize: moderateScale(11), color: "#000" },
-  potRight: { alignItems: "flex-end" },
-  potStatus: { fontSize: moderateScale(8), color: "gray", marginBottom: verticalScale(4) },
-  investNowBtn: {
-    backgroundColor: "#0A800E",
-    borderRadius: 8,
-    paddingVertical: verticalScale(4),
-    paddingHorizontal: scale(10),
-  },
-  investNowText: { fontSize: moderateScale(8), color: "#fff", fontWeight: "600" },
-    listItem: {
-    flexDirection: "row",
+
+  /* left area takes remaining space */
+  potLeft: { alignItems: "center", flex: 1, },
+  potLeft2: { flexDirection: "row", alignItems: "center",flex: 1, },
+
+  potIconWrap: {
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(25),
+    backgroundColor: "#F8F4EE",
+    justifyContent: "center",
     alignItems: "center",
-  },
-  bullet: {
-    fontSize: moderateScale(18),
-    lineHeight: verticalScale(22),
-    marginRight: scale(2),
+    marginRight: scale(12),
+    borderWidth: 1,
+    borderColor: "rgba(193,153,69,0.12)",
   },
 
+  potIcon: {
+    width: scale(38),
+    height: scale(38),
+    resizeMode: "contain",
+  },
+
+  /* main left content that can wrap and shrink */
+  potLeftContent: {
+    flex: 1,
+    justifyContent: "center",
+  },
+
+  listItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: verticalScale(4),
+  },
+
+  bullet: {
+    fontSize: moderateScale(12),
+    lineHeight: verticalScale(16),
+    marginRight: scale(6),
+  },
+
+  potName: { fontSize: moderateScale(13), fontWeight: "700", color: "#000" },
+
+  potAmount: { fontSize: moderateScale(11), color: "#000", marginTop: verticalScale(4) },
+
+  potNote: {
+    color: "gray",
+    fontSize: moderateScale(10),
+    marginTop: verticalScale(6),
+    flexWrap: "wrap",
+    width:"85%",
+  },
+
+  /* RIGHT: fixed width column so it never overflows */
+  potRight: {
+    width: scale(110),           // fixed responsive width for right block
+    alignItems: "flex-end",
+    justifyContent: "center",
+    marginLeft: scale(6),
+  },
+
+  potStatus: {
+    fontSize: moderateScale(11),
+    color: "gray",
+    textAlign: "right",
+    flexWrap: "wrap",
+    maxWidth: scale(120),
+  },
+
+  potStatusSuffix: {
+    fontSize: moderateScale(10),
+    color: "gray",
+    marginTop: verticalScale(4),
+    textAlign: "right",
+  },
+
+  investNowBtn: {
+    backgroundColor: "#0A800EC2",
+    borderRadius: 8,
+    paddingVertical: verticalScale(6),
+    paddingHorizontal: scale(12),
+    marginTop: verticalScale(8),
+    alignSelf: "flex-end",
+  },
+
+  investNowText: { fontSize: moderateScale(11), color: "#fff", fontWeight: "600" },
 });

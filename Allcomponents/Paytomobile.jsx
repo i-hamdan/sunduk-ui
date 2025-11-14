@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
-  SafeAreaView,
   TextInput,
   Platform,
   AppState,
@@ -15,7 +14,6 @@ import {
   ScrollView,
   StatusBar
 } from "react-native";
-
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -26,7 +24,8 @@ import {
   ArrowRight02Icon,
   ArrowUp02Icon,
   ArrowDown02Icon,
-  MoreVerticalIcon
+  MoreVerticalIcon,
+  Settings01Icon
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -59,6 +58,7 @@ import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
 import { AppContext } from "./ContextApi";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 
 // ================== Pot Mapping ==================
@@ -89,7 +89,10 @@ const HistoryScreen = () => {
   const [hasPermission, setHasPermission] = useState(false);
   const [permissionChecked, setPermissionChecked] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [keyboardMode, setKeyboardMode] = useState("numeric");
+  const [toggleText, setToggleText] = useState("ABC");
 
+  console.log('Filtered Contacts:',filteredContacts)
 
   useFocusEffect(
     useCallback(() => {
@@ -170,6 +173,7 @@ const HistoryScreen = () => {
             handleSearch(searchQuery, lightContacts);
         } else {
             setFilteredContacts(lightContacts);
+            console.log('Filtered contacts',filteredContacts);
         }
       })
       .catch((err) => console.warn("Error fetching contacts", err));
@@ -226,8 +230,8 @@ const HistoryScreen = () => {
           contact.displayName.toLowerCase().includes(lowerCaseText)
         );
         setFilteredContacts(filtered);
-        console.log("FilteredContacts",filteredContacts)
-        console.log("Filtered",filtered)
+        console.log('Filter:',filtered);
+        console.log('FilterContacts:',filteredContacts);
       }
     }, 300), 
     [contacts]
@@ -251,24 +255,56 @@ const HistoryScreen = () => {
 
   // Component for the fixed header
   const HeaderComponent = (
-    <View style={[styles.header, { marginTop: verticalScale(20) }]}>
+    <View style={[styles.header]}>
       <TouchableOpacity onPress={() => navigation.goBack()}>
-        <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
+        <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(28)} />
       </TouchableOpacity>
       <Text style={styles.title}>Pay to mobile</Text>
                 <View style={{ flexDirection: "row", gap: scale(12) }}>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
+              <HugeiconsIcon icon={Settings01Icon} size={24} color="black" />
               <TouchableOpacity onPress={() => setMenuVisible(true)}>
-                <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
+                <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
               </TouchableOpacity>
             </View>
 
     </View>
   );
 
+  const handleToggleKeyboard = () => {
+    if (keyboardMode === "default") {
+      setKeyboardMode("numeric");
+      setToggleText("ABC");
+    } else {
+      setKeyboardMode("default");
+      setToggleText("123");
+    }
+  };
+
   // Component for the fixed search bar
   const SearchComponent = (editable = true) => (
-    <View style={styles.searchBar}>
+    <>
+    {hasPermission ? (
+      <View style={styles.searchBar}>
+              <HugeiconsIcon icon={Search01Icon} size={22} color="#C19945" />
+              <TextInput
+                placeholder="Search Contacts"
+                placeholderTextColor="#C19945"
+                style={{ flex: 1, color: "#C19945", marginLeft: 14, fontSize: RFValue(12), fontWeight: '500', fontFamily: 'Poppins-Regular', marginTop: moderateScale(4) }}
+                editable={true}
+                value={searchQuery}
+                onChangeText={handleSearch}
+                keyboardType={keyboardMode}
+                autoFocus={true}
+              />
+              <View style={styles.searchBarRight}>
+                <Text style={styles.separator}>|</Text>
+                <TouchableOpacity onPress={handleToggleKeyboard} style={styles.toggleButton}>
+                  <Text style={styles.toggleText}>{toggleText}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+    ):(
+      <View style={styles.searchBar}>
       <HugeiconsIcon icon={Search01Icon} size={22} color="#C7A348" />
       <TextInput
         placeholder={editable ? "Search Contacts" : "Pay to Mobile"}
@@ -279,7 +315,8 @@ const HistoryScreen = () => {
         editable={editable}
       />
     </View>
-  );
+    )}
+    </>);
 
   // Component for transactions list (Now designed to be SCROLLABLE via FlatList Header)
   const TransactionsListComponent = (
@@ -304,7 +341,7 @@ const HistoryScreen = () => {
   // Use backend icons directly
   const externalLabel = isCredit ? item.fromWallet : item.toWallet;
   const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-  const number = isCredit ? item.fromPhoneNumber : item.toPhoneNumber
+
   const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
   const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
 
@@ -337,7 +374,7 @@ const handlePress = () => {
     transactionGroupId: item.transactionId,
   });
 
-  navigation.navigate('TransactionDetailsScreenUser', {
+  navigation.navigate('TransactionDetailsScreen', {
     data: {
      name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
@@ -380,7 +417,7 @@ const handlePress = () => {
         >
           {externalLabel || "Unknown"}
         </Text>
-        <Text>{number}</Text>
+        <Text>686886868</Text>
       </View>
 
       {/* Right Side */}
@@ -472,7 +509,7 @@ const handlePress = () => {
   // Component to render individual contact row for FlatList
  const renderContactCard = ({ item }) => (
   <TouchableOpacity key={item.recordID} style={styles.contactCard}
-   onPress={() =>{
+    onPress={() =>{
     const phone = item.phoneNumbers?.[0]?.number || "";
       const normalizedPhone = phone.replace(/\s+/g, ""); // remove spaces
       const contactToSend = {
@@ -480,9 +517,8 @@ const handlePress = () => {
         recipientUpiId: item.recipientUpiId ?? normalizedPhone ?? "",
       };
 
-      navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact:false});
-  }}
-  
+      navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact:false });
+  }}
   >
     <View style={styles.avatarSmall}>
       <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
@@ -576,7 +612,6 @@ const handlePress = () => {
   // Use backend icons directly
   const externalLabel = isCredit ? item.fromWallet : item.toWallet;
   const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-  const number = isCredit ? item.fromPhoneNumber : item.toPhoneNumber
 
   const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
   const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
@@ -610,7 +645,7 @@ const handlePress = () => {
     transactionGroupId: item.transactionId,
   });
 
-  navigation.navigate('TransactionDetailsScreenUser', {
+  navigation.navigate('TransactionDetailsScreen', {
     data: {
      name: externalLabel || "Unknown",
       walletId: item.toWalletId || item.fromWalletId,
@@ -653,7 +688,7 @@ const handlePress = () => {
         >
           {externalLabel || "Unknown"}
         </Text>
-        <Text>{number}</Text>
+        <Text>686886868</Text>
       </View>
 
       {/* Right Side */}
@@ -744,7 +779,9 @@ const handlePress = () => {
             </View>
         </ScrollView>
 
-        <TouchableOpacity style={styles.stickyButton}>
+        <TouchableOpacity style={styles.stickyButton}
+        onPress={() => navigation.navigate('NewPayment')}
+        >
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <HugeiconsIcon
               icon={Add01Icon}
@@ -826,33 +863,66 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#fff",
+    marginBottom: verticalScale(15),
+    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
     paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(13),
-    // Added elevation/shadow to visually fix the header
+    paddingVertical: verticalScale(10),
+    paddingLeft: moderateScale(10),
+    backgroundColor: "#fff",
+
     ...Platform.select({
-        ios: { zIndex: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
-        android: { elevation: 3 },
+      ios: {
+        shadowColor: "gray",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 3,
+      },
+      android: {
+        elevation: 6,
+      },
     }),
   },
-  title: { fontSize: RFValue(16), fontWeight: "700", color: "#C19945" },
+  title: {
+    fontSize: moderateScale(24),
+    fontWeight: "500",
+    color: "#C19945",
+  },
   searchBar: {
     width: "90%",
     alignSelf: "center",
     borderWidth: 1,
-    borderColor: "#C7A348",
-    borderRadius: moderateScale(10),
-    paddingVertical: moderateScale(3),
-    paddingHorizontal: moderateScale(10),
-    marginVertical: verticalScale(15),
+    borderColor: "#C19945",
+    borderRadius: moderateScale(12),
+    paddingHorizontal: moderateScale(12),
+    marginVertical: verticalScale(6),
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff", // Important: set background color to prevent scroll content from showing through
-    // Added elevation/shadow to visually fix the search bar
-    ...Platform.select({
-        ios: { zIndex: 9, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 0.5 },
-        android: { elevation: 2 },
-    }),
+    backgroundColor: "#fff",
+    height: verticalScale(45),
+  },
+  searchBarRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: moderateScale(8),
+  },
+  separator: {
+    fontWeight: '500',
+    color: '#C19945',
+    fontSize: RFValue(14),
+    marginRight: moderateScale(8),
+  },
+  toggleButton: {
+    paddingVertical: verticalScale(2),
+    paddingHorizontal: moderateScale(4),
+  },
+  toggleText: {
+    fontWeight: '600',
+    color: '#C19945',
+    fontSize: RFValue(14),
+  },
+  goldenText: {
+    color: '#C19945',
+    fontWeight: '600',
   },
   sectionTitle: { fontSize: moderateScale(20), fontWeight: "500", color: "#000", marginBottom:scale(10)},
   viewAll: { fontSize: moderateScale(14), fontWeight: "500", color: "black" },

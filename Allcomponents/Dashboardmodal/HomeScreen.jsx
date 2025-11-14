@@ -250,10 +250,9 @@ export default function HomeScreen() {
 
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}
-
+    <SafeAreaView style={styles.container}
     >
-      <ScrollView style={{ backgroundColor: "white", flexGrow: 1 }}>
+      
 
         {isNewUser ? (
           <ScrollView
@@ -1055,7 +1054,7 @@ export default function HomeScreen() {
         />
 
 
-      </ScrollView>
+  
     </SafeAreaView>
   );
 }
@@ -1064,11 +1063,13 @@ const styles = StyleSheet.create({
   // Content containers
   emptyContentContainer: {
     flexGrow: 1,
-    paddingBottom: verticalScale(18),
-    paddingTop: 0,
+    // paddingBottom: verticalScale(18),
+    paddingTop: scale(0),
+  },
+   container: { backgroundColor: "white",
   },
   failedBadge: {
-    marginTop: 4,
+    marginTop: scale(4),
     color: "red",
     fontWeight: "700",
     fontSize: RFValue(10),
@@ -1077,6 +1078,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     flexGrow: 1,
     paddingBottom: verticalScale(10),
+
   },
 
   header: {

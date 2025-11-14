@@ -416,11 +416,14 @@ useEffect(() => {
 
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:'white'}} >
-
     <SafeAreaView  style={styles.container}>
 
-      
+          <ScrollView style={{paddingHorizontal:moderateScale(12)}}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} color="#C19945" />
+        }
+      >  
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => Navigation.goBack()}>
@@ -432,12 +435,7 @@ useEffect(() => {
       </View>
 
       {/* Pot Card */}
-      <ScrollView style={{paddingHorizontal:moderateScale(12)}}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} color="#C19945" />
-        }
-      >
+
       <View style={[styles.potCard, { minHeight: width < 400 ? 250 : 300 }]}>
         <View style={styles.potHeader}>
          <View
@@ -1120,7 +1118,6 @@ if(cameFromHome==true){
       />
     </ScrollView>
     </SafeAreaView>
-    </ScrollView>
 
 
   );
@@ -1128,8 +1125,8 @@ if(cameFromHome==true){
 
 const styles = StyleSheet.create({
   container: {
-    // flex: 1,
-    backgroundColor: '#fff',
+    flex: 1,
+    backgroundColor: 'white',
   },
  header: {
      width: "100%",
