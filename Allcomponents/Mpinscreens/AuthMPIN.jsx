@@ -268,12 +268,13 @@ if(txData.transactionLevel === "EXTERNAL"){
         setPin("");
         return;
       }
+console.log(data,'auth ke andar succes ka dataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
 
       // ✅ success
       const transactionDetails = {
         amount: amount,
         name: potName || "Pot",
-        transactionGroupId: data.transactionGroupId,
+        transactionGroupId: setcamefromchatscreen === "Deposit" ? data.targetTransactionId : data.sourceTransactionId,
         date: new Date().toLocaleString(),
         rightsideLabel: potName,
         rightsideImage: sourcePotImg,

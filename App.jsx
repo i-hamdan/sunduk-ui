@@ -57,7 +57,7 @@ import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
 
 import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
 import TermsAndConditions from './Allcomponents/TermsAndConditions';
-import InvestDashBoard from './Allcomponents/InvestDashBoard';
+import InvestDashBoard from './Allcomponents/Investmentsscreen/InvestDashBoard';
 
 
 const Stack = createNativeStackNavigator();
