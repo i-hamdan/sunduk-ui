@@ -97,6 +97,8 @@ export default function HomeScreen() {
 
   const potScrollRef = useRef(null);
 
+  
+
   const navigation = useNavigation();
   const uuid = userData?.uuid;
 
@@ -114,6 +116,7 @@ export default function HomeScreen() {
     }, [])
   );
 
+  console.log(userData);
 
   const fetchWallet = async () => {
     try {
@@ -270,13 +273,20 @@ export default function HomeScreen() {
             {/* Header (no negative margin) */}
             <View style={[styles.header, { marginBottom: verticalScale(12) }]}>
               <TouchableOpacity style={styles.avatarContainer}
-              onPress={()=> navigation.navigate('UserProfile')}
+                onPress={() => navigation.navigate('UserProfile')}
               >
-                <View style={styles.avatarPlaceholder}>
-                  <Text style={styles.avatarText}>
-                    {getInitials(userData?.fullName || "User")}
-                  </Text>
-                </View>
+                {userData.profilePhoto ? (
+                  <Image
+                    source={{ uri: userData.profilePhoto }}
+                    style={styles.avatarContainer}
+                  />
+                ) : (
+                  <View style={styles.avatarPlaceholder}>
+                    <Text style={styles.avatarText}>
+                      {getInitials(userData?.fullName || "User")}
+                    </Text>
+                  </View>
+                )}
               </TouchableOpacity>
               <View style={styles.headerIcons}>
                 <TouchableOpacity>
@@ -447,13 +457,20 @@ export default function HomeScreen() {
             {/* Header */}
             <View style={styles.header}>
               <TouchableOpacity style={styles.avatarContainer}
-              onPress={()=> navigation.navigate('UserProfile')}
+                onPress={() => navigation.navigate('UserProfile')}
               >
-                <View style={styles.avatarPlaceholder}>
-                  <Text style={styles.avatarText}>
-                    {getInitials(userData?.fullName|| 'User')}
-                  </Text>
-                </View>
+                {userData?.profilePhoto ? (
+                  <Image
+                    source={{ uri: userData.profilePhoto }}
+                    style={styles.avatarContainer}
+                  />
+                ) : (
+                  <View style={styles.avatarPlaceholder}>
+                    <Text style={styles.avatarText}>
+                      {getInitials(userData?.fullName || "User")}
+                    </Text>
+                  </View>
+                )}
               </TouchableOpacity>
               <View style={styles.headerIcons}>
                 <TouchableOpacity>
@@ -1104,8 +1121,8 @@ const styles = StyleSheet.create({
     columnGap: verticalScale(16), // some RN versions ignore gap; kept for readability
   },
   avatarContainer: {
-    width: moderateScale(40),
-    height: moderateScale(40),
+    width: moderateScale(50),
+    height: moderateScale(50),
     borderRadius: moderateScale(30),
     overflow: "hidden",
     justifyContent: "center",

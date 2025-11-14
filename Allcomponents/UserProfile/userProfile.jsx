@@ -8,7 +8,7 @@ import {
   ScrollView,
   Image,
   StatusBar,
-  ToastAndroid 
+  ToastAndroid
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { verticalScale, moderateScale, scale } from "react-native-size-matters";
@@ -29,7 +29,7 @@ import {
 import { AppContext } from "../ContextApi";
 import QRCode from 'react-native-qrcode-svg';
 import { Copy01Icon } from "@hugeicons/core-free-icons";
-import  Clipboard  from '@react-native-clipboard/clipboard';
+import Clipboard from '@react-native-clipboard/clipboard';
 import LogoutModal from "./LogoutModal";
 
 
@@ -39,6 +39,8 @@ export default function UserProfile({ navigation }) {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const upiId = `${userData?.name?.toLowerCase().replace(/\s+/g, '')}@sunduqpay`;
+
+  console.log("User Data in UserProfile:", userData);
 
   const getInitials = (name) => {
     if (!name) return "";
@@ -51,7 +53,7 @@ export default function UserProfile({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-        <StatusBar barStyle='light-content' backgroundColor="#C19945"/>
+      <StatusBar barStyle='light-content' backgroundColor="#C19945" />
       <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
@@ -61,12 +63,24 @@ export default function UserProfile({ navigation }) {
 
           {/* Profile Info - Clickable */}
           <View style={styles.profileBox}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.profileInfoContainer}
               activeOpacity={0.9}
-              onPress={() => navigation.navigate('PersonalInfo')}
+              onPress={() =>
+                navigation.navigate("AuthMPIN", {
+                  requestType: "USER_DETAILS",
+                  onSuccess: () =>
+                    navigation.replace("PersonalInfo", { mpinVerified: true }),
+                })
+              }
             >
               {/* Avatar */}
+              {userData?.profilePhoto ? (
+                <Image
+                  source={{ uri: userData.profilePhoto }}
+                  style={styles.avatarContainer}
+                />
+              ) : (
               <View style={styles.avatarContainer}>
                 <View style={styles.avatarPlaceholder}>
                   <Text style={styles.avatarText}>
@@ -74,6 +88,7 @@ export default function UserProfile({ navigation }) {
                   </Text>
                 </View>
               </View>
+              )}
 
               {/* User Info */}
               <View style={styles.nameSection}>
@@ -84,7 +99,7 @@ export default function UserProfile({ navigation }) {
                   <Text style={styles.userUpi} numberOfLines={1}>
                     UPI ID: {userData?.email ? `${userData.email.split('@')[0]}@sundukpay` : "username@sundukpay"}
                   </Text>
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     style={styles.copyButton}
                     onPress={(e) => {
                       e.stopPropagation(); // Prevent navigation when copying
@@ -176,7 +191,7 @@ export default function UserProfile({ navigation }) {
 
           {/* Change MPIN */}
           <TouchableOpacity style={styles.itemRow}
-          onPress={()=>navigation.navigate("ChangeMPINScreen")}
+            onPress={() => navigation.navigate("ChangeMPINScreen")}
           >
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
@@ -210,7 +225,7 @@ export default function UserProfile({ navigation }) {
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={SolarEnergyIcon} size={scale(24)} color="#C19945" />
               </View>
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={styles.itemTitle}>App Update available</Text>
                 <View style={styles.versionPill}>
                   <Text style={styles.versionText}>v 20.34</Text>
@@ -236,7 +251,7 @@ export default function UserProfile({ navigation }) {
           </TouchableOpacity>
         </View>
       </ScrollView>
-      
+
       <LogoutModal
         visible={showLogoutModal}
         onClose={() => setShowLogoutModal(false)}
@@ -346,20 +361,20 @@ const styles = StyleSheet.create({
   },
   iconBadge: {
     width: moderateScale(40),
-  height: moderateScale(40),
-  borderRadius: moderateScale(20),
-  backgroundColor: '#C199454D',
-  borderWidth: 1,
-  borderColor: '#C199454D',
-  alignItems: 'center',
-  justifyContent: 'center',
+    height: moderateScale(40),
+    borderRadius: moderateScale(20),
+    backgroundColor: '#C199454D',
+    borderWidth: 1,
+    borderColor: '#C199454D',
+    alignItems: 'center',
+    justifyContent: 'center',
 
-  // ✨ Shadow (works on both iOS & Android)
-  shadowColor: '#C19945',
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.25,
-  shadowRadius: 3.5,
-  elevation: 15,
+    // ✨ Shadow (works on both iOS & Android)
+    shadowColor: '#C19945',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.5,
+    elevation: 15,
   },
   itemTitle: {
     color: '#000',
@@ -377,8 +392,8 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(8),
     paddingVertical: verticalScale(8),
     paddingHorizontal: scale(8),
-    shadowColor:'#C19945',
-    elevation:16,
+    shadowColor: '#C19945',
+    elevation: 16,
   },
   versionText: {
     color: '#C19945',

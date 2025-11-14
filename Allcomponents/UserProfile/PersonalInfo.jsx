@@ -10,24 +10,31 @@ import {
     Platform,
     ActivityIndicator,
     StatusBar,
+    Alert,
+    PermissionsAndroid,
+    ToastAndroid,
+    Image,
 } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft02Icon, MessageQuestionIcon, Edit01Icon, Edit02Icon, EditUser02Icon, Calendar03Icon, EyeSlashIcon, EyeIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, MessageQuestionIcon, EditUser02Icon, Calendar03Icon, ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from "react-native-safe-area-context";
+import axios from "axios";
+import { launchImageLibrary } from "react-native-image-picker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 const GOLD = "#C19945";
 
-const PersonalInfoScreen = ({ navigation }) => {
-    const { userData } = useContext(AppContext);
+const PersonalInfoScreen = ({ navigation, route }) => {
+    const { userData, setUserData, BACKEND_URL } = useContext(AppContext);
     const [isEditingPersonal, setIsEditingPersonal] = useState(false);
     const [isEditingAddress, setIsEditingAddress] = useState(false);
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [revealedFields, setRevealedFields] = useState({
-        fullName: false,
         dob: false,
         email: false,
         mobile: false,
@@ -35,100 +42,214 @@ const PersonalInfoScreen = ({ navigation }) => {
         permanentAddress: false
     });
 
+    const toggleRevealField = (fieldName) => {
+        setRevealedFields(prev => ({
+            ...prev,
+            [fieldName]: !prev[fieldName],
+        }));
+    };
+
+
     const [userInfo, setUserInfo] = useState({
-        fullName: userData?.fullName || "",
-        dob: "",
-        email: userData?.email || "",
-        mobile: "",
-        presentAddress: "",
-        permanentAddress: "",
+        fullName: route.params?.userData?.fullName || "",
+        dob: route.params?.userData?.dob || "N/A",
+        email: route.params?.userData?.email || "",
+        mobile: route.params?.userData?.phoneNumber || "",
+        presentAddress: route.params?.userData?.presentAddress || "",
+        permanentAddress: route.params?.userData?.permanentAddress || "",
+        profilePhoto: route.params?.userData?.profilePhoto || "",
     });
 
-    const handleRevealField = (fieldName) => {
-        navigation.navigate("AuthMPIN", {
-            requestType: `VIEW_${fieldName.toUpperCase()}`,
-            onSuccess: () => {
-                setRevealedFields(prev => ({
-                    ...prev,
-                    [fieldName]: !prev[fieldName]
-                }));
+    useEffect(() => {
+        if (!route.params?.mpinVerified) {
+            navigation.replace('AuthMPIN', {
+                requestType: 'USER_DETAILS',
+                onSuccess: () => navigation.replace('PersonalInfo', { mpinVerified: true }),
+            });
+        }
+    }, []);
+
+    const handleUpdate = async () => {
+
+        const payload = {
+            uuid: userData.uuid,
+            fullName: userInfo.fullName,
+            dob: userInfo.dob,
+            email: userInfo.email,
+            phoneNumber: userInfo.mobile,
+            presentAddress: userInfo.presentAddress,
+            permanentAddress: userInfo.permanentAddress,
+            // profilePhoto: userInfo.profilePhoto,
+            userRequestType: "UPDATE"
+        };
+        try {
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/user`,
+                payload,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                }
+            );
+
+            if (response.data && response.data.message) {
+                console.log("User info updated successfully:", response.data);
+                Alert.alert("Success", response.data.message);
+            } else {
+                console.error("Failed to update user info:", response.data);
+                Alert.alert("Error", response.data.message || "Failed to update user info");
             }
-        });
+        } catch (error) {
+            console.error("Error updating user info:");
+        }
+    }
+
+    const handleProfileImageUpload = async () => {
+        try {
+            // Ask permission for Android 13+
+            if (Platform.OS === 'android') {
+                if (Platform.Version >= 33) {
+                    await PermissionsAndroid.request(
+                        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
+                    );
+                } else {
+                    await PermissionsAndroid.request(
+                        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE
+                    );
+                }
+            }
+
+
+            // Open Gallery
+            const result = await launchImageLibrary({
+                mediaType: 'photo',
+                quality: 0.8,
+                selectionLimit: 1,
+            });
+
+            if (result.didCancel) {
+                console.log('User cancelled image picker');
+                return;
+            }
+
+            const asset = result?.assets?.[0];
+            if (!asset?.uri) {
+                Alert.alert('Error', 'No image selected');
+                return;
+            }
+
+            //  Update UI immediately
+            setUserInfo({ ...userInfo, profilePhoto: asset.uri });
+
+            // InContext API call to upload image
+            setUserData({ ...userData, profilePhoto: asset.uri })
+            await AsyncStorage.setItem("userData", JSON.stringify({ ...userData, profilePhoto: asset.uri }));
+
+            console.log('User Data before upload:', userData);
+
+            console.log('Selected asset:', asset);
+
+            // if (asset.fileSize > 1 * 1024 * 1024) {
+            //     alert('File size exceeds 1 MB limit! Please choose a smaller image.');
+            //     return;
+            // }
+
+
+            //  Prepare correct form-data for your backend
+            const formData = new FormData();
+            formData.append('uuid', userData.uuid);
+            formData.append('photoRequestType', 'PROFILE_PHOTO');
+            formData.append('multipartFile', {
+                uri: asset.uri,
+                type: asset.type,
+                name: asset.fileName,
+            });
+
+            console.log('FormData prepared:', formData);
+
+            console.log('Uploading to:', `${BACKEND_URL}/api/sunduk-service/upload-photo`);
+
+            // Upload request
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/upload-photo`,
+                formData,
+                {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                }
+            );
+
+            console.log('Upload response:', response.data);
+            ToastAndroid.show('Profile photo updated successfully!', ToastAndroid.SHORT);
+
+        } catch (error) {
+            if (error.response && error.response.data?.message) {
+    alert(error.response.data.message); // ye line backend ka message dikhayegi
+    console.error("Error uploading profile photo:", error.response.data.message);
+  } else {
+    alert("Network error or no response from server.");
+  }
+        }
     };
 
-    const getDisplayValue = (fieldName, value, maskFn) => {
-        if (revealedFields[fieldName]) {
-            return value || 'Not set';
+    const getDisplayValue = (fieldName, value) => {
+        if (!value) {
+            if (fieldName === 'dob') return 'Please tell us your date of birth';
+            if (fieldName === 'mobile') return 'Please tell us your number';
+            if (fieldName === 'presentAddress') return 'Please tell us your present address';
+            if (fieldName === 'permanentAddress') return 'Please tell us your permanent address';
+            return 'Not set';
         }
-        return maskFn(value) || (fieldName === 'dob' ? 'Please tell us your date of birth' : 
-                               fieldName === 'mobile' ? 'Please tell us your number' : 'Not set');
+
+        if (revealedFields[fieldName]) {
+            // Show full value
+            if (fieldName === 'dob') return formatDate(value);
+            return value;
+        } else {
+            // Show masked value
+            switch (fieldName) {
+                case 'dob':
+                    return maskInfo.dob(value);
+                case 'email':
+                    return maskInfo.email(value);
+                case 'mobile':
+                    return maskInfo.phone(value);
+                case 'presentAddress':
+                case 'permanentAddress':
+                    return maskInfo.address(value);
+                default:
+                    return value;
+            }
+        }
     };
+
 
     const maskInfo = {
-        name: (fullName) => {
-            if (!fullName) return "";
-            const parts = fullName.trim().split(" ");
-            const maskedParts = parts.map((part) => {
-                if (part.length <= 2) return part[0] + "*";
-                const visible = part[0];
-                const stars = "*".repeat(part.length - 1);
-                return visible + stars;
-            });
-            return maskedParts.join(" ");
-        },
-
         dob: (dob) => {
             if (!dob) return "";
-
-            // Handle both JS Date objects and formatted strings
-            let dateObj;
-            if (dob instanceof Date) {
-                dateObj = dob;
-            } else {
-                const parsed = new Date(dob);
-                if (isNaN(parsed.getTime())) return "";
-                dateObj = parsed;
-            }
-
-            const year = dateObj.getFullYear();
-            return `**-**-${year}`; // Example: **-**-1998
+            const date = new Date(dob);
+            const year = date.getFullYear();
+            return `** *** ${year}`;
         },
-
         email: (email) => {
             if (!email) return "";
-            const [name, domain] = email.split("@");
-            const visiblePart = name.slice(0, Math.min(2, name.length));
-            const stars = "*".repeat(Math.max(0, name.length - 2));
-            return `${visiblePart}${stars}@${domain}`;
+            const [username, domain] = email.split('@');
+            const maskedUsername = username.length > 2
+                ? username[0] + '*'.repeat(username.length - 2) + username[username.length - 1]
+                : '*'.repeat(username.length);
+            return `${maskedUsername}@${domain}`;
         },
-
         phone: (phone) => {
             if (!phone) return "";
-            const visible = phone.slice(-4);
-            const stars = "*".repeat(phone.length - 4);
-            return `${stars}${visible}`;
+            return phone.replace(/\d(?=\d{4})/g, "*");
         },
-
         address: (address) => {
             if (!address) return "";
-
-            // Split by comma and trim each part
-            const parts = address.split(",").map(p => p.trim()).filter(Boolean);
-
-            // If no address parts, return masked
-            if (parts.length === 0) return "****";
-
-            // For all addresses, only show the last part (usually city/state/country)
-            const lastPart = parts[parts.length - 1] || "";
-
-            // Count the number of characters to mask (everything except last part + 2 characters of last part)
-            const maskedLength = address.length - Math.min(2, lastPart.length);
-            const maskedText = "*".repeat(maskedLength);
-
-            return maskedText + lastPart.slice(-2);
+            return address.replace(/[a-zA-Z0-9]/g, "*");
         }
-
-    }
+    };
 
     const onDateChange = (event, selectedDate) => {
         const currentDate = selectedDate || selectedDate === undefined ? selectedDate : userInfo.dob;
@@ -148,7 +269,7 @@ const PersonalInfoScreen = ({ navigation }) => {
         if (!isEditingPersonal) {
             // Navigate to MPIN verification before allowing edit
             navigation.navigate("AuthMPIN", {
-                requestType: "EDIT_PERSONAL",
+                requestType: "VERIFY_MPIN",
                 onSuccess: () => setIsEditingPersonal(true), // callback to enable editing after verification
             });
         } else {
@@ -159,7 +280,7 @@ const PersonalInfoScreen = ({ navigation }) => {
     const handleAddressUpdate = () => {
         if (!isEditingAddress) {
             navigation.navigate("AuthMPIN", {
-                requestType: "EDIT_ADDRESS",
+                requestType: "VERIFY_MPIN",
                 onSuccess: () => setIsEditingAddress(true),
             });
         } else {
@@ -220,11 +341,18 @@ const PersonalInfoScreen = ({ navigation }) => {
                 {/* Profile Circle */}
                 <View style={styles.profileCircleContainer}>
                     <View style={styles.profileCircle}>
-                        <Text style={styles.profileInitials}>
-                            {getInitials(userData.fullName)}
-                        </Text>
+                        {userInfo.profilePhoto ? (
+                            <Image
+                                source={{ uri: userInfo.profilePhoto }}
+                                style={styles.profileImage}
+                            />
+                        ) : (
+                            <Text style={styles.profileInitials}>
+                                {getInitials(userData.fullName)}
+                            </Text>
+                        )}
                     </View>
-                    <TouchableOpacity style={styles.editIconContainer} onPress={() => console.log('Edit Profile Picture')}>
+                    <TouchableOpacity style={styles.editIconContainer} onPress={handleProfileImageUpload}>
                         <HugeiconsIcon
                             icon={EditUser02Icon}
                             size={moderateScale(20)}
@@ -237,7 +365,15 @@ const PersonalInfoScreen = ({ navigation }) => {
                 <View style={styles.card}>
                     <View style={styles.cardHeader}>
                         <Text style={styles.cardTitle}>Personal Details</Text>
-                        <TouchableOpacity onPress={handlePersonalUpdate}>
+                        <TouchableOpacity onPress={() => {
+                            if (isEditingPersonal) {
+                                console.log("Updating personal info...");
+                                handleUpdate();
+                                setIsEditingPersonal(false);
+                            } else {
+                                handlePersonalUpdate(); // verify MPIN before enabling edit
+                            }
+                        }}>
                             <Text style={[
                                 styles.editText,
                                 isEditingPersonal ? styles.updateText : styles.editTextActive
@@ -258,213 +394,231 @@ const PersonalInfoScreen = ({ navigation }) => {
                                 }
                             />
                         ) : (
+                            <Text style={styles.input}>
+                                {getDisplayValue('fullName', userInfo.fullName)}
+                            </Text>
+                        )}
+
+                        <Text style={styles.label}>DOB</Text>
+                        {isEditingPersonal ? (
+                            <TouchableOpacity
+                                style={styles.dateInputContainer}
+                                onPress={showDatepicker}
+                                activeOpacity={1}
+                            >
+                                <View pointerEvents="none">
+                                    <TextInput
+                                        style={[styles.inputEdit, styles.dateInput]}
+                                        value={formatDate(userInfo.dob)}
+                                        placeholder="Please tell us your date of birth"
+                                        placeholderTextColor='#C19945'
+                                        editable={false}
+                                        pointerEvents="none"
+                                    />
+                                </View>
+                                <View style={styles.calendarIconContainer}>
+                                    <HugeiconsIcon icon={Calendar03Icon} color="#C19945" size={RFValue(22)} />
+                                </View>
+                                {showDatePicker && (
+                                    <DateTimePicker
+                                        value={selectedDate}
+                                        mode="date"
+                                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                                        onChange={onDateChange}
+                                        maximumDate={new Date()}
+                                    />
+                                )}
+                            </TouchableOpacity>
+                        ) : (
                             <View style={styles.fieldWithIcon}>
                                 <Text style={styles.input}>
-                                    {getDisplayValue('fullName', userInfo.fullName, maskInfo.name)}
+                                    {/* {revealedFields.dob ? 
+                                        getDisplayValue('dob', formatDate(userInfo.dob)) : 
+                                        (userInfo.dob ? maskInfo.dob(userInfo.dob) : 'Please tell us your date of birth')
+                                    } */}
+                                    {getDisplayValue('dob', userInfo.dob)}
                                 </Text>
-                                <TouchableOpacity 
-                                    onPress={() => handleRevealField('fullName')}
-                                    style={styles.eyeIcon}
-                                >
-                                    <HugeiconsIcon
-                                        icon={revealedFields.fullName ? EyeSlashIcon : EyeIcon}
-                                        size={moderateScale(20)}
-                                        color="#C19945"
-                                    />
-                                </TouchableOpacity>
+                                {userInfo.dob ? (
+                                    <TouchableOpacity
+                                        onPress={() => toggleRevealField('dob')}
+                                        style={styles.eyeIcon}
+                                    >
+                                        <HugeiconsIcon
+                                            icon={revealedFields.dob ? ViewOffSlashIcon : ViewIcon}
+                                            size={20}
+                                            color="#C19945"
+                                        />
+                                    </TouchableOpacity>
+                                ) : null}
                             </View>
                         )}
 
-                    <Text style={styles.label}>DOB</Text>
-                    {isEditingPersonal ? (
-                        <TouchableOpacity
-                            style={styles.dateInputContainer}
-                            onPress={showDatepicker}
-                            activeOpacity={1}
-                        >
-                            <View pointerEvents="none">
-                                <TextInput
-                                    style={[styles.inputEdit, styles.dateInput]}
-                                    value={formatDate(userInfo.dob)}
-                                    placeholder="Please tell us your date of birth"
-                                    placeholderTextColor='#C19945'
-                                    editable={false}
-                                    pointerEvents="none"
-                                />
+                        <Text style={styles.label}>Email Address</Text>
+                        {isEditingPersonal ? (
+                            <TextInput
+                                style={styles.inputEdit}
+                                value={userInfo.email}
+                                onChangeText={(text) => setUserInfo({ ...userInfo, email: text })}
+                            />
+                        ) : (
+                            <View style={styles.fieldWithIcon}>
+                                <Text style={styles.input}>
+                                    {/* {revealedFields.email ? 
+                                        userInfo.email : 
+                                        (userInfo.email ? maskInfo.email(userInfo.email) : 'Not set')
+                                    } */}
+                                    {getDisplayValue('email', userInfo.email)}
+                                </Text>
+                                {userInfo.email ? (
+                                    <TouchableOpacity
+                                        onPress={() => toggleRevealField('email')}
+                                        style={styles.eyeIcon}
+                                    >
+                                        <HugeiconsIcon
+                                            icon={revealedFields.email ? ViewOffSlashIcon : ViewIcon}
+                                            size={20}
+                                            color="#C19945"
+                                        />
+                                    </TouchableOpacity>
+                                ) : null}
                             </View>
-                            <View style={styles.calendarIconContainer}>
-                                <HugeiconsIcon icon={Calendar03Icon} color="#C19945" size={RFValue(22)} />
+                        )}
+
+                        <Text style={styles.label}>Mobile Number</Text>
+                        {isEditingPersonal ? (
+                            <TextInput
+                                style={styles.inputEdit}
+                                value={userInfo.mobile}
+                                onChangeText={(text) => setUserInfo({ ...userInfo, mobile: text })}
+                                keyboardType="phone-pad"
+                                placeholder="Please tell us your number"
+                                placeholderTextColor='#C19945'
+                            />
+                        ) : (
+                            <View style={styles.fieldWithIcon}>
+                                <Text style={styles.input}>
+                                    {/* {revealedFields.mobile ? 
+                                        userInfo.mobile : 
+                                        (userInfo.mobile ? maskInfo.phone(userInfo.mobile) : 'Please tell us your number')
+                                    } */}
+                                    {getDisplayValue('mobile', userInfo.mobile)}
+                                </Text>
+                                {userInfo.mobile ? (
+                                    <TouchableOpacity
+                                        onPress={() => toggleRevealField('mobile')}
+                                        style={styles.eyeIcon}
+                                    >
+                                        <HugeiconsIcon
+                                            icon={revealedFields.mobile ? ViewOffSlashIcon : ViewIcon}
+                                            size={20}
+                                            color="#C19945"
+                                        />
+                                    </TouchableOpacity>
+                                ) : null}
                             </View>
-                            {showDatePicker && (
-                                <DateTimePicker
-                                    value={selectedDate}
-                                    mode="date"
-                                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                                    onChange={onDateChange}
-                                    maximumDate={new Date()}
-                                />
-                            )}
+                        )}
+                    </View>
+                </View>
+
+                {/* Address Details Card */}
+                <View style={styles.card}>
+                    <View style={styles.cardHeader}>
+                        <Text style={styles.cardTitle}>Addresses</Text>
+                        <TouchableOpacity onPress={() => {
+                            if (isEditingAddress) {
+                                console.log("Updating address info...");
+                                handleUpdate();
+                                setIsEditingAddress(false);
+                            } else {
+                                handleAddressUpdate(); // verify MPIN before enabling edit
+                            }
+                        }}>
+                            <Text style={[
+                                styles.editText,
+                                isEditingAddress ? styles.updateText : styles.editTextActive
+                            ]}>
+                                {isEditingAddress ? "Update" : "Edit"}
+                            </Text>
                         </TouchableOpacity>
-                    ) : (
-                        <View style={styles.fieldWithIcon}>
-                            <Text style={styles.input}>
-                                {getDisplayValue('dob', formatDate(userInfo.dob), (val) => maskInfo.dob(val))}
-                            </Text>
-                            <TouchableOpacity 
-                                onPress={() => handleRevealField('dob')}
-                                style={styles.eyeIcon}
-                            >
-                                <HugeiconsIcon
-                                    icon={revealedFields.dob ? EyeSlashIcon : EyeIcon}
-                                    size={moderateScale(20)}
-                                    color="#C19945"
-                                />
-                            </TouchableOpacity>
-                        </View>
-                    )}
+                    </View>
 
-                    <Text style={styles.label}>Email Address</Text>
-                    {isEditingPersonal ? (
-                        <TextInput
-                            style={styles.inputEdit}
-                            value={userInfo.email}
-                            onChangeText={(text) => setUserInfo({ ...userInfo, email: text })}
-                        />
-                    ) : (
-                        <View style={styles.fieldWithIcon}>
-                            <Text style={styles.input}>
-                                {getDisplayValue('email', userInfo.email, maskInfo.email)}
-                            </Text>
-                            <TouchableOpacity 
-                                onPress={() => handleRevealField('email')}
-                                style={styles.eyeIcon}
-                            >
-                                <HugeiconsIcon
-                                    icon={revealedFields.email ? EyeSlashIcon : EyeIcon}
-                                    size={moderateScale(20)}
-                                    color="#C19945"
-                                />
-                            </TouchableOpacity>
-                        </View>
-                    )}
+                    <View style={styles.fieldContainer}>
+                        <Text style={styles.label}>Present Address</Text>
+                        {isEditingAddress ? (
+                            <TextInput
+                                style={[styles.inputEdit, { minHeight: 40 }]}
+                                value={userInfo.presentAddress}
+                                placeholder="Please tell us your present address"
+                                placeholderTextColor='#C19945'
+                                onChangeText={(text) =>
+                                    setUserInfo({ ...userInfo, presentAddress: text })
+                                }
+                                multiline
+                            />
+                        ) : (
+                            <View style={[styles.fieldWithIcon]}>
+                                <Text style={styles.input}>
+                                    {revealedFields.presentAddress ?
+                                        userInfo.presentAddress :
+                                        (userInfo.presentAddress ? maskInfo.address(userInfo.presentAddress) : 'Please tell us your present address')
+                                    }
+                                </Text>
+                                {userInfo.presentAddress ? (
+                                    <TouchableOpacity
+                                        onPress={() => toggleRevealField('presentAddress')}
+                                        style={styles.eyeIcon}
+                                    >
+                                        <HugeiconsIcon
+                                            icon={revealedFields.presentAddress ? ViewOffSlashIcon : ViewIcon}
+                                            size={20}
+                                            color="#C19945"
+                                        />
+                                    </TouchableOpacity>
+                                ) : null}
+                            </View>
+                        )}
 
-                    <Text style={styles.label}>Mobile Number</Text>
-                    {isEditingPersonal ? (
-                        <TextInput
-                            style={styles.inputEdit}
-                            value={userInfo.mobile}
-                            onChangeText={(text) => setUserInfo({ ...userInfo, mobile: text })}
-                            keyboardType="phone-pad"
-                            placeholder="Please tell us your number"
-                            placeholderTextColor='#C19945'
-                        />
-                    ) : (
-                        <View style={styles.fieldWithIcon}>
-                            <Text style={styles.input}>
-                                {getDisplayValue('mobile', userInfo.mobile, maskInfo.phone)}
-                            </Text>
-                            <TouchableOpacity 
-                                onPress={() => handleRevealField('mobile')}
-                                style={styles.eyeIcon}
-                            >
-                                <HugeiconsIcon
-                                    icon={revealedFields.mobile ? EyeSlashIcon : EyeIcon}
-                                    size={moderateScale(20)}
-                                    color="#C19945"
-                                />
-                            </TouchableOpacity>
-                        </View>
-                    )}
-                </View>
-            </View>
-
-            {/* Address Details Card */}
-            <View style={styles.card}>
-                <View style={styles.cardHeader}>
-                    <Text style={styles.cardTitle}>Addresses</Text>
-                    <TouchableOpacity onPress={handleAddressUpdate}>
-                        <Text style={[
-                            styles.editText,
-                            isEditingAddress ? styles.updateText : styles.editTextActive
-                        ]}>
-                            {isEditingAddress ? "Update" : "Edit"}
+                        <Text style={[styles.label]}>
+                            Permanent Address
                         </Text>
-                    </TouchableOpacity>
-                </View>
-
-                <View style={styles.fieldContainer}>
-                    <Text style={styles.label}>Present Address</Text>
-                    {isEditingAddress ? (
-                        <TextInput
-                            style={[styles.inputEdit, { minHeight: 40 }]}
-                            value={userInfo.presentAddress}
-                            placeholder="Please tell us your present address"
-                            placeholderTextColor='#C19945'
-                            onChangeText={(text) =>
-                                setUserInfo({ ...userInfo, presentAddress: text })
-                            }
-                            multiline
-                        />
-                    ) : (
-                        <View style={styles.fieldWithIcon}>
-                            <Text style={[styles.input, { marginBottom: 16, flex: 1 }]}>
-                                {revealedFields.presentAddress ? 
-                                    (userInfo.presentAddress || 'Please tell us your present address') : 
-                                    (maskInfo.address(userInfo.presentAddress) || 'Please tell us your present address')
+                        {isEditingAddress ? (
+                            <TextInput
+                                style={[styles.inputEdit, { minHeight: 60, textAlignVertical: 'top' }]}
+                                value={userInfo.permanentAddress}
+                                placeholder="Please tell us your permanent address"
+                                placeholderTextColor='#C19945'
+                                onChangeText={(text) =>
+                                    setUserInfo({ ...userInfo, permanentAddress: text })
                                 }
-                            </Text>
-                            <TouchableOpacity 
-                                onPress={() => handleRevealField('presentAddress')}
-                                style={styles.eyeIcon}
-                            >
-                                <HugeiconsIcon
-                                    icon={revealedFields.presentAddress ? EyeSlashIcon : EyeIcon}
-                                    size={moderateScale(20)}
-                                    color="#C19945"
-                                />
-                            </TouchableOpacity>
-                        </View>
-                    )}
-
-                    <Text style={[styles.label, { marginTop: 8 }]}>
-                        Permanent Address
-                    </Text>
-                    {isEditingAddress ? (
-                        <TextInput
-                            style={[styles.inputEdit, { minHeight: 60, textAlignVertical: 'top' }]}
-                            value={userInfo.permanentAddress}
-                            placeholder="Please tell us your permanent address"
-                            placeholderTextColor='#C19945'
-                            onChangeText={(text) =>
-                                setUserInfo({ ...userInfo, permanentAddress: text })
-                            }
-                            multiline
-                        />
-                    ) : (
-                        <View style={styles.fieldWithIcon}>
-                            <Text style={[styles.input, { flex: 1 }]}>
-                                {revealedFields.permanentAddress ? 
-                                    (userInfo.permanentAddress || 'Please tell us your permanent address') : 
-                                    (maskInfo.address(userInfo.permanentAddress) || 'Please tell us your permanent address')
-                                }
-                            </Text>
-                            <TouchableOpacity 
-                                onPress={() => handleRevealField('permanentAddress')}
-                                style={styles.eyeIcon}
-                            >
-                                <HugeiconsIcon
-                                    icon={revealedFields.permanentAddress ? EyeSlashIcon : EyeIcon}
-                                    size={moderateScale(20)}
-                                    color="#C19945"
-                                />
-                            </TouchableOpacity>
-                        </View>
-                    )}
+                                multiline
+                            />
+                        ) : (
+                            <View style={[styles.fieldWithIcon, { marginBottom: 16 }]}>
+                                <Text style={styles.input}>
+                                    {revealedFields.permanentAddress ?
+                                        userInfo.permanentAddress :
+                                        (userInfo.permanentAddress ? maskInfo.address(userInfo.permanentAddress) : 'Please tell us your permanent address')
+                                    }
+                                </Text>
+                                {userInfo.permanentAddress ? (
+                                    <TouchableOpacity
+                                        onPress={() => toggleRevealField('permanentAddress')}
+                                        style={styles.eyeIcon}
+                                    >
+                                        <HugeiconsIcon
+                                            icon={revealedFields.permanentAddress ? ViewOffSlashIcon : ViewIcon}
+                                            size={20}
+                                            color="#C19945"
+                                        />
+                                    </TouchableOpacity>
+                                ) : null}
+                            </View>
+                        )}
+                    </View>
                 </View>
-            </View>
-        </ScrollView>
-    </SafeAreaView>
-);
+            </ScrollView>
+        </SafeAreaView>
+    );
 
 };
 
@@ -522,8 +676,8 @@ const styles = StyleSheet.create({
         borderColor: '#C199454D',
     },
     profileCircle: {
-        width: scale(85),
-        height: scale(85),
+        width: scale(90),
+        height: scale(90),
         borderRadius: scale(45),
         backgroundColor: GOLD,
         justifyContent: "center",
@@ -579,28 +733,28 @@ const styles = StyleSheet.create({
         width: '100%',
         paddingHorizontal: scale(0),
     },
-    fieldWithIcon:{
-        flexDirection:'row',
-        alignItems:'flex-start',
-        justifyContent:'space-between',
-        marginRight:scale(14)
-    },
     label: {
         fontSize: RFValue(14),
         color: "#00000075",
-        marginTop: scale(4),
+        marginTop: scale(5),
         fontWeight: '500',
         width: '100%',
     },
-    // Input field in view mode
     input: {
-        borderWidth: 0,
         fontSize: RFValue(14),
         color: "#000",
-        marginBottom: verticalScale(6),
         backgroundColor: 'transparent',
         fontWeight: '400',
-        width: '100%',
+        flex: 1,
+        paddingRight: scale(10),
+    },
+    fieldWithIcon: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: verticalScale(4),
+    },
+    eyeIcon: {
+        padding: 5,
     },
     // Input field in edit mode
     inputEdit: {
@@ -631,4 +785,11 @@ const styles = StyleSheet.create({
         transform: [{ translateY: -10 }],
         padding: scale(5),
     },
+    profileImage: {
+        width: '100%',
+        height: '100%',
+        borderRadius: scale(45),
+        resizeMode: 'cover',
+    },
+
 });

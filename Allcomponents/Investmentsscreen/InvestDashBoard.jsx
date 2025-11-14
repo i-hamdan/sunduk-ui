@@ -184,6 +184,7 @@ export default function InvestmentScreen() {
   withInnerLines={false}
   withOuterLines={false}
   withDots={false}
+  
   chartConfig={{
     backgroundColor: "#fff",
     backgroundGradientFrom: "#fff",

@@ -158,7 +158,7 @@ useEffect(() => {
         }
 
         return false;
-      }).sort((a, b) => a.displayName.localeCompare(b.displayName)); // Sort alphabetically
+      })
 
       setFilteredContacts(filtered);
       setIsSearching(false);

@@ -49,7 +49,7 @@ const keyLetters = {
 export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess, setcamefromchatscreen } = useContext(AppContext);
+  const { BACKEND_URL, showSuccess, setcamefromchatscreen,userData } = useContext(AppContext);
 // 🔄 Add these new fields to detect chat-initiated MPIN authorization
 
   const {
@@ -112,10 +112,10 @@ export default function AuthMPINScreen() {
       return;
     }
 
-    if (!fromChat && (!sourceWalletId || !targetWalletId || !uuid)) {
-      Alert.alert("Error", "Missing transfer details. Please try again.");
-      return;
-    }
+    // if (!fromChat && (!sourceWalletId || !targetWalletId || !uuid)) {
+    //   Alert.alert("Error", "Missing transfer details. Please try again.");
+    //   return;
+    // }
 
     try {
       setLoading(true);
@@ -224,6 +224,83 @@ if(txData.transactionLevel === "EXTERNAL"){
         return;
       }
     }
+
+// Verify MPIN with backend for USER_DETAILS request
+      if (route.params?.requestType === "USER_DETAILS") {
+        try {
+          const payload = {
+            uuid: userData.uuid,
+            mpin: pin,
+            userRequestType: "USER_DETAILS",
+          };
+
+          console.log("Payload for MPIN verification:", payload);
+          // Axios POST request
+          const res = await axios.post(
+            `${BACKEND_URL}/api/sunduk-service/user`,
+            payload,
+            {
+              headers: {
+                "Content-Type": "application/json",
+                "ngrok-skip-browser-warning": "true",
+              },
+            }
+          );
+          console.log("Response from MPIN verification:", res.data);
+
+          if (res.data) {
+            // Verified MPIN and got user info
+            navigation.replace("PersonalInfo", {
+              mpinVerified: true,
+              userData: res.data,
+            });
+          } else {
+            setErrorText(res.data?.message || "Invalid MPIN");
+            Alert.alert("Error", res.data?.message || "Invalid MPIN");
+          }
+        } catch (error) {
+          console.error("Error verifying MPIN:", error.response?.data?.message || error.message);
+          setErrorText(  error.response?.data?.message);
+        }
+      } 
+      // Verify MPIN with backend for VERIFY_MPIN request
+      else if (route.params?.requestType === "VERIFY_MPIN") {
+
+        try{
+           const payload = {
+          uuid: userData.uuid,
+          mpin: pin,
+          userRequestType: "VERIFY_MPIN",
+        };
+
+        const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/user`, payload,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "ngrok-skip-browser-warning": "true",
+            },
+          }
+        );
+
+        if (res.data) {
+          if (route.params?.onSuccess) {
+            route.params.onSuccess();
+          }
+          navigation.goBack(); 
+        } else {
+          setErrorText(res.data?.message || "Invalid MPIN");
+          // Alert.alert("Error", res.data?.message || "Invalid MPIN");
+          console.error("Error:", response);
+        }
+      }
+      catch (error) {
+        console.log("for MPIN verification:", error.response?.data?.message);
+        setErrorText(error.response?.data?.message);
+      }
+
+    }
+
+
 
       
       const payload = {

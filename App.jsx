@@ -28,6 +28,7 @@ import ChatTransactionScreen from './Allcomponents/ChatTransactionScreen';
 import UserProfile from './Allcomponents/UserProfile/userProfile'
 import PersonalInfo from './Allcomponents/UserProfile/PersonalInfo';
 import TransactionDetailsScreenUser from './Allcomponents/TransactionDetail/TransactionDetailsScreenUser';
+import RiskLevel from './Allcomponents/RiskLevel';
 
 
 // import images
@@ -331,6 +332,7 @@ function MainTabs() {
 
             <Stack.Screen name="UserProfile" component={UserProfile} />
             <Stack.Screen name="PersonalInfo" component={PersonalInfo} />
+            <Stack.Screen name="RiskLevel" component={RiskLevel} />
 
             <Stack.Screen name="QRscreen" component={QRScannerScreen} />
             <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
