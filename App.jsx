@@ -63,7 +63,7 @@ const PotsStackNav = createNativeStackNavigator();
 const { width } = Dimensions.get('window');
 
 function App() {
-  const BACKEND_URL = "https://b05622ba9a3e.ngrok-free.app"
+  const BACKEND_URL = "https://wallet.sundukpay.com"
 
   const keyboardVisibleRef = useRef(false);
 

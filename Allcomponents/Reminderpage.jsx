@@ -26,7 +26,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 // --- START: Configuration and Custom State ---
 
 // You have provided the specific backend URL
-const BACKEND_URL = "https://b05622ba9a3e.ngrok-free.app"
+const BACKEND_URL = "https://wallet.sundukpay.com"
   
 // --- END: Configuration and Custom State ---
 

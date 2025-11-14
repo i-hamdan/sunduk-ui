@@ -74,7 +74,7 @@ const PersonalInfoScreen = ({ navigation, route }) => {
         const payload = {
             uuid: userData.uuid,
             fullName: userInfo.fullName,
-            dob: userInfo.dob,
+            dateOfBirth: userInfo.dob,
             email: userInfo.email,
             phoneNumber: userInfo.mobile,
             presentAddress: userInfo.presentAddress,

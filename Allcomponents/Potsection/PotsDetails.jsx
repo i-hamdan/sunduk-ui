@@ -61,6 +61,7 @@ import DepositInternalpot from "../DepositModal/DepositInternalpot";
 import DepositExternalwallet from "../DepositModal/DepositExternalwallet";
 import AddMoneyModal from "../DepositModal/Extcardaddmoney";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
+import { FooterComponent } from "react-native-screens/lib/typescript/components/ScreenFooter";
 // import MPINConfirmationModal from './MPINConfirmationModal'; 
 // import { useNavigation } from "@react-navigation/native";
 
@@ -681,7 +682,7 @@ function PotsDetails({ route }) {
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot })}
+                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true })}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
@@ -723,7 +724,7 @@ function PotsDetails({ route }) {
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot })}
+                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true })}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
