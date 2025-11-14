@@ -1303,8 +1303,8 @@ function PotsDetails({ route }) {
 
 const styles = StyleSheet.create({
   container: {
-    // flex: 1,
-    backgroundColor: '#fff',
+    flex: 1,
+    backgroundColor: 'white',
   },
   header: {
     width: "100%",

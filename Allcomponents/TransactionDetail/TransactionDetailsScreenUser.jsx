@@ -262,6 +262,35 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
 
           {showDetails && (
             <View style={styles.detailsBox}>
+
+              {/* Remark */}
+              { data?.remark &&
+              <View style={styles.detailRow}>
+                <View>
+                  <Text style={styles.detailLabel}>Remark</Text>
+              <Text 
+                // numberOfLines={1} // ⛔ show single line only
+                style={{ flexWrap: "wrap",}}>
+                  {data?.remark.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
+                    const isTag = part.startsWith("#");
+                    return (
+                      <Text
+                        key={index}
+                        style={{
+                          color: isTag ? "#C7A348" : "#000", // 🟡 Yellow for tag, gray for normal text
+                          fontWeight: isTag ? "600" : "600",
+                          fontSize: moderateScale(14)
+                        }}
+                      >
+                        {part}
+                      </Text>
+                    );
+                  })}
+                </Text>
+                </View>
+              </View>
+                }
+
               {/* Transaction Id */}
               <View style={styles.detailRow}>
                 <View>

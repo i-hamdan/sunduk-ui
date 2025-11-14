@@ -54,7 +54,7 @@ const potIcons = {
 const ChatTransactionHistory = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { contact } = route.params; // contact info from ChatTransactionScreen
+  const { contact,receiverId } = route.params; // contact info from ChatTransactionScreen
   const { BACKEND_URL } = useContext(AppContext);
 
   const [transactions, setTransactions] = useState([]);
@@ -87,18 +87,20 @@ const ChatTransactionHistory = () => {
       const userData = storedUser ? JSON.parse(storedUser) : null;
       const uuid = userData?.uuid;
       if (!uuid || !contact?.recipientUpiId) return;
+console.log(receiverId,"receiverriddddddddddddddddddddd");
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-      recipientUpiId: contact?.recipientUpiId || "dfdf",
       page: "0",
       size: "200",
       sortBy: "dateTime",
       sortDirection: "desc",
+      paymentMethod:"PHONE_NUMBER", 
       requestType: "FETCH_TRANSACTIONS",
       uuid,
+      receiverId
         }),
       });
 

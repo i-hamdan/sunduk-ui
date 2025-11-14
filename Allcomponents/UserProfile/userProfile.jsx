@@ -4,7 +4,6 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   Switch,
   ScrollView,
   Image,
@@ -13,6 +12,7 @@ import {
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { verticalScale, moderateScale, scale } from "react-native-size-matters";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ArrowLeft02Icon,
   QrCode01Icon,
@@ -159,11 +159,11 @@ export default function UserProfile({ navigation }) {
                 <Text style={styles.itemSubtitle}>Account statement and more</Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C1994 54D" />
           </TouchableOpacity>
 
           {/* Terms & Condition */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity style={styles.itemRow} onPress={()=>navigation.navigate("TermsAndConditions")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={NoteIcon} size={scale(24)} color="#C19945" />
@@ -177,7 +177,7 @@ export default function UserProfile({ navigation }) {
           </TouchableOpacity>
 
           {/* Privacy & Policy (no chevron) */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity style={styles.itemRow} onPress={()=>navigation.navigate("PrivacyPolicyPage")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={PolicyIcon} size={scale(24)} color="#C19945" />

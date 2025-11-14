@@ -81,10 +81,12 @@ const Login = () => {
       const fullName = decodeURIComponent(params.get('fullName') || '');
       const uuid = params.get('uuid') || '';
       const isMpinCreated = params.get('isMpinCreated') === 'true'; // new flag from backend
+      const phoneNumber = params.get('phoneNumber') || '';
+
 
       if (!jsessionid) throw new Error('No session ID received');
 
-      const user = { email, fullName, uuid, isMpinCreated };
+      const user = { email, fullName, uuid, isMpinCreated ,phoneNumber };
 
       // Save in Context & AsyncStorage
       setUserData(user);

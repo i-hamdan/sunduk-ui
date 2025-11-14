@@ -22,8 +22,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import axios from "axios";
 import CookieManager from "@react-native-cookies/cookies";
-import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
-import { RFValue } from "react-native-responsive-fontsize";
+import { scale, verticalScale, moderateScale } from 'react-native-size-matters'; 
 import { AppContext } from "./ContextApi";
 // Images
 import swap from "../assets/CurrencyConverter/Swap.png";
@@ -37,6 +36,7 @@ import SAR from "../assets/CurrencyConverter/Saudi.png";
 import KWD from "../assets/CurrencyConverter/Kuwait.png";
 import OMR from "../assets/CurrencyConverter/oman.png";
 import JPY from "../assets/CurrencyConverter/Japan.png";
+import { RFValue } from "react-native-responsive-fontsize";
 
 const { height: screenHeight, width: screenWidth } = Dimensions.get("window");
 

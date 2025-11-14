@@ -6,11 +6,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  SafeAreaView,
   Platform,
   ActivityIndicator,
 } from "react-native";
-
 import axios from "axios";
 
 import { useNavigation } from "@react-navigation/native";
@@ -31,6 +29,7 @@ import {
 import { RFValue } from "react-native-responsive-fontsize";
 import Contacts from "react-native-contacts";
 import { AppContext } from "./ContextApi";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const NewPayToMobile = () => {
   const navigation = useNavigation();
@@ -79,7 +78,8 @@ useEffect(() => {
   };
 
   loadContactsSafely();
-}, []);
+}, []);
+;
 
   const handleToggleKeyboard = () => {
     if (keyboardMode === "default") {

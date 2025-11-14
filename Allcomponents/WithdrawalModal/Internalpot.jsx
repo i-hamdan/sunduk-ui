@@ -101,16 +101,16 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
       navigation.navigate("AuthMPIN", {
         uuid: uuid,
         amount: transferAmount,
-        sourceWalletId: pot.id,             // Source Pot ID
-        targetWalletId: selectedToPot.id,   // Target Pot ID
-        potName: pot.name,                 // Source Pot Name
+        sourceWalletId: pot.id, // Source Pot ID
+        targetWalletId: selectedToPot.id, // Target Pot ID
+        potName: pot.name, // Source Pot Name
         targetWalletName: selectedToPot.name, // Target Pot Name
         remark: transferRemark,
-
+        
         // Parameters required for showSuccess/showFailed transaction details
-        sourcePotImg: pot.img,                 // Source Pot Image
-        targetWalletImg: selectedToPot.img,     // Target Pot Image
-        transactionType: "PotToPot",           // Custom Type for AuthMPIN if needed
+        sourcePotImg: pot.img,// Source Pot Image
+        targetWalletImg: selectedToPot.img, // Target Pot Image
+        transactionType: "PotToPot", // Custom Type for AuthMPIN if needed
       });
 
 

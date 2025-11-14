@@ -36,7 +36,7 @@ const scale = size => (width / 375) * size; // 375 = base iPhone width
 const verticalScale = size => (height / 812) * size; // 812 = base iPhone X height
 const moderateScale = (size, factor = 0.5) =>
   size + (scale(size) - size) * factor;
- 
+
 const AppProvider = (props) => {
   const [userData, setUserData] = useState(null);
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
@@ -45,13 +45,15 @@ const AppProvider = (props) => {
   const [walletId, setWalletId] = useState(null);      //  Add walletId
   const [mainWalletId, setMainWalletId] = useState(null); //  Add mainWalletId
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
-  const [potsDetailRefresh, setpotsDetailRefresh] = useState(false); 
- 
-  const BACKEND_URL = "https://wallet.sundukpay.com"
+  const [camefromchatscreen, setcamefromchatscreen] = useState(false);   // for navigating
+  const [potsDetailRefresh, setpotsDetailRefresh] = useState(false);
+
+  // https://wallet.sundukpay.com
+  const Domain_URL = `wallet.sundukpay.com`
+  const BACKEND_URL = `https://${Domain_URL}`
 
 
-  const Domain_URL = "wallet.sundukpay.com"
-  
+
   // 🔹 Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
   const [successMPINVisible, setSuccessMPINVisible] = useState(false);
@@ -107,12 +109,12 @@ const AppProvider = (props) => {
     setFailedVisible(true);
   };
 
-useEffect(() => {
-  if (!successVisible && !failedVisible) {
-    // 🔹 Refresh only after modals are closed
-    setpotsDetailRefresh(true);
-  }
-}, [successVisible, failedVisible]);
+  useEffect(() => {
+    if (!successVisible && !failedVisible) {
+      // 🔹 Refresh only after modals are closed
+      setpotsDetailRefresh(true);
+    }
+  }, [successVisible, failedVisible]);
 
 
   const showDelete = (data) => {
@@ -127,7 +129,7 @@ useEffect(() => {
   };
 
 
-const ShowMPINSuccess = (data) => {
+  const ShowMPINSuccess = (data) => {
     setModalData(data);
     setSuccessMPINVisible(true)
   };
@@ -142,6 +144,7 @@ const ShowMPINSuccess = (data) => {
   const hideSuccess = () => {
     setSuccessVisible(false);
     resetForm();
+    // setcamefromchatscreen(false)
   };
 
   const hideFailed = () => {
@@ -225,7 +228,7 @@ const ShowMPINSuccess = (data) => {
                   </View>
                   <View>
                     <Text style={styles.userName}
-                    numberOfLines={1}
+                      numberOfLines={1}
                     // ellipsizeMode="tail"
                     >
                       {selectedToPot?.name
@@ -241,7 +244,7 @@ const ShowMPINSuccess = (data) => {
                     </Text>
                     <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
-                      {modalData?.walletId?.length > 8  ? "..." : ""}
+                      {modalData?.walletId?.length > 8 ? "..." : ""}
                     </Text>
                   </View>
                 </View>
@@ -285,33 +288,45 @@ const ShowMPINSuccess = (data) => {
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
                     if (RootNavigation.navigationRef?.isReady()) {
-                         if (cameFromHome) {
-                           RootNavigation.navigate('MainTabs', {
-                             screen: 'Home',
-                             params: {
-                               screen: 'TransactionDetailsScreen',
-                               params: {
-                                 data: modalData,
-                                 pot: selectedToPot,
-                                 status: 'success',
-                               },
-                             },
-                           });
-                         } else {
-                           RootNavigation.navigate('MainTabs', {
-                             screen: 'Pots',
-                             params: {
-                               screen: 'TransactionDetailsScreen',
-                               params: {
-                                 data: modalData,
-                                 pot: selectedToPot,
-                                 status: 'success',
-                               },
-                             },
-                           });
-                         }
+                      if (cameFromHome) {
+                        if (camefromchatscreen) {
+                          RootNavigation.navigate('TransactionDetailsScreenUser', {
+                            data: modalData,
+                            pot: selectedToPot,
+                            status: 'success',
+                          });
+                        }
+                        else {
+                          RootNavigation.navigate('MainTabs', {
+                            screen: 'Home',
+                            params: {
+                              screen: 'TransactionDetailsScreen',
+                              params: {
+                                data: modalData,
+                                pot: selectedToPot,
+                                status: 'success',
+                              },
+                            },
+                          });
+                        }
+
+                      } else {
+                        RootNavigation.navigate('MainTabs', {
+                          screen: 'Pots',
+                          params: {
+                            screen: 'TransactionDetailsScreen',
+                            params: {
+                              data: modalData,
+                              pot: selectedToPot,
+                              status: 'success',
+                            },
+                          },
+                        });
+
+                      }
                       hideSuccess()
                     }
+                    setcamefromchatscreen(false)
                   }}>
                   <View style={styles.iconcontainer}>
                     <HugeiconsIcon
@@ -391,7 +406,7 @@ const ShowMPINSuccess = (data) => {
                   </View>
                   <View>
                     <Text style={styles.userName}
-                    numberOfLines={1}
+                      numberOfLines={1}
                     // ellipsizeMode="tail"
                     >
                       {selectedToPot?.name
@@ -407,7 +422,7 @@ const ShowMPINSuccess = (data) => {
                     </Text>
                     <Text style={styles.userId} >
                       {modalData?.walletId?.slice(0, 10)}
-                      {modalData?.walletId?.length > 8  ? "..." : ""}
+                      {modalData?.walletId?.length > 8 ? "..." : ""}
                     </Text>
                   </View>
                 </View>
@@ -451,32 +466,32 @@ const ShowMPINSuccess = (data) => {
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
                     if (RootNavigation.navigationRef?.isReady()) {
-                         if (cameFromHome) {
-                           RootNavigation.navigate('MainTabs', {
-                             screen: 'Home',
-                             params: {
-                               screen: 'TransactionDetailsScreen',
-                               params: {
-                                 data: modalData,
-                                 pot: selectedToPot,
-                                 status: 'failed',
-                               },
-                             },
-                           });
-                         } else {
-                           RootNavigation.navigate('MainTabs', {
-                             screen: 'Pots',
-                             params: {
-                               screen: 'TransactionDetailsScreen',
-                               params: {
-                                 data: modalData,
-                                 pot: selectedToPot,
-                                 status: 'failed',
-                               },
-                             },
-                           });
-                         }
-                         hideFailed()
+                      if (cameFromHome) {
+                        RootNavigation.navigate('MainTabs', {
+                          screen: 'Home',
+                          params: {
+                            screen: 'TransactionDetailsScreen',
+                            params: {
+                              data: modalData,
+                              pot: selectedToPot,
+                              status: 'failed',
+                            },
+                          },
+                        });
+                      } else {
+                        RootNavigation.navigate('MainTabs', {
+                          screen: 'Pots',
+                          params: {
+                            screen: 'TransactionDetailsScreen',
+                            params: {
+                              data: modalData,
+                              pot: selectedToPot,
+                              status: 'failed',
+                            },
+                          },
+                        });
+                      }
+                      hideFailed()
                     }
                   }}>
                   <View style={styles.iconcontainer}>
@@ -542,13 +557,13 @@ const ShowMPINSuccess = (data) => {
                   <Text style={deleteModalStyles.userName} numberOfLines={1} ellipsizeMode="tail">{modalData?.name}</Text>
                   <Text style={deleteModalStyles.userId}>
                     {modalData?.id?.slice(0, 10)}
-                    {modalData?.id?.length > 8  ? "..." : ""}
+                    {modalData?.id?.length > 8 ? "..." : ""}
                   </Text>
                 </View>
               </View>
               <View style={{ marginTop: scale(2) }}>
                 <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center',justifyContent:"flex-end" }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
                   <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
                     AED
                   </Text>
@@ -625,14 +640,14 @@ const ShowMPINSuccess = (data) => {
                     </Text>
                     <Text style={deleteSuccessStyles.userId}>
                       {modalData?.id?.slice(0, 10)}
-                      {modalData?.id?.length > 8  ? "..." : ""}
+                      {modalData?.id?.length > 8 ? "..." : ""}
                     </Text>
                   </View>
                 </View>
 
                 <View style={{ marginTop: scale(2) }}>
                   <Text style={{ fontWeight: "600", color: "#777" }}>Amount</Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center',justifyContent:"flex-end" }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
                     <Text style={{ fontWeight: "400", color: "black", fontSize: scale(9) }}>
                       AED
                     </Text>
@@ -683,7 +698,7 @@ const ShowMPINSuccess = (data) => {
                   <Text style={deleteSuccessStyles.userName} numberOfLines={1} ellipsizeMode="tail">{modalData?.name}</Text>
                   <Text style={deleteSuccessStyles.userId}>
                     {modalData?.id?.slice(0, 10)}
-                    {modalData?.id?.length > 8  ? "..." : ""}
+                    {modalData?.id?.length > 8 ? "..." : ""}
                   </Text>
                 </View>
               </View>
@@ -713,14 +728,14 @@ const ShowMPINSuccess = (data) => {
   );
 
 
- // MPIN Success modal --------------------------------------------------------
-   const MpinSuccess = () => {
+  // MPIN Success modal --------------------------------------------------------
+  const MpinSuccess = () => {
 
     return (
       <Modal transparent visible={successMPINVisible} animationType="slide">
-        <Pressable style={MpinSuccessStyles.overlay} onPress={()=>{
-            setSuccessMPINVisible(false);
-             setModalData(null);
+        <Pressable style={MpinSuccessStyles.overlay} onPress={() => {
+          setSuccessMPINVisible(false);
+          setModalData(null);
         }}>
           {modalData && (
             <Pressable style={MpinSuccessStyles.container}>
@@ -728,20 +743,20 @@ const ShowMPINSuccess = (data) => {
               <Image source={Successfull} style={MpinSuccessStyles.Image} />
 
               {/* Title */}
-             <View style={{}}> 
-              <Text style={MpinSuccessStyles.title}>
-                {modalData.title}
-              </Text>
-           <Text style={MpinSuccessStyles.subtitle1}>
+              <View style={{}}>
+                <Text style={MpinSuccessStyles.title}>
+                  {modalData.title}
+                </Text>
+                <Text style={MpinSuccessStyles.subtitle1}>
 
-  {modalData.name}
-</Text>
+                  {modalData.name}
+                </Text>
 
-           </View>
+              </View>
               {/* Done Button */}
               <TouchableOpacity
                 style={MpinSuccessStyles.doneBtn}
-                onPress={()=>{
+                onPress={() => {
                   setSuccessMPINVisible(false)
                   setModalData(null)
                 }}
@@ -755,7 +770,46 @@ const ShowMPINSuccess = (data) => {
     );
   };
 
+  //    const Mpinfaild = () => {
 
+  //     return (
+  //       <Modal transparent visible={successMPINVisible} animationType="slide">
+  //         <Pressable style={MpinSuccessStyles.overlay} onPress={()=>{
+  //             setSuccessMPINVisible(false);
+  //              setModalData(null);
+  //         }}>
+  //           {modalData && (
+  //             <Pressable style={MpinSuccessStyles.container}>
+  //               {/* Success Icon */}
+  //               <Image source={Successfull} style={MpinSuccessStyles.Image} />
+
+  //               {/* Title */}
+  //              <View style={{}}> 
+  //               <Text style={MpinSuccessStyles.title}>
+  //                 {modalData.title}
+  //               </Text>
+  //            <Text style={MpinSuccessStyles.subtitle1}>
+
+  //   {modalData.name}
+  // </Text>
+
+  //            </View>
+  //               {/* Done Button */}
+  //               <TouchableOpacity
+  //                 style={MpinSuccessStyles.doneBtn}
+  //                 onPress={()=>{
+  //                   setSuccessMPINVisible(false)
+  //                   setModalData(null)
+  //                 }}
+  //               >
+  //                 <Text style={MpinSuccessStyles.doneBtnText}>Done</Text>
+  //               </TouchableOpacity>
+  //             </Pressable>
+  //           )}
+  //         </Pressable>
+  //       </Modal>
+  //     );
+  //   };
 
 
 
@@ -784,9 +838,11 @@ const ShowMPINSuccess = (data) => {
         mainWalletId,      // Expose mainWalletId
         setMainWalletId,
         useAppStatusBar,   // for statusbar
-        cameFromHome, 
+        cameFromHome,
         setCameFromHome,
-        potsDetailRefresh, 
+        camefromchatscreen,
+        setcamefromchatscreen,
+        potsDetailRefresh,
         setpotsDetailRefresh,
         ShowMPINSuccess,
       }}
@@ -799,7 +855,7 @@ const ShowMPINSuccess = (data) => {
       {deleteVisible && <DeleteModal />}
       {deleteSuccessVisible && <DeleteSuccess />}
       {deleteFailedVisible && <DeleteFailed />}
-      {successMPINVisible && <MpinSuccess/>}
+      {successMPINVisible && <MpinSuccess />}
 
     </AppContext.Provider>
   );
@@ -1061,7 +1117,7 @@ const deleteModalStyles = StyleSheet.create({
     marginTop: verticalScale(10),
     width: "90%",
     // gap: moderateScale(25),
-    justifyContent:"space-between"
+    justifyContent: "space-between"
   },
 });
 
@@ -1170,7 +1226,7 @@ const MpinSuccessStyles = StyleSheet.create({
     alignItems: "center",
     padding: moderateScale(15),
     paddingBottom: moderateScale(25),
-    paddingVertical:moderateScale(45),
+    paddingVertical: moderateScale(45),
   },
   Image: {
     width: scale(95),
@@ -1236,7 +1292,7 @@ const MpinSuccessStyles = StyleSheet.create({
     paddingVertical: verticalScale(12),
     borderRadius: moderateScale(8),
     alignItems: "center",
-    marginTop:scale(25)
+    marginTop: scale(25)
   },
   doneBtnText: {
     color: "#fff",

@@ -18,12 +18,13 @@ import { WebView } from "react-native-webview";
 import { Linking } from "react-native";
 import CookieManager from "@react-native-cookies/cookies";
 import axios from "axios";
-import { scale, verticalScale } from "react-native-size-matters";
+import { scale, verticalScale,moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { AppContext } from "../../Allcomponents/ContextApi";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import { SafeAreaView } from "react-native-safe-area-context";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
+import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
 
 const { width } = Dimensions.get("window");
 
@@ -51,7 +52,7 @@ const ExternalAuthMPIN = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { BACKEND_URL, showSuccess, showFailed } = useContext(AppContext);
-  const { uuid, amount, pot, remark, cameFromHome,paymentMethod } = route.params || {};
+  const { uuid, amount, pot, remark, cameFromHome, paymentMethod } = route.params || {};
 
   const [pin, setPin] = useState("");
   const [errorText, setErrorText] = useState("");
@@ -59,12 +60,13 @@ const ExternalAuthMPIN = () => {
   const [stripeUrl, setStripeUrl] = useState("");
   const [showWebView, setShowWebView] = useState(false);
 
+  // 🟡 Modal state
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalMessage, setModalMessage] = useState("");
+
   const handleKeyPress = (k) => {
     setErrorText("");
-    if (k === "del") {
-      setPin((p) => p.slice(0, -1));
-      return;
-    }
+    if (k === "del") return setPin((p) => p.slice(0, -1));
     if (k === "emp" || pin.length >= 4) return;
     setPin((p) => p + k);
   };
@@ -91,32 +93,57 @@ const ExternalAuthMPIN = () => {
         remark: remark || `Payment to external via card`,
         targetWalletId: "wallet123",
         mpin: pin,
-        paymentMethod
+        paymentMethod,
       };
 
-      const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+      const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, {
+        withCredentials: true,
+      });
+
       const cookies = await CookieManager.get(BACKEND_URL);
       const stripe = cookies?.stripe_checkout_url?.value;
 
-      if (response.data?.status === "FAILED" || response.data?.success === false) {
-        setErrorText("Invalid MPIN");
-        setPin("");
-        return;
-      }
+      // 🛑 Handle FAIL or incorrect/locked MPIN
+     const msg = response.data?.message?.toLowerCase() || "";
 
-      if (stripe) {
-        setStripeUrl(stripe);
-        setShowWebView(true);
-      } else {
-        Alert.alert("Error", "Stripe URL not found.");
-      }
-    } catch (error) {
-      console.error("ExternalAuthMPIN Error:", error);
-      setErrorText("Invalid MPIN");
-    } finally {
-      setLoading(false);
-    }
+if (
+  response.data?.status === "FAILED" ||
+  msg.includes("incorrect") ||
+  msg.includes("locked") ||
+  msg.includes("blocked")
+) {
+  setModalMessage(response.data?.message || "Incorrect MPIN entered");
+  setModalVisible(true);
+  setPin("");
+  setLoading(false); // 🛑 Stop loader when MPIN is wrong
+  return;
+}
+
+if (stripe) {
+  setStripeUrl(stripe);
+  setShowWebView(true);
+} else {
+  Alert.alert("Error", "Stripe URL not found.");
+}
+} catch (error) {
+  console.error("ExternalAuthMPIN Error:", error);
+
+  const backendMsg =
+    error?.response?.data?.message ||
+    error?.response?.data?.error ||
+    error?.message ||
+    "Something went wrong. Please try again later.";
+
+  setModalMessage(backendMsg);
+  setModalVisible(true);
+  setLoading(false); // 🛑 Stop loader on backend or network error
+}
+
   };
+
+  // same deep link code here (unchanged)
+  // ...
+
 
   // 🔗 Handle deep link from Stripe
   const handleDeepLink = useCallback(
@@ -302,6 +329,62 @@ const ExternalAuthMPIN = () => {
           </SafeAreaView>
         </Modal>
       )}
+          {/* 🔐 Error / Lock Modal */}
+      <Modal visible={modalVisible} transparent animationType="fade">
+              <View style={styles.overlay}>
+                <View style={styles.modalBox}>
+                  <Image source={faildimg} style={styles.modalImage} />
+                  <Text style={styles.modalTitle}>Incorrect MPIN</Text>
+                  <Text style={styles.modalSubtitle}>{modalMessage}</Text>
+      
+                  <View style={styles.btnRow}>
+                    {modalMessage.toLowerCase().includes("attempt") ? (
+                      <>
+                       <TouchableOpacity
+  style={styles.doneBtn}
+  onPress={() => {
+    setModalVisible(false);
+    setPin("");        // 🧹 Clear MPIN dots
+    setErrorText("");  // 🧹 Also clear any error text
+  }}
+>
+  <Text style={styles.doneBtnText}>Retry</Text>
+</TouchableOpacity>
+      
+                        <TouchableOpacity
+                          style={styles.outlineBtn}
+                          onPress={() => {
+                            setModalVisible(false);
+                            navigation.navigate("ForgotMpinScreen");
+                          }}
+                        >
+                          <Text style={styles.outlineBtnText}>Forgot MPIN ?</Text>
+                        </TouchableOpacity>
+                      </>
+                    ) : (
+                      <>
+                        <TouchableOpacity
+                          style={styles.doneBtn}
+                          onPress={() => {
+                            setModalVisible(false);
+                            navigation.navigate("ForgotMpinScreen");
+                          }}
+                        >
+                          <Text style={styles.doneBtnText}>Forgot MPIN ?</Text>
+                        </TouchableOpacity>
+      
+                        <TouchableOpacity
+                          style={styles.outlineBtn}
+                          onPress={() => setModalVisible(false)}
+                        >
+                          <Text style={styles.outlineBtnText}>Close</Text>
+                        </TouchableOpacity>
+                      </>
+                    )}
+                  </View>
+                </View>
+              </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -379,4 +462,46 @@ const styles = StyleSheet.create({
     textAlignVertical: "center",
   },
   keySubText: { fontSize: RFValue(8.5), color: "black", marginTop: scale(-8) },
+  overlay: {
+       flex: 1,
+       backgroundColor: "rgba(0,0,0,0.5)",
+       justifyContent: "center",
+       alignItems: "center",
+     },
+     modalBox: {
+       width: "95%",
+       backgroundColor: "#fff",
+       borderRadius: moderateScale(16),
+       alignItems: "center",
+       padding: moderateScale(35),
+     },
+     modalImage: { width: scale(75), height: scale(75), resizeMode: "contain", marginBottom: 10 },
+     modalTitle: { fontSize: moderateScale(20), fontWeight: "700", color: "#000" },
+     modalSubtitle: {
+       fontSize: moderateScale(13),
+       color: "#555",
+       textAlign: "center",
+       marginVertical: scale(10),
+       paddingHorizontal: scale(10),
+     },
+     btnRow: { flexDirection: "row", gap:scale(20), width: "100%" },
+     doneBtn: {
+       flex: 1,
+       backgroundColor: "#C19945",
+       paddingVertical: verticalScale(10),
+       borderRadius: moderateScale(8),
+       alignItems: "center",
+       // marginHorizontal: scale(4),
+     },
+     doneBtnText: { color: "#fff", fontWeight: "700" },
+     outlineBtn: {
+       flex: 1,
+       borderWidth: 1,
+       borderColor: "#C19945",
+       paddingVertical: verticalScale(7),
+       borderRadius: moderateScale(8),
+       alignItems: "center",
+       marginHorizontal: scale(4),
+     },
+     outlineBtnText: { color: "#C19945", fontWeight:"500"},
 });

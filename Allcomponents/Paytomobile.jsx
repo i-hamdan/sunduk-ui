@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
-  SafeAreaView,
   TextInput,
   Platform,
   AppState,
@@ -15,7 +14,6 @@ import {
   ScrollView,
   StatusBar
 } from "react-native";
-
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -26,7 +24,8 @@ import {
   ArrowRight02Icon,
   ArrowUp02Icon,
   ArrowDown02Icon,
-  MoreVerticalIcon
+  MoreVerticalIcon,
+  Settings01Icon
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -59,6 +58,7 @@ import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
 import { AppContext } from "./ContextApi";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 
 // ================== Pot Mapping ==================
@@ -261,9 +261,9 @@ const HistoryScreen = () => {
       </TouchableOpacity>
       <Text style={styles.title}>Pay to mobile</Text>
                 <View style={{ flexDirection: "row", gap: scale(12) }}>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
+              <HugeiconsIcon icon={Settings01Icon} size={24} color="black" />
               <TouchableOpacity onPress={() => setMenuVisible(true)}>
-                <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
+                <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
               </TouchableOpacity>
             </View>
 

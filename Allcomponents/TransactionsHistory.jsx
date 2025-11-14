@@ -104,7 +104,7 @@ useFocusEffect(
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
-        headers: { "Content-Type": "applic ation/json" },
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
           requestType: "FETCH_TRANSACTIONS",
@@ -119,18 +119,24 @@ useFocusEffect(
       });
 
       const data = await res.json();
+       console.log(
+             data ,"ye heeeeee dataaaa"
+  );
       if (res.ok && data) {
         // Directly set transaction history
         setTransactions(data.transactionHistory || []);
+  console.log(
+    "transctionalllll",data.transactionHistory || "mhi he"
+  );
+
       }
     } catch (err) {
       console.error("Error fetching transactions:", err);
-      setTransactions([]); // clear old transactions before fetching
+      // setTransactions([]); // clear old transactions before fetching
     } finally {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     fetchTransactions();
   }, [filters]);    // re-fetch when filters change
