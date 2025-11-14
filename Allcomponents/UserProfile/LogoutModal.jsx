@@ -19,14 +19,13 @@ const LogoutModal = ({ visible, onClose }) => {
   const handleLogout = () => {
     try {
       onClose();
+
       setUserData(null);
 
-      setTimeout(() => {
         navigation.reset({
           index: 0,
           routes: [{ name: 'Login' }],
         });
-      }, 100);
 
     } catch (error) {
       console.error('Error during logout:', error);

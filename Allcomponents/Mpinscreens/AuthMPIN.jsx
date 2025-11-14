@@ -19,6 +19,7 @@ import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { AppContext } from "../ContextApi"
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
+import axios from "axios";
 
 const { width } = Dimensions.get("window");
 
@@ -45,7 +46,7 @@ const keyLetters = {
 export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess } = useContext(AppContext);
+  const { BACKEND_URL, showSuccess, userData } = useContext(AppContext);
 
   const {
     uuid,
@@ -79,65 +80,142 @@ export default function AuthMPINScreen() {
       return;
     }
 
-    if (!sourceWalletId || !targetWalletId || !uuid) {
-      Alert.alert("Error", "Missing transfer details. Please try again.");
-      return;
-    }
+    // if (!sourceWalletId || !targetWalletId || !uuid) {
+    //   Alert.alert("Error", "Missing transfer details. Please try again.");
+    //   return;
+    // }
 
     try {
       setLoading(true);
 
-      const payload = {
-        uuid: uuid,
-        requestType: "TRANSFER_MONEY",
-        amount: String(amount),
-        sourceWalletId: sourceWalletId,
-        targetWalletId: targetWalletId,
-        mpin: pin,
-        remark:
-          remark ||
-          `Transfer from ${potName || "Pot"} to ${
-            targetWalletName || "Wallet"
-          }`,
-      };
+      // Verify MPIN with backend for USER_DETAILS request
+      if (route.params?.requestType === "USER_DETAILS") {
+        try {
+          const payload = {
+            uuid: userData.uuid,
+            mpin: pin,
+            userRequestType: "USER_DETAILS",
+          };
 
-      const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true",
-        },
-        body: JSON.stringify(payload),
-      });
+          console.log("Payload for MPIN verification:", payload);
+          // Axios POST request
+          const res = await axios.post(
+            `${BACKEND_URL}/api/sunduk-service/user`,
+            payload,
+            {
+              headers: {
+                "Content-Type": "application/json",
+                "ngrok-skip-browser-warning": "true",
+              },
+            }
+          );
+          console.log("Response from MPIN verification:", res.data);
 
-      const data = await response.json();
+          if (res.data) {
+            // Verified MPIN and got user info
+            navigation.replace("PersonalInfo", {
+              mpinVerified: true,
+              userData: res.data,
+            });
+          } else {
+            setErrorText(res.data?.message || "Invalid MPIN");
+            Alert.alert("Error", res.data?.message || "Invalid MPIN");
+          }
+        } catch (error) {
+          console.error("Error verifying MPIN:", error.response?.data?.message || error.message);
+          setErrorText(  error.response?.data?.message);
+        }
+      } 
+      // Verify MPIN with backend for VERIFY_MPIN request
+      else if (route.params?.requestType === "VERIFY_MPIN") {
 
-      const transactionDetails = {
-        amount: amount,
-        name: potName || "Pot",
-        transactionGroupId: data.transactionGroupId,
-        date: new Date().toLocaleString(),
-        rightsideLabel: potName,
-        rightsideImage: sourcePotImg,
-        rightsideId: sourceWalletId,
-        leftsideLabel: targetWalletName,
-        leftsideImage: targetWalletImg,
-        leftsideId: targetWalletId,
-        walletId: sourceWalletId,
-        moneytransfertype: "Withdrawal",
-        paymentMethod: "Internal",
-        remark: remark || payload.remark,
-      };
+        try{
+           const payload = {
+          uuid: userData.uuid,
+          mpin: pin,
+          userRequestType: "VERIFY_MPIN",
+        };
 
-      if (response.ok && (data.success || data.status === "SUCCESS")) {
-        showSuccess({
-          ...transactionDetails,
-          message: "Transfer Successful",
+        const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/user`, payload,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "ngrok-skip-browser-warning": "true",
+            },
+          }
+        );
+
+        if (res.data) {
+          if (route.params?.onSuccess) {
+            route.params.onSuccess();
+          }
+          navigation.goBack(); 
+        } else {
+          setErrorText(res.data?.message || "Invalid MPIN");
+          // Alert.alert("Error", res.data?.message || "Invalid MPIN");
+          console.error("Error:", response);
+        }
+      }
+      catch (error) {
+        console.log("for MPIN verification:", error.response?.data?.message);
+        setErrorText(error.response?.data?.message);
+      }
+
+    }
+      // Handle money transfer request
+      else {
+
+        const payload = {
+          uuid: uuid,
+          requestType: "TRANSFER_MONEY",
+          amount: String(amount),
+          sourceWalletId: sourceWalletId,
+          targetWalletId: targetWalletId,
+          mpin: pin,
+          remark:
+            remark ||
+            `Transfer from ${potName || "Pot"} to ${targetWalletName || "Wallet"
+            }`,
+        };
+
+        const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "ngrok-skip-browser-warning": "true",
+          },
+          body: JSON.stringify(payload),
         });
-        navigation.navigate("MainTabs");
-      } else {
-        // show only text, not modal
-        setErrorText("Invalid MPIN");
+
+        const data = await response.json();
+
+        const transactionDetails = {
+          amount: amount,
+          name: potName || "Pot",
+          transactionGroupId: data.transactionGroupId,
+          date: new Date().toLocaleString(),
+          rightsideLabel: potName,
+          rightsideImage: sourcePotImg,
+          rightsideId: sourceWalletId,
+          leftsideLabel: targetWalletName,
+          leftsideImage: targetWalletImg,
+          leftsideId: targetWalletId,
+          walletId: sourceWalletId,
+          moneytransfertype: "Withdrawal",
+          paymentMethod: "Internal",
+          remark: remark || payload.remark,
+        };
+
+        if (response.ok && (data.success || data.status === "SUCCESS")) {
+          showSuccess({
+            ...transactionDetails,
+            message: "Transfer Successful",
+          });
+          navigation.navigate("MainTabs");
+        } else {
+          // show only text, not modal
+          setErrorText("Invalid MPIN");
+        }
       }
     } catch (error) {
       console.error("Transfer error:", error);

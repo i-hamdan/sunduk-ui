@@ -135,27 +135,26 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
     
 
     <SafeAreaView style={styles.container}>
+
     {/* Header */}
+            <View style={styles.header}>
+              <Text style={styles.title}>Payments</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: scale(20) }}>
+                <TouchableOpacity>
+                  <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} />
+                </TouchableOpacity>
+                <TouchableOpacity>
+                  <HugeiconsIcon
+                    icon={MessageQuestionIcon}
+                    size={moderateScale(20)}
+                    color="rgba(193, 153, 69, 0.8)"
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
 
-      <View style={{alignItems:"center"}}>
-        <View style={styles.header}>
-        <Text style={styles.title}>Payments</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: scale(20) }}>
-          <TouchableOpacity>
-            <HugeiconsIcon icon={Settings01Icon} size={scale(18)} />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <HugeiconsIcon
-              icon={MessageQuestionIcon}
-              size={scale(18)}
-              color="rgba(193, 153, 69, 0.8)"
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-    </View>
         {/* Search */}
+        <View style={{paddingHorizontal:moderateScale(14)}}>
         <View style={styles.searchBar}>
           <HugeiconsIcon icon={Search01Icon} size={24} color="#C7A348" />
           <TextInput
@@ -389,6 +388,7 @@ console.log("hellllllll0000",item.toWallet , item.fromWallet);
             />
           )}
         </View>
+        </View>
         </SafeAreaView>
         </ScrollView>
 
@@ -401,43 +401,51 @@ export default PaymentsScreen;
 // ================== Styles ==================
 const styles = StyleSheet.create({
   container: {
-    // flex: 1,
+    flex: 1,
     backgroundColor: "white",
-    padding: moderateScale(15),
-    // paddingTop: moderateScale(40),
   },
    header: {
-    width: "107%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(12),
-    // marginTop: verticalScale(10),
-    backgroundColor: "#fff",
-    paddingHorizontal: scale(6),
-    paddingVertical: verticalScale(6),
-    // shadowColor: "g",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 8,
-  },
-    title: {
-      fontSize: moderateScale(24),
-      fontWeight: "500",
-      color: "#C19945",
-    },
-
+       width: "100%",
+       flexDirection: "row",
+       justifyContent: "space-between",
+       alignItems: "center",
+       marginBottom: verticalScale(15),
+       marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
+       paddingHorizontal: scale(10),
+       paddingVertical: verticalScale(10),
+       paddingLeft: moderateScale(10),
+       backgroundColor: "#fff",
+   
+       ...Platform.select({
+         ios: {
+           shadowColor: "gray",
+           shadowOffset: { width: 0, height: 2 },
+           shadowOpacity: 0.05,
+           shadowRadius: 3,
+         },
+         android: {
+           elevation: 6,
+         },
+       }),
+     },
+     title: {
+       fontSize: moderateScale(24),
+       fontWeight: "500",
+       color: "#C19945",
+     },
   searchBar: {
+    width: "100%",
+    alignSelf: "center",
     borderWidth: 1,
-    borderColor: "#C7A348",
-    borderRadius: moderateScale(10),
-    paddingVertical: moderateScale(6),
+    borderColor: "#C19945",
+    borderRadius: moderateScale(12),
     paddingHorizontal: moderateScale(12),
-    marginBottom: moderateScale(20),
-    backgroundColor: "#fff",
+    marginVertical: verticalScale(6),
+    marginBottom: verticalScale(18),
     flexDirection: "row",
     alignItems: "center",
+    backgroundColor: "#fff",
+    height: verticalScale(45),
   },
 
   section: {
@@ -456,18 +464,18 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: RFValue(16),
-    fontWeight: "bold",
+    fontWeight: "500",
     color: "black",
   },
   viewAll: {
     fontSize: RFValue(12),
     color: "black",
-    fontWeight: "600",
+    fontWeight: "400",
   },
   viewAllbill: {
     fontSize: RFValue(12),
     color: "gray",
-    fontWeight: "600",
+    fontWeight: "400",
   },
 
   quickRow: {

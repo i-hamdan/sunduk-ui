@@ -44,26 +44,42 @@ const NewPayToMobile = () => {
   const { BACKEND_URL } = useContext(AppContext);
 
 
-  useEffect(() => {
-    // Simple contact loading
-    Contacts.getAll()
-      .then((contactsList) => {
+useEffect(() => {
+  const loadContactsSafely = async () => {
+    try {
+      const permission =
+        Platform.OS === "android"
+          ? PERMISSIONS.ANDROID.READ_CONTACTS
+          : PERMISSIONS.IOS.CONTACTS;
+
+      const result = await check(permission);
+
+      if (result === RESULTS.GRANTED) {
+        const contactsList = await Contacts.getAll();
         const filteredContacts = contactsList
-          .filter(contact => contact.displayName && contact.phoneNumbers && contact.phoneNumbers.length > 0)
-          .map(contact => ({
+          .filter(
+            (contact) =>
+              contact.displayName &&
+              contact.phoneNumbers &&
+              contact.phoneNumbers.length > 0
+          )
+          .map((contact) => ({
             recordID: contact.recordID,
             displayName: contact.displayName,
             phoneNumbers: contact.phoneNumbers,
           }));
         setContacts(filteredContacts);
-        setFilteredContacts([]); // Start with blank screen
-      })
-      .catch((err) => {
-        console.warn("Error loading contacts:", err);
-        setContacts([]);
         setFilteredContacts([]);
-      });
-  }, []);
+      }
+    } catch (error) {
+      console.warn("Error loading contacts safely:", error);
+      setContacts([]);
+      setFilteredContacts([]);
+    }
+  };
+
+  loadContactsSafely();
+}, []);
 
   const handleToggleKeyboard = () => {
     if (keyboardMode === "default") {
@@ -142,7 +158,7 @@ const NewPayToMobile = () => {
         }
 
         return false;
-      }).sort((a, b) => a.displayName.localeCompare(b.displayName)); // Sort alphabetically
+      })
 
       setFilteredContacts(filtered);
       setIsSearching(false);
