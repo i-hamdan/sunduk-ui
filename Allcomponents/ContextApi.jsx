@@ -47,6 +47,7 @@ const AppProvider = (props) => {
   const [cameFromHome, setCameFromHome] = useState(false);   // for navigating
   const [camefromchatscreen, setcamefromchatscreen] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false);
+  const [userLoading, setUserLoading] = useState(true);
 
   // https://wallet.sundukpay.com
   const Domain_URL = `wallet.sundukpay.com`
@@ -185,6 +186,7 @@ const AppProvider = (props) => {
     // Load saved user on app start
     AsyncStorage.getItem('userdata').then(storedUser => {
       if (storedUser) setUserData(JSON.parse(storedUser));
+      setUserLoading(false);   // <-- IMPORTANT
     });
   }, []);
 
@@ -193,6 +195,44 @@ const AppProvider = (props) => {
     await AsyncStorage.setItem('userdata', JSON.stringify(data));
   };
 
+
+// refreshUser: re-read storage and optionally refresh from backend
+const refreshUser = async (opts = { fetchFromServer: false }) => {
+  setUserLoading(true);
+  try {
+    const raw = await AsyncStorage.getItem("userdata");
+    const local = raw ? JSON.parse(raw) : null;
+    if (local) {
+      setUserData(local);
+      if (opts.fetchFromServer && local.uuid) {
+        // OPTIONAL: call backend to validate/refresh user — safe try/catch
+        try {
+          // example fetch (adjust to your API)
+          const res = await fetch(`${BACKEND_URL}/api/user/profile`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uuid: local.uuid, requestType: "FETCH_PROFILE" }),
+          });
+          if (res.ok) {
+            const body = await res.json();
+            // merge server fields if needed
+            const merged = { ...local, ...body };
+            setUserData(merged);
+            await AsyncStorage.setItem("userdata", JSON.stringify(merged));
+          }
+        } catch (err) {
+          console.warn("refreshUser: server refresh failed", err);
+        }
+      }
+    } else {
+      setUserData(null);
+    }
+  } catch (err) {
+    console.warn("refreshUser error", err);
+  } finally {
+    setUserLoading(false);
+  }
+};
 
   // 🔹 Success Modal
   const Success = () => (
@@ -818,6 +858,8 @@ const AppProvider = (props) => {
       value={{
         userData,
         setUserData: saveUserData, // use saveUserData to also save to AsyncStorage
+        userLoading,
+        refreshUser,
         walletBalance,
         setWalletBalance,
         pots,

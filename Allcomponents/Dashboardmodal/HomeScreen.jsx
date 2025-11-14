@@ -34,7 +34,7 @@ import WalletTransactionModal from './WalletTransactionModal';
 import PayMoneyModal from '../WithdrawalModal/Extcardpaymoney';
 import DepositInternalpot from '../DepositModal/DepositInternalpot';
 import Internalpot from '../WithdrawalModal/Internalpot';
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useFocusEffect } from "@react-navigation/native";
 
 // Import images
@@ -79,7 +79,7 @@ export default function HomeScreen() {
   const [externalCardVisible, setExternalCardVisible] = useState(false);
   const [transactionMode, setTransactionMode] = useState(null);
   const [mainWalletId, setMainWalletId] = useState(null);
-  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar, cameFromHome, setCameFromHome } = useContext(AppContext);
+  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar, cameFromHome, setCameFromHome,refreshUser,userLoading } = useContext(AppContext);
   const [walletBalance, setWalletBalance] = useState("0");
   const [totalPotBalance, setTotalPotBalance] = useState(0);
   const [potCount, setPotCount] = useState(0);
@@ -94,11 +94,31 @@ export default function HomeScreen() {
   const [currentPotIndex, setCurrentPotIndex] = useState(0);
   const [potCarouselWidth, setPotCarouselWidth] = useState(0);
   const [potsLoading, setPotsLoading] = useState(true);
+  const route = useRoute();
 
   const potScrollRef = useRef(null);
 
   const navigation = useNavigation();
   const uuid = userData?.uuid;
+
+if (!userData) {
+  return (
+    <SafeAreaView style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+      <ActivityIndicator size="large" color="#C19945" />
+    </SafeAreaView>
+  );
+}  
+
+useEffect(() => {
+  if (route.params?.refetch) {
+    (async () => {
+      await refreshUser({ fetchFromServer: true });
+      navigation.setParams({ refetch: false }); // ✅ correct way
+    })();
+  }
+}, [route.params?.refetch]);
+
+
 
   // this statusbar works in all screens except potstack
   useAppStatusBar("#ffffff", "dark-content");
