@@ -20,7 +20,7 @@ import {
   InformationCircleIcon,
 
 } from "@hugeicons/core-free-icons";
-
+import { LineChart } from "react-native-chart-kit";
 
 const { width } = Dimensions.get("window");
 
@@ -159,11 +159,48 @@ export default function InvestmentScreen() {
 
           <View style={styles.performanceCard}>
             <View style={styles.chartWrapper}>
-              {/* Background bars */}
+              {/*
               <Image
                 source={require("../../assets/Graphinitialimg.png")}
                 style={styles.performanceBars}
-              />
+              /> */}
+
+              <LineChart
+  data={{
+    labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    datasets: [
+      {
+        data: [0, 200, 400, 300, 500, 700, 650],
+        color: () => "#C19945", // line color
+        strokeWidth: 2,
+      },
+    ],
+  }}
+  width={width - scale(32)} // responsive width
+  height={verticalScale(180)}
+  withHorizontalLabels={false}
+  yAxisLabel=""
+  yAxisSuffix=""
+  withInnerLines={false}
+  withOuterLines={false}
+  withDots={false}
+  chartConfig={{
+    backgroundColor: "#fff",
+    backgroundGradientFrom: "#fff",
+    backgroundGradientTo: "#fff",
+    decimalPlaces: 0,
+    color: () => "#C19945",
+    labelColor: () => "#00000075",
+    propsForBackgroundLines: {
+      strokeDasharray: "",
+    },
+  }}
+  bezier
+  style={{
+    borderRadius: 16,
+    marginVertical: verticalScale(8),
+  }}
+/>
             </View>
           </View>
         </View>
@@ -402,18 +439,35 @@ const styles = StyleSheet.create({
     color: "#000",
     marginBottom: verticalScale(6),
   },
-  performanceCard: {
-    backgroundColor: "#fff",
-    alignItems: "center",
-    paddingVertical: verticalScale(16),
-  },
-  chartWrapper: {
-    position: "relative",
-    width: "95%",
-    height: verticalScale(150),
-    justifyContent: "center",
-    alignItems: "center",
-  },
+  // performanceCard: {
+  //   backgroundColor: "#fff",
+  //   alignItems: "center",
+  //   paddingVertical: verticalScale(16),
+  // },
+  // chartWrapper: {
+  //   position: "relative",
+  //   width: "95%",
+  //   height: verticalScale(150),
+  //   justifyContent: "center",
+  //   alignItems: "center",
+  // },
+performanceCard: {
+  backgroundColor: "#fff",
+  borderRadius: 12,
+  padding: scale(12),
+  borderWidth: 1,
+  borderColor: "rgba(193,153,69,0.15)",
+  ...Platform.select({
+    ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
+    android: { elevation: 2 },
+  }),
+},
+chartWrapper: {
+  alignItems: "center",
+  justifyContent: "center",
+},
+
+
   performanceBars: {
     width: "100%",
     height: "100%",
