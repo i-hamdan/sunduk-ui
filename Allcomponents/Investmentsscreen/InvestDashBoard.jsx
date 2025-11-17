@@ -22,7 +22,13 @@ import {
 } from "@hugeicons/core-free-icons";
 import { LineChart } from "react-native-chart-kit";
 
+const screenWidth = Dimensions.get("window").width;
 const { width } = Dimensions.get("window");
+const cardHorizontalPadding = scale(12) * 2; // performanceCard padding * 2 (left+right)
+const outerPadding = scale(16) * 2; // performanceContainer horizontal padding * 2 (if needed)
+const chartWidth = Math.min(screenWidth - cardHorizontalPadding - scale(16), screenWidth * 0.95);
+
+
 
 export default function InvestmentScreen() {
   return (
@@ -165,40 +171,92 @@ export default function InvestmentScreen() {
                 style={styles.performanceBars}
               /> */}
 
-              <LineChart
+<LineChart
   data={{
-    labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    datasets: [
-      {
-        data: [0, 200, 400, 300, 500, 700, 650],
-        color: () => "#C19945", // line color
-        strokeWidth: 2,
-      },
-    ],
+    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    datasets: [{ data: [2000, 4500, 8000, 6000, 7000, 9000] }],
   }}
-  width={width - scale(32)} // responsive width
-  height={verticalScale(180)}
-  withHorizontalLabels={false}
-  yAxisLabel=""
-  yAxisSuffix=""
-  withInnerLines={false}
-  withOuterLines={false}
-  withDots={false}
+  width={chartWidth}                     // use chartWidth variable
+  height={verticalScale(145)}
+  segments={3}
+  yLabelsOffset={30}
   chartConfig={{
-    backgroundColor: "#fff",
-    backgroundGradientFrom: "#fff",
-    backgroundGradientTo: "#fff",
+    backgroundGradientFrom: "#FFFFFF",
+    backgroundGradientTo: "#FFFFFF",
+    color: () => "#C7A348",
+    strokeWidth: 4,
     decimalPlaces: 0,
-    color: () => "#C19945",
-    labelColor: () => "#00000075",
-    propsForBackgroundLines: {
-      strokeDasharray: "",
-    },
+    labelColor: () => "rgba(0, 0, 0, 0.46)",
+    propsForVerticalLabels: { fontSize: scale(11), textAnchor: "start" },
+    propsForHorizontalLabels: { fontSize: scale(11), fontWeight: "500", textAnchor: "end" },
+    propsForDots: { r: '0' },
   }}
+  withHorizontalLabels={false}
   bezier
+  withVerticalLines={false}
+  withShadow={false}
   style={{
-    borderRadius: 16,
-    marginVertical: verticalScale(8),
+    borderRadius: moderateScale(16),
+    alignSelf: "center",   // center the chart inside the wrapper
+    marginLeft: scale(-60),         // remove your negative offset
+    paddingVertical: 0,
+  }}
+  decorator={() => {
+    // Use same chartWidth here
+    const xIndex = 2; // March index
+    const localChartWidth = chartWidth;
+    const chartHeight = verticalScale(145);
+    // Because chart draws points across labels length-1 segments => divide by (labels-1)
+    const segmentsCount = 5; // for 6 labels segments = 5
+    const xPos = (localChartWidth / segmentsCount) * xIndex + scale(12); // adjust +12 for left padding if any
+    const yPeak = scale(26);
+    const lineTop = scale(9);
+
+    return (
+      <>
+        <View
+          style={{
+            position: "absolute",
+            left: xPos,
+            top: lineTop,
+            height: chartHeight - scale(40),
+            borderLeftWidth: 1,
+            borderColor: "rgba(193, 153, 69, 1)",
+            borderStyle: "dashed",
+          }}
+        />
+        <View
+          style={{
+            position: "absolute",
+            left: xPos - scale(4),
+            top: yPeak,
+            width: scale(8),
+            height: scale(8),
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: "white",
+            backgroundColor: "#C19945",
+          }}
+        />
+        <View
+          style={{
+            position: "absolute",
+            left: xPos - scale(51),
+            top: yPeak - scale(35),
+            flexDirection: "row",
+            alignItems: "center",
+          }}
+        >
+          <Text style={{ fontSize: scale(9), color: "rgba(0,0,0,0.4)", fontWeight: "500" }}>
+            AED{" "}
+          </Text>
+          <Text style={{ fontSize: scale(11), fontWeight: "700", color: "#C19945" }}>8000</Text>
+          <Text style={{ fontSize: scale(11), fontWeight: "600", color: "black", marginLeft: scale(4) }}>
+            | 15 Mar 2025
+          </Text>
+        </View>
+      </>
+    );
   }}
 />
             </View>
@@ -461,12 +519,14 @@ performanceCard: {
     ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
     android: { elevation: 2 },
   }),
+  overflow:'hidden'
 },
 chartWrapper: {
   alignItems: "center",
   justifyContent: "center",
+  paddingHorizontal: scale(8), // give some internal padding so chart doesn't touch card edges
+  width: "100%",
 },
-
 
   performanceBars: {
     width: "100%",
