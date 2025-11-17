@@ -426,19 +426,15 @@ const styles = StyleSheet.create({
   performanceCard: {
     backgroundColor: "#fff",
     borderRadius: 12,
-    padding: scale(12),
+    paddingVertical: scale(8),
+    paddingRight:scale(12),
     borderWidth: 1,
     borderColor: "rgba(193,153,69,0.15)",
-    ...Platform.select({
-      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 3 },
-      android: { elevation: 2 },
-    }),
-    overflow: 'hidden'
   },
   chartWrapper: {
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: scale(8), // give some internal padding so chart doesn't touch card edges
+    paddingRight: scale(10), // give some internal padding so chart doesn't touch card edges
     width: "100%",
   },
 

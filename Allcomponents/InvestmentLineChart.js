@@ -99,7 +99,7 @@ export default function InvestmentLineChart() {
   ).current;
 
   return (
-    <View style={{ height: verticalScale(160), alignItems: "center" }}>
+    <View style={{ height: verticalScale(160), alignItems: "center"}}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
