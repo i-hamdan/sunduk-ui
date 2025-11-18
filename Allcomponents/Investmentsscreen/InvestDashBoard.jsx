@@ -171,6 +171,9 @@ export default function InvestmentScreen() {
                 style={styles.performanceBars}
               /> */}
 
+
+
+
               <InvestmentLineChart />
 
             </View>

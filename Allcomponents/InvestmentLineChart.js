@@ -5,7 +5,15 @@ import {
   PanResponder,
   useWindowDimensions,
 } from "react-native";
-import Svg, { Path, Line, Text as SvgText, Circle } from "react-native-svg";
+import Svg, {
+  Path,
+  Line,
+  Text as SvgText,
+  Circle,
+  Rect,
+  G,
+  TSpan
+} from "react-native-svg";
 import * as d3 from "d3-shape";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 
@@ -23,6 +31,7 @@ export default function InvestmentLineChart() {
 
   const { width: screenWidth } = useWindowDimensions();
 
+  // layout
   const height = verticalScale(160);
   const svgWidth = (screenWidth - scale(40)) * 2; // full scrollable width
   const paddingLeft = scale(25);
@@ -33,6 +42,7 @@ export default function InvestmentLineChart() {
   const numLines = 4;
   const step = (bottomLimit - topLimit) / (numLines - 1);
 
+  // maps an index to x coordinate across svgWidth
   const xScale = (i) =>
     paddingLeft +
     (i / (labels.length - 1)) * (svgWidth - paddingLeft - paddingRight);
@@ -45,74 +55,135 @@ export default function InvestmentLineChart() {
     return topLimit + ((max - value) / (max - min)) * chartHeight;
   };
 
+  // path for the visual curve
   const linePath = d3
     .line()
     .x((d, i) => xScale(i))
     .y((d) => yScale(d))
     .curve(d3.curveMonotoneX)(data);
 
-  const [selectedIndex, setSelectedIndex] = useState(null);
+  // ---------- DATE SETUP ----------
+  // anchor dates for each data point (mid-month). adjust year if you want.
+  const baseYear = 2025;
+  const anchorDates = labels.map((_, i) => new Date(baseYear, i, 15)); // 15th of each month
+  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-  const findNearestIndex = (touchXGlobal) => {
-    // touchXGlobal should be in SVG coordinate space (0..svgWidth)
-    let nearest = 0;
-    let minDist = Infinity;
-    labels.forEach((_, i) => {
-      const dx = Math.abs(touchXGlobal - xScale(i));
-      if (dx < minDist) {
-        minDist = dx;
-        nearest = i;
-      }
-    });
-    return nearest;
+  // ---------- INTERACTION STATE ----------
+  // selectedXGlobal = X coordinate in SVG-space (0..svgWidth)
+  const [selectedXGlobal, setSelectedXGlobal] = useState(null);
+  const [selectedValue, setSelectedValue] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  // map a globalTouchX to fractional index (0..labels.length-1)
+  const globalXToT = (globalX) => {
+    const usableWidth = svgWidth - paddingLeft - paddingRight;
+    let t = (globalX - paddingLeft) / usableWidth * (labels.length - 1);
+    // clamp
+    if (t < 0) t = 0;
+    if (t > labels.length - 1) t = labels.length - 1;
+    return t;
   };
 
-  // track ScrollView offset so pan overlay can map local touch -> global svg x
+  // given fractional t, compute interpolated value and date
+  const evaluateAtT = (t) => {
+    const leftIndex = Math.floor(t);
+    const rightIndex = Math.ceil(t);
+    const alpha = t - leftIndex;
+
+    // linear interpolate value
+    const vLeft = data[leftIndex];
+    const vRight = data[rightIndex] ?? vLeft;
+    const interpValue = vLeft * (1 - alpha) + vRight * alpha;
+
+    // interpolate date (by timestamp)
+    const dLeft = anchorDates[leftIndex];
+    const dRight = anchorDates[rightIndex] ?? dLeft;
+    const ts = dLeft.getTime() * (1 - alpha) + dRight.getTime() * alpha;
+    const interpDate = new Date(ts);
+
+    return { value: interpValue, date: interpDate };
+  };
+
+  // friendly formatting for date: "16 Mar 2025"
+  const fmtDate = (dateObj) => {
+    const d = dateObj.getDate();
+    const m = monthNames[dateObj.getMonth()];
+    const y = dateObj.getFullYear();
+    return `${d} ${m} ${y}`;
+  };
+
+  // ---------- PANRESPONDER (handles press + long drag) ----------
   const [scrollX, setScrollX] = useState(0);
   const scrollRef = useRef(null);
 
+  const findNearestFromGlobal = (globalX) => {
+    // compute fractional t and evaluate
+    const t = globalXToT(globalX);
+    return evaluateAtT(t);
+  };
+
   const panResponder = useRef(
     PanResponder.create({
-      // overlay should capture touches for drag in graph area
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
 
-      onPanResponderGrant: (evt, gestureState) => {
-        // locationX is local to overlay; add scroll offset to get SVG space X
-        const localX = evt.nativeEvent.locationX;
+      onPanResponderGrant: (evt) => {
+        const localX = evt.nativeEvent.locationX; // relative to overlay
         const globalX = localX + scrollX;
-        setSelectedIndex(findNearestIndex(globalX));
+        const t = globalXToT(globalX);
+        const { value, date } = evaluateAtT(t);
+
+        setSelectedXGlobal(globalX);
+        setSelectedValue(Math.round(value)); // round for display (AED)
+        setSelectedDate(date);
       },
 
-      onPanResponderMove: (evt, gestureState) => {
+      onPanResponderMove: (evt) => {
         const localX = evt.nativeEvent.locationX;
         const globalX = localX + scrollX;
-        setSelectedIndex(findNearestIndex(globalX));
+        const t = globalXToT(globalX);
+        const { value, date } = evaluateAtT(t);
+
+        setSelectedXGlobal(globalX);
+        setSelectedValue(Math.round(value));
+        setSelectedDate(date);
       },
 
       onPanResponderRelease: () => {
-        // keep selectedIndex (or optionally clear)
+        // keep tooltip visible; you could clear it here if desired
       },
-
-      onPanResponderTerminationRequest: () => true,
     })
   ).current;
 
+  // tooltip box geometry helper: compute tooltip X inside visible viewport (clamped)
+  const computeTooltipX = () => {
+    if (selectedXGlobal == null) return null;
+    // convert globalX to local displayed X inside ScrollView viewport:
+    const visibleX = selectedXGlobal - scrollX;
+    // clamp so tooltip doesn't overflow viewport edges
+    const leftPad = 8;
+    const rightPad = 8;
+    const tooltipW = moderateScale(110);
+    let tx = visibleX - tooltipW / 2;
+    if (tx < leftPad) tx = leftPad;
+    if (tx + tooltipW > screenWidth - leftPad) tx = screenWidth - leftPad - tooltipW;
+    return tx;
+  };
+
+  // render
   return (
-    <View style={{ height: verticalScale(160), alignItems: "center"}}>
+    <View style={{ height: verticalScale(190), alignItems: "center" }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         ref={scrollRef}
         onScroll={(e) => setScrollX(e.nativeEvent.contentOffset.x)}
         scrollEventThrottle={16}
-        // add some padding so first/last points are nicely visible
         contentContainerStyle={{ paddingHorizontal: 0 }}
       >
-        {/* container relative so overlay can be absolutely positioned on top of chart area only */}
         <View style={{ width: svgWidth, height, position: "relative" }}>
           <Svg width={svgWidth} height={height}>
-            {/* BG Lines */}
+            {/* horizontal grid */}
             {Array.from({ length: numLines }).map((_, i) => (
               <Line
                 key={i}
@@ -125,7 +196,7 @@ export default function InvestmentLineChart() {
               />
             ))}
 
-            {/* Line Path */}
+            {/* curve */}
             <Path
               d={linePath}
               stroke="#C19945"
@@ -133,30 +204,30 @@ export default function InvestmentLineChart() {
               fill="none"
             />
 
-            {/* Vertical Line */}
-            {selectedIndex !== null && (
-               <Line
-                 x1={xScale(selectedIndex)}
-                 x2={xScale(selectedIndex)}
-                 y1={topLimit}
-                 y2={bottomLimit}
-                 stroke="#C19945"
-                 strokeWidth={1}
-                 strokeDasharray="6 4"
-               />
+            {/* vertical dashed selector (global X -> convert to same SVG coords) */}
+            {selectedXGlobal !== null && (
+              <>
+                <Line
+                  x1={selectedXGlobal}
+                  x2={selectedXGlobal}
+                  y1={topLimit}
+                  y2={bottomLimit}
+                  stroke="#C19945"
+                  strokeWidth={1}
+                  strokeDasharray="6 4"
+                />
+
+                {/* dot at interpolated value */}
+                <Circle
+                  cx={selectedXGlobal}
+                  cy={yScale(selectedValue)}
+                  r={moderateScale(5)}
+                  fill="#C19945"
+                />
+              </>
             )}
 
-            {/* Dot */}
-            {selectedIndex !== null && (
-              <Circle
-                cx={xScale(selectedIndex)}
-                cy={yScale(data[selectedIndex])}
-                r={moderateScale(5)}
-                fill="#C19945"
-              />
-            )}
-
-            {/* Labels: keep them interactive (taps) but allow scroll when dragging on labels */}
+            {/* month labels */}
             {labels.map((label, i) => (
               <SvgText
                 key={i}
@@ -166,32 +237,63 @@ export default function InvestmentLineChart() {
                 fontSize={moderateScale(11)}
                 textAnchor="middle"
                 onPress={() => {
-                  // tapping a label should select it (and keep ScrollView behavior)
-                  setSelectedIndex(i);
-                  // optionally you can also scroll to center that x: scrollRef.current?.scrollTo(...)
+                  // if user taps a label, snap to that month's exact x
+                  const globalX = xScale(i);
+                  const { value, date } = evaluateAtT(i);
+                  setSelectedXGlobal(globalX);
+                  setSelectedValue(Math.round(value));
+                  setSelectedDate(date);
+
+                  // optionally center that month in scrollView:
+                  // scrollRef.current?.scrollTo({ x: Math.max(globalX - screenWidth/2 + 40, 0), animated: true });
                 }}
               >
                 {label}
               </SvgText>
             ))}
 
-            {/* Value Label */}
-            {selectedIndex !== null && (
+            {/* value text (inside SVG, above dot). We could render tooltip outside SVG for easier styling, but rendering inside is fine */}
+{selectedXGlobal !== null && selectedValue !== null && selectedDate && (
+  <G>
+  {/* Left side: AED + Amount */}
+  <SvgText
+    x={selectedXGlobal - moderateScale(40)} // move left
+    y={verticalScale(20)}
+    textAnchor="end"
+  >
+    <TSpan fill="gray" fontSize={moderateScale(8)} dx={moderateScale(8)}>AED </TSpan>
+    <TSpan fill="#C19945" fontSize={moderateScale(13)} dx={moderateScale(11)} fontWeight="700">
+      {selectedValue}
+    </TSpan>
+  </SvgText>
 
-            
-              <SvgText
-                x={xScale(selectedIndex)}
-                y={yScale(data[selectedIndex]) - verticalScale(10)}
-                fill="#000"
-                fontSize={moderateScale(11)}
-                textAnchor="middle"
-              >
-                {data[selectedIndex]}
-              </SvgText>
-            )}
+  {/* Center separator */}
+  <SvgText
+    x={selectedXGlobal}
+    y={verticalScale(20)}
+    textAnchor="middle"
+    fontSize={moderateScale(13)}
+    fill="#000"
+  >
+    |
+  </SvgText>
+
+  {/* Right side: Date */}
+  <SvgText
+    x={selectedXGlobal + moderateScale(5)} // move right
+    y={verticalScale(20)}
+    textAnchor="start"
+    fontSize={moderateScale(13)}
+    fill="#000"
+    fontWeight="700"
+  >
+    {fmtDate(selectedDate)}
+  </SvgText>
+</G>
+)}
           </Svg>
 
-          {/* Transparent overlay for gesture handling, only covering the chart area (NOT labels) */}
+          {/* transparent overlay covering chart plotting area (NOT labels) */}
           <View
             {...panResponder.panHandlers}
             style={{
@@ -199,12 +301,9 @@ export default function InvestmentLineChart() {
               left: 0,
               top: 0,
               width: svgWidth,
-              // cover only up to bottomLimit (chart plotting area). This leaves labels area touchable by ScrollView.
               height: bottomLimit,
-              // keep it transparent but ensure it receives touches
               backgroundColor: "transparent",
             }}
-            // allow touches to pass-through vertically to ScrollView when needed
             pointerEvents="auto"
           />
         </View>
