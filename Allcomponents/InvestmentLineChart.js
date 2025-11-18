@@ -135,14 +135,15 @@ export default function InvestmentLineChart() {
 
             {/* Vertical Line */}
             {selectedIndex !== null && (
-              <Line
-                x1={xScale(selectedIndex)}
-                x2={xScale(selectedIndex)}
-                y1={topLimit}
-                y2={bottomLimit}
-                stroke="#C19945"
-                strokeWidth={1.5}
-              />
+               <Line
+                 x1={xScale(selectedIndex)}
+                 x2={xScale(selectedIndex)}
+                 y1={topLimit}
+                 y2={bottomLimit}
+                 stroke="#C19945"
+                 strokeWidth={1}
+                 strokeDasharray="6 4"
+               />
             )}
 
             {/* Dot */}
@@ -176,6 +177,8 @@ export default function InvestmentLineChart() {
 
             {/* Value Label */}
             {selectedIndex !== null && (
+
+            
               <SvgText
                 x={xScale(selectedIndex)}
                 y={yScale(data[selectedIndex]) - verticalScale(10)}
