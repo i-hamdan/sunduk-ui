@@ -164,7 +164,7 @@ const panResponder = useRef(
       alignItems: "center",
     }}
   >
-    {/* Orange Dot */}
+    {/* Orange Dot */} 
     <View
       style={{
         width: scale(6),
