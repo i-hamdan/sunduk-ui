@@ -163,19 +163,30 @@ export default function InvestmentScreen() {
         <View style={styles.performanceContainer}>
           <Text style={styles.performanceHeading}>Performance</Text>
 
+              {/* TOP 2 METRIC CARDS */}
+  <View style={styles.metricRow}>
+    <View style={styles.metricBox}>
+      <Text style={styles.metricTitle}>Portfolio value</Text>
+      <Text style={styles.metricValue}>
+        <Text style={styles.metricCurrency}>AED </Text>11,712
+      </Text>
+    </View>
+
+    <View style={[styles.metricBox]}>
+      <Text style={styles.metricTitle}>Last 6 month</Text>
+      <Text style={[styles.metricValue, { color: "#0A800E" }]}>+12%</Text>
+    </View>
+  </View>
+  
           <View style={styles.performanceCard}>
+
             <View style={styles.chartWrapper}>
               {/*
               <Image
                 source={require("../../assets/Graphinitialimg.png")}
                 style={styles.performanceBars}
               /> */}
-
-
-
-
               <InvestmentLineChart />
-
             </View>
           </View>
         </View>
@@ -414,6 +425,53 @@ const styles = StyleSheet.create({
     color: "#000",
     marginBottom: verticalScale(6),
   },
+
+metricRow: {
+  flexDirection: "row",
+  justifyContent: "space-around",
+  paddingHorizontal: scale(10),
+  marginBottom: verticalScale(10),
+},
+
+metricBox: {
+  backgroundColor: "#fff",
+  paddingVertical: verticalScale(10),
+  paddingHorizontal: scale(12),
+  borderRadius: 10,
+  borderWidth: 1,
+  borderColor: "transparent",
+    ...Platform.select({
+    ios: {
+      shadowColor: "#000",
+      shadowOpacity: 0.04,
+      shadowOffset: { width: 0, height: 2 },
+      shadowRadius: 3,
+    },
+    android: { elevation: 2 },
+  }),
+  width:"40%",
+  alignItems:"center"
+},
+
+metricTitle: {
+  fontSize: moderateScale(12),
+  color: "#000",
+  fontWeight: "600",
+},
+
+metricValue: {
+  fontSize: moderateScale(14),
+  fontWeight: "700",
+  color: "#C19945",
+  marginTop: verticalScale(2),
+},
+
+metricCurrency: {
+  fontSize: moderateScale(10),
+  color: "gray",
+},
+
+
   // performanceCard: {
   //   backgroundColor: "#fff",
   //   alignItems: "center",
