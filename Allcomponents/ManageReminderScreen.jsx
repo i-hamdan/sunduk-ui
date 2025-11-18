@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useContext } from "react";
 import {
   View,
   Text,
@@ -21,10 +21,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import axios from "axios";
+import { AppContext } from "./ContextApi";
 
-const BASE_URL = "https://ba444fe08b9c.ngrok-free.app/api/sunduk-service/wallet";
+
 
 const ManageReminderScreen = () => {
+
+  const { BACKEND_URL} = useContext(AppContext);
+  const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
+
   const navigation = useNavigation();
   const route = useRoute();
   const { contactNumber, contactName } = route.params || {};
@@ -53,6 +58,8 @@ const ManageReminderScreen = () => {
       const response = await axios.post(BASE_URL, payload, {
         headers: { "Content-Type": "application/json" },
       });
+
+      console.log(response.data,"YE REMINDER KA DATAAAAAAAAAAAA HEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE ")
 
       const list = response.data?.reminders || response.data || [];
       const normalized = list.map((r) => ({
