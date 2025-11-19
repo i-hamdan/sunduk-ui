@@ -113,6 +113,10 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   const [loading, setLoading] = useState(false);
   const [isSocketConnected, setIsSocketConnected] = useState(false);
   const [myUserId, setMyUserId] = useState(null);
+  // --- reminders state + loader ---
+  const [remindersList, setRemindersList] = useState([]);
+  const [remindersLoading, setRemindersLoading] = useState(false);
+
 
   const uuid = userData?.uuid;
 
@@ -354,6 +358,223 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     return cleaned;
   }
 
+
+
+  // --- reminders logic  ----
+  // get next due date based on startDate + duration
+  const getNextDueDate = (startDateStr, duration) => {
+    if (!startDateStr) return null;
+
+    const now = new Date();
+    const start = new Date(startDateStr);
+    start.setHours(0, 0, 0, 0);
+
+    const durationKey = (duration || "").toUpperCase();
+    const durDays = {
+      DAILY: 1,
+      WEEKLY: 7,
+      MONTHLY: 30,
+      YEARLY: 365,
+    }[durationKey] || 0;
+
+    let next = new Date(start);
+
+    // ⭐ If today = start date → first cycle must be next one
+    if (next.toDateString() === now.toDateString()) {
+      if (durationKey === "MONTHLY") next.setMonth(next.getMonth() + 1);
+      else if (durationKey === "YEARLY") next.setFullYear(next.getFullYear() + 1);
+      else next.setDate(next.getDate() + durDays);
+
+      return next;
+    }
+
+    // ⭐ Standard advancing logic
+    let safety = 0;
+    while (next < now && safety < 500) {
+      if (durationKey === "MONTHLY") next.setMonth(next.getMonth() + 1);
+      else if (durationKey === "YEARLY") next.setFullYear(next.getFullYear() + 1);
+      else next.setDate(next.getDate() + durDays);
+      safety++;
+    }
+
+    return next;
+  };
+
+
+  // produce human readable left/overdue text
+  const computeTimeLeftLabel = (item) => {
+    const now = new Date();
+    const nextDue = getNextDueDate(item.startDate, item.duration);
+    if (!nextDue) return { label: "N/A", overdue: false };
+
+    const diffMs = nextDue.getTime() - now.getTime();
+    const overdue = diffMs < 0;
+
+    const diffHours = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60));
+    const diffDays = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
+
+    let label = "";
+
+    // -------------------------------
+    //         NOT OVERDUE
+    // -------------------------------
+    if (!overdue) {
+      if (diffHours < 24) {
+        label = `${Math.max(1, diffHours)} hrs left`;
+      } else {
+        label = `${Math.max(1, diffDays)} days left`;
+      }
+
+      return { label, overdue: false };
+    }
+
+    // -------------------------------
+    //      OVERDUE LOGIC (FIXED)
+    // -------------------------------
+
+    if (diffHours < 24) {
+      label = "Overdue";
+      return { label, overdue: true };
+    }
+
+    if (diffDays === 1) label = "1 day overdue";
+    else label = `${diffDays} days overdue`;
+
+    return { label, overdue: true };
+  };
+
+
+
+  // fetch reminders for this contact
+  const loadChatReminders = async () => {
+    try {
+      setRemindersLoading(true);
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+
+      const contactNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || "";
+
+      const payload = {
+        requestType: "FETCH_REMINDERS",
+        uuid,
+        contactNumber,
+        page: "0",
+        size: "10",
+        sortBy: "startDate",
+        sortDirection: "desc",
+      };
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const text = await res.text();
+      if (!res.ok) {
+        console.error("Failed to load reminders:", res.status, text);
+        setRemindersList([]);
+        return;
+      }
+      const data = JSON.parse(text);
+      const list = data?.reminders || data || [];
+      const normalized = list.map(r => ({ ...r, id: r.id ?? r.reminderId }));
+      setRemindersList(normalized);
+    } catch (err) {
+      console.error("loadChatReminders error:", err);
+      setRemindersList([]);
+    } finally {
+      setRemindersLoading(false);
+    }
+  };
+
+  // load reminders when screen mounts or contact changes
+  useEffect(() => {
+    loadChatReminders();
+  }, [contact?.phoneNumbers?.[0]?.number, BACKEND_URL]);
+
+
+
+  const ReminderList = () => {
+    if (remindersLoading) {
+      return (
+        <View style={{ padding: 12 }}>
+          <ActivityIndicator color="#C19945" />
+        </View>
+      );
+    }
+    if (!remindersList?.length) return null;
+
+    return (
+      <View style={{ paddingHorizontal: scale(8), paddingBottom: verticalScale(8) }}>
+
+        {remindersList.map((item) => {
+          const { label: leftLabel, overdue } = computeTimeLeftLabel(item);
+          if (!leftLabel) return null;
+
+          const freqLabel = item.duration
+            ? item.duration.charAt(0).toUpperCase() + item.duration.slice(1).toLowerCase()
+            : "One time";
+          const amount = item.amount ? String(item.amount) : null;
+          const title = item.remark || item.contactName || "Reminder";
+
+          return (
+            <View
+              key={item.id}
+              style={[
+                styles.reminderCard,
+                overdue && { borderColor: "red", borderWidth: 1 }
+              ]}
+            >
+              {/* LEFT */}
+              <View style={styles.LeftSideReminder}>
+                <View
+                  style={[
+                    styles.daysLeftBadge,
+                    overdue && { backgroundColor: "#ffe5e5", borderColor: "red", borderWidth: 1 }
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.daysLeftText,
+                      overdue && { color: "red" }
+                    ]}
+                  >
+                    {leftLabel}
+                  </Text>
+                </View>
+
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1), marginTop: scale(8) }}>
+                  {amount ? (
+                    <>
+                      <Text style={styles.AED}>AED</Text>
+                      <Text style={[styles.amountText, { color: "#C7A348" }]}>{amount}</Text>
+                    </>
+                  ) : (
+                    <Text style={{ color: "#00000088" }}></Text>
+                  )}
+                </View>
+              </View>
+
+              {/* RIGHT */}
+              <View style={styles.RightSideReminder}>
+                <Text style={styles.frequencyText}>{freqLabel}</Text>
+
+                <Text style={styles.reminderTitle} numberOfLines={2}>
+                  {title}
+                </Text>
+
+                <TouchableOpacity style={styles.payButton}>
+                  <Text style={styles.payButtonText}>Pay</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    );
+  };
 
 
   // Block Modal
@@ -1201,106 +1422,106 @@ const ChatTransactionScreen = ({ navigation, route }) => {
             <View style={styles.overlay}>
               <TouchableWithoutFeedback>
                 <View style={styles.menuContainer}>
-                <TouchableOpacity
-  activeOpacity={1}
-  style={styles.menuItem}
-  onPress={async () => {
-    try {
-      setMenuVisible(false);
+                  <TouchableOpacity
+                    activeOpacity={1}
+                    style={styles.menuItem}
+                    onPress={async () => {
+                      try {
+                        setMenuVisible(false);
 
-      const contactName =
-        contact.displayName || contact.name;
+                        const contactName =
+                          contact.displayName || contact.name;
 
-      const contactNumber = contact.phoneNumbers
-        ? contact.phoneNumbers[0].number
-        : contact.phone;
+                        const contactNumber = contact.phoneNumbers
+                          ? contact.phoneNumbers[0].number
+                          : contact.phone;
 
-      // Small delay: Bettejr UI closing animation
-      setTimeout(async () => {
-        try {
-          const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
+                        // Small delay: Bettejr UI closing animation
+                        setTimeout(async () => {
+                          try {
+                            const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
 
-          const storedUser = await AsyncStorage.getItem("userData");
+                            const storedUser = await AsyncStorage.getItem("userData");
 
-          // 🧩 Safe JSON parse
-          let userData = null;
-          try {
-            userData = storedUser ? JSON.parse(storedUser) : null;
-          } catch (err) {
-            console.warn("⚠ Invalid userData JSON", storedUser);
-          }
+                            // 🧩 Safe JSON parse
+                            let userData = null;
+                            try {
+                              userData = storedUser ? JSON.parse(storedUser) : null;
+                            } catch (err) {
+                              console.warn("⚠ Invalid userData JSON", storedUser);
+                            }
 
-          const uuid = userData?.uuid;
+                            const uuid = userData?.uuid;
 
-          const payload = {
-            requestType: "FETCH_REMINDERS",
-            uuid,
-            contactNumber,
-            page: "0",
-            size: "1",
-            sortBy: "startDate",
-            sortDirection: "desc",
-          };
+                            const payload = {
+                              requestType: "FETCH_REMINDERS",
+                              uuid,
+                              contactNumber,
+                              page: "0",
+                              size: "1",
+                              sortBy: "startDate",
+                              sortDirection: "desc",
+                            };
 
-          const response = await fetch(BASE_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
+                            const response = await fetch(BASE_URL, {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify(payload),
+                            });
 
-          const text = await response.text(); // raw response
+                            const text = await response.text(); // raw response
 
-          if (!response.ok) {
-            console.error("❌ Server Error:", response.status, text);
-            throw new Error(`HTTP Error ${response.status}`);
-          }
+                            if (!response.ok) {
+                              console.error("❌ Server Error:", response.status, text);
+                              throw new Error(`HTTP Error ${response.status}`);
+                            }
 
-          let data;
-          try {
-            data = JSON.parse(text); // safe parse
-            console.log(data,"YE REMINDER KA DATAAAAAAAAAAAA HEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
-          } catch (err) {
-            console.error("❌ Backend returned NON-JSON response:", text);
-            data = null;
-          }
+                            let data;
+                            try {
+                              data = JSON.parse(text); // safe parse
+                              console.log(data, "YE REMINDER KA DATAAAAAAAAAAAA HEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
+                            } catch (err) {
+                              console.error("❌ Backend returned NON-JSON response:", text);
+                              data = null;
+                            }
 
-          const reminders = data?.reminders || [];
+                            const reminders = data?.reminders || [];
 
-          if (reminders.length > 0) {
-            navigation.navigate("ManageReminderScreen", {
-              contactName,
-              contactNumber,
-            });
-          } else {
-            navigation.navigate("Reminderpage", {
-              contactName,
-              contactNumber,
-            });
-          }
-        } catch (err) {
-          console.error("⚠ Reminder Checking Error:", err);
+                            if (reminders.length > 0) {
+                              navigation.navigate("ManageReminderScreen", {
+                                contactName,
+                                contactNumber,
+                              });
+                            } else {
+                              navigation.navigate("Reminderpage", {
+                                contactName,
+                                contactNumber,
+                              });
+                            }
+                          } catch (err) {
+                            console.error("⚠ Reminder Checking Error:", err);
 
-          navigation.navigate("Reminderpage", {
-            contactName,
-            contactNumber,
-          });
-        }
-      }, 150);
-    } catch (err) {
-      console.error("⚠ Outer Error:", err);
+                            navigation.navigate("Reminderpage", {
+                              contactName,
+                              contactNumber,
+                            });
+                          }
+                        }, 150);
+                      } catch (err) {
+                        console.error("⚠ Outer Error:", err);
 
-      navigation.navigate("Reminderpage", {
-        contactName: contact.displayName || contact.name,
-        contactNumber: contact.phoneNumbers
-          ? contact.phoneNumbers[0].number
-          : contact.phone,
-      });
-    }
-  }}
->
-  <Image source={reminderimg} style={styles.menuIcon} />
-  <Text style={styles.menuText}>Manage Reminder</Text>
-</TouchableOpacity>
+                        navigation.navigate("Reminderpage", {
+                          contactName: contact.displayName || contact.name,
+                          contactNumber: contact.phoneNumbers
+                            ? contact.phoneNumbers[0].number
+                            : contact.phone,
+                        });
+                      }
+                    }}
+                  >
+                    <Image source={reminderimg} style={styles.menuIcon} />
+                    <Text style={styles.menuText}>Manage Reminder</Text>
+                  </TouchableOpacity>
 
 
                   <TouchableOpacity
@@ -1423,32 +1644,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
                 </View>
               }
 
-              ListHeaderComponent={
-          <View style={styles.reminderCard}>
-            {/* LEFT SIDE */}
-            <View style={styles.LeftSideReminder}>
-              <View style={styles.daysLeftBadge}>
-                <Text style={styles.daysLeftText}>2 Days left</Text>
-              </View>
-
-              <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
-                <Text style={styles.AED}>AED</Text>
-                <Text style={[styles.amountText, { color: "#C7A348" }]}>100</Text>
-              </View>
-            </View>
-
-            {/* RIGHT SIDE */}
-            <View style={styles.RightSideReminder}>
-              <Text style={styles.frequencyText}>Monthly</Text>
-
-              <Text style={styles.reminderTitle}>My kids School Van Fee</Text>
-
-              <TouchableOpacity style={styles.payButton}>
-                <Text style={styles.payButtonText}>Pay</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-              }
+              ListHeaderComponent={<ReminderList />}
 
               contentContainerStyle={{
                 flexGrow: 1,
@@ -2248,13 +2444,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#FFF",
     padding: moderateScale(10),
-    paddingHorizontal:moderateScale(15),
+    paddingHorizontal: moderateScale(15),
     borderRadius: moderateScale(10),
     borderWidth: 1.5,
     borderStyle: "dashed",
     borderColor: "#C7A348",
     marginVertical: verticalScale(10),
-    marginTop:verticalScale(16),
+    marginTop: verticalScale(16),
     marginHorizontal: scale(30)
   },
 
