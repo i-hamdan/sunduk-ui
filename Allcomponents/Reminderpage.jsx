@@ -22,7 +22,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
-const BACKEND_URL = "https://ba444fe08b9c.ngrok-free.app";
+const BACKEND_URL = "https://wallet.sundukpay.com";
 
 const Reminderpage = () => {
   const navigation = useNavigation();
@@ -110,6 +110,8 @@ const Reminderpage = () => {
         remark: remark || "No remark provided",
         // contactName,
         contactNumber,
+        contactName,
+
       };
 console.log(contactNumber,"numbersssss");
 
@@ -126,12 +128,24 @@ console.log(contactNumber,"numbersssss");
       const data = await res.json();
       console.log("Reminder Add response:", data);
 
-   if (res.ok && data && (data.success || data.status === "SUCCESS")) {
-  console.log("Reminder saved successfully. Redirecting...");
-  navigation.navigate("ManageReminderScreen", {
-    contactNumber,
+if (res.ok && data && (data.success || data.status === "SUCCESS")) {
+  console.log("✅ Reminder saved successfully. Redirecting...");
+
+  navigation.reset({
+    index: 0,
+    routes: [
+      {
+        name: "ManageReminderScreen",
+        params: {
+          contactNumber,
+          contactName,
+          fromReminderCreation: true, // 👈 add this flag
+        },
+      },
+    ],
   });
-} else {
+}
+ else {
   console.warn("Reminder not saved properly:", data);
   Alert.alert("Error", data.message || "Failed to save reminder.");
 }
@@ -143,6 +157,7 @@ console.log(contactNumber,"numbersssss");
       setLoading(false);
     }
   };
+console.log("contactName",contactName);
 
   const getInitials = (name) => {
     if (!name) return "?";

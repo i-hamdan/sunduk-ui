@@ -59,7 +59,7 @@ const ManageReminderScreen = () => {
         headers: { "Content-Type": "application/json" },
       });
 
-      console.log(response.data,"YE REMINDER KA DATAAAAAAAAAAAA HEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE ")
+      console.log(response.data,"YE REMINDER KA DATAAAAAAAAAAAA HEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE jo ki ManageReminderScreen ke andar heeeee")
 
       const list = response.data?.reminders || response.data || [];
       const normalized = list.map((r) => ({

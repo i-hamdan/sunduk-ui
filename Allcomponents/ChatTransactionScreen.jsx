@@ -1201,86 +1201,107 @@ const ChatTransactionScreen = ({ navigation, route }) => {
             <View style={styles.overlay}>
               <TouchableWithoutFeedback>
                 <View style={styles.menuContainer}>
-                  <TouchableOpacity
-                    activeOpacity={1} // 👈 keeps full opacity even when pressed
-                    style={styles.menuItem}
-                    onPress={async () => {
-                      try {
-                        setMenuVisible(false);
-                        const contactName = contact.displayName || contact.name;
-                        const contactNumber = contact.phoneNumbers
-                          ? contact.phoneNumbers[0].number
-                          : contact.phone;
+                <TouchableOpacity
+  activeOpacity={1}
+  style={styles.menuItem}
+  onPress={async () => {
+    try {
+      setMenuVisible(false);
 
-                        // Small delay so menu closes smoothly
-                        setTimeout(async () => {
-                          const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
+      const contactName =
+        contact.displayName || contact.name;
 
-                          const storedUser = await AsyncStorage.getItem("userData");
-                          const userData = storedUser ? JSON.parse(storedUser) : null;
-                          const uuid = userData?.uuid;
+      const contactNumber = contact.phoneNumbers
+        ? contact.phoneNumbers[0].number
+        : contact.phone;
 
-                          const payload = {
-                            requestType: "FETCH_REMINDERS",
-                            uuid,
-                            contactNumber,
-                            page: "0",
-                            size: "1",
-                            sortBy: "startDate",
-                            sortDirection: "desc",
-                          };
+      // Small delay: Bettejr UI closing animation
+      setTimeout(async () => {
+        try {
+          const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
 
-                          const response = await fetch(BASE_URL, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(payload),
-                          });
+          const storedUser = await AsyncStorage.getItem("userData");
 
-                          // ✅ Read text first to avoid JSON parse crash
-                          const text = await response.text();
+          // 🧩 Safe JSON parse
+          let userData = null;
+          try {
+            userData = storedUser ? JSON.parse(storedUser) : null;
+          } catch (err) {
+            console.warn("⚠ Invalid userData JSON", storedUser);
+          }
 
-                          if (!response.ok) {
-                            console.error("❌ Server returned:", response.status, text);
-                            throw new Error(`HTTP ${response.status}`);
-                          }
+          const uuid = userData?.uuid;
 
-                          let data;
-                          try {
-                            data = JSON.parse(text);
-                            console.log(data,"YE REMINDER KA DATAAAAAAAAAAAA HEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE ")                       
-                          } catch (e) {
-                            console.error("❌ Invalid JSON:", text);
-                            throw new Error("Invalid JSON response from server");
-                          }
+          const payload = {
+            requestType: "FETCH_REMINDERS",
+            uuid,
+            contactNumber,
+            page: "0",
+            size: "1",
+            sortBy: "startDate",
+            sortDirection: "desc",
+          };
 
-                          const reminders = data?.reminders || data || [];
+          const response = await fetch(BASE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
 
-                          if (reminders.length > 0) {
-                            navigation.navigate("ManageReminderScreen", {
-                              contactName,
-                              contactNumber,
-                            });
-                          } else {
-                            navigation.navigate("Reminderpage", {
-                              contactName,
-                              contactNumber,
-                            });
-                          }
-                        }, 150);
-                      } catch (err) {
-                        console.error("⚠ Error checking reminders:", err);
-                        navigation.navigate("Reminderpage", {
-                          contactName: contact.displayName || contact.name,
-                          contactNumber: contact.phoneNumbers
-                            ? contact.phoneNumbers[0].number
-                            : contact.phone,
-                        });
-                      }
-                    }}
-                  >
-                    <Image source={reminderimg} style={styles.menuIcon} />
-                    <Text style={styles.menuText}>Manage Reminder</Text>
-                  </TouchableOpacity>
+          const text = await response.text(); // raw response
+
+          if (!response.ok) {
+            console.error("❌ Server Error:", response.status, text);
+            throw new Error(`HTTP Error ${response.status}`);
+          }
+
+          let data;
+          try {
+            data = JSON.parse(text); // safe parse
+            console.log(data,"YE REMINDER KA DATAAAAAAAAAAAA HEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
+          } catch (err) {
+            console.error("❌ Backend returned NON-JSON response:", text);
+            data = null;
+          }
+
+          const reminders = data?.reminders || [];
+
+          if (reminders.length > 0) {
+            navigation.navigate("ManageReminderScreen", {
+              contactName,
+              contactNumber,
+            });
+          } else {
+            navigation.navigate("Reminderpage", {
+              contactName,
+              contactNumber,
+            });
+          }
+        } catch (err) {
+          console.error("⚠ Reminder Checking Error:", err);
+
+          navigation.navigate("Reminderpage", {
+            contactName,
+            contactNumber,
+          });
+        }
+      }, 150);
+    } catch (err) {
+      console.error("⚠ Outer Error:", err);
+
+      navigation.navigate("Reminderpage", {
+        contactName: contact.displayName || contact.name,
+        contactNumber: contact.phoneNumbers
+          ? contact.phoneNumbers[0].number
+          : contact.phone,
+      });
+    }
+  }}
+>
+  <Image source={reminderimg} style={styles.menuIcon} />
+  <Text style={styles.menuText}>Manage Reminder</Text>
+</TouchableOpacity>
+
 
                   <TouchableOpacity
                     style={styles.menuItem}
