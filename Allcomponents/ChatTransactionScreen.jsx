@@ -170,70 +170,70 @@ const [myUserId, setMyUserId] = useState(null);
 
   const [chatData, setChatData] = useState(
     [
-      // { type: "date", id: "d1", text: "2 Sep 2025" },
-      // {
-      //   type: "receiverAmount",
-      //   id: "ra1",
-      //   amount: "500",
-      //   time: "1:02 pm",
-      //   status: "SUCCESS",
-      //   success: true,
-      //   transactionType: "CREDIT",
-      //   fromWallet: "John Doe",
-      //   fromWalletId: "WALLET123",
-      //   fromWalletIcon: Walletimg,
-      //   toWallet: "My Wallet",
-      //   toWalletId: "WALLET456",
-      //   toWalletIcon: userimg,
-      //   paymentMethod: "UPI",
-      //   transactionId: "TXN1001",
-      //   dateTime: "2025-09-02T13:02:00Z",
-      // },
-      // { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
+      { type: "date", id: "d1", text: "2 Sep 2025" },
+      {
+        type: "receiverAmount",
+        id: "ra1",
+        amount: "500",
+        time: "1:02 pm",
+        status: "SUCCESS",
+        success: true,
+        transactionType: "CREDIT",
+        fromWallet: "John Doe",
+        fromWalletId: "WALLET123",
+        fromWalletIcon: Walletimg,
+        toWallet: "My Wallet",
+        toWalletId: "WALLET456",
+        toWalletIcon: userimg,
+        paymentMethod: "UPI",
+        transactionId: "TXN1001",
+        dateTime: "2025-09-02T13:02:00Z",
+      },
+      { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
 
-      // { type: "date", id: "d2", text: "3 Sep 2025" },
+      { type: "date", id: "d2", text: "3 Sep 2025" },
 
-      // { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
+      { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
 
-      // {
-      //   type: "senderAmount",
-      //   id: "sa1",
-      //   amount: "100",
-      //   desc: "Electricity bill payment Sept",
-      //   time: "1:07 pm",
-      //   status: "FAILED",
-      //   success: false,
-      //   transactionType: "DEBIT",
-      //   fromWallet: "My Wallet",
-      //   fromWalletId: "WALLET456",
-      //   fromWalletIcon: Walletimg,
-      //   toWallet: "Electricity Board",
-      //   toWalletId: "WALLET789",
-      //   toWalletIcon: userimg,
-      //   paymentMethod: "Card",
-      //   transactionId: "TXN1002",
-      //   dateTime: "2025-09-03T13:07:00Z",
-      //   paymentTag:"this is a payment #fuel"
-      // },
-      // {
-      //   type: "senderAmount",
-      //   id: "sa2",
-      //   amount: "200",
-      //   desc: "Electricity bill payment Sept",
-      //   time: "1:08 pm",
-      //   status: "Paid",
-      //   success: true,
-      //   transactionType: "DEBIT",
-      //   fromWallet: "My Wallet",
-      //   fromWalletId: "WALLET456",
-      //   fromWalletIcon: Walletimg,
-      //   toWallet: "Electricity Board",
-      //   toWalletId: "WALLET789",
-      //   toWalletIcon: userimg,
-      //   paymentMethod: "Card",
-      //   transactionId: "TXN1002",
-      //   dateTime: "2025-09-03T13:07:00Z",
-      // },
+      {
+        type: "senderAmount",
+        id: "sa1",
+        amount: "100",
+        desc: "Electricity bill payment Sept",
+        time: "1:07 pm",
+        status: "FAILED",
+        success: false,
+        transactionType: "DEBIT",
+        fromWallet: "My Wallet",
+        fromWalletId: "WALLET456",
+        fromWalletIcon: Walletimg,
+        toWallet: "Electricity Board",
+        toWalletId: "WALLET789",
+        toWalletIcon: userimg,
+        paymentMethod: "Card",
+        transactionId: "TXN1002",
+        dateTime: "2025-09-03T13:07:00Z",
+        paymentTag:"this is a payment #fuel"
+      },
+      {
+        type: "senderAmount",
+        id: "sa2",
+        amount: "200",
+        desc: "Electricity bill payment Sept",
+        time: "1:08 pm",
+        status: "Paid",
+        success: true,
+        transactionType: "DEBIT",
+        fromWallet: "My Wallet",
+        fromWalletId: "WALLET456",
+        fromWalletIcon: Walletimg,
+        toWallet: "Electricity Board",
+        toWalletId: "WALLET789",
+        toWalletIcon: userimg,
+        paymentMethod: "Card",
+        transactionId: "TXN1002",
+        dateTime: "2025-09-03T13:07:00Z",
+      },
     ]
   );
 
@@ -1202,12 +1202,12 @@ useEffect(() => {
               <TouchableWithoutFeedback>
                 <View style={styles.menuContainer}>
 <TouchableOpacity
-  activeOpacity={1}
+  activeOpacity={1} // 👈 keeps full opacity even when pressed
   style={styles.menuItem}
   onPress={async () => {
     try {
       setMenuVisible(false);
-      const contactName = contact.displayName
+      const contactName = contact.displayName || contact.name;
       const contactNumber = contact.phoneNumbers
         ? contact.phoneNumbers[0].number
         : contact.phone;
@@ -1226,7 +1226,7 @@ useEffect(() => {
           contactNumber,
           page: "0",
           size: "1",
-          sortBy: "startDate",
+          sortBy: "startDate", 
           sortDirection: "desc",
         };
 
@@ -1235,9 +1235,8 @@ useEffect(() => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-console.log("this contact name",contact.displayName);
 
-
+        // ✅ Read text first to avoid JSON parse crash
         const text = await response.text();
 
         if (!response.ok) {
@@ -1257,9 +1256,8 @@ console.log("this contact name",contact.displayName);
 
         if (reminders.length > 0) {
           navigation.navigate("ManageReminderScreen", {
-            contactNumber,
             contactName,
-            refresh: true, // ✅ Auto reload on open
+            contactNumber,
           });
         } else {
           navigation.navigate("Reminderpage", {
@@ -1282,7 +1280,6 @@ console.log("this contact name",contact.displayName);
   <Image source={reminderimg} style={styles.menuIcon} />
   <Text style={styles.menuText}>Manage Reminder</Text>
 </TouchableOpacity>
-
 
                   <TouchableOpacity 
                     style={styles.menuItem}
@@ -1323,7 +1320,7 @@ console.log("this contact name",contact.displayName);
         {/* KeyboardAvoidingView wraps only the scrollable content and input */}
         <KeyboardAvoidingView
           behavior="padding"
-          style={{ flex:1}}
+          style={{ flex: 1 }}
           keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
         >
           {isNewContact && (
@@ -1431,8 +1428,8 @@ console.log("this contact name",contact.displayName);
                 }}
               >
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <Text style={{ color: "#000", fontSize: RFValue(18), fontWeight: "500" }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(0, 6)}</Text>
-                  <Text style={{ color: "#000", fontSize: RFValue(15), fontWeight: "500", marginTop: scale(2) }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(6,)} has been blocked</Text>
+                  <Text style={{ color: "#000", fontSize: moderateScale(18), fontWeight: "500" }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(0, 6)}</Text>
+                  <Text style={{ color: "#000", fontSize: moderateScale(15), fontWeight: "500", marginTop: scale(2) }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(6,)} has been blocked</Text>
                 </View>
 
                 <TouchableOpacity
@@ -1688,9 +1685,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginHorizontal: scale(10),
   },
-  avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(16) },
-  contactName: { fontWeight: "500", color: "#000", fontSize: RFValue(16) },
-  contactNumber: { fontSize: RFValue(11), color: "gray" },
+  avatarText: { color: "#fff", fontWeight: "500", fontSize: moderateScale(16) },
+  contactName: { fontWeight: "500", color: "#000", fontSize: moderateScale(16) },
+  contactNumber: { fontSize: moderateScale(11), color: "gray" },
 
   // New contact (user that is not saved in contact)
   saveContact: {
@@ -1703,7 +1700,7 @@ const styles = StyleSheet.create({
   },
   saveContactText: {
     color: '#000000',
-    fontSize: RFValue(15),
+    fontSize: moderateScale(15),
     fontWeight: '500',
     flex: 1,
   },
@@ -1719,7 +1716,7 @@ const styles = StyleSheet.create({
   },
   saveButtonText: {
     fontWeight: '600',
-    fontSize: RFValue(12),
+    fontSize: moderateScale(12),
     color: '#C19945',
     textAlign: 'center',
   },
@@ -1737,13 +1734,13 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   messageHeading: {
-    fontSize: RFValue(20),
+    fontSize: moderateScale(20),
     fontWeight: '600',
     color: '#000000',
     textAlign: 'center',
   },
   messageSubHeading: {
-    fontSize: RFValue(14),
+    fontSize: moderateScale(14),
     fontWeight: '400',
     color: '#666666',
     marginBottom: scale(10),
@@ -1764,7 +1761,7 @@ const styles = StyleSheet.create({
   },
   continueButtonText: {
     color: '#FFFFFF',
-    fontSize: RFValue(16),
+    fontSize: moderateScale(16),
     fontWeight: '600',
   },
 
@@ -1796,13 +1793,13 @@ const styles = StyleSheet.create({
     marginRight: scale(6),
     resizeMode: "contain",
   },
-  menuText: { fontSize: RFValue(12), color: "#000" },
+  menuText: { fontSize: moderateScale(12), color: "#000" },
 
   // Date divider styling for chat timeline
   dateDivider: {
     alignSelf: "center",
     color: "#00000075",
-    fontSize: RFValue(13),
+    fontSize: moderateScale(13),
     marginVertical: verticalScale(8),
     fontWeight: "500",
   },
@@ -1834,19 +1831,19 @@ const styles = StyleSheet.create({
     marginHorizontal: scale(6),
     ...shadowStyle,
   },
-  messageTextLeft: { color: "#fff", fontSize: RFValue(13) },
-  messageTextRight: { color: "#000", fontSize: RFValue(13), fontWeight: "500" },
+  messageTextLeft: { color: "#fff", fontSize: moderateScale(13) },
+  messageTextRight: { color: "#000", fontSize: moderateScale(13), fontWeight: "500" },
 
   // Time text styling for messages
   timeText: {
     alignSelf: "flex-end",
-    fontSize: RFValue(10),
+    fontSize: moderateScale(10),
     color: "gray",
     marginTop: 2,
   },
   timeTextLight: {
     alignSelf: "flex-start",
-    fontSize: RFValue(10),
+    fontSize: moderateScale(10),
     color: "#fff",
     opacity: 0.8,
     marginTop: 2,
@@ -1898,10 +1895,10 @@ const styles = StyleSheet.create({
 
   // Common layout utilities
   row: { flexDirection: "row", alignItems: "center", gap: scale(4) },
-  amountText: { fontWeight: "700", fontSize: RFValue(18), color: "#000" },
-  AED: { fontWeight: "600", fontSize: RFValue(12), color: "#000", },
-  failedText: { fontSize: RFValue(11), color: "#D9534F", marginLeft: 4 },
-  statusText: { fontSize: RFValue(12), marginLeft: 4 },
+  amountText: { fontWeight: "700", fontSize: moderateScale(18), color: "#000" },
+  AED: { fontWeight: "600", fontSize: moderateScale(12), color: "#000", },
+  failedText: { fontSize: moderateScale(11), color: "#D9534F", marginLeft: 4 },
+  statusText: { fontSize: moderateScale(12), marginLeft: 4 },
   separator: { height: 0.9, backgroundColor: "white", marginTop: 6 },
   separatorLight: { height: 0.9, backgroundColor: "#EBD79B", marginTop: 6 },
 
@@ -1913,12 +1910,12 @@ const styles = StyleSheet.create({
   currencyIndicator: {
     color: "#00000075",
     fontWeight: "500",
-    fontSize: RFValue(10),
+    fontSize: moderateScale(10),
     marginTop: scale(5),
   },
   errorText: {
     color: "red",
-    fontSize: RFValue(11),
+    fontSize: moderateScale(11),
     marginTop: scale(4),
     marginLeft: scale(12),
     fontFamily: 'Poppins-Regular',
@@ -1940,23 +1937,23 @@ const styles = StyleSheet.create({
   },
   sendMoneyTitle: {
     fontWeight: "500",
-    fontSize: RFValue(14),
+    fontSize: moderateScale(14),
     color: "#000",
     marginBottom: scale(2),
   },
   sendMoneyBank: {
-    fontSize: RFValue(12),
+    fontSize: moderateScale(12),
     color: "#555",
     fontWeight: "400",
   },
   sendMoneyBankName: {
     color: "#C19945",
     fontWeight: "500",
-    fontSize: RFValue(12),
+    fontSize: moderateScale(12),
   },
   tagYourPayment: {
     marginTop: scale(6),
-    fontSize: RFValue(14),
+    fontSize: moderateScale(14),
     color: "black",
     fontWeight: "500",
   },
@@ -1985,7 +1982,7 @@ const styles = StyleSheet.create({
     resizeMode: "contain",
   },
   tagLabel: {
-    fontSize: RFValue(11),
+    fontSize: moderateScale(11),
     fontWeight: "600",
     color: "#C7A348",
   },
@@ -1999,7 +1996,7 @@ const styles = StyleSheet.create({
     marginTop: scale(10),
   },
   selectedTagText: {
-    fontSize: RFValue(15),
+    fontSize: moderateScale(15),
     fontWeight: "400",
     color: "#C19945",
     fontFamily: 'Poppins-Regular',
@@ -2029,7 +2026,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: RFValue(15),
+    fontSize: moderateScale(15),
     color: "#C19945",
     marginRight: scale(8),
     fontWeight: "400",
@@ -2066,7 +2063,7 @@ const styles = StyleSheet.create({
   dropUpText: {
     color: "#C7A348",
     fontWeight: "600",
-    fontSize: RFValue(11),
+    fontSize: moderateScale(11),
   },
 
   selectedPotContainer: {
@@ -2090,13 +2087,13 @@ const styles = StyleSheet.create({
   },
 
   selectedPotName: {
-    fontSize: RFValue(12),
+    fontSize: moderateScale(12),
     fontWeight: "500",
     color: "black",
   },
 
   selectedPotAmount: {
-    fontSize: RFValue(10),
+    fontSize: moderateScale(10),
     color: "#C19945",
     fontWeight: "500",
   },
@@ -2104,7 +2101,7 @@ const styles = StyleSheet.create({
   selectedPotAED: {
     color: "#00000075",
     fontWeight: "500",
-    fontSize: RFValue(7),
+    fontSize: moderateScale(7),
   },
 
   greenSend: {
@@ -2160,16 +2157,16 @@ const styles = StyleSheet.create({
     resizeMode: "contain",
   },
   dropdownLabel: {
-    fontSize: RFValue(14),
+    fontSize: moderateScale(14),
     color: "#000",
     fontWeight: "500",
   },
   dropdownAmount: {
-    fontSize: RFValue(12),
+    fontSize: moderateScale(12),
     color: "#C19945",
   },
   AEDstyle: {
-    fontSize: RFValue(9),
+    fontSize: moderateScale(9),
     color: "#666",
   },
   emptyPotsContainer: {
@@ -2179,7 +2176,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   emptyPotsText: {
-    fontSize: RFValue(12),
+    fontSize: moderateScale(12),
     color: "#999",
     textAlign: "center",
   },
@@ -2195,7 +2192,7 @@ const styles = StyleSheet.create({
   emptyChatText: {
     color: "#00000075",
     fontWeight: "400",
-    fontSize: RFValue(22),
+    fontSize: moderateScale(22),
     textAlign: "center",
   },
 });

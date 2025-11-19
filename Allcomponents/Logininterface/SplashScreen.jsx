@@ -35,7 +35,7 @@ const SplashScreen = ({ navigation }) => {
   // ---------------------------
   const checkSession = async () => {
     try {
-      const userDataRaw = await AsyncStorage.getItem("userData");
+      const userDataRaw = await AsyncStorage.getItem("userdata");
 
       if (!userDataRaw) {
         // No stored session → go to Login
@@ -68,7 +68,7 @@ const SplashScreen = ({ navigation }) => {
           index: 0,
           routes: [{
             name: "MainTabs",
-            params: { screen: "HomeScreen" }
+            params: { screen: "HomeScreen",refetch: true }
         }],
         });
         return;

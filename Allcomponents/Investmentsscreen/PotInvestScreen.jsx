@@ -9,6 +9,7 @@ import {
   Image,
   Dimensions,
   Platform,
+  TouchableWithoutFeedback,
 } from "react-native";
 import { LineChart } from "react-native-chart-kit";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -39,11 +40,19 @@ import investimg from "../../assets/investimg.png"
 import bankimg from "../../assets/addpotimages/Bank.png"
 import emergencyimg from "../../assets/addpotimages/emergencyimg.png"
 import { SafeAreaView } from "react-native-safe-area-context";
-
+import CancelInvestmentModal from "./CancelInvestmentModal";
 
 const screenWidth = Dimensions.get("window").width;
 
-const PotInvestScreen = ({ navigation }) => {
+const PotInvestScreen = ({ navigation,route }) => {
+    // let { pot, selectedRisk, riskId, expectedReturn, range } = route.params;
+
+    // console.log("POT DATA:", pot);
+    // console.log("SELECTED RISK:", selectedRisk);
+    // console.log("RISK ID:", riskId);
+    // console.log("EXPECTED RETURN:", expectedReturn);
+    // console.log("RANGE:", range);
+
   // // static portfolio chart data (kept as before)
 const scrollRef = useRef(null);
 
@@ -53,6 +62,18 @@ const pieAnim = useRef(new Animated.Value(1)).current;
 const returnAnim = useRef(new Animated.Value(0)).current;
 
 
+const [cancelModalVisible, setCancelModalVisible] = useState(false);
+
+
+ const [menuVisible, setMenuVisible] = useState(false);
+  const [active, setActive] = useState(null); // which item is active
+
+  const menuItems = [
+    { id: 1, title: "Sharia Insights" },
+    { id: 2, title: "Risk Insights" },
+    { id: 3, title: "Cancel Invest" },
+,
+  ];
 // Swipe gesture
 const panResponder = useRef(
   PanResponder.create({
@@ -97,11 +118,82 @@ const panResponder = useRef(
 
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
-          <TouchableOpacity style={{ marginLeft: scale(12) }}>
+
+          <TouchableOpacity
+            style={{ marginLeft: scale(12) }}
+            onPress={() => setMenuVisible(true)}
+          >
             <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
           </TouchableOpacity>
         </View>
       </View>
+
+
+      {/* Overlay for closing menu when clicking outside */}
+      {menuVisible && (
+  <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+    <View style={styles.overlay}>
+
+      <TouchableWithoutFeedback>
+        <View style={styles.menuWrapper}>
+
+          {menuItems.map((item) => {
+            const isActive = active === item.id;
+
+            return (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.menuItem}
+                onPress={() => {
+                  setActive(item.id);
+                  setMenuVisible(false);
+
+                  // OPEN MODAL ONLY WHEN ITEM IS “Cancel Investment”
+                  if (item.title === "Cancel Invest") {
+                    setCancelModalVisible(true);
+                  }
+                }}
+              >
+                {/* LEFT DOT */}
+                <View
+                  style={[
+                    styles.dot,
+                    { backgroundColor: isActive ? "#C7A348" : "black" },
+                  ]}
+                />
+
+                {/* ITEM TEXT */}
+                <Text
+                  style={[
+                    styles.menuText,
+                    { color: isActive ? "#C7A348" : "black" },
+                  ]}
+                >
+                  {item.title}
+                </Text>
+
+                {/* RIGHT GOLDEN DOT */}
+                <View style={styles.rightDot} />
+
+              </TouchableOpacity>
+            );
+          })}
+
+        </View>
+      </TouchableWithoutFeedback>
+
+    </View>
+  </TouchableWithoutFeedback>
+)}
+
+<CancelInvestmentModal
+  visible={cancelModalVisible}
+  onClose={() => setCancelModalVisible(false)}
+  onWithdraw={() => {
+    setCancelModalVisible(false);
+    console.log("Withdraw clicked");
+  }}
+/>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -769,7 +861,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#fff",
     paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(13),
+    paddingVertical: verticalScale(9),
     ...Platform.select({
       ios: {
         zIndex: 10,
@@ -781,7 +873,7 @@ const styles = StyleSheet.create({
       android: { elevation: 3 },
     }),
   },
-  title: { fontSize: RFValue(16), fontWeight: "700", color: "#C19945" },
+  title: { fontSize: RFValue(20), fontWeight: "500", color: "#C19945" },
 
   scrollContainer: {
     paddingHorizontal: scale(8),
@@ -1188,4 +1280,47 @@ icon:{
   height: scale(38),
   resizeMode: "contain",
 },
+ overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex:999,
+    // backgroundColor:"rgba(0, 0, 0, 0.46)"
+  },
+
+  menuWrapper: {
+    position: "absolute",
+    right: scale(15),
+    top: verticalScale(65),
+    backgroundColor: "white",
+    borderRadius: scale(12),
+    elevation: 2,
+    borderWidth:2,
+    shadowColor:"rgba(193, 153, 69, 0.1)",
+    borderColor:"rgba(193, 153, 69, 0.1)",
+    paddingVertical: scale(6),
+    width: scale(150),
+  },
+
+  menuItem: {
+    paddingVertical: scale(12),
+    paddingHorizontal: scale(15),
+    flexDirection: "row",
+    // justifyContent: "space-between",
+    alignItems: "center",
+    gap:scale(20)
+    
+  },
+
+  menuText: {
+    fontSize: scale(12),
+  },
+
+  dot: {
+    width: scale(8),
+    height: scale(8),
+    borderRadius: 50,
+  },
 });

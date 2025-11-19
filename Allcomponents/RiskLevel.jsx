@@ -5,7 +5,6 @@ import {
     StyleSheet,
     TouchableOpacity,
     Image,
-    SafeAreaView,
     Platform,
     Modal,
     Dimensions,
@@ -24,6 +23,7 @@ import {
     CurrencyDollarIcon,
 } from "@hugeicons/core-free-icons";
 import PieChart from 'react-native-pie-chart'
+import { SafeAreaView } from "react-native-safe-area-context";
 
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -304,7 +304,7 @@ export default function RiskLevelScreen({ navigation, route }) {
                     <View style={styles.modalContainer}>
                         <Image
                             source={require("../assets/InvestLogo.png")}
-                            style={{ width: 60, height: 60, marginBottom: 12 }}
+                            style={{ width: moderateScale(60), height: moderateScale(60), marginBottom: scale(12) }}
                             resizeMode="contain"
                         />
                         <Text style={styles.modalTitle}>Confirm Your Investment</Text>
@@ -329,17 +329,24 @@ export default function RiskLevelScreen({ navigation, route }) {
                                 <Text style={styles.cancelText}>Cancel</Text>
                             </TouchableOpacity>
 
-                            <TouchableOpacity
-                                style={styles.confirmBtn}
-                                onPress={() => {
-                                    setShowConfirmModal(false);
-                                    console.log("Investment confirmed:", selectedLevel);
-                                    // Navigate or trigger API call here
-                                }}
-                                activeOpacity={0.8}
-                            >
-                                <Text style={styles.confirmText}>Confirm</Text>
-                            </TouchableOpacity>
+                     <TouchableOpacity
+    style={styles.confirmBtn}
+    onPress={() => {
+        setShowConfirmModal(false);
+
+        navigation.navigate("PotInvestScreen", {
+            pot,
+            selectedRisk: LEVELS[selectedLevel]?.label,
+            riskId: selectedLevel,
+            expectedReturn: potential?.expectedReturn,
+            range: potential?.rangeText,
+        });
+    }}
+    activeOpacity={0.8}
+>
+    <Text style={styles.confirmText}>Confirm</Text>
+</TouchableOpacity>
+
                         </View>
                     </View>
                 </View>
@@ -428,11 +435,11 @@ const styles = StyleSheet.create({
         position: 'absolute',
         left: scale(0),
         right: scale(0),
-        height: 8,
+        height: scale(8),
         backgroundColor: '#EDEEF1',
         borderRadius: 4,
         top: '50%',
-        marginTop: -4,
+        marginTop: scale(-4),
     },
     slider: {
         width: '100%',
