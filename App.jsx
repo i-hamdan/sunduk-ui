@@ -59,7 +59,7 @@ import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
 import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
 import TermsAndConditions from './Allcomponents/TermsAndConditions';
 import InvestDashBoard from './Allcomponents/Investmentsscreen/InvestDashBoard';
-
+import Firsttimeinvtcreen from './Allcomponents/Investmentsscreen/Firsttimeinvtscreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -355,7 +355,7 @@ function MainTabs() {
             <Stack.Screen name="PotInvestScreen" component={PotInvestScreen} />
             <Stack.Screen name="TermsAndConditions" component={TermsAndConditions} />
             <Stack.Screen  name="PrivacyPolicyPage"  component={PrivacyPolicyPage}/>
-
+             <Stack.Screen  name="Firsttimeinvtcreen"  component={Firsttimeinvtcreen}/>
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaProvider>
