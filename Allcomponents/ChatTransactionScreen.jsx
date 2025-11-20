@@ -71,18 +71,12 @@ import potimg from "../assets/addpotimages/potimg.png";
 
 const ChatTransactionScreen = ({ navigation, route }) => {
   // Contact information from navigation params with fallback
-  const { isNewContact: isNewContactParam } = route?.params;
-  const contact = route.params?.contact || {
-    displayName: "Abdullah Ahmed",
-    phoneNumbers: [{ number: "9899334317" }],
-    recipientUpiId: "tayyabk@ybl", // fallback sample UPI
-  };
+  const { isNewContact: isNewContactParam,  } = route?.params || false;
 
-  console.log("Contact boolean:", isNewContactParam)
-  console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
+
 
   // Context data
-  const { userData, BACKEND_URL, Domain_URL, setWithdrawalDepositCheck } = useContext(AppContext);
+  const { userData, BACKEND_URL, Domain_URL, setWithdrawalDepositCheck,ChatReminder, setChatReminder } = useContext(AppContext);
 
   // Local state for pots data
   const [pots, setPots] = useState([]);
@@ -116,6 +110,34 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   // --- reminders state + loader ---
   const [remindersList, setRemindersList] = useState([]);
   const [remindersLoading, setRemindersLoading] = useState(false);
+const [contact, setContact] = useState({
+    displayName: "Abdullah Ahmed",
+    phoneNumbers: [{ number: "9899334317" }],
+    recipientUpiId: "tayyabk@ybl",
+  });
+
+  useEffect(() => {
+  const fallbackContact = route.params?.contact || {
+    displayName: "Abdullah Ahmed",
+    phoneNumbers: [{ number: "9899334317" }],
+    recipientUpiId: "tayyabk@ybl",
+  };
+
+  setContact(fallbackContact);
+}, []);
+
+
+  useEffect(() => {
+if(ChatReminder){    
+loadChatReminders()
+}
+setChatReminder(false)
+}, [ChatReminder]);
+
+
+
+  console.log("Contact boolean:", isNewContactParam)
+  console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
 
 
   const uuid = userData?.uuid;
@@ -925,12 +947,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   };
 
 
-  // ✅ Fetch transactions when screen is focused
-  useFocusEffect(
-    useCallback(() => {
-      //  fetchChatTransactions(); 
-    }, [contact])
-  );
+
 
   // 🔽 Auto-scroll only when a new message is added (not every render)
   useEffect(() => {
@@ -1496,7 +1513,6 @@ const ChatTransactionScreen = ({ navigation, route }) => {
                               navigation.navigate("ManageReminderScreen", {
                                 contactName,
                                 contactNumber,
-                                ROUTE:route,
                               });
                             } else {
                               navigation.navigate("Reminderpage", {

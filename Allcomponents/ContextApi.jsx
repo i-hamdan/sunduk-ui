@@ -48,6 +48,7 @@ const AppProvider = (props) => {
   const [camefromchatscreen, setcamefromchatscreen] = useState(false);   // for navigating
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false);
   const [userLoading, setUserLoading] = useState(true);
+  const [ChatReminder, setChatReminder] = useState(false);
 
   // https://wallet.sundukpay.com
   const Domain_URL = `wallet.sundukpay.com`
@@ -887,6 +888,8 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
         potsDetailRefresh,
         setpotsDetailRefresh,
         ShowMPINSuccess,
+        ChatReminder, 
+        setChatReminder
       }}
     >
       {props.children}
