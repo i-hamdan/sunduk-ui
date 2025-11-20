@@ -29,6 +29,7 @@ import UserProfile from './Allcomponents/UserProfile/userProfile'
 import PersonalInfo from './Allcomponents/UserProfile/PersonalInfo';
 import TransactionDetailsScreenUser from './Allcomponents/TransactionDetail/TransactionDetailsScreenUser';
 import RiskLevel from './Allcomponents/RiskLevel';
+import InvestmentTransactionDetails from './Allcomponents/TransactionDetail/InvestmentTransactionDetails'
 
 
 // import images
@@ -339,6 +340,7 @@ function MainTabs() {
             <Stack.Screen name="Paytomobile" component={Paytomobile} />
             <Stack.Screen name="PhoneTransactionHistory" component={PhoneTransactionHistory} />
             <Stack.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
+            <Stack.Screen name="InvestmentTransactionDetails" component={InvestmentTransactionDetails} />
             <Stack.Screen name="ChatTransactionScreen" component={ChatTransactionScreen} />
             <Stack.Screen name="TransactionDetailsScreenUser" component={TransactionDetailsScreenUser} />
             <Stack.Screen name="ChatTransactionHistory" component={ChatTransactionHistory} />

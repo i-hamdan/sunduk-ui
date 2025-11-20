@@ -97,8 +97,6 @@ export default function HomeScreen() {
 
   const potScrollRef = useRef(null);
 
-  
-
   const navigation = useNavigation();
   const uuid = userData?.uuid;
 
@@ -253,9 +251,10 @@ export default function HomeScreen() {
 
 
   return (
-    <SafeAreaView style={styles.container}
+    <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}
+
     >
-      
+      <ScrollView style={{ backgroundColor: "white", flexGrow: 1 }}>
 
         {isNewUser ? (
           <ScrollView
@@ -1071,7 +1070,7 @@ export default function HomeScreen() {
         />
 
 
-  
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -1080,13 +1079,11 @@ const styles = StyleSheet.create({
   // Content containers
   emptyContentContainer: {
     flexGrow: 1,
-    // paddingBottom: verticalScale(18),
-    paddingTop: scale(0),
-  },
-   container: { backgroundColor: "white",
+    paddingBottom: verticalScale(18),
+    paddingTop: 0,
   },
   failedBadge: {
-    marginTop: scale(4),
+    marginTop: 4,
     color: "red",
     fontWeight: "700",
     fontSize: RFValue(10),
@@ -1095,7 +1092,6 @@ const styles = StyleSheet.create({
   contentContainer: {
     flexGrow: 1,
     paddingBottom: verticalScale(10),
-
   },
 
   header: {

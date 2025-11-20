@@ -35,6 +35,7 @@ import bank from '../../assets/addpotimages/Bank.png';
 import QR from '../../assets/addpotimages/QR.png';
 import card from '../../assets/addpotimages/Card.png';
 import defaultimg from "../../assets/addpotimages/user.png"; // fallback
+import investIcon from '../../assets/investimg.png';
 
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
@@ -132,6 +133,80 @@ function PotsDetails({ route }) {
   const [showNotInvestedTooltip, setShowNotInvestedTooltip] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+
+
+  const investTransactions = [
+    {
+      id: 1,
+      title: "Received From",
+      name: "Invested",
+      icon: investIcon,
+      dateFrom: "11 Dec 2025",
+      dateTo: "11 Jan 2026",
+      amount: "",
+      percentage: "+160 (+0.02%)",
+      isProfit: true,
+      transactionId: 'T25008211347004627897628',
+      // riskLevel: "Medium",
+    },
+    {
+      id: 2,
+      title: "Paid To",
+      name: "Invested",
+      icon: investIcon,
+      dateFrom: "11 Nov 2025",
+      dateTo: "11 Dec 2025",
+      amount: "",
+      percentage: "-30 (-0.03%)",
+      isProfit: false,
+      isCredit: false,
+      transactionId: 'T25008211347004627897628',
+      riskLevel: "High",
+    },
+    {
+      id: 3,
+      title: "Paid To",
+      name: "Invested",
+      icon: investIcon,
+      dateFrom: "11 Nov 2025",
+      dateTo: null,
+      amount: "8800",
+      percentage: null,
+      isProfit: false,
+      riskLevel: "Low",
+      isCredit: false,
+      transactionId: 'T25008211347004627897628'
+    },
+    {
+      id: 4,
+      title: "Paid To",
+      name: "Sunduk Pay",
+      icon: investIcon,
+      dateFrom: "01 June 2025",
+      dateTo: "01 July 2025",
+      amount: "50",
+      percentage: null,
+      isProfit: false,
+      riskLevel: "Low",
+      isCredit: false,
+      transactionId: 'T25008211347004627897628'
+    },
+    {
+      id: 5,
+      title: "Cancel Investment",
+      name: "Invested",
+      icon: investIcon,
+      dateFrom: "01 June 2025",
+      dateTo: null,
+      amount: "8850",
+      percentage: null,
+      isProfit: false,
+      riskLevel: "Medium",
+      isCredit: true,
+      transactionId: 'T25008211347004627897628'
+    }
+  ];
+
 
   // Auto-dismiss tooltips after 2 seconds
   useEffect(() => {
@@ -661,13 +736,13 @@ function PotsDetails({ route }) {
 
 
               {/* Balance Amount */}
-              <View style={{ flexDirection: "row", justifyContent: 'space-between', }}>
+              <View style={{ flexDirection: "row", justifyContent: 'space-between' }}>
                 {/* Balance amount */}
                 <View>
                   <Text style={styles.balanceLabel}>
                     Balance
                   </Text>
-                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: 'center', marginBottom: scale(6) }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: 'flex-start', marginBottom: scale(4) }}>
                     <Text style={{ fontSize: 12, fontWeight: "500", color: "black", marginTop: scale(4) }}>
                       AED
                     </Text>
@@ -682,7 +757,7 @@ function PotsDetails({ route }) {
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true })}
+                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, allPots })}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
@@ -724,7 +799,7 @@ function PotsDetails({ route }) {
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true })}
+                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: false, allPots })}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
@@ -829,6 +904,84 @@ function PotsDetails({ route }) {
               </TouchableOpacity>
 
             </View>
+
+            {/* Investment transaction details */}
+            {investTransactions.map((item) => (
+              <TouchableOpacity key={item.id} style={[styles.txnCard ,
+              {borderColor: item.riskLevel == 'Low' ? '#F4C430' : item.riskLevel == 'Medium' ? '#FD9F47' : item.isProfit ? '#2445CE73' : '#D5121280'}]}
+              onPress={()=> Navigation.navigate('InvestmentTransactionDetails', { data:item, pot }) }
+              >
+
+                <View style={styles.txnLeftIconWrapper}>
+                  <Image source={item.icon} style={styles.txnIconBig} />
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.txnDescription}>{item.title}</Text>
+                  <Text style={styles.txnName}>{item.name}</Text>
+                  <Text style={styles.txnDate}>
+                    {item.dateFrom}
+                    {item.dateTo && (<>
+                      <Text style={{ color: '#000' }}> to </Text>
+                      <Text>{item.dateTo}</Text>
+                    </>
+                    )}
+                  </Text>
+                </View>
+
+                <View style={{ alignItems: 'flex-end'}}>
+                  
+                  {item.percentage===null ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: scale(8)}}>
+                      <View
+                      style={{
+                        width:scale(4),
+                        height:scale(4),
+                        borderRadius:scale(5),
+                        backgroundColor: item.riskLevel == 'Low' ? '#F4C430' : '#FD9F47',
+                        marginRight:scale(4),
+                      }}
+                      />
+                    <Text style={{ fontSize: RFValue(10), fontWeight: '500', color: item.riskLevel == 'Low' ? '#F4C430' : '#FD9F47' }}>
+                      {item.riskLevel}</Text>
+                      </View>
+                  ):(
+                    <Text style={{ color: '#00000075', fontWeight: '500', fontSize: RFValue(9) }}>
+                    Over All Profit & Loss
+                  </Text>
+                  )}
+
+                  {item.amount === "" ? (
+                    <Text style={{ fontSize: RFValue(12), fontWeight: '500', marginTop: scale(2), color: item.isProfit ? '#10B981' : '#EF4444' }}>
+                      <Text style={{ fontWeight: "500", fontSize: RFValue(8), color:'#00000075' }}>AED</Text>{" "}
+                      {item.percentage}
+                    </Text>
+                  ) : (
+                  <View style={{ flexDirection: "row", alignItems: "center", marginTop: scale(2) }}>
+                        <Text style={styles.txnAmount}>
+                          <Text style={{ fontWeight: "500", fontSize: RFValue(8) }}>AED</Text>{" "}
+                          {item.amount}
+                        </Text>
+                        <HugeiconsIcon
+                          icon={item.isCredit ? ArrowDown02Icon : ArrowUp02Icon}
+                          size={scale(20)}
+                          color={item.isCredit ? "green" : "red"}
+                        />
+                      </View>
+                  )}
+
+
+                  <View style={{ flexDirection: "row", alignItems: "center", marginTop: scale(4) }}>
+                    <Text style={styles.txnPotName}>{pot.name}</Text>
+                    <Image source={pot.img} style={styles.txnPotIcon} />
+                  </View>
+
+
+                </View>
+
+              </TouchableOpacity>
+            ))}
+
 
 
 
@@ -1383,7 +1536,7 @@ const styles = StyleSheet.create({
     padding: scale(12),
     marginBottom: verticalScale(12),
     alignItems: "center",
-    borderColor: "rgba(193, 153, 69, 0.3)",
+    borderColor: "#C1994566",
     borderWidth: 1,
     shadowRadius: 4,
   },
@@ -1700,16 +1853,6 @@ const styles = StyleSheet.create({
   optioncontainer: { justifyContent: 'center', alignItems: 'center', gap: verticalScale(6) },
   optionlable: { fontSize: moderateScale(13), fontWeight: '400', color: "black" },
 
-  txnCard: {
-    flexDirection: "row",
-    backgroundColor: "white",
-    borderRadius: 10,
-    padding: 10,
-    marginBottom: 10,
-    alignItems: "center",
-    borderColor: "rgba(193, 153, 69, 0.3)",
-    borderWidth: 1,
-  },
   txnLeftIconWrapper: {
     width: 50,
     height: 50,
@@ -1727,16 +1870,16 @@ const styles = StyleSheet.create({
     resizeMode: "contain",
   },
   txnDescription: {
-    fontSize: 12,
+    fontSize: RFValue(10),
     color: "rgba(0, 0, 0, 0.46)",
   },
   txnDate: {
-    fontSize: 12,
+    fontSize: RFValue(10),
     color: "gray",
   },
   txnAmount: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: RFValue(14),
+    fontWeight: "500",
     color: "#000",
   },
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
     View,
     Text,
@@ -10,6 +10,7 @@ import {
     Modal,
     Dimensions,
     Pressable,
+    ScrollView,
 } from "react-native";
 import Slider from "@react-native-community/slider";
 // import { PieChart } from "react-native-chart-kit";
@@ -22,23 +23,76 @@ import {
     MessageQuestionIcon,
     CheckBadgeIcon,
     CurrencyDollarIcon,
+    ChevronDownIcon,
 } from "@hugeicons/core-free-icons";
 import PieChart from 'react-native-pie-chart'
+import { AppContext } from './ContextApi';
 
+// Images
+import carimg from "../assets/addpotimages/carimg.png";
+import Homeimg from "../assets/addpotimages/Homeimg.png";
+import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
+import emergencyimg from "../assets/addpotimages/emergencyimg.png";
+import hajjimg from "../assets/addpotimages/hajjimg.png";
+import eduactionimg from "../assets/addpotimages/eduactionimg.png";
+import walletimg from "../assets/addpotimages/Wallet.png";
+import userimg from "../assets/addpotimages/user.png";
+import potimg from "../assets/addpotimages/potimg.png";
+import bankimg from "../assets/addpotimages/Bank.png";
+
+const potIcons = {
+  1: carimg,
+  2: Homeimg,
+  3: aeroplaneimg,
+  4: aeroplaneimg, // alias
+  5: emergencyimg,
+  6: hajjimg,
+  7: eduactionimg,
+  8: walletimg,
+  9:userimg,
+  10:potimg,
+  11:bankimg,
+};
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function RiskLevelScreen({ navigation, route }) {
+    
     // pot data (fallback example)
-    const { pot } = route.params || {};
+    const { pot, potsList } = route.params || {};
     const potAmount = Number(pot?.saved ?? 8000);
 
-    const [sliderValue, setSliderValue] = useState(0); // Start at 1 (LOW risk)
-    const [selectedLevel, setSelectedLevel] = useState(null); // Start with LOW risk selected
+    const [sliderValue, setSliderValue] = useState(0); 
+    const [selectedLevel, setSelectedLevel] = useState(null); 
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [isSliding, setIsSliding] = useState(false);
+    // Dropdown States
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [selectedPot, setSelectedPot] = useState(pot);  
+
+    const getIcon = (iconName) => {
+  // Case 1: Empty or undefined → default icon
+  if (!iconName) return walletimg;
+
+  // Case 2: If number → fetch from potIcons
+  if (typeof iconName === "number") {
+    return potIcons[iconName] || walletimg;
+  }
+
+  // Case 3: If string → map string key
+  if (typeof iconName === "string") {
+    const key = iconName.toLowerCase().trim();
+    return potIcons[key] || walletimg;
+  }
+
+  // Case 4: If already an image object → return directly
+  return iconName;
+};
 
 
+
+console.log("Selected Pot in RiskLevelScreen:", selectedPot);
+console.log("All Pots in RiskLevelScreen:", potsList);
 
     // Levels config
     const LEVELS = [
@@ -123,7 +177,7 @@ export default function RiskLevelScreen({ navigation, route }) {
             {/* Main content */}
             <View style={styles.mainContent}>
                 {/* Pot Card */}
-                <View style={styles.potCard}>
+                {/* <View style={styles.potCard}>
                     <View style={styles.potLeft}>
                         {pot?.img ? (
                             <Image
@@ -144,7 +198,78 @@ export default function RiskLevelScreen({ navigation, route }) {
                             </Text>
                         </View>
                     </View>
-                </View>
+                </View> */}
+
+                {/* Pot Card + Dropdown */}
+<View style={{ marginBottom: scale(12) }}>
+
+    {/* Dropdown Button */}
+    <TouchableOpacity
+        style={styles.potCard}
+        activeOpacity={0.8}
+        onPress={() => setIsDropdownOpen(!isDropdownOpen)}
+    >
+        {/* Left side – Icon + Name + Amount */}
+        <View style={styles.potLeft}>
+            <Image
+                // source={typeof selectedPot?.img === "string" ? { uri: selectedPot.img } : selectedPot.img}
+                source={getIcon(selectedPot?.img)}
+                style={styles.potIcon}
+                resizeMode="contain"
+            />
+
+            <View style={styles.potInfo}>
+                <Text style={styles.potTitle}>{selectedPot?.name}</Text>
+                <Text style={styles.potAedText}>
+                    AED <Text style={styles.potAmount}>{Number(selectedPot?.saved).toLocaleString()}</Text>
+                </Text>
+            </View>
+        </View>
+
+        {/* Dropdown arrow */}
+        <HugeiconsIcon icon={ChevronDownIcon} size={22} color="#C19A45" />
+    </TouchableOpacity>
+
+    {/* DROPDOWN LIST */}
+    {isDropdownOpen && (
+        <View style={styles.dropdownContainer}>
+            {potsList?.map((item, index) => (
+                <TouchableOpacity
+                    key={index}
+                    style={[
+                        styles.dropdownItem,
+                        item?.name === selectedPot?.name && styles.dropdownItemSelected
+                    ]}
+                    onPress={() => {
+                        setSelectedPot(item);
+                        setIsDropdownOpen(false);
+                    }}
+                >
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                        <Image
+                            // source={typeof item.img === "string" ? { uri: item.img } : item.img}
+                            source={getIcon(item?.img)}
+                            style={styles.dropdownIcon}
+                        />
+                        <View style={{ marginLeft: scale(10) }}>
+                            <Text style={styles.dropdownName}>{item.name}</Text>
+                            <Text style={styles.dropdownAmount}>
+                                AED <Text style={{ color: "#C19A45" }}>{item.saved}</Text>
+                            </Text>
+                        </View>
+                    </View>
+
+                    {/* Tick icon for selected */}
+                    {item?.name === selectedPot?.name && (
+                        <HugeiconsIcon icon={CheckBadgeIcon} size={20} color="#C19A45" />
+                    )}
+                </TouchableOpacity>
+            ))}
+        </View>
+    )}
+
+</View>
+
 
                 {/* Risk Level Section */}
                 <View style={styles.riskLevelSection}>
@@ -267,13 +392,14 @@ export default function RiskLevelScreen({ navigation, route }) {
                                                 </View>
                                             </View>
                                         </View>
-
                                     </View>
                                 </>
                             )}
                         </View>
                         {/* Info Icon at bottom right */}
-                        <TouchableOpacity style={styles.infoIconWrapper} activeOpacity={0.8}>
+                        <TouchableOpacity style={styles.infoIconWrapper} activeOpacity={0.8}
+                        onPress={()=>navigation.navigate("TermsAndConditions")}
+                        >
                             <HugeiconsIcon icon={InformationCircleIcon} size={22} color="#000" />
                         </TouchableOpacity>
 
@@ -383,15 +509,33 @@ const styles = StyleSheet.create({
         padding: scale(14),
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "space-between",
         backgroundColor: "#fff",
     },
-    potLeft: { flexDirection: "row", alignItems: "center" },
+    potLeft: { flexDirection: "row", alignItems: "center", flex: 1 },
     potIcon: { width: scale(40), height: scale(40) },
     potPlaceholder: { width: scale(40), height: scale(40), borderRadius: 8, backgroundColor: "#EEE" },
-    potInfo: { marginLeft: scale(12) },
+    potInfo: { marginLeft: scale(12), flex: 1 },
     potTitle: { fontSize: RFValue(14), fontWeight: "500", color: "#000" },
     potAedText: { color: "#00000075", fontSize: RFValue(10), fontWeight: "500" },
     potAmount: { fontSize: RFValue(12), color: "#C19A45", fontWeight: "500" },
+
+    // Dropdown styles
+    dropdownButton: {
+        padding: scale(8),
+        borderRadius: scale(6),
+        color: "#000",
+        marginBottom: verticalScale(2),
+    },
+    dropdownItemAmount: {
+        fontSize: RFValue(11),
+        color: "#C19A45",
+        fontWeight: "500",
+    },
+    checkmark: {
+        justifyContent: "center",
+        alignItems: "center",
+    },
 
     riskLevelSection: { marginTop: verticalScale(24) },
     levelContent: { flexDirection: "row", justifyContent: "space-between", marginBottom: verticalScale(12) },
@@ -467,7 +611,7 @@ const styles = StyleSheet.create({
     potentialRange: { fontSize: RFValue(22), color: "#000", fontWeight: "500" },
     pieWrapper: { marginTop: verticalScale(10) },
 
-    footer: { paddingHorizontal: scale(24), paddingVertical: verticalScale(6) },
+    footer: { paddingHorizontal: scale(24), marginBottom: verticalScale(6) },
     investButton: { backgroundColor: "#C19A45", paddingVertical: verticalScale(10), borderRadius: scale(10), alignItems: "center" },
     investText: { color: "#fff", fontSize: RFValue(16), fontWeight: "600" },
 
@@ -593,4 +737,46 @@ const styles = StyleSheet.create({
         fontWeight: "600",
         fontSize: RFValue(13),
     },
+
+    dropdownContainer: {
+    borderWidth: 1,
+    borderColor: "#C199454D",
+    marginTop: scale(4),
+    borderRadius: scale(10),
+    backgroundColor: "#FFF",
+    paddingVertical: scale(6),
+},
+
+dropdownItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: scale(10),
+    paddingHorizontal: scale(14),
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0"
+},
+
+dropdownItemSelected: {
+    backgroundColor: "#FFF8E5",
+},
+
+dropdownIcon: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(6),
+},
+
+dropdownName: {
+    fontSize: RFValue(12),
+    color: "#000",
+    fontWeight: "500"
+},
+
+dropdownAmount: {
+    fontSize: RFValue(9),
+    marginTop: scale(2),
+    color: "#6A6A6A",
+},
+
 });

@@ -23,6 +23,7 @@ import { AppContext, } from "../ContextApi";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
 import eventBus from "../../src/utils/eventBus"; // adjust path if needed
+import axios from "axios";
 
 const { width } = Dimensions.get("window");
 
@@ -49,7 +50,7 @@ const keyLetters = {
 export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess, setcamefromchatscreen,userData } = useContext(AppContext);
+  const { BACKEND_URL, showSuccess, setcamefromchatscreen,userData,setUserData } = useContext(AppContext);
 // 🔄 Add these new fields to detect chat-initiated MPIN authorization
 
   const {
@@ -226,7 +227,7 @@ if(txData.transactionLevel === "EXTERNAL"){
     }
 
 // Verify MPIN with backend for USER_DETAILS request
-      if (route.params?.requestType === "USER_DETAILS") {
+      else if (route.params?.requestType === "USER_DETAILS") {
         try {
           const payload = {
             uuid: userData.uuid,
@@ -378,11 +379,6 @@ console.log(data,'auth ke andar succes ka dataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
       setLoading(false);
     }
   };
-
-
-
-
-
 
   const renderDots = (value) => {
     const dots = [];

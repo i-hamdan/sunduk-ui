@@ -24,7 +24,8 @@ const SplashScreen = ({ navigation }) => {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      checkSession();
+      // checkSession();
+      navigation.replace("Login");
     }, 1500); // 1.5s splash — you can keep 2500 if you want
 
     return () => clearTimeout(timer);
@@ -33,74 +34,74 @@ const SplashScreen = ({ navigation }) => {
   // ---------------------------
   // MAIN SESSION CHECK FUNCTION
   // ---------------------------
-  const checkSession = async () => {
-    try {
-      const userDataRaw = await AsyncStorage.getItem("userData");
+  // const checkSession = async () => {
+    // try {
+    //   const userDataRaw = await AsyncStorage.getItem("userData");
 
-      if (!userDataRaw) {
-        // No stored session → go to Login
-        navigation.replace("Login");
-        return;
-      }
+    //   if (!userDataRaw) {
+    //     // No stored session → go to Login
+    //     navigation.replace("Login");
+    //     return;
+    //   }
 
-      const userData = JSON.parse(userDataRaw);
+    //   const userData = JSON.parse(userDataRaw);
 
-      if (!userData?.uuid) {
-        navigation.replace("Login");
-        return;
-      }
+    //   if (!userData?.uuid) {
+    //     navigation.replace("Login");
+    //     return;
+    //   }
 
-      // Validate session by calling backend with FETCH_WALLET
-      const payload = {
-        uuid: userData.uuid,
-        requestType: "FETCH_WALLET",
-      };
+    //   // Validate session by calling backend with FETCH_WALLET
+    //   const payload = {
+    //     uuid: userData.uuid,
+    //     requestType: "FETCH_WALLET",
+    //   };
 
-      const response = await axios.post(
-        `${BACKEND_URL}/api/sunduk-service/wallet`,
-        payload,
-        { withCredentials: true, timeout: 6000 }
-      );
+    //   const response = await axios.post(
+    //     `${BACKEND_URL}/api/sunduk-service/wallet`,
+    //     payload,
+    //     { withCredentials: true, timeout: 6000 }
+    //   );
 
-      if (response?.status === 200) {
-        // Session is valid → Go to Home
-        navigation.reset({
-          index: 0,
-          routes: [{
-            name: "MainTabs",
-            params: { screen: "HomeScreen" }
-        }],
-        });
-        return;
-      }
+      // if (response?.status === 200) {
+      //   // Session is valid → Go to Home
+      //   navigation.reset({
+      //     index: 0,
+      //     routes: [{
+      //       name: "MainTabs",
+      //       params: { screen: "HomeScreen" }
+      //   }],
+      //   });
+      //   return;
+      // }
 
       // If not 200, treat as invalid
-      navigation.replace("Login");
+      // navigation.replace("Login");
 
-    } catch (error) {
+  //   } catch (error) {
 
-      // If backend returns unauthorized
-      if (error?.response?.status === 401 || error?.response?.status === 403) {
-        navigation.replace("Login");
-        return;
-      }
+  //     // If backend returns unauthorized
+  //     if (error?.response?.status === 401 || error?.response?.status === 403) {
+  //       navigation.replace("Login");
+  //       return;
+  //     }
 
-      // If offline but userData exists → optional offline mode
-      const userDataRaw = await AsyncStorage.getItem("userData");
-      if (userDataRaw) {
-        navigation.reset({
-          index: 0,
-          routes: [
-            { name: "MainTabs", params: { screen: "Home", params: { offline: true } } }
-          ],
-        });
-        return;
-      }
+  //     // If offline but userData exists → optional offline mode
+  //     const userDataRaw = await AsyncStorage.getItem("userData");
+  //     if (userDataRaw) {
+  //       navigation.reset({
+  //         index: 0,
+  //         routes: [
+  //           { name: "MainTabs", params: { screen: "Home", params: { offline: true } } }
+  //         ],
+  //       });
+  //       return;
+  //     }
 
-      // Fallback
-      navigation.replace("Login");
-    }
-  };
+  //     // Fallback
+  //     navigation.replace("Login");
+  //   }
+  // };
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
