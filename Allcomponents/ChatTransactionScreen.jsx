@@ -71,7 +71,7 @@ import potimg from "../assets/addpotimages/potimg.png";
 
 const ChatTransactionScreen = ({ navigation, route }) => {
   // Contact information from navigation params with fallback
-  const { isNewContact: isNewContactParam } = route.params;
+  const { isNewContact: isNewContactParam } = route?.params;
   const contact = route.params?.contact || {
     displayName: "Abdullah Ahmed",
     phoneNumbers: [{ number: "9899334317" }],
@@ -413,11 +413,13 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     const diffHours = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60));
     const diffDays = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
 
+    // ⭐ If due date is TODAY → show "Overdue"
+    if (!overdue && nextDue.toDateString() === now.toDateString()) {
+      return { label: "Overdue", overdue: true };
+    }
+
     let label = "";
 
-    // -------------------------------
-    //         NOT OVERDUE
-    // -------------------------------
     if (!overdue) {
       if (diffHours < 24) {
         label = `${Math.max(1, diffHours)} hrs left`;
@@ -428,10 +430,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
       return { label, overdue: false };
     }
 
-    // -------------------------------
-    //      OVERDUE LOGIC (FIXED)
-    // -------------------------------
-
+    // OVERDUE
     if (diffHours < 24) {
       label = "Overdue";
       return { label, overdue: true };
@@ -442,7 +441,6 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
     return { label, overdue: true };
   };
-
 
 
   // fetch reminders for this contact
@@ -511,8 +509,15 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
         {remindersList.map((item) => {
           const { label: leftLabel, overdue } = computeTimeLeftLabel(item);
+
           if (!leftLabel) return null;
 
+          // ⭐ Hide if more than 2 days left
+          const num = parseInt(leftLabel);
+          if (!overdue && leftLabel.includes("days left") && num > 2) {
+            return null;
+          }
+          
           const freqLabel = item.duration
             ? item.duration.charAt(0).toUpperCase() + item.duration.slice(1).toLowerCase()
             : "One time";
@@ -1491,6 +1496,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
                               navigation.navigate("ManageReminderScreen", {
                                 contactName,
                                 contactNumber,
+                                ROUTE:route,
                               });
                             } else {
                               navigation.navigate("Reminderpage", {

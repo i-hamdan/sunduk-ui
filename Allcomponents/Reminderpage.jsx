@@ -29,7 +29,9 @@ const Reminderpage = () => {
   const route = useRoute();
 
   // ✅ Receive contact data safely from ChatTransactionScreen
-  const { contactName: passedName, contactNumber: passedNumber } = route.params || {};
+  const { contactName: passedName, contactNumber: passedNumber,ROUTE } = route.params || {};
+
+console.log(ROUTE,"THIS IS CONTACTNAME WHILE COMMING FROM MANAGEREMINDERSCREENNNNNNNNNN")
 
   const [contactName, setContactName] = useState(passedName || "");
   const [contactNumber, setContactNumber] = useState(passedNumber || "");
@@ -139,6 +141,7 @@ if (res.ok && data && (data.success || data.status === "SUCCESS")) {
         params: {
           contactNumber,
           contactName,
+          ROUTE,
           fromReminderCreation: true, // 👈 add this flag
         },
       },
