@@ -21,16 +21,42 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import axios from "axios";
+import { BackHandler } from "react-native";
 
 const BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/wallet";
 
 const ManageReminderScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { contactNumber, contactName } = route.params || {};
+  const { contactNumber, contactName, ROUTE } = route.params || {};
+  console.log(ROUTE, "THIS IS ROUTEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
 
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(false);
+
+
+  useEffect(() => {
+    const onBackPress = () => {
+      if (route.params?.fromReminderCreation) {
+        navigation.navigate("ChatTransactionScreen", {
+          isNewContact: false,
+          contact: ROUTE?.params?.contact || null
+        });
+        return true; // prevent default behavior
+      }
+
+      return false; // allow default if not coming from Reminderpage
+    };
+
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      onBackPress
+    );
+
+    return () => subscription.remove();
+  }, [route.params]);
+
+
 
   // ✅ Load reminders from backend
   const loadReminders = useCallback(async () => {
@@ -69,16 +95,16 @@ const ManageReminderScreen = () => {
   }, [contactNumber]);
 
   // 🔁 Fetch on screen focus
-useFocusEffect(
-  useCallback(() => {
-    const timer = setTimeout(() => {
-      console.log("🔄 Refreshing reminders after short delay...");
-      loadReminders();
-    }, 1000); // ⏱️ 1-second wait for backend to commit new reminder
+  useFocusEffect(
+    useCallback(() => {
+      const timer = setTimeout(() => {
+        console.log("🔄 Refreshing reminders after short delay...");
+        loadReminders();
+      }, 1000); // ⏱️ 1-second wait for backend to commit new reminder
 
-    return () => clearTimeout(timer);
-  }, [loadReminders])
-);
+      return () => clearTimeout(timer);
+    }, [loadReminders])
+  );
 
 
   // 🗑️ Delete reminder
@@ -156,13 +182,13 @@ useFocusEffect(
     return `${diffDays} days`;
   };
 
-useEffect(() => {
-  if (route.params?.refresh) {
-    loadReminders();  // 👈 call backend fetch
-    // Optionally remove the flag to prevent infinite reload
-    navigation.setParams({ refresh: false });
-  }
-}, [route.params?.refresh]);
+  useEffect(() => {
+    if (route.params?.refresh) {
+      loadReminders();  // 👈 call backend fetch
+      // Optionally remove the flag to prevent infinite reload
+      navigation.setParams({ refresh: false });
+    }
+  }, [route.params?.refresh]);
 
 
   const renderContent = () => {
@@ -188,18 +214,19 @@ useEffect(() => {
             <Text style={styles.avatarText}>
               {contactName
                 ? contactName
-                    .split(" ")
-                    .map((w) => w[0])
-                    .join("")
-                    .toUpperCase()
+                  .split(" ")
+                  .map((w) => w[0])
+                  .join("")
+                  .toUpperCase()
                 : "R"}
             </Text>
           </View>
-        <View style={{ flex: 1 }}>
-  <Text style={styles.name}>{item.contactName || contactName || "Unknown Contact"}</Text>
-  <Text style={styles.number}>{item.contactNumber || contactNumber || "No number"}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.name}>{item.contactName || contactName || "Unknown Contact"}</Text>
+            <Text style={styles.number}>{item.contactNumber || contactNumber || "No number"}</Text>
 
-</View>
+          </View>
+
 
 
           <TouchableOpacity onPress={() => deleteReminder(item.id)} disabled={loading}>
@@ -219,31 +246,31 @@ useEffect(() => {
         ) : null}
 
         <View style={styles.divider} />
-            
-     <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
-  <Text style={{ color: "rgba(0, 0, 0, 0.46)", fontWeight: "500",fontSize:RFValue(11) }}>Next Due: </Text>
 
-  {item.amount ? (
-    <>
-      <Text style={{ color: "black", fontWeight: "400",fontSize:RFValue(12) }}>AED </Text>
-      <Text style={{ color: "#C19945", fontWeight: "400",fontSize:RFValue(12) }}>{item.amount}</Text>
-      <Text style={{ color: "black", fontWeight: "400",fontSize:RFValue(12) }}>
-        {" "}in {getDaysLeft(item)}
-      </Text>
-    </>
-  ) : (
-     <Text style={{ color: "black", fontWeight: "500" }}>{getDaysLeft(item)}</Text>
-  )}
+        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
+          <Text style={{ color: "rgba(0, 0, 0, 0.46)", fontWeight: "500", fontSize: RFValue(11) }}>Next Due: </Text>
 
-    {item.duration ? (
-    <View style={styles.badgeContainer}>
-      <Text style={styles.badgeText}>
-          {item.duration.charAt(0).toUpperCase() +
-           item.duration.slice(1).toLowerCase()}
-      </Text>
-    </View>
-  ) : null}
-</View>
+          {item.amount ? (
+            <>
+              <Text style={{ color: "black", fontWeight: "400", fontSize: RFValue(12) }}>AED </Text>
+              <Text style={{ color: "#C19945", fontWeight: "400", fontSize: RFValue(12) }}>{item.amount}</Text>
+              <Text style={{ color: "black", fontWeight: "400", fontSize: RFValue(12) }}>
+                {" "}in {getDaysLeft(item)}
+              </Text>
+            </>
+          ) : (
+            <Text style={{ color: "black", fontWeight: "500" }}>{getDaysLeft(item)}</Text>
+          )}
+
+          {item.duration ? (
+            <View style={styles.badgeContainer}>
+              <Text style={styles.badgeText}>
+                {item.duration.charAt(0).toUpperCase() +
+                  item.duration.slice(1).toLowerCase()}
+              </Text>
+            </View>
+          ) : null}
+        </View>
 
       </View>
     ));
@@ -253,17 +280,21 @@ useEffect(() => {
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-    <TouchableOpacity
-  onPress={() => {
-    if (route.params?.fromReminderCreation) {
-      navigation.navigate("ChatTransactionScreen"); // 👈 Go directly to chat
-    } else {
-      navigation.goBack(); // default
-    }
-  }}
->
-  <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(20)} color="#000" />
-</TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            console.log(ROUTE?.params?.contact, "THIS IS AM NAVIGATING TO CHATTRANSACTIONSCREENNNNNNNNNNNNNN")
+            if (route.params?.fromReminderCreation) {
+              navigation.navigate("ChatTransactionScreen", {
+                isNewContact: false,
+                contact: ROUTE?.params?.contact || null
+              });
+            } else {
+              navigation.goBack();
+            }
+          }}
+        >
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(20)} color="#000" />
+        </TouchableOpacity>
 
 
         <Text style={styles.headerTitle}>Manage Reminder</Text>
@@ -275,7 +306,7 @@ useEffect(() => {
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
       >
-    
+
 
         {renderContent()}
 
@@ -285,6 +316,7 @@ useEffect(() => {
             navigation.navigate("Reminderpage", {
               contactName,
               contactNumber,
+              ROUTE,
             })
           }
           activeOpacity={0.8}
@@ -387,7 +419,6 @@ const styles = StyleSheet.create({
     color: "rgba(0, 0, 0, 0.6)",
     fontWeight: "500",
     // marginTop: scale(5),
-    
   },
   addButton: {
     backgroundColor: "#C19945",
@@ -408,33 +439,33 @@ const styles = StyleSheet.create({
     color: "#555",
     marginTop: verticalScale(15),
   },
-badgeContainer: {
-  borderWidth: scale(1),
-  borderColor: "#C19945",
-  borderTopLeftRadius: scale(10),
-  borderBottomRightRadius: scale(11),
-  borderTopRightRadius: scale(11),
-  paddingHorizontal: scale(3),
-  paddingVertical: scale(0),
-  alignSelf: "flex-start",
-  marginRight: scale(29),
-  marginTop:scale(35),
-  marginLeft:scale(-5),
-  
+  badgeContainer: {
+    borderWidth: scale(1),
+    borderColor: "#C19945",
+    borderTopLeftRadius: scale(10),
+    borderBottomRightRadius: scale(11),
+    borderTopRightRadius: scale(11),
+    paddingHorizontal: scale(3),
+    paddingVertical: scale(0),
+    alignSelf: "flex-start",
+    marginRight: scale(29),
+    marginTop: scale(35),
+    marginLeft: scale(-5),
 
-  //  Shadow (golden glow)
-  shadowColor: "#C19945",
-  shadowOffset: { width: 0, height: 1 },
-  shadowOpacity: 0.5,
-  shadowRadius: 3,
-  elevation: 4, // Android shadow
-  backgroundColor: "#fff", // optional: ensures glow is visible
-},
-badgeText: {
-  color: "#C9A550",
-  fontWeight: "500",
-  fontSize: RFValue(8),
-  textTransform: "capitalize",
-},
+
+    //  Shadow (golden glow)
+    shadowColor: "#C19945",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.5,
+    shadowRadius: 3,
+    elevation: 4, // Android shadow
+    backgroundColor: "#fff", // optional: ensures glow is visible
+  },
+  badgeText: {
+    color: "#C9A550",
+    fontWeight: "500",
+    fontSize: RFValue(8),
+    textTransform: "capitalize",
+  },
 
 });
