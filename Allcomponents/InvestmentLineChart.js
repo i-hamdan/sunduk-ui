@@ -172,7 +172,7 @@ export default function InvestmentLineChart() {
 
   // render
   return (
-    <View style={{ height: verticalScale(190), alignItems: "center" }}>
+    <View style={{ height: verticalScale(165), alignItems: "center",backgroundColor:"#fff" }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -258,7 +258,7 @@ export default function InvestmentLineChart() {
   {/* Left side: AED + Amount */}
   <SvgText
     x={selectedXGlobal - moderateScale(40)} // move left
-    y={verticalScale(20)}
+    y={verticalScale(10)}
     textAnchor="end"
   >
     <TSpan fill="gray" fontSize={moderateScale(8)} dx={moderateScale(8)}>AED </TSpan>
@@ -270,7 +270,7 @@ export default function InvestmentLineChart() {
   {/* Center separator */}
   <SvgText
     x={selectedXGlobal}
-    y={verticalScale(20)}
+    y={verticalScale(10)}
     textAnchor="middle"
     fontSize={moderateScale(13)}
     fill="#000"
@@ -281,7 +281,7 @@ export default function InvestmentLineChart() {
   {/* Right side: Date */}
   <SvgText
     x={selectedXGlobal + moderateScale(5)} // move right
-    y={verticalScale(20)}
+    y={verticalScale(10)}
     textAnchor="start"
     fontSize={moderateScale(13)}
     fill="#000"

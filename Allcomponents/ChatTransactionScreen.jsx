@@ -217,7 +217,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
         paymentMethod: "Card",
         transactionId: "TXN1002",
         dateTime: "2025-09-03T13:07:00Z",
-        paymentTag: "this is a payment #fuel"
+        paymentTag:"this is a payment #fuel"
       },
       {
         type: "senderAmount",
@@ -1569,7 +1569,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
         {/* KeyboardAvoidingView wraps only the scrollable content and input */}
         <KeyboardAvoidingView
           behavior="padding"
-          style={{ flex:1}}
+          style={{ flex: 1 }}
           keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
         >
           {isNewContact && (

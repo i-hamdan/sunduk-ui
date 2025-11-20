@@ -228,7 +228,6 @@ const ManageReminderScreen = () => {
           </View>
 
 
-
           <TouchableOpacity onPress={() => deleteReminder(item.id)} disabled={loading}>
             <HugeiconsIcon
               icon={Delete02Icon}

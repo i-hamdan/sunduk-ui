@@ -120,7 +120,7 @@ export default function ChangeMPINScreen() {
           newMpin: oldEnteredPin,
           mpinRequestType: "RESET_MPIN",
         }),
-      });
+      });   
 
       const data = await res.json();
     if (!res.ok || data?.status === "FAIL") {

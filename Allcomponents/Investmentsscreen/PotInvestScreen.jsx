@@ -9,6 +9,7 @@ import {
   Image,
   Dimensions,
   Platform,
+  TouchableWithoutFeedback,
 } from "react-native";
 import { LineChart } from "react-native-chart-kit";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -39,11 +40,20 @@ import investimg from "../../assets/investimg.png"
 import bankimg from "../../assets/addpotimages/Bank.png"
 import emergencyimg from "../../assets/addpotimages/emergencyimg.png"
 import { SafeAreaView } from "react-native-safe-area-context";
-
-
+import CancelInvestmentModal from "./CancelInvestmentModal";
+import InvestmentLineChart from "../InvestmentLineChart";
 const screenWidth = Dimensions.get("window").width;
 
-const PotInvestScreen = ({ navigation }) => {
+const PotInvestScreen = ({ navigation,route }) => {
+  console.log("ROUTE:", route);
+
+  const { pot, selectedRisk, riskId, expectedReturn, range } = route?.params ?? {};
+
+  console.log("POT DATA:", pot);
+  console.log("SELECTED RISK:", selectedRisk);
+  console.log("RISK ID:", riskId);
+  console.log("EXPECTED RETURN:", expectedReturn);
+  console.log("RANGE:", range);
   // // static portfolio chart data (kept as before)
 const scrollRef = useRef(null);
 
@@ -53,6 +63,18 @@ const pieAnim = useRef(new Animated.Value(1)).current;
 const returnAnim = useRef(new Animated.Value(0)).current;
 
 
+const [cancelModalVisible, setCancelModalVisible] = useState(false);
+
+
+ const [menuVisible, setMenuVisible] = useState(false);
+  const [active, setActive] = useState(null); // which item is active
+
+  const menuItems = [
+    { id: 1, title: "Sharia Insights" },
+    { id: 2, title: "Risk Insights" },
+    { id: 3, title: "Cancel Invest" },
+,
+  ];
 // Swipe gesture
 const panResponder = useRef(
   PanResponder.create({
@@ -97,11 +119,82 @@ const panResponder = useRef(
 
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
-          <TouchableOpacity style={{ marginLeft: scale(12) }}>
+
+          <TouchableOpacity
+            style={{ marginLeft: scale(12) }}
+            onPress={() => setMenuVisible(true)}
+          >
             <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
           </TouchableOpacity>
         </View>
       </View>
+
+
+      {/* Overlay for closing menu when clicking outside */}
+      {menuVisible && (
+  <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+    <View style={styles.overlay}>
+
+      <TouchableWithoutFeedback>
+        <View style={styles.menuWrapper}>
+
+          {menuItems.map((item) => {
+            const isActive = active === item.id;
+
+            return (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.menuItem}
+                onPress={() => {
+                  setActive(item.id);
+                  setMenuVisible(false);
+
+                  // OPEN MODAL ONLY WHEN ITEM IS “Cancel Investment”
+                  if (item.title === "Cancel Invest") {
+                    setCancelModalVisible(true);
+                  }
+                }}
+              >
+                {/* LEFT DOT */}
+                <View
+                  style={[
+                    styles.dot,
+                    { backgroundColor: isActive ? "#C7A348" : "black" },
+                  ]}
+                />
+
+                {/* ITEM TEXT */}
+                <Text
+                  style={[
+                    styles.menuText,
+                    { color: isActive ? "#C7A348" : "black" },
+                  ]}
+                >
+                  {item.title}
+                </Text>
+
+                {/* RIGHT GOLDEN DOT */}
+                <View style={styles.rightDot} />
+
+              </TouchableOpacity>
+            );
+          })}
+
+        </View>
+      </TouchableWithoutFeedback>
+
+    </View>
+  </TouchableWithoutFeedback>
+)}
+
+<CancelInvestmentModal
+  visible={cancelModalVisible}
+  onClose={() => setCancelModalVisible(false)}
+  onWithdraw={() => {
+    setCancelModalVisible(false);
+    console.log("Withdraw clicked");
+  }}
+/>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -142,88 +235,86 @@ const panResponder = useRef(
 
 
         {/* Top Summary Cards - Emergency is now Pot-style */}
-        <View style={styles.topCardsRow}>
-          {/* Emergency: replaced with Pot-style card (same styling as Pot screen) */}
-          <TouchableOpacity style={styles.potCardContainer} activeOpacity={0.9}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              {/* left: icon + title */}
-              <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-                <View style={styles.iconWrapper}>
-                  <Image
-                    source={emergencyimg}
-                    style={styles.potImage}
-                  />
-                </View>
-
-                <View style={{ marginLeft: scale(5), flex: 1 }}>
-                  <Text>
-                   
-  <View
-    style={{
-      flexDirection: "row",
-      alignItems: "center",
-    }}
-  >
-    {/* Orange Dot */}
-    <View
-      style={{
-        width: scale(6),
-        height: scale(6),
-        borderRadius: 10,
-        backgroundColor: "rgba(253, 159, 71, 1)",
-        marginRight: scale(4),
-      marginBottom: scale(2),
-
-      }}
-    />
-    {/* Medium Text */}
-    <Text
-      style={{
-        fontSize: RFValue(9),
-        color: "rgba(253, 159, 71, 1)",
-        fontWeight: "500",
+  {/* Top Summary Cards - Emergency is now FULLY Dynamic */}
+<View style={styles.topCardsRow}>
+  
+  {/* 🔥 DYNAMIC POT CARD */}
+  <TouchableOpacity style={styles.potCardContainer} activeOpacity={0.9}>
+    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+      
+      {/* Left: Icon + Title */}
+      <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
         
-      }}
-    >
-      Medium
-    </Text>
-  </View>
+        {/* Pot Icon */}
+        <View style={styles.iconWrapper}>
+          <Image
+            source={typeof pot?.img === "string" ? { uri: pot.img } : pot?.img}
+            style={styles.potImage}
+          />
+        </View>
 
-
-                  </Text>
-                  <Text style={styles.potTitle} numberOfLines={1} ellipsizeMode="tail">
-                    Emergency
-                  </Text>
-                </View>
-              </View>
-
-              {/* right: small chevron/icon */}
-
-            </View>
-
-            {/* amounts row */}
-            <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: verticalScale(10) }}>
-              <Text style={styles.potAmount}>
-                <Text style={styles.potCurrency}>AED </Text>
-                {Number(emergencySaved).toLocaleString()}
-              </Text>
-
-              <Text style={styles.potGoal}>
-                <Text style={styles.potOfText}>of AED</Text>{Number(emergencyGoal).toLocaleString()}
-              </Text>
-            </View>
-
-            {/* progress bar */}
-            <ProgressBar
-              progress={Math.min(Math.max(emergencyProgress, 0), 1)}
-              color="#C7A348"
-              style={styles.progress}
+        <View style={{ marginLeft: scale(5), flex: 1 }}>
+          
+          {/* Risk Label */}
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View
+              style={{
+                width: scale(6),
+                height: scale(6),
+                borderRadius: 10,
+                backgroundColor: "rgba(253,159,71,1)",
+                marginRight: scale(4),
+                marginBottom: scale(2),
+              }}
             />
-
-            <Text style={styles.progressText}>
-              {(emergencyProgress * 100).toFixed(1)}% Complete
+            <Text
+              style={{
+                fontSize: RFValue(9),
+                color: "rgba(253,159,71,1)",
+                fontWeight: "500",
+              }}
+            >
+              {selectedRisk}
             </Text>
-          </TouchableOpacity>
+          </View>
+
+          {/* Pot Name */}
+          <Text style={styles.potTitle} numberOfLines={1} ellipsizeMode="tail">
+            {pot?.name}
+          </Text>
+        </View>
+      </View>
+    </View>
+
+    {/* Amounts */}
+    <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: verticalScale(10) }}>
+      
+      {/* Saved Amount */}
+      <Text style={styles.potAmount}>
+        <Text style={styles.potCurrency}>AED </Text>
+        {Number(pot?.saved).toLocaleString()}
+      </Text>
+
+      {/* Goal Amount */}
+      <Text style={styles.potGoal}>
+        <Text style={styles.potOfText}>of AED </Text>
+        {Number(pot?.goal).toLocaleString()}
+      </Text>
+    </View>
+
+    {/* Progress Bar */}
+    <ProgressBar
+      progress={Math.min(Math.max((pot?.saved / pot?.goal) || 0, 0), 1)}
+      color="#C7A348"
+      style={styles.progress}
+    />
+
+    {/* Progress % */}
+    <Text style={styles.progressText}>
+      {((pot?.saved / pot?.goal) * 100).toFixed(1)}% Complete
+    </Text>
+
+  </TouchableOpacity>
 
           {/* Second summary card stays as before */}
           <View style={styles.summaryCard}>
@@ -442,129 +533,21 @@ const panResponder = useRef(
       <Text style={{color:"black",fontSize:scale(9)}}>AED</Text> +8000
     </Text>
   </Text>
-  <View style={{marginTop: verticalScale(1),
-  width: "100%",      // <-- chart ko poora left space mil jayega
-  // paddingVertical: scale(5),
-  borderWidth: 1,
-  borderColor: "rgba(193, 153, 69, 0.1)",
-  backgroundColor: "white",
-  elevation: 2,
-  overflow:"hidden",
-  borderRadius: moderateScale(14),
-  }}>
-<View style={styles.investmentSection}>
-  
-<LineChart
-  data={{
-    
-    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-    
-    datasets: [{ data: [2000, 4500, 8000, 6000, 7000, 9000] }],
-  }}
-  width={screenWidth - scale(50)}
-  height={verticalScale(145)}   // GAP KAM
-  segments={3}  
-  yLabelsOffset={30}                // 4 HORIZONTAL LINES
- chartConfig={{
-  backgroundGradientFrom: "#FFFFFF",
-  backgroundGradientTo: "#FFFFFF",
-  color: () => "#C7A348", // Line color
-  strokeWidth: 4,
-  decimalPlaces: 0,
-  labelColor: () => "rgba(0, 0, 0, 0.46)", // Label color (X/Y axis)
-  propsForVerticalLabels: {
-    fontSize: scale(11),
-     textAnchor:"start",
-  },
-  propsForHorizontalLabels: {
-    fontSize: scale(11),
-    fontWeight:"500",
-     textAnchor:"end",
-
-
-  },
-  propsForDots: { r: '0' },
-}}
-
-  withHorizontalLabels={false}
-  bezier
-  withVerticalLines={false}
-  withShadow={false}
-  style={{
-    borderRadius: moderateScale(16),
-    // backgroundColor: "red",
-    // paddingVertical: scale(10),
-    alignSelf: "flex-start",
-    marginLeft: scale(-15),   // LEFT SE THODA ANDAR → CENTER FEEL
-    // marginLeft: scale(0),  
-  }}
-
-
-  decorator={() => {
-  // March ka index = 2 (0-based: Jan=0, Feb=1, Mar=2)
-  const xIndex = 2;
-  const chartWidth = screenWidth - scale(50);
-  const chartHeight = verticalScale(145);
-  const xPos = (chartWidth / 5) * xIndex + scale(15);
-  const yPeak = scale(26); // dot height adjust karne ke liye (less = higher)
-  const lineTop = scale(9);
-
-  return (
-    <>
-      {/* Vertical dashed line */}
-      <View
-        style={{
-          position: "absolute",
-          left: xPos,
-          top: lineTop,
-          height: chartHeight - scale(40),
-          borderLeftWidth: 1,
-          borderColor: "rgba(193, 153, 69, 1)",
-          borderStyle: "dashed",
-        }}
-      />
-
-      {/* Dot on the line */}
-      <View
-        style={{
-          position: "absolute",
-          left: xPos - scale(4),
-          top: yPeak,
-          width: scale(8),
-          height: scale(8),
-          borderRadius: 8,
-          borderWidth:1,
-          borderColor:"white",
-          backgroundColor: "#C19945",
-        }}
-      />
-
-      {/* Label text above the line */}
-      <View
-        style={{
-          position: "absolute",
-          left: xPos - scale(51),
-          top: yPeak - scale(35),
-          flexDirection: "row",
-          alignItems: "center",
-        }}
-      >
-        <Text style={{ fontSize: scale(9), color: "rgba(0,0,0,0.4)", fontWeight: "500" }}>
-          AED{" "}
-        </Text>
-        <Text style={{ fontSize: scale(11), fontWeight: "700", color: "#C19945" }}>8000</Text>
-        <Text style={{ fontSize: scale(11), fontWeight: "600", color: "black", marginLeft: scale(4) }}>
-          | 15 Mar 2025
-        </Text>
-      </View>
-    </>
-  );
-}}
-
-  />
-  </View>
-</View>
-</View>
+  <View style={styles.performanceCard}>
+ 
+             <View style={styles.chartWrapper}>
+               {/*
+               <Image
+                 source={require("../../assets/Graphinitialimg.png")}
+                 style={styles.performanceBars}
+               /> */}
+               <InvestmentLineChart />
+             </View>
+           </View>
+         </View>
+ 
+ 
+{/* </View> */}
         {/* Investment History */}
 <View style={{ paddingHorizontal: scale(15), marginTop: verticalScale(20) }}>
   <Text
@@ -769,7 +752,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#fff",
     paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(13),
+    paddingVertical: verticalScale(9),
     ...Platform.select({
       ios: {
         zIndex: 10,
@@ -781,7 +764,7 @@ const styles = StyleSheet.create({
       android: { elevation: 3 },
     }),
   },
-  title: { fontSize: RFValue(16), fontWeight: "700", color: "#C19945" },
+  title: { fontSize: RFValue(20), fontWeight: "500", color: "#C19945" },
 
   scrollContainer: {
     paddingHorizontal: scale(8),
@@ -1188,4 +1171,63 @@ icon:{
   height: scale(38),
   resizeMode: "contain",
 },
+ overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex:999,
+    // backgroundColor:"rgba(0, 0, 0, 0.46)"
+  },
+
+  menuWrapper: {
+    position: "absolute",
+    right: scale(15),
+    top: verticalScale(65),
+    backgroundColor: "white",
+    borderRadius: scale(12),
+    elevation: 2,
+    borderWidth:2,
+    shadowColor:"rgba(193, 153, 69, 0.1)",
+    borderColor:"rgba(193, 153, 69, 0.1)",
+    paddingVertical: scale(6),
+    width: scale(150),
+  },
+
+  menuItem: {
+    paddingVertical: scale(12),
+    paddingHorizontal: scale(15),
+    flexDirection: "row",
+    // justifyContent: "space-between",
+    alignItems: "center",
+    gap:scale(20)
+    
+  },
+
+  menuText: {
+    fontSize: scale(12),
+  },
+
+  dot: {
+    width: scale(8),
+    height: scale(8),
+    borderRadius: 50,
+  },
+    performanceCard: {
+    backgroundColor: "white",
+    borderRadius: 12,
+    paddingTop: scale(10),
+    paddingRight:scale(12),
+    borderWidth: 1,
+    borderColor: "rgba(193,153,69,0.15)",
+  
+  },
+  chartWrapper: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingRight: scale(10), // give some internal padding so chart doesn't touch card edges
+    width: "100%",
+  },
+
 });
