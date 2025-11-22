@@ -494,7 +494,7 @@ const handlePress = () => {
       <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
     </View>
     <View style={{ flex: 1 }}>
-      <Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text> 500</Text> on 22 July</Text>
+       <Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text> 500</Text> on 22 July</Text>
       <Text style={styles.contactName}>{item.displayName}</Text>
       {item.phoneNumbers[0] && (
         <Text style={styles.contactPhone}>{item.phoneNumbers[0].number}</Text>

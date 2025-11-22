@@ -6,10 +6,18 @@ import {
   StyleSheet,
   StatusBar,
   useWindowDimensions,
+  TouchableOpacity
 } from 'react-native';
-import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from '@react-navigation/native';
+
+// Icons
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import {
+  ArrowLeft02Icon,
+} from "@hugeicons/core-free-icons";
+
 
 const TermsAndConditions = () => {
   const { width } = useWindowDimensions();
@@ -300,6 +308,8 @@ You can block cookies by activating the setting on your browser that allows you 
 },
 ]
 
+const navigation = useNavigation();
+
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -308,7 +318,17 @@ You can block cookies by activating the setting on your browser that allows you 
         style={[styles.container]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
+
+        {/* Header 1 */}
+        <View style={styles.header1}>
+          <TouchableOpacity onPress={() => { navigation.goBack() }}>
+            <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(26)} color="#000" />
+          </TouchableOpacity>
+          <TouchableOpacity>
+          </TouchableOpacity>
+        </View>
+
+        {/* Header 2 */}
         <View style={styles.header}>
           <Text style={styles.title}><Text style={styles.titleHighlight}>Sunduk{"\n"}</Text>Terms and{"\n"}Conditions</Text>
         </View>
@@ -354,6 +374,22 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+      header1: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    // marginBottom: verticalScale(2),
+    marginTop: verticalScale(3),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(13),
+    shadowColor: "gray",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 8,
+    backgroundColor: "#fff",
+  },
   header: {
     width: "100%",
     justifyContent: "center",
@@ -370,13 +406,13 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   titleHighlight: {
-    fontSize: RFValue(56),
+    fontSize: moderateScale(58),
     fontWeight: '500',
     color: '#C19945', // gold-like accent color
     letterSpacing: scale(0.5),
   },
   title: {
-    fontSize: RFValue(56),
+    fontSize: moderateScale(58),
     fontWeight: "600",
     color: '#000',
     textAlign:"center",
@@ -388,12 +424,12 @@ const styles = StyleSheet.create({
   effectiveDate: {
     fontWeight: '600',
     color: '#C19945',
-    fontSize: RFValue(20),
+    fontSize: moderateScale(22),
     marginBottom: verticalScale(12),
     marginTop:verticalScale(10)
   },
   sectionTitle: {
-    fontSize: RFValue(16),
+    fontSize: moderateScale(18),
     fontWeight: '600',
     color: '#000',
     marginBottom: verticalScale(4),

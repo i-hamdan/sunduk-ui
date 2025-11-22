@@ -71,12 +71,12 @@ import potimg from "../assets/addpotimages/potimg.png";
 
 const ChatTransactionScreen = ({ navigation, route }) => {
   // Contact information from navigation params with fallback
-  const { isNewContact: isNewContactParam,  } = route?.params || false;
+  const { isNewContact: isNewContactParam, } = route?.params || false;
 
 
 
   // Context data
-  const { userData, BACKEND_URL, Domain_URL, setWithdrawalDepositCheck,ChatReminder, setChatReminder } = useContext(AppContext);
+  const { userData, BACKEND_URL, Domain_URL, setWithdrawalDepositCheck, ChatReminder, setChatReminder } = useContext(AppContext);
 
   // Local state for pots data
   const [pots, setPots] = useState([]);
@@ -110,29 +110,33 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   // --- reminders state + loader ---
   const [remindersList, setRemindersList] = useState([]);
   const [remindersLoading, setRemindersLoading] = useState(false);
-const [contact, setContact] = useState({
+  const [selectedReminderId, setSelectedReminderId] = useState(null); // tracks which reminder pay was pressed
+
+const inputRef = useRef(null)
+
+  const [contact, setContact] = useState({
     displayName: "Abdullah Ahmed",
     phoneNumbers: [{ number: "9899334317" }],
     recipientUpiId: "tayyabk@ybl",
   });
 
   useEffect(() => {
-  const fallbackContact = route.params?.contact || {
-    displayName: "Abdullah Ahmed",
-    phoneNumbers: [{ number: "9899334317" }],
-    recipientUpiId: "tayyabk@ybl",
-  };
+    const fallbackContact = route.params?.contact || {
+      displayName: "Abdullah Ahmed",
+      phoneNumbers: [{ number: "9899334317" }],
+      recipientUpiId: "tayyabk@ybl",
+    };
 
-  setContact(fallbackContact);
-}, []);
+    setContact(fallbackContact);
+  }, []);
 
 
   useEffect(() => {
-if(ChatReminder){    
-loadChatReminders()
-}
-setChatReminder(false)
-}, [ChatReminder]);
+    if (ChatReminder) {
+      loadChatReminders()
+    }
+    setChatReminder(false)
+  }, [ChatReminder]);
 
 
 
@@ -539,7 +543,7 @@ setChatReminder(false)
           if (!overdue && leftLabel.includes("days left") && num > 2) {
             return null;
           }
-          
+
           const freqLabel = item.duration
             ? item.duration.charAt(0).toUpperCase() + item.duration.slice(1).toLowerCase()
             : "One time";
@@ -592,7 +596,21 @@ setChatReminder(false)
                   {title}
                 </Text>
 
-                <TouchableOpacity style={styles.payButton}>
+                <TouchableOpacity style={styles.payButton}
+                  onPress={() => {
+                    if (item.amount) {
+                      setInputText(String(item.amount)); // place amount into input
+                      setIsNumericInput(true);           // ensure numeric mode
+                      setIsInputActive(true);            // show input area (if hidden)
+                      setSelectedReminderId(item.id);    // remember which reminder we acted on
+                      // focus input
+                      setTimeout(() => {
+                        inputRef?.current?.focus?.();
+                      }, 80);
+                    } else {
+                      // no amount — open pay flow or open reminder details
+                    }
+                  }}>
                   <Text style={styles.payButtonText}>Pay</Text>
                 </TouchableOpacity>
               </View>
@@ -602,6 +620,35 @@ setChatReminder(false)
       </View>
     );
   };
+
+
+
+const markReminderPaid = async (reminderId) => {
+  try {
+    const reminder = remindersList.find(r => r.id === reminderId);
+    if (!reminder) return;
+
+    // compute next cycle date
+    const nextDue = getNextDueDate(reminder.startDate, reminder.duration);
+
+    // update reminder start date to next cycle
+    await axios.put(`${API_URL}/reminders/update/${reminderId}`, {
+      startDate: nextDue.toISOString(),
+    });
+
+    // refresh reminders
+    loadChatReminders();
+
+    // reset UI
+    setSelectedReminderId(null);
+    setIsInputActive(false);
+    setInputText("");
+
+  } catch (e) {
+    console.log("Error updating reminder:", e);
+  }
+};
+
 
 
   // Block Modal
@@ -919,6 +966,8 @@ setChatReminder(false)
           targetWalletName: contact?.displayName || "unknown",
           remark: `Chat transfer of ${amount}`,
           paymentTag: paymentTag,
+          selectedReminderId,
+          markReminderPaid
         });
 
         return;
@@ -1783,6 +1832,7 @@ setChatReminder(false)
                       {/* Conditionally show AED prefix only for numeric input */}
                       {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
                       <TextInput
+                        ref={inputRef}
                         value={inputText}
                         onChangeText={handleInputChange}
                         placeholder="Enter amount or chat"

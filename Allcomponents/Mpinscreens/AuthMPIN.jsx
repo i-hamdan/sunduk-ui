@@ -12,6 +12,9 @@ import {
   ActivityIndicator,
   Modal,
   Animated,
+  // for chat reminder
+  selectedReminderId,
+  markReminderPaid,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -193,6 +196,10 @@ if(txData.transactionLevel === "EXTERNAL"){
       if (success) {
 
         setcamefromchatscreen(true);
+       
+     if (selectedReminderId) {
+    markReminderPaid(selectedReminderId);
+      }
 
         // build transactionDetails in same shape as your pot-flow so Success modal works
         const transactionDetails = {
