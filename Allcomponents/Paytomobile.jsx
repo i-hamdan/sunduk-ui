@@ -42,7 +42,7 @@ import {
   RESULTS,
   openSettings,
 } from "react-native-permissions";
-import { debounce } from 'lodash'; 
+import { debounce } from 'lodash';
 
 import WalletImg from "../assets/addpotimages/Wallet.png";
 import sunduklogo from "../assets/sunduqlogo.png";
@@ -71,8 +71,8 @@ const potIcons = {
   hajj: hajjimg,
   education: eduactionimg,
   mainWallet: walletimg,
-  external:userimg,
-  pot:potimg
+  external: userimg,
+  pot: potimg
 };
 
 
@@ -89,7 +89,8 @@ const HistoryScreen = () => {
   const [hasPermission, setHasPermission] = useState(false);
   const [permissionChecked, setPermissionChecked] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-
+  const [lastPaidMap, setLastPaidMap] = useState({}); // { "+911234567890": { amount, dateTime, ... } | null }
+  const [sortedContacts, setSortedContacts] = useState([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -97,11 +98,11 @@ const HistoryScreen = () => {
         StatusBar.setBarStyle('dark-content', true);             // Use the second argument true to force update on Android.
         StatusBar.setBackgroundColor('#ffffff', true);
       }, 50);
-  
+
       return () => clearTimeout(timeout);
-    }, [])
+    }, [])
   );
-  
+
 
   // ================== Helper: Get icon ==================
   const getIcon = (iconName) => {
@@ -145,10 +146,164 @@ const HistoryScreen = () => {
     }
   };
 
+
+
+  function formatPhoneNumber(number) {
+    if (!number) return "";
+    let cleaned = number.replace(/\D+/g, ""); // remove all non-digits
+
+    // Remove leading zeroes
+    cleaned = cleaned.replace(/^0+/, "");
+
+    // Require at least 10 digits
+    if (cleaned.length < 10) return "";
+
+    // apply +91
+    return "+91" + cleaned.substring(cleaned.length - 10);
+  }
+
+
+
+  // Replace your fetchLastPaid implementation with this
+  const fetchLastPaid = async (receiverId) => {
+    if (!receiverId) return null;
+
+    try {
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+      if (!uuid) return null;
+      console.log("this is inside of fetchLastpaiddddddddddd");
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          page: "0",
+          size: "1",
+          sortBy: "dateTime",
+          transactionType: "DEBIT",
+          sortDirection: "desc",
+          paymentMethod: "PHONE_NUMBER",
+          requestType: "FETCH_TRANSACTIONS",
+          uuid,
+          receiverId,
+        }),
+      });
+
+      const json = await res.json();
+      console.log(json, 'this is jsonnnnnnnnnnnnnnnnnnnnnn');
+
+      if (res.ok && json?.transactionHistory?.length > 0) {
+        return json.transactionHistory[0];
+      }
+      return null;
+    } catch (err) {
+      console.error("Error fetching transactions for", receiverId, err);
+      return null;
+    }
+  };
+
+
+const fetchTopReceivers = async (uuid) => {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        uuid,
+        page: "0",
+        size: "50",
+        sortBy: "dateTime",
+        sortDirection: "desc",
+        transactionType:"DEBIT",
+        paymentMethod: "PHONE_NUMBER",
+        requestType: "FETCH_TRANSACTIONS",
+      }),
+    });
+
+    const json = await res.json();
+    console.log("Top receivers response:", json);
+
+    if (res.ok && json.transactionHistory?.length > 0) {
+      return json.transactionHistory
+        .map(t => formatPhoneNumber(t.toPhoneNumber))
+        .filter(id => id);
+    }
+
+    return [];
+  } catch (err) {
+    console.error("Error fetching top receivers", err);
+    return [];
+  }
+};
+
+useEffect(() => {
+  const run = async () => {
+    setLoading(true);
+
+    try {
+      // get user uuid
+      const storedUser = await AsyncStorage.getItem("userData");
+      const uuid = JSON.parse(storedUser)?.uuid;
+      if (!uuid) return;
+
+      // 🔥 fetch recent receiverIds from backend (latest 10 or so)
+      const ids = await fetchTopReceivers(uuid); // we'll write function below
+
+      // 🔥 Fetch LastPaid for these ids ONLY FIRST
+      const tasks = ids.map(id => fetchLastPaid(id));
+      const results = await Promise.all(tasks);
+
+      const map = {};
+      results.forEach((r, i) => {
+        map[ids[i]] = r;
+      });
+      setLastPaidMap(map);  // show immediately
+
+    } catch (err) {
+      console.log("prefetch error", err);
+    } finally {
+      setLoading(false);
+
+      // 🔥 Now load contacts async
+      loadContacts();
+    }
+  };
+
+  run();
+}, [refreshing]);
+
+
+// for sorting last paid to see laid paid at top
+useEffect(() => {
+  if (!contacts.length) return;
+
+  const merged = contacts.map(contact => {
+    const raw = contact.phoneNumbers?.[0]?.number || "";
+    const receiverId = formatPhoneNumber(raw);
+    const lastPaid = lastPaidMap[receiverId] || null;
+    return { ...contact, lastPaid };
+  });
+
+  // 1️⃣ Contacts WITH lastPaid
+  const withLastPaid = merged
+    .filter(c => c.lastPaid && c.lastPaid.dateTime)
+    .sort((a, b) => new Date(b.lastPaid.dateTime) - new Date(a.lastPaid.dateTime));
+
+  // 2️⃣ Contacts WITHOUT lastPaid
+  const withoutLastPaid = merged.filter(c => !c.lastPaid);
+
+  // 3️⃣ Combine result
+  setSortedContacts([...withLastPaid, ...withoutLastPaid]);
+}, [contacts, lastPaidMap]);
+
+  
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchTransactions();
     if (hasPermission) {
+      setLastPaidMap({}); // force re-fetch
       loadContacts();
     }
     setRefreshing(false);
@@ -167,9 +322,9 @@ const HistoryScreen = () => {
 
         setContacts(lightContacts);
         if (searchQuery) {
-            handleSearch(searchQuery, lightContacts);
+          handleSearch(searchQuery, lightContacts);
         } else {
-            setFilteredContacts(lightContacts);
+           setFilteredContacts(lightContacts);
         }
       })
       .catch((err) => console.warn("Error fetching contacts", err));
@@ -214,7 +369,7 @@ const HistoryScreen = () => {
       await checkContactPermission();
     })();
   }, []);
-  
+
   const debouncedFilter = useCallback(
     debounce((text, contactList) => {
       const listToFilter = contactList || contacts;
@@ -226,10 +381,10 @@ const HistoryScreen = () => {
           contact.displayName.toLowerCase().includes(lowerCaseText)
         );
         setFilteredContacts(filtered);
-        console.log("FilteredContacts",filteredContacts)
-        console.log("Filtered",filtered)
+        console.log("FilteredContacts", filteredContacts)
+        console.log("Filtered", filtered)
       }
-    }, 300), 
+    }, 300),
     [contacts]
   );
 
@@ -246,31 +401,31 @@ const HistoryScreen = () => {
       parts.length > 1 ? parts[parts.length - 1]?.[0]?.toUpperCase() : "";
     return first + last;
   };
-  
+
   // --- UI Component Blocks ---
 
   // Component for the fixed header
-      {/* Header */}
- const HeaderComponent = (
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(24)} />
+  {/* Header */ }
+  const HeaderComponent = (
+    <View style={styles.header}>
+      <TouchableOpacity onPress={() => navigation.goBack()}>
+        <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(24)} />
+      </TouchableOpacity>
+      <Text style={styles.title}>Pay to mobile</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: scale(15) }}>
+        <TouchableOpacity>
+          <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} color="black" />
         </TouchableOpacity>
-        <Text style={styles.title}>Pay to mobile</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: scale(15) }}>
-          <TouchableOpacity>
-            <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} color="black" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <HugeiconsIcon
-              icon={MessageQuestionIcon}
-              size={moderateScale(20)}
-              color="#C19945"
-            />
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity>
+          <HugeiconsIcon
+            icon={MessageQuestionIcon}
+            size={moderateScale(20)}
+            color="#C19945"
+          />
+        </TouchableOpacity>
       </View>
-)
+    </View>
+  )
 
   // Component for the fixed search bar
   const SearchComponent = (editable = true) => (
@@ -292,7 +447,7 @@ const HistoryScreen = () => {
     <View style={styles.recentContainer2}>
       <View style={styles.recentHeader}>
         <Text style={styles.sectionTitle}>Recent</Text>
-        <Text style={styles.viewAll} onPress={()=>{navigation.navigate("PhoneTransactionHistory")}}>View All</Text>
+        <Text style={styles.viewAll} onPress={() => { navigation.navigate("PhoneTransactionHistory") }}>View All</Text>
       </View>
       {transactions.length === 0 ? (
         <View style={styles.noTransaction}>
@@ -300,218 +455,229 @@ const HistoryScreen = () => {
           <Text style={styles.noTransactionText}>
             You don’t have Recent transaction yet
           </Text>
-        </View> 
-      ) : ( 
-        transactions.map((item, index) => {
-  
-  const isCredit = item.transactionType === "CREDIT";
-  const topLine = isCredit ? "Received From" : "Paid To";
-
-  // Use backend icons directly
-  const externalLabel = isCredit ? item.fromWallet : item.toWallet;
-  const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-  const number = isCredit ? item.fromPhoneNumber : item.toPhoneNumber
-  const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
-  const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
-
-  // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
-  const isFailed = item.status === "FAILED";
-
-  // ✅ Decide payment method text
-  let paymentText = null
-
-if(item.transactionLevel === "EXTERNAL"){
-  if(item.paymentMethod=="PHONE_NUMBER"){
-    paymentText = "Mobile"
-  }else if(item.paymentMethod=="CARD"){
-    paymentText = "Card"
-  }else{
-    paymentText= item.paymentMethod
-  }
-}else{
-  paymentText="Internal"
-}
-
-const handlePress = () => {
-  const walletId = item.toWalletId || item.fromWalletId;
-  
-  console.log("Navigating to details with Paytomobiletrancationhistory:", {
-    status: item.status,
-    walletId: walletId,  
-    sourceId: item.fromWalletId,
-    targetId: item.toWalletId,
-    transactionGroupId: item.transactionId,
-  });
-
-  navigation.navigate('TransactionDetailsScreenUser', {
-    data: {
-     name: externalLabel || "Unknown",
-      walletId: item.toWalletId || item.fromWalletId,
-      amount: item.amount,
-      date: item.dateTime,
-      transactionGroupId: item.transactionId,
-      moneytransfertype: topLine,
-      paymentMethod: paymentText,
-      leftsideLabel: externalLabel,
-      leftsideImage: externalIcon,
-      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
-      rightsideLabel: selfLabel,
-      rightsideImage: selfIcon,
-      rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
-    },
-    pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
-    status: item.status === "FAILED" ? "failed" : "success",
-    cameFromHome: null,
-  });
-
-};    
-
-
-          return(
-          <TouchableOpacity key={index} style={styles.card} onPress={handlePress}>
-      {/* Left Big Icon */}
-    <View style={styles.avatarSmall}>
-      <Text style={styles.avatarText}>{getInitials(externalLabel)}</Text>
-    </View>
-
-      {/* Middle Info */}
-      <View style={{ flex: 1 }}>
-        <Text style={styles.description}>{isCredit?`Received on ${item.date.slice(0,6)} 2025`:`Paid on ${item.date.slice(0,6)} 2025 `}</Text>
-        <Text
-          style={{
-            fontWeight: "700",
-            fontSize: RFValue(12),
-            color: "#333",
-          }}
-        >
-          {externalLabel || "Unknown"}
-        </Text>
-        <Text>{number}</Text>
-      </View>
-
-      {/* Right Side */}
-      <View style={{ alignItems: "flex-end" }}>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Text style={styles.amount}>
-            <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
-            {Number(item.amount || 0).toLocaleString()}
-          </Text>
-        {isFailed ? "":
-          <HugeiconsIcon
-            icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-            size={scale(20)}
-            color={isCredit ? "green" : "red"}
-          />
-        }   
         </View>
+      ) : (
+        transactions.map((item, index) => {
 
-        {/* Show self label */}
-        {selfLabel ? (
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              marginTop: 4,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: RFValue(10),
-                color: "rgba(0, 0, 0, 0.46)",
-                fontWeight: "400",
-                marginRight: 4,
-              }}
-            >
-              {selfLabel}
-            </Text>
-            <Image
-              source={selfIcon}  
-              style={{ width: scale(24), height: scale(24) }}
-            />
-          </View>
-        ) : null}
-        
+          const isCredit = item.transactionType === "CREDIT";
+          const topLine = isCredit ? "Received From" : "Paid To";
 
-        {/* Show Failed tag if transaction failed */}
-        {isFailed && (
-          <View
-            style={{
-              color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(4)
-            }}
-          >
-            <Text style={{
-               color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(5)
-            }} >
-            Failed  
-            </Text>
-             <View style={{
-              color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(5)
-            }}>
+          // Use backend icons directly
+          const externalLabel = isCredit ? item.fromWallet : item.toWallet;
+          const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+          const number = isCredit ? item.fromPhoneNumber : item.toPhoneNumber
+          const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
+          const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
 
-           <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
-          </View>
-          </View>
-         
-        )}
-      </View>
-          </TouchableOpacity>
-        )})
+          // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
+          const isFailed = item.status === "FAILED";
+
+          // ✅ Decide payment method text
+          let paymentText = null
+
+          if (item.transactionLevel === "EXTERNAL") {
+            if (item.paymentMethod == "PHONE_NUMBER") {
+              paymentText = "Mobile"
+            } else if (item.paymentMethod == "CARD") {
+              paymentText = "Card"
+            } else {
+              paymentText = item.paymentMethod
+            }
+          } else {
+            paymentText = "Internal"
+          }
+
+          const handlePress = () => {
+            const walletId = item.toWalletId || item.fromWalletId;
+
+            console.log("Navigating to details with Paytomobiletrancationhistory:", {
+              status: item.status,
+              walletId: walletId,
+              sourceId: item.fromWalletId,
+              targetId: item.toWalletId,
+              transactionGroupId: item.transactionId,
+            });
+
+            navigation.navigate('TransactionDetailsScreenUser', {
+              data: {
+                name: externalLabel || "Unknown",
+                walletId: item.toWalletId || item.fromWalletId,
+                amount: item.amount,
+                date: item.dateTime,
+                transactionGroupId: item.transactionId,
+                moneytransfertype: topLine,
+                paymentMethod: paymentText,
+                leftsideLabel: externalLabel,
+                leftsideImage: externalIcon,
+                leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
+                rightsideLabel: selfLabel,
+                rightsideImage: selfIcon,
+                rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
+              },
+              pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+              status: item.status === "FAILED" ? "failed" : "success",
+              cameFromHome: null,
+            });
+
+          };
+
+
+          return (
+            <TouchableOpacity key={index} style={styles.card} onPress={handlePress}>
+              {/* Left Big Icon */}
+              <View style={styles.avatarSmall}>
+                <Text style={styles.avatarText}>{getInitials(externalLabel)}</Text>
+              </View>
+
+              {/* Middle Info */}
+              <View style={{ flex: 1 }}>
+                <Text style={styles.description}>{isCredit ? `Received on ${item.date.slice(0, 6)} 2025` : `Paid on ${item.date.slice(0, 6)} 2025 `}</Text>
+                <Text
+                  style={{
+                    fontWeight: "700",
+                    fontSize: RFValue(12),
+                    color: "#333",
+                  }}
+                >
+                  {externalLabel || "Unknown"}
+                </Text>
+                <Text>{number}</Text>
+              </View>
+
+              {/* Right Side */}
+              <View style={{ alignItems: "flex-end" }}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <Text style={styles.amount}>
+                    <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
+                    {Number(item.amount || 0).toLocaleString()}
+                  </Text>
+                  {isFailed ? "" :
+                    <HugeiconsIcon
+                      icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
+                      size={scale(20)}
+                      color={isCredit ? "green" : "red"}
+                    />
+                  }
+                </View>
+
+                {/* Show self label */}
+                {selfLabel ? (
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      marginTop: 4,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: RFValue(10),
+                        color: "rgba(0, 0, 0, 0.46)",
+                        fontWeight: "400",
+                        marginRight: 4,
+                      }}
+                    >
+                      {selfLabel}
+                    </Text>
+                    <Image
+                      source={selfIcon}
+                      style={{ width: scale(24), height: scale(24) }}
+                    />
+                  </View>
+                ) : null}
+
+
+                {/* Show Failed tag if transaction failed */}
+                {isFailed && (
+                  <View
+                    style={{
+                      color: "red",
+                      fontSize: RFValue(10),
+                      fontWeight: "700",
+                      marginTop: 4,
+                      flexDirection: "row",
+                      gap: scale(4)
+                    }}
+                  >
+                    <Text style={{
+                      color: "red",
+                      fontSize: RFValue(10),
+                      fontWeight: "700",
+                      marginTop: 4,
+                      flexDirection: "row",
+                      gap: scale(5)
+                    }} >
+                      Failed
+                    </Text>
+                    <View style={{
+                      color: "red",
+                      fontSize: RFValue(10),
+                      fontWeight: "700",
+                      marginTop: 4,
+                      flexDirection: "row",
+                      gap: scale(5)
+                    }}>
+
+                      <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+                    </View>
+                  </View>
+
+                )}
+              </View>
+            </TouchableOpacity>
+          )
+        })
       )}
     </View>
   );
 
+
   // Component to render individual contact row for FlatList
- const renderContactCard = ({ item }) => (
-  <TouchableOpacity key={item.recordID} style={styles.contactCard}
-   onPress={() =>{
-    const phone = item.phoneNumbers?.[0]?.number || "";
-      const normalizedPhone = phone.replace(/\s+/g, ""); // remove spaces
-      const contactToSend = {
-        ...item,
-        recipientUpiId: item.recipientUpiId ?? normalizedPhone ?? "",
-      };
 
-      navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact:false});
-  }}
-  
-  >
-    <View style={styles.avatarSmall}>
-      <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
-    </View>
-    <View style={{ flex: 1 }}>
-       <Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text> 500</Text> on 22 July</Text>
-      <Text style={styles.contactName}>{item.displayName}</Text>
-      {item.phoneNumbers[0] && (
-        <Text style={styles.contactPhone}>{item.phoneNumbers[0].number}</Text>
-      )}
-    </View>
+  const renderContactCard = ({ item }) => {
+    const rawPhone = item.phoneNumbers?.[0]?.number || "";
+    const receiverId = formatPhoneNumber(rawPhone);
+    const lastPaid = lastPaidMap[receiverId]; // lastPaidMap is a state object
+    console.log(lastPaid, 'this is last paidddddddddd');
+    console.log(lastPaidMap, 'this is last paid imageeeeeeeeee');
+
+    return (
+      <TouchableOpacity key={item.recordID} style={styles.contactCard}
+        onPress={() => {
+          const phone = item.phoneNumbers?.[0]?.number || "";
+          const normalizedPhone = phone.replace(/\s+/g, ""); // remove spaces
+          const contactToSend = {
+            ...item,
+            recipientUpiId: item.recipientUpiId ?? normalizedPhone ?? "",
+          };
+
+          navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact: false });
+        }}
+
+      >
+        <View style={styles.avatarSmall}>
+          <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          {lastPaid && (<Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text>{lastPaid.amount ? lastPaid.amount : "—"}</Text> on  {lastPaid.dateTime ? new Date(lastPaid.dateTime).toLocaleDateString() : "—"}</Text>)}
+          <Text style={styles.contactName}>{item.displayName}</Text>
+          {item.phoneNumbers[0] && (
+            <Text style={styles.contactPhone}>{item.phoneNumbers[0].number}</Text>
+          )}
+        </View>
 
 
-    <TouchableOpacity style={styles.arrowButton}>
-        <HugeiconsIcon
-        icon={ArrowRight02Icon}
-        size={24}
-        color="#C7A348"
-      />
-    </TouchableOpacity>
-  </TouchableOpacity>
-);
-  
+        <TouchableOpacity style={styles.arrowButton}>
+          <HugeiconsIcon
+            icon={ArrowRight02Icon}
+            size={24}
+            color="#C7A348"
+          />
+        </TouchableOpacity>
+      </TouchableOpacity>
+    )
+  }
+
   // Component to combine Recent Transactions and Contacts Header for the FlatList
   const ListHeader = (
     <>
@@ -542,7 +708,7 @@ const handlePress = () => {
   if (!hasPermission) {
     return (
       <SafeAreaView style={styles.container}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: "center", paddingBottom: verticalScale(100) }}> 
+        <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: "center", paddingBottom: verticalScale(100) }}>
           {HeaderComponent}
           {SearchComponent(false)}
 
@@ -563,191 +729,192 @@ const handlePress = () => {
           <View style={styles.recentContainer}>
             <View style={styles.recentHeader}>
               <Text style={styles.sectionTitle}>Recent</Text>
-              <Text style={styles.viewAll} onPress={()=>{navigation.navigate("PhoneTransactionHistory")}}>View All</Text>
+              <Text style={styles.viewAll} onPress={() => { navigation.navigate("PhoneTransactionHistory") }}>View All</Text>
             </View>
-            
-{transactions.length === 0 ? (
-  <View style={styles.noTransaction}>
-    <Image source={notyetimg} style={styles.noTransImg} />
-    <Text style={styles.noTransactionText}>
-      You don’t have Recent transaction yet
-    </Text>
-  </View>
-) : (
-  transactions.map((item, index) => {
 
-  const isCredit = item.transactionType === "CREDIT";
-  const topLine = isCredit ? "Received From" : "Paid To";
+            {transactions.length === 0 ? (
+              <View style={styles.noTransaction}>
+                <Image source={notyetimg} style={styles.noTransImg} />
+                <Text style={styles.noTransactionText}>
+                  You don’t have Recent transaction yet
+                </Text>
+              </View>
+            ) : (
+              transactions.map((item, index) => {
 
-  // Use backend icons directly
-  const externalLabel = isCredit ? item.fromWallet : item.toWallet;
-  const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-  const number = isCredit ? item.fromPhoneNumber : item.toPhoneNumber
+                const isCredit = item.transactionType === "CREDIT";
+                const topLine = isCredit ? "Received From" : "Paid To";
 
-  const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
-  const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
+                // Use backend icons directly
+                const externalLabel = isCredit ? item.fromWallet : item.toWallet;
+                const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+                const number = isCredit ? item.fromPhoneNumber : item.toPhoneNumber
 
-  // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
-  const isFailed = item.status === "FAILED";
+                const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
+                const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
 
-  // ✅ Decide payment method text
-  let paymentText = null
+                // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
+                const isFailed = item.status === "FAILED";
 
-if(item.transactionLevel === "EXTERNAL"){
-  if(item.paymentMethod=="PHONE_NUMBER"){
-    paymentText = "Mobile"
-  }else if(item.paymentMethod=="CARD"){
-    paymentText = "Card"
-  }else{
-    paymentText= item.paymentMethod
-  }
-}else{
-  paymentText="Internal"
-}
+                // ✅ Decide payment method text
+                let paymentText = null
 
-const handlePress = () => {
-  const walletId = item.toWalletId || item.fromWalletId;
-  
-  console.log("Navigating to details with Paytomobiletrancationhistory:", {
-    status: item.status,
-    walletId: walletId,  
-    sourceId: item.fromWalletId,
-    targetId: item.toWalletId,
-    transactionGroupId: item.transactionId,
-  });
+                if (item.transactionLevel === "EXTERNAL") {
+                  if (item.paymentMethod == "PHONE_NUMBER") {
+                    paymentText = "Mobile"
+                  } else if (item.paymentMethod == "CARD") {
+                    paymentText = "Card"
+                  } else {
+                    paymentText = item.paymentMethod
+                  }
+                } else {
+                  paymentText = "Internal"
+                }
 
-  navigation.navigate('TransactionDetailsScreenUser', {
-    data: {
-     name: externalLabel || "Unknown",
-      walletId: item.toWalletId || item.fromWalletId,
-      amount: item.amount,
-      date: item.dateTime,
-      transactionGroupId: item.transactionId,
-      moneytransfertype: topLine,
-      paymentMethod: paymentText,
-      leftsideLabel: externalLabel,
-      leftsideImage: externalIcon,
-      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
-      rightsideLabel: selfLabel,
-      rightsideImage: selfIcon,
-      rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
-    },
-    pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
-    status: item.status === "FAILED" ? "failed" : "success",
-    cameFromHome: null,
-  });
+                const handlePress = () => {
+                  const walletId = item.toWalletId || item.fromWalletId;
 
-};    
+                  console.log("Navigating to details with Paytomobiletrancationhistory:", {
+                    status: item.status,
+                    walletId: walletId,
+                    sourceId: item.fromWalletId,
+                    targetId: item.toWalletId,
+                    transactionGroupId: item.transactionId,
+                  });
 
-    
-    return(
-          <TouchableOpacity key={index} style={styles.card} onPress={handlePress}>
-      {/* Left Big Icon */}
-    <View style={styles.avatarSmall}>
-      <Text style={styles.avatarText}>{getInitials(externalLabel)}</Text>
-    </View>
+                  navigation.navigate('TransactionDetailsScreenUser', {
+                    data: {
+                      name: externalLabel || "Unknown",
+                      walletId: item.toWalletId || item.fromWalletId,
+                      amount: item.amount,
+                      date: item.dateTime,
+                      transactionGroupId: item.transactionId,
+                      moneytransfertype: topLine,
+                      paymentMethod: paymentText,
+                      leftsideLabel: externalLabel,
+                      leftsideImage: externalIcon,
+                      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
+                      rightsideLabel: selfLabel,
+                      rightsideImage: selfIcon,
+                      rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
+                    },
+                    pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+                    status: item.status === "FAILED" ? "failed" : "success",
+                    cameFromHome: null,
+                  });
 
-      {/* Middle Info */}
-      <View style={{ flex: 1 }}>
-        <Text style={styles.description}>{isCredit?`Received on ${item.date.slice(0,6)} 2025`:`Paid on ${item.date.slice(0,6)} 2025 `}</Text>
-        <Text
-          style={{
-            fontWeight: "700",
-            fontSize: RFValue(12),
-            color: "#333",
-          }}
-        >
-          {externalLabel || "Unknown"}
-        </Text>
-        <Text>{number}</Text>
-      </View>
+                };
 
-      {/* Right Side */}
-      <View style={{ alignItems: "flex-end" }}>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Text style={styles.amount}>
-            <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
-            {Number(item.amount || 0).toLocaleString()}
-          </Text>
-        {isFailed ? "":
-          <HugeiconsIcon
-            icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-            size={scale(20)}
-            color={isCredit ? "green" : "red"}
-          />
-        }   
-        </View>
 
-        {/* Show self label */}
-        {selfLabel ? (
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              marginTop: 4,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: RFValue(10),
-                color: "rgba(0, 0, 0, 0.46)",
-                fontWeight: "400",
-                marginRight: 4,
-              }}
-            >
-              {selfLabel}
-            </Text>
-            <Image
-              source={selfIcon}  
-              style={{ width: scale(24), height: scale(24) }}
-            />
+                return (
+                  <TouchableOpacity key={index} style={styles.card} onPress={handlePress}>
+                    {/* Left Big Icon */}
+                    <View style={styles.avatarSmall}>
+                      <Text style={styles.avatarText}>{getInitials(externalLabel)}</Text>
+                    </View>
+
+                    {/* Middle Info */}
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.description}>{isCredit ? `Received on ${item.date.slice(0, 6)} 2025` : `Paid on ${item.date.slice(0, 6)} 2025 `}</Text>
+                      <Text
+                        style={{
+                          fontWeight: "700",
+                          fontSize: RFValue(12),
+                          color: "#333",
+                        }}
+                      >
+                        {externalLabel || "Unknown"}
+                      </Text>
+                      <Text>{number}</Text>
+                    </View>
+
+                    {/* Right Side */}
+                    <View style={{ alignItems: "flex-end" }}>
+                      <View style={{ flexDirection: "row", alignItems: "center" }}>
+                        <Text style={styles.amount}>
+                          <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
+                          {Number(item.amount || 0).toLocaleString()}
+                        </Text>
+                        {isFailed ? "" :
+                          <HugeiconsIcon
+                            icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
+                            size={scale(20)}
+                            color={isCredit ? "green" : "red"}
+                          />
+                        }
+                      </View>
+
+                      {/* Show self label */}
+                      {selfLabel ? (
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            marginTop: 4,
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: RFValue(10),
+                              color: "rgba(0, 0, 0, 0.46)",
+                              fontWeight: "400",
+                              marginRight: 4,
+                            }}
+                          >
+                            {selfLabel}
+                          </Text>
+                          <Image
+                            source={selfIcon}
+                            style={{ width: scale(24), height: scale(24) }}
+                          />
+                        </View>
+                      ) : null}
+
+
+                      {/* Show Failed tag if transaction failed */}
+                      {isFailed && (
+                        <View
+                          style={{
+                            color: "red",
+                            fontSize: RFValue(10),
+                            fontWeight: "700",
+                            marginTop: 4,
+                            flexDirection: "row",
+                            gap: scale(4)
+                          }}
+                        >
+                          <Text style={{
+                            color: "red",
+                            fontSize: RFValue(10),
+                            fontWeight: "700",
+                            marginTop: 4,
+                            flexDirection: "row",
+                            gap: scale(5)
+                          }} >
+                            Failed
+                          </Text>
+                          <View style={{
+                            color: "red",
+                            fontSize: RFValue(10),
+                            fontWeight: "700",
+                            marginTop: 4,
+                            flexDirection: "row",
+                            gap: scale(5)
+                          }}>
+
+                            <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+                          </View>
+                        </View>
+
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                )
+              })
+            )}
+
+
           </View>
-        ) : null}
-        
-
-        {/* Show Failed tag if transaction failed */}
-        {isFailed && (
-          <View
-            style={{
-              color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(4)
-            }}
-          >
-            <Text style={{
-               color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(5)
-            }} >
-            Failed  
-            </Text>
-             <View style={{
-              color: "red",
-              fontSize: RFValue(10),
-              fontWeight: "700",
-              marginTop: 4,
-              flexDirection:"row",
-              gap:scale(5)
-            }}>
-
-           <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
-          </View>
-          </View>
-         
-        )}
-      </View>
-          </TouchableOpacity>
-  )})
-)}
-            
-            
-            </View>
         </ScrollView>
 
         <TouchableOpacity style={styles.stickyButton}>
@@ -772,45 +939,45 @@ const handlePress = () => {
       {HeaderComponent}
       {/* 2. FIXED SEARCH BAR */}
       {SearchComponent(true)}
-      
+
       {/* 3. SCROLLABLE CONTENT (FlatList takes up remaining space) */}
       <View style={{ flex: 1, paddingHorizontal: scale(15) }}>
         {filteredContacts.length === 0 && contacts.length > 0 ? (
-            // Display No Contacts Message, but still render the ListHeader to show Recent Transactions
-            <ScrollView 
-                contentContainerStyle={{ paddingBottom: verticalScale(100) }}
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            >
-                {ListHeader} 
-                <View style={styles.noTransaction}>
-                    <Text style={styles.noTransactionText}>
-                        {searchQuery.length > 0 
-                            ? `No contacts found for "${searchQuery}"`
-                            : "No contacts available"
-                        }
-                    </Text>
-                </View>
-            </ScrollView>
-        ) : (
-            <FlatList
-                data={filteredContacts}
-                keyExtractor={(item) => item.recordID}
-                renderItem={renderContactCard}
-                // THIS MAKES THE RECENT TRANSACTIONS SCROLL WITH THE CONTACTS
-                ListHeaderComponent={ListHeader} 
-                contentContainerStyle={{ paddingBottom: verticalScale(100) }}
-                refreshControl={
-                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          // Display No Contacts Message, but still render the ListHeader to show Recent Transactions
+          <ScrollView
+            contentContainerStyle={{ paddingBottom: verticalScale(100) }}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          >
+            {ListHeader}
+            <View style={styles.noTransaction}>
+              <Text style={styles.noTransactionText}>
+                {searchQuery.length > 0
+                  ? `No contacts found for "${searchQuery}"`
+                  : "No contacts available"
                 }
-                 showsVerticalScrollIndicator={false} //   hides scrollbar
-            />
+              </Text>
+            </View>
+          </ScrollView>
+        ) : (
+          <FlatList
+            data={searchQuery ? filteredContacts : sortedContacts}
+            keyExtractor={(item) => item.recordID}
+            renderItem={renderContactCard}
+            // THIS MAKES THE RECENT TRANSACTIONS SCROLL WITH THE CONTACTS
+            ListHeaderComponent={ListHeader}
+            contentContainerStyle={{ paddingBottom: verticalScale(100) }}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            }
+            showsVerticalScrollIndicator={false} //   hides scrollbar
+          />
         )}
       </View>
 
 
       {/* Sticky Button (Position Absolute) */}
       <TouchableOpacity style={styles.stickyButton}
-      onPress={() => navigation.navigate('NewPayment')}
+        onPress={() => navigation.navigate('NewPayment')}
       >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <HugeiconsIcon icon={Add01Icon} size={30} color="#fff" strokeWidth={2.5} />
@@ -850,7 +1017,7 @@ const styles = StyleSheet.create({
       },
     }),
   },
-    title: {
+  title: {
     fontSize: moderateScale(24),
     fontWeight: "500",
     color: "#C19945",
@@ -869,11 +1036,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff", // Important: set background color to prevent scroll content from showing through
     // Added elevation/shadow to visually fix the search bar
     ...Platform.select({
-        ios: { zIndex: 9, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 0.5 },
-        android: { elevation: 2 },
+      ios: { zIndex: 9, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 0.5 },
+      android: { elevation: 2 },
     }),
   },
-  sectionTitle: { fontSize: moderateScale(20), fontWeight: "500", color: "#000", marginBottom:scale(10)},
+  sectionTitle: { fontSize: moderateScale(20), fontWeight: "500", color: "#000", marginBottom: scale(10) },
   viewAll: { fontSize: moderateScale(14), fontWeight: "500", color: "black" },
   transactionCard: {
     flexDirection: "row",
@@ -903,15 +1070,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(12),
   },
-  avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(14),marginTop:moderateScale(4) },
+  avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(14), marginTop: moderateScale(4) },
   transactionName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
   transactionPhone: { fontSize: RFValue(12), color: "#555" },
   transactionDate: { fontSize: RFValue(10), color: "#888", marginBottom: scale(2) },
-    amount: {
+  amount: {
     fontSize: RFValue(13),
     fontWeight: "600",
     color: "#000",
-  },
+  },
   walletIcon: { width: scale(20), height: scale(20), resizeMode: "contain", marginTop: 4 },
   contactCard: {
     flexDirection: "row",
@@ -926,18 +1093,18 @@ const styles = StyleSheet.create({
   contactName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
   contactPhone: { fontSize: RFValue(12), color: "gray" },
   AED: { fontSize: RFValue(9), color: "gray" },
-  permissionInner: { 
-      flex: 1, 
-      justifyContent: "center", 
-      alignItems: "center", 
-      width: "90%", 
-      alignSelf: 'center',
+  permissionInner: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    width: "90%",
+    alignSelf: 'center',
   },
   permissionLogo: { width: scale(84), height: scale(84), resizeMode: "contain", marginBottom: verticalScale(20) },
   permissionDesc: { fontSize: RFValue(17), color: "rgba(0, 0, 0, 0.46)", textAlign: "center", fontWeight: "400", marginHorizontal: scale(10), marginBottom: verticalScale(15) },
   permissionButton: { backgroundColor: "#C7A348", borderRadius: scale(4), paddingVertical: verticalScale(6), paddingHorizontal: scale(55) },
   permissionButtonText: { color: "#fff", fontWeight: "600", fontSize: RFValue(15) },
-  recentContainer: { paddingHorizontal: scale(5),width:"95%" }, // Reduced padding here, as it's now inside a View with paddingHorizontal: 15
+  recentContainer: { paddingHorizontal: scale(5), width: "95%" }, // Reduced padding here, as it's now inside a View with paddingHorizontal: 15
   recentContainer2: { paddingHorizontal: scale(5) },
   recentHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(15), marginTop: verticalScale(15) },
   noTransactionText: { textAlign: "center", color: "rgba(0, 0, 0, 0.46)", fontSize: RFValue(14), lineHeight: verticalScale(18), marginTop: verticalScale(8), fontWeight: "500", alignSelf: "center", width: "90%" },
@@ -947,16 +1114,16 @@ const styles = StyleSheet.create({
   newPaymentText: { color: "#fff", fontWeight: "600", fontSize: RFValue(12) },
   walletText: { fontSize: RFValue(10), color: "#777" },
   lastPaidText: {
-  color: "#C7A348",
-  fontSize: RFValue(15),
-  marginTop: verticalScale(2),
-  fontWeight:700,
-},
-arrowButton: {
-  justifyContent: "center",
-  alignItems: "center",
-  paddingHorizontal: scale(8),
-},
+    color: "#C7A348",
+    fontSize: RFValue(15),
+    marginTop: verticalScale(2),
+    fontWeight: 700,
+  },
+  arrowButton: {
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: scale(8),
+  },
 
 
   card: {
