@@ -48,8 +48,8 @@ import eventBus from "../src/utils/eventBus";
 
 // Images
 import sundukLogo from '../assets/sunduqlogo.png'
-import BlockImg from "../assets/addpotimages/Block.png";
-import UnblockImg from "../assets/addpotimages/Unblock.png";
+import BlockImg from "../assets/addpotimages/Block1.png";
+import UnblockImg from "../assets/addpotimages/Unblock1.png";
 import fuel from "../assets/chatImages/fuel.png";
 import groceries from "../assets/chatImages/grocery.png";
 import scholarship from "../assets/chatImages/scholarship.png";
@@ -1622,7 +1622,7 @@ const markReminderPaid = async (reminderId) => {
                       setBlockVisible(true); // 👈 show block modal
                       setModalMode(isBlocked ? "unblock" : "block"); // 👈 dynamically set mode
                     }}>
-                    <Image source={blockimg} style={styles.menuIcon} />
+                    <Image source={modalMode !== "block" ? UnblockImg : BlockImg} style={styles.menuIcon} />
                     <Text style={styles.menuText}>{isBlocked ? "Unblock" : "Block"}</Text>
                   </TouchableOpacity>
                 </View>

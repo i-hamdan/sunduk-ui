@@ -162,6 +162,21 @@ const HistoryScreen = () => {
     return "+91" + cleaned.substring(cleaned.length - 10);
   }
 
+function formatShortDate(dateString) {
+  if (!dateString) return "—";
+
+  const date = new Date(dateString);
+
+  const day = date.getDate();
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  const month = monthNames[date.getMonth()];
+
+  return `${day} ${month}`;
+}
+
+
+
 
 
   // Replace your fetchLastPaid implementation with this
@@ -659,7 +674,7 @@ useEffect(() => {
           <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          {lastPaid && (<Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text>{lastPaid.amount ? lastPaid.amount : "—"}</Text> on  {lastPaid.dateTime ? new Date(lastPaid.dateTime).toLocaleDateString() : "—"}</Text>)}
+          {lastPaid && (<Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text>{lastPaid.amount ? lastPaid.amount : "—"}</Text> on {formatShortDate(lastPaid?.dateTime)}</Text>)}
           <Text style={styles.contactName}>{item.displayName}</Text>
           {item.phoneNumbers[0] && (
             <Text style={styles.contactPhone}>{item.phoneNumbers[0].number}</Text>
