@@ -220,7 +220,7 @@ export default function UserProfile({ navigation }) {
           </TouchableOpacity>
 
           {/* App Update available */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("TechnologyPvt")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={SolarEnergyIcon} size={scale(24)} color="#C19945" />
