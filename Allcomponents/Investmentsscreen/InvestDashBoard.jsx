@@ -21,6 +21,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { LineChart } from "react-native-chart-kit";
 import InvestmentLineChart from '../InvestmentLineChart'
+import { RFValue } from "react-native-responsive-fontsize";
 
 const screenWidth = Dimensions.get("window").width;
 const { width } = Dimensions.get("window");
@@ -320,7 +321,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: scale(16),
+    paddingHorizontal: scale(14),
     paddingVertical: verticalScale(12),
     marginTop: verticalScale(10),
     backgroundColor: "#fff",
@@ -329,7 +330,7 @@ const styles = StyleSheet.create({
       android: { elevation: 4 },
     }),
   },
-  headerTitle: { fontSize: moderateScale(22), fontWeight: "600", color: "#C19945" },
+  headerTitle: { fontSize: RFValue(24), fontWeight: "500", color: "#C19945" },
   topHeaderRight: { flexDirection: "row", alignItems: "center" },
 
   insightsContainer: {

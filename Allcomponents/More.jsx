@@ -183,7 +183,9 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 <Text style={styles.quickLabel}>Pay to mobile</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.quickBox}>
+              <TouchableOpacity style={styles.quickBox}
+              onPress={()=>navigation.navigate('QRscreen')}
+              >
                 <View style={styles.circleWrap}>
                   <Image source={ScanQRImg} style={styles.quickImage} />
                 </View>

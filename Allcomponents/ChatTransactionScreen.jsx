@@ -81,6 +81,9 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   console.log("Contact boolean:", isNewContactParam)
   console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
 
+  const { onMuteChange } = route.params || {};
+
+
   // Context data
   const { userData, BACKEND_URL, Domain_URL, setWithdrawalDepositCheck } = useContext(AppContext);
 
@@ -116,7 +119,6 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   // --- reminders state + loader ---
   const [remindersList, setRemindersList] = useState([]);
   const [remindersLoading, setRemindersLoading] = useState(false);
-
 
   const uuid = userData?.uuid;
 
@@ -172,75 +174,77 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
 
 
-  const [chatData, setChatData] = useState(
-    [
-      { type: "date", id: "d1", text: "2 Sep 2025" },
-      {
-        type: "receiverAmount",
-        id: "ra1",
-        amount: "500",
-        time: "1:02 pm",
-        status: "SUCCESS",
-        success: true,
-        transactionType: "CREDIT",
-        fromWallet: "John Doe",
-        fromWalletId: "WALLET123",
-        fromWalletIcon: Walletimg,
-        toWallet: "My Wallet",
-        toWalletId: "WALLET456",
-        toWalletIcon: userimg,
-        paymentMethod: "UPI",
-        transactionId: "TXN1001",
-        dateTime: "2025-09-02T13:02:00Z",
-      },
-      { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
+  const [chatData, setChatData] = useState([]);
+  //   [
+  //     { type: "date", id: "d1", text: "2 Sep 2025" },
+  //     {
+  //       type: "receiverAmount",
+  //       id: "ra1",
+  //       amount: "500",
+  //       time: "1:02 pm",
+  //       status: "SUCCESS",
+  //       success: true,
+  //       transactionType: "CREDIT",
+  //       fromWallet: "John Doe",
+  //       fromWalletId: "WALLET123",
+  //       fromWalletIcon: Walletimg,
+  //       toWallet: "My Wallet",
+  //       toWalletId: "WALLET456",
+  //       toWalletIcon: userimg,
+  //       paymentMethod: "UPI",
+  //       transactionId: "TXN1001",
+  //       dateTime: "2025-09-02T13:02:00Z",
+  //     },
+  //     { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
 
-      { type: "date", id: "d2", text: "3 Sep 2025" },
+  //     { type: "date", id: "d2", text: "3 Sep 2025" },
 
-      { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
+  //     { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
 
-      {
-        type: "senderAmount",
-        id: "sa1",
-        amount: "100",
-        desc: "Electricity bill payment Sept",
-        time: "1:07 pm",
-        status: "FAILED",
-        success: false,
-        transactionType: "DEBIT",
-        fromWallet: "My Wallet",
-        fromWalletId: "WALLET456",
-        fromWalletIcon: Walletimg,
-        toWallet: "Electricity Board",
-        toWalletId: "WALLET789",
-        toWalletIcon: userimg,
-        paymentMethod: "Card",
-        transactionId: "TXN1002",
-        dateTime: "2025-09-03T13:07:00Z",
-        paymentTag:"this is a payment #fuel"
-      },
-      {
-        type: "senderAmount",
-        id: "sa2",
-        amount: "200",
-        desc: "Electricity bill payment Sept",
-        time: "1:08 pm",
-        status: "Paid",
-        success: true,
-        transactionType: "DEBIT",
-        fromWallet: "My Wallet",
-        fromWalletId: "WALLET456",
-        fromWalletIcon: Walletimg,
-        toWallet: "Electricity Board",
-        toWalletId: "WALLET789",
-        toWalletIcon: userimg,
-        paymentMethod: "Card",
-        transactionId: "TXN1002",
-        dateTime: "2025-09-03T13:07:00Z",
-      },
-    ]
-  );
+  //     {
+  //       type: "senderAmount",
+  //       id: "sa1",
+  //       amount: "100",
+  //       desc: "Electricity bill payment Sept",
+  //       time: "1:07 pm",
+  //       status: "FAILED",
+  //       success: false,
+  //       transactionType: "DEBIT",
+  //       fromWallet: "My Wallet",
+  //       fromWalletId: "WALLET456",
+  //       fromWalletIcon: Walletimg,
+  //       toWallet: "Electricity Board",
+  //       toWalletId: "WALLET789",
+  //       toWalletIcon: userimg,
+  //       paymentMethod: "Card",
+  //       transactionId: "TXN1002",
+  //       dateTime: "2025-09-03T13:07:00Z",
+  //       paymentTag:"this is a payment #fuel"
+  //     },
+  //     {
+  //       type: "senderAmount",
+  //       id: "sa2",
+  //       amount: "200",
+  //       desc: "Electricity bill payment Sept",
+  //       time: "1:08 pm",
+  //       status: "Paid",
+  //       success: true,
+  //       transactionType: "DEBIT",
+  //       fromWallet: "My Wallet",
+  //       fromWalletId: "WALLET456",
+  //       fromWalletIcon: Walletimg,
+  //       toWallet: "Electricity Board",
+  //       toWalletId: "WALLET789",
+  //       toWalletIcon: userimg,
+  //       paymentMethod: "Card",
+  //       transactionId: "TXN1002",
+  //       dateTime: "2025-09-03T13:07:00Z",
+  //     },
+  //   ]
+  // );
 
+
+const disableInput = isNewContact && chatData.length === 0;
 
   // Make sure walletData and pots are already fetched
   const formattedPots = useMemo(() => {
@@ -270,8 +274,6 @@ const ChatTransactionScreen = ({ navigation, route }) => {
       setSelectedPot(formattedPots[0]); // default = Wallet with amount
     }
   }, [formattedPots, selectedPot]);
-
-
 
 
   // Get current time in hh:mm am/pm format
@@ -517,7 +519,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
           if (!overdue && leftLabel.includes("days left") && num > 2) {
             return null;
           }
-          
+
           const freqLabel = item.duration
             ? item.duration.charAt(0).toUpperCase() + item.duration.slice(1).toLowerCase()
             : "One time";
@@ -1335,7 +1337,10 @@ const ChatTransactionScreen = ({ navigation, route }) => {
         .then((savedContact) => {
           // This returns `undefined` if user cancels form.
           if (savedContact) {
-            console.log("Success", "Contact saved successfully!");
+            Alert.alert("Success", "Contact saved successfully!");
+            // setIsNewContact(true);
+            setIsContactSaved(true);
+            setIsNewContact(false);
           } else {
             console.log("Cancelled", "Contact was not saved.");
           }
@@ -1496,7 +1501,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
                               navigation.navigate("ManageReminderScreen", {
                                 contactName,
                                 contactNumber,
-                                ROUTE:route,
+                                ROUTE: route,
                               });
                             } else {
                               navigation.navigate("Reminderpage", {
@@ -1572,7 +1577,8 @@ const ChatTransactionScreen = ({ navigation, route }) => {
           style={{ flex: 1 }}
           keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
         >
-          {isNewContact && (
+
+          {(isNewContact && chatData.length === 0) ? (
             <>
               {!isContactSaved && (
                 <View style={styles.saveContact}>
@@ -1583,7 +1589,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
                     <Text style={styles.saveButtonText}
                       onPress={() => {
                         handleSaveContact(contact)
-                        setIsContactSaved(true)
+                        // setIsContactSaved(true)
                       }}
                     >Save</Text>
                   </TouchableOpacity>
@@ -1619,18 +1625,6 @@ const ChatTransactionScreen = ({ navigation, route }) => {
                 </View>
               )}
             </>
-          )}
-
-
-
-
-
-          {/* Chat List */}
-          {loading ? (
-            <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-              <ActivityIndicator size="large" color="#C7A348" />
-              <Text style={{ marginTop: scale(10), color: "#C7A348" }}>Loading...</Text>
-            </View>
           ) : (
             <FlatList
               ref={flatListRef}
@@ -1642,7 +1636,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
               onScrollBeginDrag={() => (flatListRef.current.isUserScrolling = true)}
               onMomentumScrollEnd={() => (flatListRef.current.isUserScrolling = false)}
               ListEmptyComponent={
-                !isNewContact &&
+                (!isNewContact || (contact?.recipientUpiId && contact.recipientUpiId.trim() === '')) &&
                 <View style={styles.emptyChatContainer}>
                   <Text style={styles.emptyChatText}>
                     The easiest way to interact is to start a chat or send a payment.
@@ -1663,39 +1657,36 @@ const ChatTransactionScreen = ({ navigation, route }) => {
             />
           )}
 
-
-          {/* Input */}
-          {/* Input Section */}
           {isBlocked ? (
-            <View style={{ paddingHorizontal: scale(16), paddingBottom: verticalScale(10) }}>
+            <View style={{ paddingHorizontal: scale(10), paddingBottom: verticalScale(12) }}>
               <View
                 style={{
                   flexDirection: "row",
                   justifyContent: "space-between",
                   alignItems: "center",
                   backgroundColor: "#fff",
-                  borderRadius: 10,
+                  borderRadius: moderateScale(10),
                   borderWidth: 1,
                   borderColor: "#C19945",
-                  padding: scale(10),
+                  padding: scale(8),
                 }}
               >
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <Text style={{ color: "#000", fontSize: moderateScale(18), fontWeight: "500" }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(0, 6)}</Text>
-                  <Text style={{ color: "#000", fontSize: moderateScale(15), fontWeight: "500", marginTop: scale(2) }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(6,)} has been blocked</Text>
+                  <Text style={{ color: "#000", fontSize: RFValue(16), fontWeight: "500" }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(0, 6)}</Text>
+                  <Text style={{ color: "#000", fontSize: RFValue(14), fontWeight: "500", marginTop: scale(2) }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(6,)} has been blocked</Text>
                 </View>
 
                 <TouchableOpacity
                   onPress={() => {
-                    setModalMode("unblock"); // 👈 switch modal to unblock mode
+                    setModalMode("unblock"); // switch modal to unblock mode
                     setBlockVisible(true);
                   }}
                   style={{
                     borderWidth: 1,
                     borderColor: "#E0C7A6",
-                    borderRadius: 8,
-                    paddingVertical: 4,
-                    paddingHorizontal: 10,
+                    borderRadius: moderateScale(8),
+                    paddingVertical: verticalScale(2),
+                    paddingHorizontal: scale(6),
                   }}
                 >
                   <Text style={{ color: "#C19945", fontWeight: "600" }}>Unblock</Text>
@@ -1706,174 +1697,186 @@ const ChatTransactionScreen = ({ navigation, route }) => {
                 <Text style={styles.errorText}>{errorMessage}</Text>
               ) : null}
             </View>
-          ) :
-            <View>
-              {/* Input Section - Smart input that adapts to content type */}
-              {!isNewContact && isInputActive && (
-                <View style={styles.bottomInputWrapper}>
-                  {/* Show "Send money to" box only when numeric input */}
-                  {isNumericInput && (
-                    <View style={styles.sendMoneyBox}>
-                      <Text style={styles.sendMoneyTitle}>Send money to</Text>
-                      <Text style={styles.sendMoneyBank}>
-                        Banking name:{" "}
-                        <Text style={styles.sendMoneyBankName}> {(contact.displayName || contact.name)?.toUpperCase()}</Text>
-                        <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505' />
-                      </Text>
-                      <View style={styles.tagYourPaymentSection}>
-                        <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
-                        <FlatList
-                          data={Tags}
-                          keyExtractor={(item) => item.id}
-                          showsHorizontalScrollIndicator={false}
-                          horizontal
-                          keyboardShouldPersistTaps="always"
-                          contentContainerStyle={{ gap: scale(10), marginTop: scale(8), paddingLeft: scale(2) }}
-                          renderItem={({ item }) => (
-                            <TouchableOpacity
-                              activeOpacity={0.7}
-                              style={[
-                                styles.tagItem,
-                                selectedTag?.id === item.id && styles.tagItemSelected
-                              ]}
-                              onPress={() => {
-                                setSelectedTag(item);
-                                setTagText(item.label);
-                              }}
-                            >
-                              <Image source={item.img} style={styles.tagImage} />
-                            </TouchableOpacity>
-                          )}
-                        />
-                      </View>
-                      {selectedTag && (
-                        <View style={styles.selectedTagDisplay}>
-                          <TextInput
-                            value={tagText}
-                            onChangeText={setTagText}
-                            style={styles.selectedTagText}
-                          />
-                        </View>
+          ) : (
+
+            <View style={styles.bottomInputWrapper}>
+              {/* Show "Send money to" box only when numeric input */}
+              {isNumericInput && (
+                <View style={styles.sendMoneyBox}>
+                  <Text style={styles.sendMoneyTitle}>Send money to</Text>
+                  <Text style={styles.sendMoneyBank}>
+                    Banking name:{" "}
+                    <Text style={styles.sendMoneyBankName}> {(contact.displayName || contact.name)?.toUpperCase()}</Text>
+                    <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505' />
+                  </Text>
+                  <View style={styles.tagYourPaymentSection}>
+                    <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
+                    <FlatList
+                      data={Tags}
+                      keyExtractor={(item) => item.id}
+                      showsHorizontalScrollIndicator={false}
+                      horizontal
+                      keyboardShouldPersistTaps="always"
+                      contentContainerStyle={{ gap: scale(10), marginTop: scale(8), paddingLeft: scale(2) }}
+                      renderItem={({ item }) => (
+                        <TouchableOpacity
+                          activeOpacity={0.7}
+                          style={[
+                            styles.tagItem,
+                            selectedTag?.id === item.id && styles.tagItemSelected
+                          ]}
+                          onPress={() => {
+                            setSelectedTag(item);
+                            setTagText(item.label);
+                          }}
+                        >
+                          <Image source={item.img} style={styles.tagImage} />
+                        </TouchableOpacity>
                       )}
+                    />
+                  </View>
+                  {selectedTag && (
+                    <View style={styles.selectedTagDisplay}>
+                      <TextInput
+                        value={tagText}
+                        onChangeText={setTagText}
+                        style={styles.selectedTagText}
+                      />
                     </View>
                   )}
-
-                  <View style={[
-                    styles.inputContainer,
-                    isInputFocused ? styles.inputContainerFocused : styles.inputContainerUnfocused,
-                    errorMessage ? styles.errorBorder : null
-                  ]}>
-                    <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-                      {/* Conditionally show AED prefix only for numeric input */}
-                      {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
-                      <TextInput
-                        value={inputText}
-                        onChangeText={handleInputChange}
-                        placeholder="Enter amount or chat"
-                        placeholderTextColor="#C7A348"
-                        keyboardType="default"
-                        maxLength={230}
-                        onFocus={() => setIsInputFocused(true)}
-                        onBlur={() => setIsInputFocused(false)}
-                        style={[
-                          styles.input,
-                          isNumericInput && { paddingLeft: scale(6) }, // Adjust padding for AED prefix
-                        ]}
-                      />
-
-                      {/* Show pot selection for numeric input, media icons for text input */}
-                      {isNumericInput ? (
-                        <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
-                          <TouchableOpacity
-                            style={styles.dropUpButton}
-                            onPress={() => setShowPotDropdown(!showPotDropdown)}
-                          >
-                            {selectedPot ? (
-                              <View style={styles.selectedPotContainer}>
-                                <Image source={selectedPot.img} style={styles.selectedPotIcon} />
-                                <View style={styles.selectedPotTextContainer}>
-                                  <Text style={styles.selectedPotName} numberOfLines={1} ellipsizeMode="tail">
-                                    {selectedPot.name}
-                                  </Text>
-                                  <Text style={styles.selectedPotAmount} numberOfLines={1} ellipsizeMode="tail">
-                                    <Text style={styles.selectedPotAED}>AED</Text> {selectedPot.balance}
-                                  </Text>
-                                </View>
-                              </View>
-                            ) : (
-                              <Text style={styles.dropUpText}>Select</Text>
-                            )}
-                            <HugeiconsIcon icon={ArrowDown01Icon} size={16} color="#666" />
-                          </TouchableOpacity>
-
-                          {/* Pot Selection Dropdown */}
-                          {showPotDropdown && (
-                            <View style={styles.dropUpContainer}>
-                              {formattedPots.length > 0 ? (
-                                <FlatList
-                                  data={formattedPots}
-                                  keyExtractor={(item) => item.id}
-                                  renderItem={({ item }) => {
-                                    const isSelected = selectedPot?.id === item.id;
-                                    return (
-                                      <TouchableOpacity
-                                        style={[
-                                          styles.dropdownItem,
-                                          isSelected && styles.selectedDropdownItem
-                                        ]}
-                                        onPress={() => {
-                                          setSelectedPot(item);
-                                          setShowPotDropdown(false);
-                                        }}
-                                      >
-                                        <View style={styles.itemLeft}>
-                                          <Image source={item.img} style={styles.dropdownIcon} />
-                                          <View>
-                                            <Text style={styles.dropdownLabel} ellipsizeMode="tail" numberOfLines={1}>{item.name}</Text>
-                                            <Text style={styles.dropdownAmount} ellipsizeMode="tail" numberOfLines={1}>
-                                              <Text style={styles.AEDstyle}>AED</Text> {item.balance}
-                                            </Text>
-                                          </View>
-                                        </View>
-                                      </TouchableOpacity>
-                                    );
-                                  }}
-                                  showsVerticalScrollIndicator={false}
-                                />
-                              ) : (
-                                <View style={styles.emptyPotsContainer}>
-                                  <Text style={styles.emptyPotsText}>No pots available</Text>
-                                </View>
-                              )}
-                            </View>
-                          )}
-
-                          <TouchableOpacity style={styles.greenSend} onPress={handleSend}>
-                            <Text style={{ color: "white", fontWeight: "500" }}>Send</Text>
-                          </TouchableOpacity>
-                        </View>
-                      ) : (
-                        <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
-                          <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
-                          <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
-                          <TouchableOpacity style={styles.sendButton} onPress={handleSend}>
-                            <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
-                          </TouchableOpacity>
-                        </View>
-                      )}
-                    </View>
-                  </View>
-                  {/* Error message only */}
-                  {errorMessage ? (
-                    <Text style={styles.errorText}>{errorMessage}</Text>
-                  ) : null}
                 </View>
               )}
+
+
+              {/* Error message only */}
+              {errorMessage ? (
+                <Text style={styles.errorText}>{errorMessage}</Text>
+              ) : null}
+
+
+              <View style={[
+                styles.inputContainer,
+                isInputFocused ? styles.inputContainerFocused : styles.inputContainerUnfocused,
+                errorMessage ? styles.errorBorder : null
+              ]}>
+                <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+                  {/* Conditionally show AED prefix only for numeric input */}
+                  {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
+
+                  <TextInput
+                    value={inputText}
+                    onChangeText={disableInput ? () => {} : handleInputChange}
+                    editable={!disableInput}
+                    placeholder="Enter amount or chat"
+                    placeholderTextColor="#C7A348"
+                    keyboardType="default"
+                    maxLength={230}
+                    onFocus={() => !disableInput && setIsInputFocused(true)}
+                    onBlur={() => !disableInput && setIsInputFocused(false)}
+                    style={[
+                      styles.input,
+                      isNumericInput && { paddingLeft: scale(6) }, // Adjust padding for AED prefix
+                      disableInput && { opacity: 0.5 }
+                    ]}
+                  />
+
+                  {/* Show pot selection for numeric input, media icons for text input */}
+                  {isNumericInput ? (
+                    <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                      <TouchableOpacity
+                        style={styles.dropUpButton}
+                        onPress={() => setShowPotDropdown(!showPotDropdown)}
+                      >
+                        {selectedPot ? (
+                          <View style={styles.selectedPotContainer}>
+                            <Image source={selectedPot.img} style={styles.selectedPotIcon} />
+                            <View style={styles.selectedPotTextContainer}>
+                              <Text style={styles.selectedPotName} numberOfLines={1} ellipsizeMode="tail">
+                                {selectedPot.name}
+                              </Text>
+                              <Text style={styles.selectedPotAmount} numberOfLines={1} ellipsizeMode="tail">
+                                <Text style={styles.selectedPotAED}>AED</Text> {selectedPot.balance}
+                              </Text>
+                            </View>
+                          </View>
+                        ) : (
+                          <Text style={styles.dropUpText}>Select</Text>
+                        )}
+                        <HugeiconsIcon icon={ArrowDown01Icon} size={16} color="#666" />
+                      </TouchableOpacity>
+
+                      {/* Pot Selection Dropdown */}
+                      {showPotDropdown && (
+                        <View style={styles.dropUpContainer}>
+                          {formattedPots.length > 0 ? (
+                            <FlatList
+                              data={formattedPots}
+                              keyExtractor={(item) => item.id}
+                              renderItem={({ item }) => {
+                                const isSelected = selectedPot?.id === item.id;
+                                return (
+                                  <TouchableOpacity
+                                    style={[
+                                      styles.dropdownItem,
+                                      isSelected && styles.selectedDropdownItem
+                                    ]}
+                                    onPress={() => {
+                                      setSelectedPot(item);
+                                      setShowPotDropdown(false);
+                                    }}
+                                  >
+                                    <View style={styles.itemLeft}>
+                                      <Image source={item.img} style={styles.dropdownIcon} />
+                                      <View>
+                                        <Text style={styles.dropdownLabel} ellipsizeMode="tail" numberOfLines={1}>{item.name}</Text>
+                                        <Text style={styles.dropdownAmount} ellipsizeMode="tail" numberOfLines={1}>
+                                          <Text style={styles.AEDstyle}>AED</Text> {item.balance}
+                                        </Text>
+                                      </View>
+                                    </View>
+                                  </TouchableOpacity>
+                                );
+                              }}
+                              showsVerticalScrollIndicator={false}
+                            />
+                          ) : (
+                            <View style={styles.emptyPotsContainer}>
+                              <Text style={styles.emptyPotsText}>No pots available</Text>
+                            </View>
+                          )}
+                        </View>
+                      )}
+
+                      <TouchableOpacity style={styles.greenSend} onPress={() => {
+                        handleSend()
+                        setIsNumericInput(false)
+                        setInputText("")
+                        setSelectedTag(null)
+                        setTagText('')
+                        // setIsInputActive(false)
+                      }}>
+                        <Text style={{ color: "white", fontWeight: "500" }}>Send</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                      <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
+                      <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
+                      <TouchableOpacity 
+                      disabled={disableInput}
+                      style={styles.sendButton} 
+                      onPress={() => {
+                        if (!disableInput) handleSend();
+                      }}
+                      >
+                        <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              </View>
             </View>
-          }
-
-
-
+          )}
         </KeyboardAvoidingView>
       </View>
       {/* Mute Component */}
@@ -1881,6 +1884,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
         visible={muteModalVisible}
         onClose={() => setMuteModalVisible(false)}
         contactName={contact.displayName || contact.name}
+        contactNumber={contact.phoneNumbers?.[0]?.number}
         onMuteSuccess={handleMuteSuccess}
         initialMuted={isMuted}
       />

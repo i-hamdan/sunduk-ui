@@ -757,7 +757,7 @@ function PotsDetails({ route }) {
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, allPots })}
+                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, potsList })}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
@@ -799,7 +799,7 @@ function PotsDetails({ route }) {
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: false, allPots })}
+                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: false, potsList })}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>

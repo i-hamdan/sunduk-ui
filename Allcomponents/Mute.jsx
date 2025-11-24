@@ -15,7 +15,7 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import muteimg from '../assets/muteUpdate.png';
 import unmute from '../assets/unmute.png';
 
-const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = false }) => {
+const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = false, contactNumber }) => {
     const [isMuted, setIsMuted] = useState(initialMuted);
     const [showMuteModal, setShowMuteModal] = useState(false);
     const [showUnmuteModal, setShowUnmuteModal] = useState(false);
@@ -39,7 +39,7 @@ const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = fal
     }, [visible, isMuted, initialMuted]);
 
     // Handle Mute action
-    const handleMute = () => {
+    const handleMute = async () => {
         setIsMuted(true);
         setShowMuteModal(false);
         if (onMuteSuccess) {
@@ -49,7 +49,7 @@ const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = fal
     };
 
     // Handle Unmute action
-    const handleUnmute = () => {
+    const handleUnmute = async () => {
         setIsMuted(false);
         setShowUnmuteModal(false);
         if (onMuteSuccess) {

@@ -30,6 +30,7 @@ import { RFValue } from "react-native-responsive-fontsize";
 import Contacts from "react-native-contacts";
 import { AppContext } from "./ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { PERMISSIONS, RESULTS, check } from 'react-native-permissions';
 
 const NewPayToMobile = () => {
   const navigation = useNavigation();
@@ -43,44 +44,42 @@ const NewPayToMobile = () => {
   const { BACKEND_URL } = useContext(AppContext);
 
 
-useEffect(() => {
-  const loadContactsSafely = async () => {
-    try {
-      const permission =
-        Platform.OS === "android"
-          ? PERMISSIONS.ANDROID.READ_CONTACTS
-          : PERMISSIONS.IOS.CONTACTS;
+  useEffect(() => {
+    const loadContactsSafely = async () => {
+      try {
+        const permission =
+          Platform.OS === "android"
+            ? PERMISSIONS.ANDROID.READ_CONTACTS
+            : PERMISSIONS.IOS.CONTACTS;
 
-      const result = await check(permission);
+        const result = await check(permission);
 
-      if (result === RESULTS.GRANTED) {
-        const contactsList = await Contacts.getAll();
-        const filteredContacts = contactsList
-          .filter(
-            (contact) =>
-              contact.displayName &&
-              contact.phoneNumbers &&
-              contact.phoneNumbers.length > 0
-          )
-          .map((contact) => ({
-            recordID: contact.recordID,
-            displayName: contact.displayName,
-            phoneNumbers: contact.phoneNumbers,
-          }));
-        setContacts(filteredContacts);
+        if (result === RESULTS.GRANTED) {
+          const contactsList = await Contacts.getAll();
+          const filteredContacts = contactsList
+            .filter(
+              (contact) =>
+                contact.displayName?.trim() &&
+                contact.phoneNumbers?.length > 0
+            )
+            .map((contact) => ({
+              recordID: contact.recordID,
+              displayName: contact.displayName,
+              phoneNumbers: contact.phoneNumbers,
+            }));
+          setContacts(filteredContacts);
+          setFilteredContacts([]);
+        }
+      } catch (error) {
+        console.warn("Error loading contacts safely:", error);
+        setContacts([]);
         setFilteredContacts([]);
       }
-    } catch (error) {
-      console.warn("Error loading contacts safely:", error);
-      setContacts([]);
-      setFilteredContacts([]);
-    }
-  };
+    };
 
-  loadContactsSafely();
-}, []);
-;
-
+    loadContactsSafely();
+  }, []);
+  
   const handleToggleKeyboard = () => {
     if (keyboardMode === "default") {
       setKeyboardMode("numeric");
@@ -122,16 +121,18 @@ useEffect(() => {
             return true;
           }
 
-          // Phone search for single digits
-          if (digitsOnly.length === 1 && contact.phoneNumbers[0]) {
-            const phoneDigits = contact.phoneNumbers[0].number.replace(/\D/g, '');
-            if (phoneDigits.includes(digitsOnly)) {
-              return true;
-            }
+          // Phone search - check ALL phone numbers
+          if (digitsOnly.length >= 1 && contact.phoneNumbers.length > 0) {
+            const phoneMatches = contact.phoneNumbers.some((p) => {
+              const phoneDigits = p.number.replace(/[^\d]/g, ''); // clean number
+              return phoneDigits.includes(digitsOnly);
+            });
+            if (phoneMatches) return true;
           }
 
+
           return false;
-        }).sort((a, b) => a.displayName.localeCompare(b.displayName)); // Sort alphabetically
+        }); // Removed sort
 
         setFilteredContacts(filtered);
         setIsSearching(false);
@@ -148,15 +149,14 @@ useEffect(() => {
           return true;
         }
 
-        // Phone search - search for any digit sequence, not just long ones
-        if (digitsOnly.length >= 1 && contact.phoneNumbers[0]) {
-          const phoneDigits = contact.phoneNumbers[0].number.replace(/\D/g, '');
-          // More inclusive search - find any occurrence of the digits
-          if (phoneDigits.includes(digitsOnly)) {
-            return true;
-          }
+        // Phone search - check ALL phone numbers
+        if (digitsOnly.length >= 1 && contact.phoneNumbers.length > 0) {
+          const phoneMatches = contact.phoneNumbers.some((p) => {
+            const phoneDigits = p.number.replace(/[^\d]/g, ''); // clean number
+            return phoneDigits.includes(digitsOnly);
+          });
+          if (phoneMatches) return true;
         }
-
         return false;
       })
 
@@ -250,7 +250,7 @@ useEffect(() => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(24)} />
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(28)} />
         </TouchableOpacity>
         <Text style={styles.title}>Pay to mobile</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: scale(15) }}>
@@ -379,10 +379,20 @@ useEffect(() => {
                     <ActivityIndicator size="large" color="#C19945" />
                     <Text style={styles.searchingText}>Searching...</Text>
                   </View>
+                ) : ( (filteredContacts.length === 0 && contacts.length > 0) && (!backendUser) ? (
+                  <View style={styles.noContactsContainer}>
+                    <Text style={styles.noContactsText}>
+                      {search.length > 0
+                        ? `No contacts found for "${search}"`
+                        : ""
+                      }
+                    </Text>
+                  </View>
                 ) : (
                   <Text style={styles.noContactsText}>
                     {search.trim() ? "" : ""}
                   </Text>
+                )
                 )}
               </View>
             )}
@@ -488,7 +498,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#C19945",
     justifyContent: "center",
     alignItems: "center",
-    marginRight: scale(12),
+    marginRight: scale(6),
   },
   avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(14), marginTop: moderateScale(4) },
   contactName: { fontSize: RFValue(14), fontWeight: "500", color: "#000" },
