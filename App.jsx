@@ -60,6 +60,7 @@ import TermsAndConditions from './Allcomponents/TermsAndConditions';
 import FAQ from './Allcomponents/FAQ';
 import InvestDashBoard from './Allcomponents/Investmentsscreen/InvestDashBoard';
 import TechnologyPvt from './Allcomponents/TechnologyPvt';
+import ShariaFunds from './Allcomponents/ShariaFunds';
 
 
 const Stack = createNativeStackNavigator();
@@ -357,6 +358,7 @@ function MainTabs() {
             <Stack.Screen  name="PrivacyPolicyPage"  component={PrivacyPolicyPage}/>
             <Stack.Screen  name="FAQ"  component={FAQ}/>
             <Stack.Screen  name="TechnologyPvt"  component={TechnologyPvt}/>
+            <Stack.Screen  name="ShariaFunds"  component={ShariaFunds}/>
 
           </Stack.Navigator>
         </NavigationContainer>

@@ -135,7 +135,7 @@ export default function UserProfile({ navigation }) {
           </View>
 
           {/* Statement & services */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("ShariaFunds")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={BookEditIcon} size={scale(24)} color="#C19945" />
