@@ -231,7 +231,7 @@ const FAQ = () => {
                   .filter(line => line.length > 0) // remove completely empty lines if any
                   .join('\n')                      // join lines back
                   .replace(/[ \t]+/g, ' ') : value.Description.slice(0,6).split('\n').map(line => line.trim()).filter(line => line.length > 0)
-                } {index === allTitleDescription.length -1 && <Text style={{color:"#C19945"}}>{value.Description.slice(6,).split('\n').map(line => line.trim()).filter(line => line.length > 0)}</Text> }</Text>}
+                } {index === allTitleDescription.length -1 && <Text style={{color:"#C19945",textDecorationLine:'underline'}}>{value.Description.slice(6,).split('\n').map(line => line.trim()).filter(line => line.length > 0)}</Text> }</Text>}
                 {value.Points && (
                   value.Points.map((value, index) => {
                     const cleanedPoint = value

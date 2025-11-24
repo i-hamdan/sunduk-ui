@@ -261,6 +261,7 @@ const Login = () => {
             <View style={styles.line} />
           </View>
 
+
           <TouchableOpacity style={styles.googleButton} onPress={googleLogin}>
             <Image
               source={{ uri: 'https://www.google.com/favicon.ico' }}
@@ -268,6 +269,22 @@ const Login = () => {
             />
             <Text style={styles.googleButtonText}>Continue with Google</Text>
           </TouchableOpacity>
+
+          <View style={{
+    flexDirection:"row",        
+    justifyContent:"center",
+    alignItems: 'center',
+    gap:scale(2),
+    marginTop:verticalScale(6),
+    marginBottom:verticalScale(10)
+    }}>   
+           <Text style={{fontSize: moderateScale(10),color: '#666',fontWeight: '500',}}>By signing up,you agree to our</Text>
+          <Text style={{color: '#C19945',fontSize: moderateScale(10),fontWeight: '500',}}>Terms of usage</Text>
+          <Text style={{fontSize: moderateScale(10),color: '#666',fontWeight: '500',}}>&</Text>
+          <Text style={{color: '#C19945',fontSize: moderateScale(10),fontWeight: '500',}}>Privacy policy</Text>
+         
+          </View>
+
 
           <View style={styles.signUpContainer}>
             <Text style={styles.signUpText}>Don't have an account? </Text>
@@ -407,9 +424,9 @@ orText: {
 
   googleButton: {
     flexDirection: 'row',
+    borderRadius: moderateScale(12),
     borderWidth: 1,
     borderColor: '#C199454D',
-    borderRadius: moderateScale(12),
     padding: moderateScale(12),
     alignItems: 'center',
     justifyContent: 'center',
