@@ -332,7 +332,7 @@ const panResponder = useRef(
             <Text style={[styles.summaryValue, { color: "black" }]}> <Text style={{ color: "rgba(0, 0, 0, 0.5)", fontSize: scale(9) }}>AED</Text> 0(0%)</Text>
             <Text style={styles.summarySub}>Last month we invest</Text>
             <Text style={{ color: "#C7A348" }}> <Text style={{ color: "rgba(0, 0, 0, 0.5)", fontSize: scale(8), fontWeight: "500" }}>AED </Text>8000</Text>
-
+          
           </View>
         </View>
 
@@ -1053,7 +1053,6 @@ annualSection: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    
   },
 annualchartrow: {
   flexDirection: "row",
@@ -1070,7 +1069,7 @@ annualchartrow: {
     justifyContent: "center",
     alignItems: "center",
     marginRight: scale(20),
-    marginBottom:scale(30),
+    marginBottom:scale(30), 
   },
   centerLabel: {
     position: "absolute",

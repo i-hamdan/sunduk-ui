@@ -29,9 +29,8 @@ const Reminderpage = () => {
   const route = useRoute();
 
   // ✅ Receive contact data safely from ChatTransactionScreen
-  const { contactName: passedName, contactNumber: passedNumber,ROUTE } = route.params || {};
+  const { contactName: passedName, contactNumber: passedNumber } = route.params || {};
 
-console.log(ROUTE,"THIS IS CONTACTNAME WHILE COMMING FROM MANAGEREMINDERSCREENNNNNNNNNN")
 
   const [contactName, setContactName] = useState(passedName || "");
   const [contactNumber, setContactNumber] = useState(passedNumber || "");
@@ -133,20 +132,13 @@ console.log(contactNumber,"numbersssss");
 if (res.ok && data && (data.success || data.status === "SUCCESS")) {
   console.log("✅ Reminder saved successfully. Redirecting...");
 
-  navigation.reset({
-    index: 0,
-    routes: [
-      {
-        name: "ManageReminderScreen",
-        params: {
-          contactNumber,
-          contactName,
-          ROUTE,
-          fromReminderCreation: true, // 👈 add this flag
-        },
-      },
-    ],
-  });
+// replace Reminderpage with ManageReminderScreen and pass only simple params (no ROUTE)
+navigation.navigate("ManageReminderScreen", {
+  contactNumber,
+  contactName,
+  fromReminderCreation: true,
+});
+
 }
  else {
   console.warn("Reminder not saved properly:", data);

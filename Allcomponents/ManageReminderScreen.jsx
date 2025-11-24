@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useContext } from "react";
 import {
   View,
   Text,
@@ -21,40 +21,22 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import axios from "axios";
-import { BackHandler } from "react-native";
+import { AppContext } from "./ContextApi";
 
 const BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/wallet";
 
 const ManageReminderScreen = () => {
+
+ const { ChatReminder, setChatReminder } = useContext(AppContext);
+
+
   const navigation = useNavigation();
   const route = useRoute();
-  const { contactNumber, contactName, ROUTE } = route.params || {};
-  console.log(ROUTE, "THIS IS ROUTEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
+  const { contactNumber, contactName, } = route.params || {};
 
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(false);
 
-
-  useEffect(() => {
-    const onBackPress = () => {
-      if (route.params?.fromReminderCreation) {
-        navigation.navigate("ChatTransactionScreen", {
-          isNewContact: false,
-          contact: ROUTE?.params?.contact || null
-        });
-        return true; // prevent default behavior
-      }
-
-      return false; // allow default if not coming from Reminderpage
-    };
-
-    const subscription = BackHandler.addEventListener(
-      "hardwareBackPress",
-      onBackPress
-    );
-
-    return () => subscription.remove();
-  }, [route.params]);
 
 
 
@@ -186,7 +168,7 @@ const ManageReminderScreen = () => {
     if (route.params?.refresh) {
       loadReminders();  // 👈 call backend fetch
       // Optionally remove the flag to prevent infinite reload
-      navigation.setParams({ refresh: false });
+      navigation.setParams?.({ refresh: false });
     }
   }, [route.params?.refresh]);
 
@@ -281,12 +263,9 @@ const ManageReminderScreen = () => {
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => {
-            console.log(ROUTE?.params?.contact, "THIS IS AM NAVIGATING TO CHATTRANSACTIONSCREENNNNNNNNNNNNNN")
+            setChatReminder(true)
             if (route.params?.fromReminderCreation) {
-              navigation.navigate("ChatTransactionScreen", {
-                isNewContact: false,
-                contact: ROUTE?.params?.contact || null
-              });
+            navigation.goBack();
             } else {
               navigation.goBack();
             }
@@ -314,8 +293,7 @@ const ManageReminderScreen = () => {
           onPress={() =>
             navigation.navigate("Reminderpage", {
               contactName,
-              contactNumber,
-              ROUTE,
+              contactNumber
             })
           }
           activeOpacity={0.8}

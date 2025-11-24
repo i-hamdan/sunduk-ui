@@ -95,6 +95,8 @@ const HistoryScreen = () => {
   const [toggleText, setToggleText] = useState("ABC");
   const [backendUser, setBackendUser] = useState(null);
 
+  const [lastPaidMap, setLastPaidMap] = useState({}); // { "+911234567890": { amount, dateTime, ... } | null }
+  const [sortedContacts, setSortedContacts] = useState([]);
 
   // console.log('Filtered Contacts:',filteredContacts);
   // console.log('Search Query', searchQuery);
@@ -216,10 +218,179 @@ const HistoryScreen = () => {
     }
   };
 
+
+
+  function formatPhoneNumber(number) {
+    if (!number) return "";
+    let cleaned = number.replace(/\D+/g, ""); // remove all non-digits
+
+    // Remove leading zeroes
+    cleaned = cleaned.replace(/^0+/, "");
+
+    // Require at least 10 digits
+    if (cleaned.length < 10) return "";
+
+    // apply +91
+    return "+91" + cleaned.substring(cleaned.length - 10);
+  }
+
+function formatShortDate(dateString) {
+  if (!dateString) return "—";
+
+  const date = new Date(dateString);
+
+  const day = date.getDate();
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  const month = monthNames[date.getMonth()];
+
+  return `${day} ${month}`;
+}
+
+
+
+
+
+  // Replace your fetchLastPaid implementation with this
+  const fetchLastPaid = async (receiverId) => {
+    if (!receiverId) return null;
+
+    try {
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+      if (!uuid) return null;
+      console.log("this is inside of fetchLastpaiddddddddddd");
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          page: "0",
+          size: "1",
+          sortBy: "dateTime",
+          transactionType: "DEBIT",
+          sortDirection: "desc",
+          paymentMethod: "PHONE_NUMBER",
+          requestType: "FETCH_TRANSACTIONS",
+          uuid,
+          receiverId,
+        }),
+      });
+
+      const json = await res.json();
+      console.log(json, 'this is jsonnnnnnnnnnnnnnnnnnnnnn');
+
+      if (res.ok && json?.transactionHistory?.length > 0) {
+        return json.transactionHistory[0];
+      }
+      return null;
+    } catch (err) {
+      console.error("Error fetching transactions for", receiverId, err);
+      return null;
+    }
+  };
+
+
+const fetchTopReceivers = async (uuid) => {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        uuid,
+        page: "0",
+        size: "50",
+        sortBy: "dateTime",
+        sortDirection: "desc",
+        transactionType:"DEBIT",
+        paymentMethod: "PHONE_NUMBER",
+        requestType: "FETCH_TRANSACTIONS",
+      }),
+    });
+
+    const json = await res.json();
+    console.log("Top receivers response:", json);
+
+    if (res.ok && json.transactionHistory?.length > 0) {
+      return json.transactionHistory
+        .map(t => formatPhoneNumber(t.toPhoneNumber))
+        .filter(id => id);
+    }
+
+    return [];
+  } catch (err) {
+    console.error("Error fetching top receivers", err);
+    return [];
+  }
+};
+
+useEffect(() => {
+  const run = async () => {
+    setLoading(true);
+
+    try {
+      // get user uuid
+      const storedUser = await AsyncStorage.getItem("userData");
+      const uuid = JSON.parse(storedUser)?.uuid;
+      if (!uuid) return;
+
+      // 🔥 fetch recent receiverIds from backend (latest 10 or so)
+      const ids = await fetchTopReceivers(uuid); // we'll write function below
+
+      // 🔥 Fetch LastPaid for these ids ONLY FIRST
+      const tasks = ids.map(id => fetchLastPaid(id));
+      const results = await Promise.all(tasks);
+
+      const map = {};
+      results.forEach((r, i) => {
+        map[ids[i]] = r;
+      });
+      setLastPaidMap(map);  // show immediately
+
+    } catch (err) {
+      console.log("prefetch error", err);
+    } finally {
+      setLoading(false);
+
+      // 🔥 Now load contacts async
+      loadContacts();
+    }
+  };
+
+  run();
+}, [refreshing]);
+
+
+// for sorting last paid to see laid paid at top
+useEffect(() => {
+  if (!contacts.length) return;
+
+  const merged = contacts.map(contact => {
+    const raw = contact.phoneNumbers?.[0]?.number || "";
+    const receiverId = formatPhoneNumber(raw);
+    const lastPaid = lastPaidMap[receiverId] || null;
+    return { ...contact, lastPaid };
+  });
+
+  // 1️⃣ Contacts WITH lastPaid
+  const withLastPaid = merged
+    .filter(c => c.lastPaid && c.lastPaid.dateTime)
+    .sort((a, b) => new Date(b.lastPaid.dateTime) - new Date(a.lastPaid.dateTime));
+
+  // 2️⃣ Contacts WITHOUT lastPaid
+  const withoutLastPaid = merged.filter(c => !c.lastPaid);
+
+  // 3️⃣ Combine result
+  setSortedContacts([...withLastPaid, ...withoutLastPaid]);
+}, [contacts, lastPaidMap]);
+
+  
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchTransactions();
     if (hasPermission) {
+      setLastPaidMap({}); // force re-fetch
       loadContacts();
     }
     setRefreshing(false);
@@ -240,8 +411,7 @@ const HistoryScreen = () => {
         if (searchQuery) {
           handleSearch(searchQuery, lightContacts);
         } else {
-          setFilteredContacts(lightContacts);
-          console.log('Filtered contacts', filteredContacts);
+           setFilteredContacts(lightContacts);
         }
       })
       .catch((err) => console.warn("Error fetching contacts", err));
@@ -450,7 +620,7 @@ const HistoryScreen = () => {
           // Use backend icons directly
           const externalLabel = isCredit ? item.fromWallet : item.toWallet;
           const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-
+          const number = isCredit ? item.fromPhoneNumber : item.toPhoneNumber
           const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
           const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
 
@@ -483,7 +653,7 @@ const HistoryScreen = () => {
               transactionGroupId: item.transactionId,
             });
 
-            navigation.navigate('TransactionDetailsScreen', {
+            navigation.navigate('TransactionDetailsScreenUser', {
               data: {
                 name: externalLabel || "Unknown",
                 walletId: item.toWalletId || item.fromWalletId,
@@ -526,7 +696,7 @@ const HistoryScreen = () => {
                 >
                   {externalLabel || "Unknown"}
                 </Text>
-                <Text>686886868</Text>
+                <Text>{number}</Text>
               </View>
 
               {/* Right Side */}
@@ -641,42 +811,51 @@ const HistoryScreen = () => {
     });
   };
 
-
   // Component to render individual contact row for FlatList
-  const renderContactCard = ({ item }) => (
-    <TouchableOpacity key={item.recordID} style={styles.contactCard}
-      onPress={() => {
-        const phone = item.phoneNumbers?.[0]?.number || "";
-        const normalizedPhone = phone.replace(/\s+/g, ""); // remove spaces
-        const contactToSend = {
-          ...item,
-          recipientUpiId: item.recipientUpiId ?? normalizedPhone ?? "",
-        };
 
-        navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact: false });
-      }}
-    >
-      <View style={styles.avatarSmall}>
-        <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
-      </View>
-      <View style={{ flex: 1 }}>
-        {/* <Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text> 500</Text> on 22 July</Text> */}
-        <Text style={styles.contactName}>{item.displayName}</Text>
-        {item.phoneNumbers[0] && (
-          <Text style={styles.contactPhone}>{item.phoneNumbers[0].number}</Text>
-        )}
-      </View>
+  const renderContactCard = ({ item }) => {
+    const rawPhone = item.phoneNumbers?.[0]?.number || "";
+    const receiverId = formatPhoneNumber(rawPhone);
+    const lastPaid = lastPaidMap[receiverId]; // lastPaidMap is a state object
+    console.log(lastPaid, 'this is last paidddddddddd');
+    console.log(lastPaidMap, 'this is last paid imageeeeeeeeee');
+
+    return (
+      <TouchableOpacity key={item.recordID} style={styles.contactCard}
+        onPress={() => {
+          const phone = item.phoneNumbers?.[0]?.number || "";
+          const normalizedPhone = phone.replace(/\s+/g, ""); // remove spaces
+          const contactToSend = {
+            ...item,
+            recipientUpiId: item.recipientUpiId ?? normalizedPhone ?? "",
+          };
+
+          navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact: false });
+        }}
+
+      >
+        <View style={styles.avatarSmall}>
+          <Text style={styles.avatarText}>{getInitials(item.displayName)}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          {lastPaid && (<Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text>{lastPaid.amount ? lastPaid.amount : "—"}</Text> on {formatShortDate(lastPaid?.dateTime)}</Text>)}
+          <Text style={styles.contactName}>{item.displayName}</Text>
+          {item.phoneNumbers[0] && (
+            <Text style={styles.contactPhone}>{item.phoneNumbers[0].number}</Text>
+          )}
+        </View>
 
 
-      <TouchableOpacity style={styles.arrowButton}>
-        <HugeiconsIcon
-          icon={ArrowRight02Icon}
-          size={24}
-          color="#C7A348"
-        />
+        <TouchableOpacity style={styles.arrowButton}>
+          <HugeiconsIcon
+            icon={ArrowRight02Icon}
+            size={24}
+            color="#C7A348"
+          />
+        </TouchableOpacity>
       </TouchableOpacity>
-    </TouchableOpacity>
-  );
+    )
+  }
 
   // Component to combine Recent Transactions and Contacts Header for the FlatList
   const ListHeader = (

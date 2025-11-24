@@ -25,6 +25,7 @@ import {
   SolarEnergyIcon,
   LogoutCircle01Icon,
   ArrowRight01Icon,
+  MessageQuestionIcon
 } from "@hugeicons/core-free-icons";
 import { AppContext } from "../ContextApi";
 import QRCode from 'react-native-qrcode-svg';
@@ -149,7 +150,7 @@ export default function UserProfile({ navigation }) {
           </View>
 
           {/* Statement & services */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("ShariaFunds")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={BookEditIcon} size={scale(24)} color="#C19945" />
@@ -163,7 +164,7 @@ export default function UserProfile({ navigation }) {
           </TouchableOpacity>
 
           {/* Terms & Condition */}
-          <TouchableOpacity style={styles.itemRow} onPress={()=>navigation.navigate("TermsAndConditions")}>
+          <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("TermsAndConditions")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={NoteIcon} size={scale(24)} color="#C19945" />
@@ -177,7 +178,7 @@ export default function UserProfile({ navigation }) {
           </TouchableOpacity>
 
           {/* Privacy & Policy (no chevron) */}
-          <TouchableOpacity style={styles.itemRow} onPress={()=>navigation.navigate("PrivacyPolicyPage")}>
+          <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("PrivacyPolicyPage")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={PolicyIcon} size={scale(24)} color="#C19945" />
@@ -219,8 +220,22 @@ export default function UserProfile({ navigation }) {
             <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
           </TouchableOpacity>
 
+          {/* HElp and Support */}
+          <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("FAQ")}>
+            <View style={styles.itemLeft}>
+              <View style={styles.iconBadge}>
+                <HugeiconsIcon icon={MessageQuestionIcon} size={scale(24)} color="#C19945" />
+              </View>
+              <View>
+                <Text style={styles.itemTitle}>Help and Support</Text>
+                <Text style={styles.itemSubtitle}>FAQ</Text>
+              </View>
+            </View>
+            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+          </TouchableOpacity>
+
           {/* App Update available */}
-          <TouchableOpacity style={styles.itemRow}>
+          <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("TechnologyPvt")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
                 <HugeiconsIcon icon={SolarEnergyIcon} size={scale(24)} color="#C19945" />

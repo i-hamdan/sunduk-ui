@@ -48,8 +48,8 @@ import eventBus from "../src/utils/eventBus";
 
 // Images
 import sundukLogo from '../assets/sunduqlogo.png'
-import BlockImg from "../assets/addpotimages/Block.png";
-import UnblockImg from "../assets/addpotimages/Unblock.png";
+import BlockImg from "../assets/addpotimages/Block1.png";
+import UnblockImg from "../assets/addpotimages/Unblock1.png";
 import fuel from "../assets/chatImages/fuel.png";
 import groceries from "../assets/chatImages/grocery.png";
 import scholarship from "../assets/chatImages/scholarship.png";
@@ -71,21 +71,15 @@ import potimg from "../assets/addpotimages/potimg.png";
 
 const ChatTransactionScreen = ({ navigation, route }) => {
   // Contact information from navigation params with fallback
-  const { isNewContact: isNewContactParam } = route?.params;
-  const contact = route.params?.contact || {
-    displayName: "Abdullah Ahmed",
-    phoneNumbers: [{ number: "9899334317" }],
-    recipientUpiId: "tayyabk@ybl", // fallback sample UPI
-  };
+  const { isNewContact: isNewContactParam, } = route?.params || false;
 
-  console.log("Contact boolean:", isNewContactParam)
-  console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
+
 
   const { onMuteChange } = route.params || {};
 
 
   // Context data
-  const { userData, BACKEND_URL, Domain_URL, setWithdrawalDepositCheck } = useContext(AppContext);
+  const { userData, BACKEND_URL, Domain_URL, setWithdrawalDepositCheck, ChatReminder, setChatReminder } = useContext(AppContext);
 
   // Local state for pots data
   const [pots, setPots] = useState([]);
@@ -119,6 +113,38 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   // --- reminders state + loader ---
   const [remindersList, setRemindersList] = useState([]);
   const [remindersLoading, setRemindersLoading] = useState(false);
+  const [selectedReminderId, setSelectedReminderId] = useState(null); // tracks which reminder pay was pressed
+
+const inputRef = useRef(null)
+
+  const [contact, setContact] = useState({
+    displayName: "Abdullah Ahmed",
+    phoneNumbers: [{ number: "9899334317" }],
+    recipientUpiId: "tayyabk@ybl",
+  });
+
+  useEffect(() => {
+    const fallbackContact = route.params?.contact || {
+      displayName: "Abdullah Ahmed",
+      phoneNumbers: [{ number: "9899334317" }],
+      recipientUpiId: "tayyabk@ybl",
+    };
+
+    setContact(fallbackContact);
+  }, []);
+
+
+  useEffect(() => {
+    if (ChatReminder) {
+      loadChatReminders()
+    }
+    setChatReminder(false)
+  }, [ChatReminder]);
+
+
+
+  console.log("Contact boolean:", isNewContactParam)
+  console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
 
   const uuid = userData?.uuid;
 
@@ -572,7 +598,21 @@ const disableInput = isNewContact && chatData.length === 0;
                   {title}
                 </Text>
 
-                <TouchableOpacity style={styles.payButton}>
+                <TouchableOpacity style={styles.payButton}
+                  onPress={() => {
+                    if (item.amount) {
+                      setInputText(String(item.amount)); // place amount into input
+                      setIsNumericInput(true);           // ensure numeric mode
+                      setIsInputActive(true);            // show input area (if hidden)
+                      setSelectedReminderId(item.id);    // remember which reminder we acted on
+                      // focus input
+                      setTimeout(() => {
+                        inputRef?.current?.focus?.();
+                      }, 80);
+                    } else {
+                      // no amount — open pay flow or open reminder details
+                    }
+                  }}>
                   <Text style={styles.payButtonText}>Pay</Text>
                 </TouchableOpacity>
               </View>
@@ -582,6 +622,35 @@ const disableInput = isNewContact && chatData.length === 0;
       </View>
     );
   };
+
+
+
+const markReminderPaid = async (reminderId) => {
+  try {
+    const reminder = remindersList.find(r => r.id === reminderId);
+    if (!reminder) return;
+
+    // compute next cycle date
+    const nextDue = getNextDueDate(reminder.startDate, reminder.duration);
+
+    // update reminder start date to next cycle
+    await axios.put(`${API_URL}/reminders/update/${reminderId}`, {
+      startDate: nextDue.toISOString(),
+    });
+
+    // refresh reminders
+    loadChatReminders();
+
+    // reset UI
+    setSelectedReminderId(null);
+    setIsInputActive(false);
+    setInputText("");
+
+  } catch (e) {
+    console.log("Error updating reminder:", e);
+  }
+};
+
 
 
   // Block Modal
@@ -899,6 +968,8 @@ const disableInput = isNewContact && chatData.length === 0;
           targetWalletName: contact?.displayName || "unknown",
           remark: `Chat transfer of ${amount}`,
           paymentTag: paymentTag,
+          selectedReminderId,
+          markReminderPaid
         });
 
         return;
@@ -927,12 +998,7 @@ const disableInput = isNewContact && chatData.length === 0;
   };
 
 
-  // ✅ Fetch transactions when screen is focused
-  useFocusEffect(
-    useCallback(() => {
-      //  fetchChatTransactions(); 
-    }, [contact])
-  );
+
 
   // 🔽 Auto-scroll only when a new message is added (not every render)
   useEffect(() => {
@@ -1562,7 +1628,7 @@ const disableInput = isNewContact && chatData.length === 0;
                       setBlockVisible(true); // 👈 show block modal
                       setModalMode(isBlocked ? "unblock" : "block"); // 👈 dynamically set mode
                     }}>
-                    <Image source={blockimg} style={styles.menuIcon} />
+                    <Image source={modalMode !== "block" ? UnblockImg : BlockImg} style={styles.menuIcon} />
                     <Text style={styles.menuText}>{isBlocked ? "Unblock" : "Block"}</Text>
                   </TouchableOpacity>
                 </View>
