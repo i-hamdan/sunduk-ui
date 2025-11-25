@@ -208,12 +208,12 @@ export default function InvestmentScreen() {
             { name: "Education", amount: "5,000", status: "Growing", Growyourfunds: "+2800" },
             { name: "Travel", amount: "5,600", status: "Growing", Growyourfunds: "+2400", investType: "Low", ProfitandLoss: "+312(+3.51%)" },
           ]
-            // 🔽 Sort: ones with investType come first
+            //  Sort: ones with investType come first
             .sort((a, b) => (b.investType ? 1 : 0) - (a.investType ? 1 : 0))
             .map((item, index) => (
               <View key={index} style={styles.potCard}>
                 {/* LEFT: icon + text (takes remaining space) */}
-
+  
                 <View style={styles.potLeft}>
                   <View style={styles.potLeft2}>
                     <View style={styles.potIconWrap}>

@@ -222,7 +222,7 @@ const ManageReminderScreen = () => {
                 .split(" ")
                 .map((w) => w[0])
                 .join("")
-                .toUpperCase()}
+                .toUpperCase()} 
             </Text>
           </View>
 
