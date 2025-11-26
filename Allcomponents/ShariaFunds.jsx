@@ -60,6 +60,19 @@ const ShariaFunds = () => {
     ];
 
 
+    const chartDataMedium = [
+        { value: 35, color: '#37B5EF' },
+        { value: 15, color: '#F91E4A' },
+        { value: 50, color: '#9400BD' },
+    ];
+
+    const chartDataHigh = [
+        { value: 35, color: '#37B5EF' },
+        { value: 25, color: '#F91E4A' },
+        { value: 40, color: '#9400BD' },
+    ];
+
+
     return (
         <SafeAreaView style={styles.safeArea}>
             <StatusBar barStyle="dark-content" backgroundColor="#fff" />
@@ -324,10 +337,20 @@ const ShariaFunds = () => {
                         )
                     })}
 
+                    <View style={{ width: "100%", justifyContent: "center", alignItems: "center", marginTop: verticalScale(12) }}>
+                        <View style={{ width: "93%", overflow: "hidden", borderRadius: scale(10), justifyContent: "center", alignItems: "center", }}>
+                            <View style={styles.LowMediumHigh}>
+                                <Text style={{ color: "#C19945", borderWidth: scale(1), fontWeight: "600", borderColor: "#D8B772", borderRadius: scale(10), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) }}>Low</Text>
+                                <Text style={{ color: "#C19945", borderWidth: scale(1), fontWeight: "600", borderColor: "#D8B772", borderRadius: scale(10), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) }}>Medium</Text>
+                                <Text style={{ color: "#C19945", borderWidth: scale(1), fontWeight: "600", borderColor: "#D8B772", borderRadius: scale(10), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) }}>High</Text>
+                            </View>
+                        </View>
+                    </View>
+
 
                     <Text style={styles.allocationTitle}>Low Risk Allocation (Conservative)</Text>
 
-                    {/* SECTION AFTER PIE CHART */}
+
                     <View style={styles.allocationContainer}>
 
                         <View style={styles.chartRow}>
@@ -368,50 +391,680 @@ const ShariaFunds = () => {
 
                         {/* Large Cap */}
                         <View style={styles.fundRow}>
-                            <Text style={styles.fundTitle}>Large Cap Fund</Text>
-                            <Text style={styles.fundPercent}>55%</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(17),
+                                fontSize: moderateScale(20),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>Large Cap Fund</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(17),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>55%</Text>
                         </View>
 
-                        <Text style={styles.sectionSubtitle}>Sector Included</Text>
-                        <Text style={styles.sectorText}>
-                            IT (12%), Consumer Staples (15%), Healthcare & Pharma (10%), Utilities/Power (8%), Banking (10%)
-                        </Text>
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Sector Included</Text>
+                        <View style={{ gap: scale(10), marginBottom: verticalScale(10) }}>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    IT (12%)
+                                </Text>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Consumer Staples (15%)
+                                </Text>
+                            </View>
 
-                        <Text style={styles.sectionSubtitle}>Rational</Text>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Utilities/Power (8%)
+                                </Text>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Banking (10%)
+                                </Text>
+                            </View>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Healthcare & Pharma (10%)
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                            lineHeight: verticalScale(20),
+                        }}>Rational</Text>
                         <Text style={styles.rationaleText}>
                             Focused on established, low-volatility, dividend-paying companies.
                         </Text>
 
                         {/* Diversified */}
                         <View style={styles.fundRow}>
-                            <Text style={styles.fundTitle}>Diversified Fund</Text>
-                            <Text style={styles.fundPercent}>25%</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>Diversified Fund</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>25%</Text>
                         </View>
 
-                        <Text style={styles.sectionSubtitle}>Sector Included</Text>
-                        <Text style={styles.sectorText}>
-                            Capital Goods/Industrials (5%), Others (Commodities/Services) (20%)
-                        </Text>
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Sector Included</Text>
+                        <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Capital good/industrial (5%)
+                                </Text>
+                            </View>
 
-                        <Text style={styles.sectionSubtitle}>Rational</Text>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Others (Commodities/Services) (20%)
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                            lineHeight: verticalScale(20),
+                        }}>Rational</Text>
                         <Text style={styles.rationaleText}>
                             Provides moderate exposure to cyclical sectors for growth.
                         </Text>
 
                         {/* Debt */}
                         <View style={styles.fundRow}>
-                            <Text style={styles.fundTitle}>Debt Fund</Text>
-                            <Text style={styles.fundPercent}>20%</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>Debt Fund</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>20%</Text>
                         </View>
 
-                        <Text style={styles.sectionSubtitle}>Sector Included</Text>
-                        <Text style={styles.sectorText}>Debt / Fixed Income / Cash (20%)</Text>
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Sector Included</Text>
+                        <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Debt / Fixed Income / Cash (20%)
+                                </Text>
+                            </View>
+                        </View>
 
-                        <Text style={styles.sectionSubtitle}>Rational</Text>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                            lineHeight: verticalScale(20),
+                        }}>Rational</Text>
                         <Text style={styles.rationaleText}>
                             Stabilizes portfolio with steady income and low risk.
                         </Text>
                     </View>
+
+
+
+                    <Text style={[styles.allocationTitle,]}>Medium Risk Allocation (Balanced)</Text>
+
+
+                    <View style={styles.allocationContainer}>
+
+                        <View style={styles.chartRow}>
+                            <View style={styles.pieWrapper}>
+                                <PieChart
+                                    series={chartDataMedium}
+                                    widthAndHeight={130}
+                                    cover={0.7}
+                                    padAngle={0.02}
+                                />
+                                <View style={styles.centerLabel}>
+                                    <Text style={styles.centerAED}>
+                                        Total
+                                    </Text>
+                                    <Text style={styles.centerReturn}>100%</Text>
+                                </View>
+                            </View>
+
+                            <View style={styles.legendContainer}>
+                                <View style={styles.legendItem}>
+                                    <View style={[styles.legendDot, { backgroundColor: "#9400BD" }]} />
+                                    <Text style={styles.legendText}>Large Corp Funds – 50%</Text>
+                                </View>
+                                <View style={styles.legendItem}>
+                                    <View style={[styles.legendDot, { backgroundColor: "#37B5EF" }]} />
+                                    <Text style={styles.legendText}>Diversified Funds – 35%</Text>
+                                </View>
+                                <View style={styles.legendItem}>
+                                    <View style={[styles.legendDot, { backgroundColor: "#F91E4A" }]} />
+                                    <Text style={styles.legendText}>Debt Funds – 15%</Text>
+                                </View>
+
+                            </View>
+
+                        </View>
+
+
+
+                        {/* Large Cap */}
+                        <View style={styles.fundRow}>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(17),
+                                fontSize: moderateScale(20),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>Large Cap Fund</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(17),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>50%</Text>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Sector Included</Text>
+                        <View style={{ gap: scale(10), marginBottom: verticalScale(10) }}>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    IT (15%)
+                                </Text>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Consumer Staples (10%)
+                                </Text>
+                            </View>
+
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Capital good/industrial (10%)
+                                </Text>
+                            </View>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Auto/Auto Components (7%)
+                                </Text>
+                            </View>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Healthcare (8%)
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                            lineHeight: verticalScale(20),
+                        }}>Rational</Text>
+                        <Text style={styles.rationaleText}>
+                            Balanced exposure across stable and moderately volatile large-cap sectors.
+                        </Text>
+
+                        {/* Diversified */}
+                        <View style={styles.fundRow}>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>Diversified Fund</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>35%</Text>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Sector Included</Text>
+                        <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Materials/Chemicals (10%)
+                                </Text>
+                            </View>
+
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Diversified Mid-Cap & Small-Cap (25%)
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                            lineHeight: verticalScale(20),
+                        }}>Rational</Text>
+                        <Text style={styles.rationaleText}>
+                            Growth-driven allocation with moderate market exposure.
+                        </Text>
+
+                        {/* Debt */}
+                        <View style={styles.fundRow}>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>Debt Fund</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>15%</Text>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Sector Included</Text>
+                        <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Debt / Fixed Income (15%)
+                                </Text>
+                            </View>
+                        </View>
+
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                            lineHeight: verticalScale(20),
+                        }}>Rational</Text>
+                        <Text style={styles.rationaleText}>
+                            Provides downside protection and stable yield.
+                        </Text>
+                    </View>
+
+
+
+
+                    <Text style={[styles.allocationTitle,]}>High Risk Allocation (Aggressive Growth)</Text>
+
+
+                    <View style={styles.allocationContainer}>
+
+                        <View style={styles.chartRow}>
+                            <View style={styles.pieWrapper}>
+                                <PieChart
+                                    series={chartDataHigh}
+                                    widthAndHeight={130}
+                                    cover={0.7}
+                                    padAngle={0.02}
+                                />
+                                <View style={styles.centerLabel}>
+                                    <Text style={styles.centerAED}>
+                                        Total
+                                    </Text>
+                                    <Text style={styles.centerReturn}>100%</Text>
+                                </View>
+                            </View>
+
+                            <View style={styles.legendContainer}>
+                                <View style={styles.legendItem}>
+                                    <View style={[styles.legendDot, { backgroundColor: "#9400BD" }]} />
+                                    <Text style={styles.legendText}>Large Corp Funds – 40%</Text>
+                                </View>
+                                <View style={styles.legendItem}>
+                                    <View style={[styles.legendDot, { backgroundColor: "#37B5EF" }]} />
+                                    <Text style={styles.legendText}>Diversified Funds – 35%</Text>
+                                </View>
+                                <View style={styles.legendItem}>
+                                    <View style={[styles.legendDot, { backgroundColor: "#F91E4A" }]} />
+                                    <Text style={styles.legendText}>Debt Funds – 25%</Text>
+                                </View>
+
+                            </View>
+
+                        </View>
+
+
+
+                        {/* Large Cap */}
+                        <View style={styles.fundRow}>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(17),
+                                fontSize: moderateScale(20),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>Large Cap Fund</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(17),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>40%</Text>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Sector Included</Text>
+                        <View style={{ gap: scale(10), marginBottom: verticalScale(10) }}>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    IT (15%)
+                                </Text>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Auto/Auto Components (7%)
+                                </Text>
+                            </View>
+
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Consumer Staples & Healthcare (10%)
+                                </Text>
+                            </View>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Capital Goods/Industrials (8%)
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                            lineHeight: verticalScale(20),
+                        }}>Rational</Text>
+                        <Text style={styles.rationaleText}>
+                            Retains stability through quality large-cap holdings.
+                        </Text>
+
+                        {/* Diversified */}
+                        <View style={styles.fundRow}>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>Diversified Fund</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>35%</Text>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Sector Included</Text>
+                        <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Materials/Chemicals (10%)
+                                </Text>
+                            </View>
+
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Construction/Building Materials (8%)
+                                </Text>
+                            </View>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Consumer Discretionary/Durables (6%)
+                                </Text>
+                            </View>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Small Cap/Growth Sectors (11%)
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                            lineHeight: verticalScale(20),
+                        }}>Rational</Text>
+                        <Text style={styles.rationaleText}>
+                            Aggressive growth exposure through diversified and emerging sectors.
+                        </Text>
+
+                        {/* Debt */}
+                        <View style={styles.fundRow}>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>Debt Fund</Text>
+                            <Text style={{
+                                // marginTop: verticalScale(10),
+                                marginBottom: verticalScale(2),
+                                fontSize: moderateScale(19),
+                                color: "#000",
+                                fontWeight: "600",
+                            }}>25%</Text>
+                        </View>
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Sector Included</Text>
+                        <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                <Text style={[{ color: "#C19945", borderWidth: scale(.3), fontWeight: "500", borderColor: "#EAD08A", borderRadius: scale(12), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) },]}>
+                                    Debt / Cash Equivalents (25%)
+                                </Text>
+                            </View>
+                        </View>
+
+
+                        <Text style={{
+                            marginTop: verticalScale(10),
+                            // marginBottom: verticalScale(10),
+                            fontSize: moderateScale(17),
+                            color: "#000",
+                            fontWeight: "600",
+                            lineHeight: verticalScale(20),
+                        }}>Rational</Text>
+                        <Text style={styles.rationaleText}>
+                            Maintains liquidity and cushions against volatility.
+                        </Text>
+                    </View>
+
+
+
+                    {/* Summary Table UI */}
+
+                    <Text style={{
+                        marginTop: verticalScale(4),
+                        marginBottom: verticalScale(10),
+                        fontSize: moderateScale(19),
+                        color: "#000",
+                        fontWeight: "600",
+                    }}>Summary Across Risk Levels</Text>
+                    <View style={styles.summaryCard}>
+
+                        {/* Table Header */}
+                        <View style={styles.tableRow}>
+                            <Text style={[styles.tableHead, { fontSize: moderateScale(15) }]}>Risk Level</Text>
+                            <Text style={[styles.tableHead, { fontSize: moderateScale(15) }]}>Large</Text>
+                            <Text style={[styles.tableHead, { fontSize: moderateScale(15) }]}>Diversified</Text>
+                            <Text style={[styles.tableHead, { fontSize: moderateScale(15) }]}>Debt</Text>
+                        </View>
+
+                        {/* Low */}
+                        <View style={styles.tableRow}>
+                            <Text style={[styles.tableHead, { textAlign: "left" }]}>Low</Text>
+                            <Text style={styles.tableCell}>55%</Text>
+                            <Text style={styles.tableCell}>25%</Text>
+                            <Text style={styles.tableCell}>20%</Text>
+                        </View>
+
+                        {/* Medium */}
+                        <View style={styles.tableRow}>
+                            <Text style={[styles.tableHead, { textAlign: "left" }]}>Medium</Text>
+                            <Text style={styles.tableCell}>50%</Text>
+                            <Text style={styles.tableCell}>35%</Text>
+                            <Text style={styles.tableCell}>15%</Text>
+                        </View>
+
+                        {/* High */}
+                        <View style={styles.tableRow}>
+                            <Text style={[styles.tableHead, { textAlign: "left" }]}>High</Text>
+                            <Text style={styles.tableCell}>40%</Text>
+                            <Text style={styles.tableCell}>35%</Text>
+                            <Text style={styles.tableCell}>25%</Text>
+                        </View>
+                    </View>
+
+
+                    <View style={styles.observationWrapper}>
+
+                        <Text style={{
+                            marginTop: verticalScale(4),
+                            marginBottom: verticalScale(10),
+                            fontSize: moderateScale(19),
+                            color: "#000",
+                            fontWeight: "600",
+                        }}>Key Observations</Text>
+
+                        <View style={[{marginBottom:verticalScale(30)}]}>
+
+                            <View style={[styles.listItem, { gap: scale(10), alignItems: 'center' }]}>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(18), color: "#000" }]}>{"\u2022"}</Text>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(15), color: "#000" }]}>Large Cap allocation decreases</Text>
+                            </View>
+                            <Text style={styles.paragraph}>
+                                Provides downside protection AV stable yield.
+                            </Text>
+
+
+                            <View style={[styles.listItem, { gap: scale(10), alignItems: 'center' }]}>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(18), color: "#000" }]}>{"\u2022"}</Text>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(15), color: "#000" }]}>Diversified allocation</Text>
+                            </View>
+                            <Text style={styles.paragraph}>
+                                remains fairly steady for balanced growth (25–35%).
+                            </Text>
+
+
+                            <View style={[styles.listItem, { gap: scale(10), alignItems: 'center' }]}>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(18), color: "#000" }]}>{"\u2022"}</Text>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(15), color: "#000" }]}>Debt allocation</Text>
+                            </View>
+                            <Text style={styles.paragraph}>
+                                 fluctuates (20% → 25%) to balance overall portfolio volatility.
+                            </Text>
+
+                        </View>
+
+
+                    </View>
+
+
+
+
+
+
+
+
+
+
+
 
 
                 </ScrollView>
@@ -523,6 +1176,23 @@ const styles = StyleSheet.create({
     },
 
 
+    LowMediumHigh: {
+        width: "99%",
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: verticalScale(4),
+        paddingHorizontal: scale(10),
+        paddingVertical: verticalScale(13),
+        borderRadius: scale(10),
+        shadowColor: "#C19945",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 3,
+        elevation: scale(4),
+        backgroundColor: "#fff",
+    },
+
     chartRow: {
         flexDirection: "row",
         justifyContent: "space-between",
@@ -580,17 +1250,20 @@ const styles = StyleSheet.create({
         backgroundColor: "#FFF",
         padding: scale(14),
         marginHorizontal: scale(5),
+        marginBottom: verticalScale(12),
         borderRadius: scale(14),
         marginTop: verticalScale(10),
-        elevation: 3,
+        borderWidth: scale(.3),
+        borderColor: "#EAD08A"
     },
 
     allocationTitle: {
-        fontSize: moderateScale(19),
+        fontSize: moderateScale(20),
         fontWeight: "600",
         color: "#C19945",
-        width: "60%",
-        marginTop: verticalScale(10)
+        width: "70%",
+        marginTop: verticalScale(6),
+        marginLeft: scale(10)
     },
 
     fundRow: {
@@ -626,11 +1299,51 @@ const styles = StyleSheet.create({
     },
 
     rationaleText: {
-        fontSize: moderateScale(12),
-        color: "#00000085",
+        fontSize: moderateScale(13),
+        fontWeight: "500",
+        color: "#00000075",
         lineHeight: verticalScale(18),
         marginBottom: verticalScale(8),
     },
+    summaryCard: {
+        backgroundColor: "#fff",
+        padding: scale(14),
+        borderRadius: scale(12),
+        // marginTop: verticalScale(10),
+        borderWidth: 1,
+        borderColor: "#E8E2D0",
+    },
+
+    summaryTitle: {
+        fontSize: moderateScale(16),
+        fontWeight: "700",
+        marginBottom: verticalScale(12),
+        color: "#C19945",
+    },
+
+    tableRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingVertical: verticalScale(6),
+    },
+
+    tableHead: {
+        flex: 1,
+        fontSize: moderateScale(13),
+        fontWeight: "600",
+        color: "#000",
+        textAlign: "center",
+    },
+
+    tableCell: {
+        flex: 1,
+        fontSize: moderateScale(12),
+        color: "#00000090",
+        textAlign: "center",
+    },
+
+
+
 
 
 
