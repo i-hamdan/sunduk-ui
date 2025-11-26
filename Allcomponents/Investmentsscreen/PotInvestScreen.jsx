@@ -35,7 +35,7 @@ const { width } = Dimensions.get("window");
 import PieChart from "react-native-pie-chart";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CancelInvestmentModal from "./CancelInvestmentModal";
-import InvestmentLineChart from "../InvestmentLineChart";
+import InvestmentLineChart from "./InvestmentLineChart"
 
 import investimg from "../../assets/investimg.png";
 import bankimg from "../../assets/addpotimages/Bank.png";
@@ -214,7 +214,7 @@ const PotInvestScreen = ({ navigation, route }) => {
     // ensure overlays are closed and pointerEvents are blocking
     SECTIONS.forEach((s) => {
       // set pointer events to block immediately
-      setOverlayPointerEvents((prev) => ({ ...prev, [s]: "box-only" }));
+      setOverlayPointerEvents((prev) => ({ ...prev, [s]: "box-only]" }));
       // animate close (toValue:1)
       Animated.parallel([
         Animated.timing(overlayProgressMap[s], {
@@ -281,7 +281,7 @@ const PotInvestScreen = ({ navigation, route }) => {
           style,
           {
             opacity: opacity,
-            transform: [{ perspective: 1000 }, { rotateY }, { translateX }],
+            transform: [{ perspective: 2000 }, { rotateY }, { translateX }],
             // keep overlays on top
             zIndex: 50,
           },
@@ -293,6 +293,7 @@ const PotInvestScreen = ({ navigation, route }) => {
   blurType="light"
   blurAmount={0.7}  //  very light blur
   reducedTransparencyFallbackColor="white"
+  focusable
 />
 
 <Animated.View
@@ -564,7 +565,7 @@ const PotInvestScreen = ({ navigation, route }) => {
       {blurEnabled && (
     <View style={styles.periodWrapper}>
       <Text style={styles.periodText}>
-        Period : <Text style={styles.periodBold}>01 May 2025</Text> to <Text style={styles.periodBold}>01 June 2025</Text>
+        Period : <Text style={styles.periodBold}>01 May 2025</Text> <Text style={{fontWeight:"500",color:"black"}}>to </Text><Text style={styles.periodBold}>01 June 2025</Text>
       </Text>
     </View>
   )}
@@ -824,146 +825,35 @@ const styles = StyleSheet.create({
    },
   legendItem: { flexDirection: "row", alignItems: "center", marginBottom: verticalScale(6) },
   legendDot: { width: scale(10), height: scale(10), borderRadius: scale(5), marginRight: scale(8) },
-  legendText: { fontSize: RFValue(10), color: "#333" },
+  legendText: { fontSize: RFValue(10), color: "#333",fontWeight:"500" },
 
   overlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 999 },
   menuWrapper: { position: "absolute", right: scale(15), top: verticalScale(65), backgroundColor: "white", borderRadius: scale(12), elevation: 2, borderWidth: 2, borderColor: "rgba(193,153,69,0.1)", paddingVertical: scale(6), width: scale(150) },
   menuItem: { paddingVertical: scale(12), paddingHorizontal: scale(15), flexDirection: "row", alignItems: "center", gap: scale(20) },
   menuText: { fontSize: scale(12) },
   dot: { width: scale(8), height: scale(8), borderRadius: 50 },
-
-  // overlayChart used to show strong translucent overlay + image centered on chart/pie/summary
-  overlayChart: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 50,
-  },
- cancelImg: {
-  position: "absolute",
-  width: scale(110),
-  height: scale(110),
-  
-  // super soft white tone
-  tintColor: "gray",
-
-  // drop overall opacity
-  opacity: 1,
-
-  // smooth blur effect look
-  shadowColor: "black",
-  shadowOpacity: 0.9,
-  shadowRadius: 30,
-
-  // For Android shadow simulation
-  elevation: 12,
+  overlayChart: {position: "absolute",left: 0,right: 0,top: 0,bottom: 0,justifyContent: "center",alignItems: "center",zIndex: 50,},
+ cancelImg: {position: "absolute",width: scale(110),height: scale(110),tintColor: "lightgray"// drop overall opacityopacity: 1// smooth blur effect lookshadowColor: "black",shadowOpacity: 100,shadowRadius: 30// For Android shadow simulationelevation: 12,
 },
-
-
-  // Invest Amount CTA styles (shown when withdrawn)
- investButton: {
-     width: '40%',
-     alignItems: 'flex-end',
-     justifyContent: 'center',
-     paddingVertical: verticalScale(8),
-     marginRight: scale(4),
-   },
+// Invest Amount CTA styles (shown when withdrawn)
+ investButton: {   width: '40%',   alignItems: 'flex-end',   justifyContent: 'center',   paddingVertical: verticalScale(8),   marginRight: scale(4), },
+   investTextContainer: {  alignItems: 'flex-end',},
+   underlineWrapper: {  position: 'relative',  alignItems: 'center',},
+   investAmountText: {  color: '#C19945',  fontWeight: '600',  fontSize: RFValue(12),  textAlign: 'right',  width: '100%',},
  
-   investTextContainer: {
-     alignItems: 'flex-end',
-   },
+   textUnderline: {   position: 'absolute',   bottom: 0,   height: 1,   width: '90%',   backgroundColor: '#C19945', },
  
-   underlineWrapper: {
-     position: 'relative',
-     alignItems: 'center',
-   },
- 
-   investAmountText: {
-     color: '#C19945',
-     fontWeight: '600',
-     fontSize: RFValue(12),
-     textAlign: 'right',
-     width: '100%',
-   },
- 
-   textUnderline: {
-     position: 'absolute',
-     bottom: 0,
-     height: 1,
-     width: '90%',
-     backgroundColor: '#C19945',
-   },
- 
-   investReturnText: {
-     color: '#00000075',
-     fontWeight: '600',
-     fontSize: RFValue(9),
-     textAlign: 'right',
-     width: '100%',
-     marginTop: 2,
-     // marginRight: 2
-   },
-   tooltipWrapper: {
-    position: 'absolute',
-    top: verticalScale(16),
-    right: scale(4),
-    zIndex: 999,
-    alignItems: 'center',
-  },
+   investReturnText: {   color: '#00000075',   fontWeight: '600',   fontSize: RFValue(9),   textAlign: 'right',   width: '100%',   marginTop: 2, },
+   tooltipWrapper: {  position: 'absolute',  top: verticalScale(16),  right: scale(4),  zIndex: 999,  alignItems: 'center',},
 
-  tooltipBox: {
-    backgroundColor: 'white',
-    borderWidth: 1,
-    borderColor: '#C19945',
-    borderTopLeftRadius: moderateScale(10),
-    borderBottomRightRadius: moderateScale(10),
-    borderBottomLeftRadius: moderateScale(10),
-    paddingVertical: verticalScale(2),
-    paddingHorizontal: scale(6),
-    maxWidth: scale(280),
-    shadowColor: '#C19945',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 10,
-  },
-
-  tooltipText: {
-    fontSize: RFValue(8),
-    color: '#C19945',
-    textAlign: 'right',
-    fontWeight: '500',
-  },
-
-
+  tooltipBox: {  backgroundColor: 'white',  borderWidth: 1,  borderColor: '#C19945',  borderTopLeftRadius: moderateScale(10),  borderBottomRightRadius: moderateScale(10),  borderBottomLeftRadius: moderateScale(10),  paddingVertical: verticalScale(2),  paddingHorizontal: scale(6),  maxWidth: scale(280),  shadowColor: '#C19945',  shadowOffset: { width: 0, height: 2 },  shadowOpacity: 0.25,  shadowRadius: 3.84,  elevation: 10,},
+  tooltipText: {   fontSize: RFValue(8),   color: '#C19945',   textAlign: 'right',   fontWeight: '500', },
   // small helpers
   icon: { width: scale(38), height: scale(38), resizeMode: "contain" },
-  periodWrapper: {
-  // position: "absolute",
-  top: scale(0),
-  left: scale(0),
-  right: scale(10),
-  marginBottom:scale(20),
-  paddingVertical: scale(0),
-  // paddingHorizontal: scale(10),
-  // backgroundColor: "rgba(255,255,255,0.35)",
-  borderRadius: scale(8),
-  // zIndex: 20,
+  periodWrapper: {top: scale(0),left: scale(0),right: scale(10),marginBottom:scale(20),paddingVertical: scale(0),borderRadius: scale(8),
 },
+periodText: {    fontSize: scale(10),  color: "#00000090",  fontWeight: "500",},
 
-periodText: {
-  fontSize: scale(10),
-  color: "#00000090",
-  fontWeight: "500",
-},
 
-// periodBold: {
-//   color: "#000",
-//   fontWeight: "700",
-// },
 
 });

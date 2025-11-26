@@ -20,7 +20,7 @@ import {
 
 } from "@hugeicons/core-free-icons";
 import { LineChart } from "react-native-chart-kit";
-import InvestmentLineChart from '../InvestmentLineChart'
+import InvestmentLineChart from './InvestmentLineChart'
 
 const screenWidth = Dimensions.get("window").width;
 const { width } = Dimensions.get("window");

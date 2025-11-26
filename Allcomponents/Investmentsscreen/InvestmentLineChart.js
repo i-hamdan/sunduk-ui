@@ -234,8 +234,9 @@ export default function InvestmentLineChart() {
                 x={xScale(i)}
                 y={height - verticalScale(5)}
                 fill="rgba(0,0,0,0.45)"
-                fontSize={moderateScale(11)}
+                fontSize={moderateScale(12)}
                 textAnchor="middle"
+                fontWeight={"500"}
                 onPress={() => {
                   // if user taps a label, snap to that month's exact x
                   const globalX = xScale(i);
