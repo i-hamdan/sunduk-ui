@@ -569,7 +569,10 @@ useEffect(() => {
                   ) : (
                     <View
                       style={{ flex: 1 }}
-                      onLayout={(e) => setPotCarouselWidth(e.nativeEvent.layout.width)}
+                          onLayout={(e) => {
+                            const width = e.nativeEvent.layout.width;
+                            setTimeout(() => setPotCarouselWidth(width), 50);
+                          }}
                     >
                       {potsLoading ? (
                         <View style={{ height: verticalScale(130), justifyContent: "center", alignItems: "center" }}>
@@ -582,11 +585,12 @@ useEffect(() => {
                             horizontal
                             pagingEnabled
                             showsHorizontalScrollIndicator={false}
-                            snapToInterval={potCarouselWidth || width}
-                            style={{ width: potCarouselWidth || width }}
+                            snapToInterval={potCarouselWidth}
+                            style={{ width: potCarouselWidth }}
                             snapToAlignment="center"
-                            decelerationRate="normal"
-                            disableIntervalMomentum
+                            decelerationRate="fast"
+                            bounces={false}
+                            disableIntervalMomentum={true}
                             scrollEventThrottle={16}
                             onMomentumScrollEnd={(e) => {
                               const offsetX = e.nativeEvent.contentOffset.x;

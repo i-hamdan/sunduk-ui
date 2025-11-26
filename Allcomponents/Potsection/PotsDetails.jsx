@@ -906,7 +906,7 @@ function PotsDetails({ route }) {
             </View>
 
             {/* Investment transaction details */}
-            {investTransactions.map((item) => (
+            {/* {investTransactions.map((item) => (
               <TouchableOpacity key={item.id} style={[styles.txnCard ,
               {borderColor: item.riskLevel == 'Low' ? '#F4C430' : item.riskLevel == 'Medium' ? '#FD9F47' : item.isProfit ? '#2445CE73' : '#D5121280'}]}
               onPress={()=> Navigation.navigate('InvestmentTransactionDetails', { data:item, pot }) }
@@ -980,7 +980,7 @@ function PotsDetails({ route }) {
                 </View>
 
               </TouchableOpacity>
-            ))}
+            ))} */}
 
 
 
