@@ -195,12 +195,10 @@ const ManageReminderScreen = () => {
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>
               {contactName
-                ? contactName
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")
-                  .toUpperCase()
-                : "R"}
+                .split(" ")
+                .map((w) => w[0])
+                .join("")
+                .toUpperCase()} 
             </Text>
           </View>
           <View style={{ flex: 1 }}>

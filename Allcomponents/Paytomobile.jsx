@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
+  SafeAreaView,
   TextInput,
   Platform,
   AppState,
@@ -14,6 +15,7 @@ import {
   ScrollView,
   StatusBar
 } from "react-native";
+
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -59,8 +61,7 @@ import eduactionimg from "../assets/addpotimages/eduactionimg.png";
 import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
-import { AppContext } from "./ContextApi";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { AppContext } from "./ContextApi";  
 
 
 // ================== Pot Mapping ==================
