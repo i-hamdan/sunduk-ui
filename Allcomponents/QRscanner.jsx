@@ -25,6 +25,8 @@ import {
   moderateScale,
 } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
+import { scanImage } from "vision-camera-code-scanner";
+
 
 // Assets
 import QR from "../assets/addpotimages/QR.png";
@@ -53,6 +55,27 @@ export default function QRScannerScreen({ navigation }) {
   // Hooks for camera functionality and permissions
   const device = useCameraDevice('back');
   const { hasPermission, requestPermission } = useCameraPermission();
+
+
+  const parseUpiQr = (qrString) => {
+  try {
+    if (!qrString.startsWith("upi://")) {
+      return { name: null, upiId: null, error: "Not a UPI QR" };
+    }
+
+    const url = new URL(qrString);
+
+    const upiId = url.searchParams.get("pa") || null;
+    const name = url.searchParams.get("pn")
+      ? decodeURIComponent(url.searchParams.get("pn"))
+      : null;
+
+    return { name, upiId, error: null };
+  } catch (error) {
+    return { name: null, upiId: null, error: "Invalid UPI QR" };
+  }
+};
+
 
   // Show custom permission screen
   const showPermissionAlert = useCallback(() => {
@@ -105,15 +128,27 @@ export default function QRScannerScreen({ navigation }) {
 
   // Code scanner configuration
   const codeScanner = useCodeScanner({
-    codeTypes: ['qr'],
-    onCodeScanned: (codes) => {
-      if (isScanning && codes && codes.length > 0 && codes[0]?.value) {
-        setIsScanning(false);
-        setScannedData(codes[0].value);
-        console.log(`Scanned code: ${codes[0].value}`);
+  codeTypes: ["qr"],
+  onCodeScanned: (codes) => {
+    if (isScanning && codes.length > 0 && codes[0]?.value) {
+      const raw = codes[0].value;
+
+      const { name, upiId, error } = parseUpiQr(raw);
+
+      if (error) {
+        Alert.alert("Not a UPI QR", "This QR does not contain UPI details.");
+        return;
       }
-    },
-  });
+
+      setScannedData({ raw, name, upiId });
+      setIsScanning(false);
+
+      console.log("Name:", name);
+      console.log("UPI:", upiId);
+    }
+  },
+});
+
 
   // Check permission immediately on mount
   useEffect(() => {
@@ -211,27 +246,44 @@ export default function QRScannerScreen({ navigation }) {
 
 
   const handleUploadQR = async () => {
-    try {
-      const result = await launchImageLibrary({ mediaType: "photo" });
-      if (result.didCancel) {
-        console.log("User cancelled image picker");
-      } else if (result.assets && result.assets.length > 0) {
-        const uri = result.assets[0]?.uri;
-        if (uri) {
-          Alert.alert("Image Selected", uri);
-          console.log("Picked image:", uri);
-        } else {
-          Alert.alert("Error", "No image URI found");
-        }
-      } else if (result.errorCode) {
-        console.log("Image picker error:", result.errorMessage);
-        Alert.alert("Error", "Unable to pick image");
-      }
-    } catch (error) {
-      console.log("Upload QR error:", error);
-      Alert.alert("Error", "Unable to open image picker");
+  try {
+    const result = await launchImageLibrary({
+      mediaType: "photo",
+    });
+
+    if (!result.assets || !result.assets[0]?.uri) {
+      Alert.alert("Error", "No image selected");
+      return;
     }
-  };
+
+    let uri = result.assets[0].uri;
+
+    console.log("Selected Image URI:", uri);
+
+    // Scan the QR from gallery image
+    const scanned = await scanImage(uri, { formats: ["qr"] });
+
+    if (scanned?.[0]?.value) {
+      const raw = scanned[0].value;
+
+      const { name, upiId, error } = parseUpiQr(raw);
+
+      if (error) {
+        Alert.alert("Invalid QR", "This is not a valid UPI QR.");
+        return;
+      }
+
+      setScannedData({ raw, name, upiId });
+      setIsScanning(false);
+    } else {
+      Alert.alert("No QR Found", "This image does not contain a QR.");
+    }
+
+  } catch (err) {
+    console.log("QR Upload Error:", err);
+    Alert.alert("Error", "Something went wrong.");
+  }
+};
 
 
   return (
@@ -312,28 +364,24 @@ export default function QRScannerScreen({ navigation }) {
       </View>
 
       {/* Show the scanned result when a code is detected */}
-      {scannedData && typeof scannedData === 'string' && (
-        <View style={styles.resultContainer}>
-          <Text style={styles.resultTitle}>Scanned Successfully!</Text>
-          {/* Extract and show Name */}
-          <Text style={styles.resultText}>
-            Name: {decodeURIComponent(scannedData.split("pn=")[1]?.split("&")[0] || "Not found")}
-          </Text>
+      {scannedData && (
+  <View style={styles.resultContainer}>
+    <Text style={styles.resultTitle}>UPI QR Scanned!</Text>
 
-          {/* Extract and show UPI ID */}
-          <Text style={styles.resultText}>
-            UPI ID: {scannedData.split("pa=")[1]?.split("&")[0] || "Not found"}
-          </Text>
-          {scannedData.startsWith('http') && (
-            <TouchableOpacity style={styles.actionButton} onPress={handleScannedData}>
-              <Text style={styles.actionButtonText}>Open Link</Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity style={styles.actionButton} onPress={handleScanAgain}>
-            <Text style={styles.actionButtonText}>Scan Again</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+    <Text style={styles.resultText}>
+      Name: {scannedData.name || "Not Found"}
+    </Text>
+
+    <Text style={styles.resultText}>
+      UPI ID: {scannedData.upiId || "Not Found"}
+    </Text>
+
+    <TouchableOpacity style={styles.actionButton} onPress={handleScanAgain}>
+      <Text style={styles.actionButtonText}>Scan Again</Text>
+    </TouchableOpacity>
+  </View>
+)}
+
 
       {/* Custom Permission Screen */}
       {showPermissionScreen && (

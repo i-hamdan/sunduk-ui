@@ -722,7 +722,7 @@ const markReminderPaid = async (reminderId) => {
         return;
       }
 
-      const payload = { senderId, receiverId };
+      const payload = { senderId, receiverId, isMuted };
       console.log("📤 Fetching chat history payload:", payload);
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/chatHistory`, {
@@ -735,6 +735,7 @@ const markReminderPaid = async (reminderId) => {
       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
       const data = await res.json();
       console.log("📦 fetchChatHistory responseeeeeeeeeeeeeeeeeessssss:", data);
+      console.log("mute:", data.isMute)
 
       if (!Array.isArray(data)) {
         console.warn("⚠️ Invalid chat history format:", data);
@@ -1951,7 +1952,7 @@ const markReminderPaid = async (reminderId) => {
         onClose={() => setMuteModalVisible(false)}
         contactName={contact.displayName || contact.name}
         contactNumber={contact.phoneNumbers?.[0]?.number}
-        onMuteSuccess={handleMuteSuccess}
+        onMuteSuccess={fetchChatHistory}
         initialMuted={isMuted}
       />
       <BlockModal />

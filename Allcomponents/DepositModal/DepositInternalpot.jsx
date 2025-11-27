@@ -184,10 +184,12 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
         animationType="slide"
         onRequestClose={handleClose}
       >
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
+        {/* <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}> */}
           <Pressable style={styles.modalOverlay} onPress={() => setShowPotDropdown(false)}>
             <Pressable style={styles.modalContent} onPress={() => null}>
-              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              {/* <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"> */}
+              <View>
                 <View style={styles.modalHeader}>
                   <Text style={styles.modalTitle}>Add Money</Text>
                   <TouchableOpacity onPress={handleClose}>
@@ -289,10 +291,12 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                 >
                   <Text style={styles.transferBtnText}>{isDepositing ? "Processing..." : "Add Money"}</Text>
                 </TouchableOpacity>
-              </ScrollView>
+                </View>
+              {/* </ScrollView> */}
             </Pressable>
           </Pressable>
-        </KeyboardAvoidingView>
+          </View>
+        {/* </KeyboardAvoidingView> */}
       </Modal>
     </SafeAreaView>
   );
@@ -311,7 +315,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: "95%",
-    maxHeight: "90%",
+    maxWidth: scale(400),
     backgroundColor: "#fff",
     borderRadius: moderateScale(12),
     padding: moderateScale(10),
