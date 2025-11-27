@@ -69,6 +69,8 @@ function PotsDetails({ route }) {
     const {setWithdrawalDepositCheck,showDelete,showDeleteSuccess,showDeleteFailed,BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh} = useContext(AppContext);   
   const { pot, pots = [] } = route.params || {};
 console.log("YE wala Pot",pot);
+console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
+
   if (!pot) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -1063,7 +1065,7 @@ if(cameFromHome==true){
         visible={showInternalPotsModal}
         onClose={() => setShowInternalPotsModal(false)}
         pot={pot}
-        potsList={potsList}
+        potsList={pots}
       />
 
       <Externalwallet
@@ -1073,7 +1075,7 @@ if(cameFromHome==true){
       />
 
 
-
+ 
 <PayMoneyModal
     visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
     onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
@@ -1091,7 +1093,7 @@ if(cameFromHome==true){
         visible={showDepositInternalPotsModal}
         onClose={() => setShowDepositInternalPotsModal(false)}
         pot={pot}
-        potsList={potsList}
+        potsList={pots}
       />
 
       <DepositExternalwallet

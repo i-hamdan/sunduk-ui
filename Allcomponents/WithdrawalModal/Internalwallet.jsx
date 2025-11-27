@@ -53,10 +53,10 @@ const Internalwallet = ({ visible, onClose, pot }) => {
       resetModal();
       return;
     }
-    
+
     // Prevent double tap while processing
     setIsTransferring(true);
-    
+
     const storedUser = await AsyncStorage.getItem("userData");
     const userData = storedUser ? JSON.parse(storedUser) : null;
     const uuid = userData?.uuid;
@@ -69,22 +69,31 @@ const Internalwallet = ({ visible, onClose, pot }) => {
 
     // ✅ FIX: Navigate to AuthMPIN with ALL required transaction details
     onClose(); // close modal first
-    navigation.navigate("AuthMPIN", {
+    navigation.navigate("AuthMPIN", {  
       uuid,
-      amount: transferAmount,
       sourceWalletId: pot.id,            // pot wallet id (Source)
       targetWalletId: pot.mainWalletId,  // main wallet id (Target)
-      potName: pot.name,                 // The pot's name (Source Name)
-      
-      //  ADDED FOR SUCCESS SCREEN VIEW DETAILS
-      targetWalletName: "My Wallet",     // Explicitly set the name of the target
-      sourcePotImg: pot.img,             // The pot's image (Source Image)
-      targetWalletImg: wallet,           // The 'My Wallet' image (Target Image)
+      amount: transferAmount,
       remark: remark,                    // Include remark if needed in success context
+      walletId: pot.id,
+      Name: pot.name,
+      Img: pot.img,
+      date: formatDate(new Date()),   // 👈 use formatted date
+      moneytransfertype: "Payment To",
+      paymentMethod: "Internal",
+      // target
+      leftsideLabel: "My Wallet",
+      leftsideImage: wallet,
+      leftsideId: pot.mainWalletId,
+      // source
+      rightsideLabel: pot.name,
+      rightsideImage: pot.img,
+      rightsideId: pot.id,
+
     });
-    
+
     // Re-enable button state (though modal closes, this is good practice)
-    setIsTransferring(false); 
+    setIsTransferring(false);
   };
 
 

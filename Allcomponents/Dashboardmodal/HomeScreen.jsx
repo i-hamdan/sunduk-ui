@@ -616,7 +616,7 @@ useEffect(() => {
                                   onPress={() => {
                                     setCameFromHome(true)
                                     navigation.navigate('PotsDetails', { pot: { ...item, mainWalletId: mainWalletId }, pots })
-                                    console.log({ ...item, mainWalletId: mainWalletId }, "item in homescreen")
+                                    console.log({ ...item, mainWalletId: mainWalletId,pots }, "item in homescreennnnnnnnnnnnnnnnnnsssssssssssssss")
                                   }}
                                 >
                                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -946,8 +946,8 @@ useEffect(() => {
             setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
             setWalletTransactionVisible(true);
           }}
-          onAddMoney={() => {
-            setWalletActionVisible(false);
+          onAddMoney={() => {                                                           
+            setWalletActionVisible(false); 
             setTransactionMode('add');
             setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
             setWalletTransactionVisible(true);

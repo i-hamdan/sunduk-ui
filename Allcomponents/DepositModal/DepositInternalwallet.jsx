@@ -40,6 +40,23 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
 
     const depositAmount = parseFloat(amount);
 
+  // Calculate remaining amount to goal
+  const remainingAmount = pot.goal ? Math.max(0, pot.goal - (pot.saved || 0)) : null;
+    if (!amount || depositAmount <= 0) {
+      Alert.alert("Error", "Please enter a valid amount");
+      return;
+    }
+    
+    // Check if deposit exceeds the target pot's goal
+    if (pot.goal && depositAmount > remainingAmount) {
+      return Alert.alert(
+        "Goal limit exceeded",
+        `You can only add up to AED ${remainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} to this pot.`
+      );
+    }
+
+
+
     if (depositAmount > mainWalletBalance) {
       Alert.alert("Error", "Insufficient balance in My Wallet.");
       return;
