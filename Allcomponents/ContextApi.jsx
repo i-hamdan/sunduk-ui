@@ -675,7 +675,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
                     />
                   </View>
                   <View>
-                    {/* Pot Name with truncation */}
+                    {/* Pot Name with truncation */}    
                     <Text style={deleteSuccessStyles.userName}>
                       {truncateName(modalData?.name)}
                     </Text>

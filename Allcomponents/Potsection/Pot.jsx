@@ -45,6 +45,10 @@ import hajjimg from "../../assets/addpotimages/hajjimg.png";
 import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
 import Walletimg from "../../assets/addpotimages/Wallet.png"
 import userimg from "../../assets/addpotimages/user.png"
+import WalletImg from "../../assets/addpotimages/Wallet.png";
+import PotsImg from "../../assets/addpotimages/potimg.png";
+import axios from "axios";
+
 import { AppContext } from "../ContextApi";
 const { width } = Dimensions.get("window");
 
@@ -59,6 +63,8 @@ const Pot = () => {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const { BACKEND_URL, cameFromHome, setCameFromHome } = useContext(AppContext);
+const [mainWalletId, setMainWalletId] = useState(null);
+
 
   // Mapping of icon keys to images
   const normalizeIcon = (iconName) => {
@@ -74,14 +80,13 @@ const Pot = () => {
     car: carimg,
     home: Homeimg,
     aeroplane: aeroplaneimg,
+    vacation: aeroplaneimg,
     emergency: emergencyimg,
     hajj: hajjimg,
-    house: Homeimg,
     education: eduactionimg,
-    vacation: aeroplaneimg,
-    mainwallet: Walletimg,
-    external: userimg,
-    pot: potimg
+    wallet: WalletImg,
+    mainwallet: WalletImg,
+    default: PotsImg,
   };
 
   useFocusEffect(
@@ -116,8 +121,28 @@ const Pot = () => {
 
       const data = await res.json();
 
+        const potIcons = {
+          car: carimg,
+          home: Homeimg,
+          aeroplane: aeroplaneimg,
+          vacation: aeroplaneimg,
+          emergency: emergencyimg,
+          hajj: hajjimg,
+          education: eduactionimg,
+          wallet: WalletImg,
+          mainwallet: WalletImg,
+          default: PotsImg,
+        };
+
+      const getIcon = (keyOrName) => {
+        if (!keyOrName) return potIcons.default;
+        const key = String(keyOrName).toLowerCase().replace(/\s/g, "");
+        return potIcons[key] || potIcons.default;
+      };
+
       if (res.ok && data) {
         const mappedPots = data.subWallets.map((w) => ({
+          ...w,
           id: w.subWalletId,
           name: w.subWalletName,
           saved: w.balance,
@@ -125,10 +150,11 @@ const Pot = () => {
           goalDate: w.targetDate,
           progress: w.targetBalance > 0 ? w.balance / w.targetBalance : 0,
           created: w.createdAt,
-          img: iconMap[normalizeIcon(w.icon)] || potimg,
+          img: getIcon(w.subWalletIcon || w.icon || w.walletIcon || w.subWalletName),
+          icon: w.subWalletName,
           mainWalletId: data.mainWalletId,
         }));
-   
+
         setPots(mappedPots);
       }
     } catch (error) {
@@ -138,6 +164,21 @@ const Pot = () => {
     }
   };
 
+
+  
+   const fetchWalletID = async () => {
+    try {
+      const payload = { uuid, requestType: "FETCH_WALLET" };
+      const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+      if (res.data?.mainWalletId) {
+        setMainWalletId(res.data.mainWalletId);
+      }
+
+    } catch (e) {
+
+    } 
+  };
+  
 
   const fetchTransactions = async () => {
     try {
@@ -187,6 +228,7 @@ const Pot = () => {
   useEffect(() => {
     if (isFocused) {
       fetchWallets();
+      fetchWalletID();
       fetchTransactions();
     }
   }, [isFocused]);
@@ -415,10 +457,10 @@ const Pot = () => {
                         <TouchableOpacity
                           key={item.id}
                           style={styles.potCard}
-                          onPress={() =>{ 
+                          onPress={() => {
                             setCameFromHome(false)
-                            navigation.navigate("PotsDetails", { pot: item })
-                            console.log(item,"item in Pot")
+                            navigation.navigate("PotsDetails", {pot: { ...item, mainWalletId:'a2cd7bfb-a855-48ce-b8d1-1eb3cfafd091' }, pots})
+                            console.log({ ...item, mainWalletId:'a2cd7bfb-a855-48ce-b8d1-1eb3cfafd091',pots}, "item in Potttttttttttttssssssssssssssssssssss")
                           }}
                         >
                           <View style={{ gap: scale(9) }} >
@@ -530,10 +572,10 @@ const Pot = () => {
                   pot: potimg,
                 };
 
-                const getIcon = (name) => {
-                  if (!name) return potIcons.pot;
-                  const key = name.toLowerCase().replace(/\s/g, "");
-                  return potIcons[key] || potIcons.pot;
+                const getIcon = (keyOrName) => {
+                  if (!keyOrName) return potIcons.default;
+                  const key = String(keyOrName).toLowerCase().replace(/\s/g, "");
+                  return potIcons[key] || potIcons.default;
                 };
 
                 const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
@@ -660,7 +702,8 @@ const Pot = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff",
+  container: {
+    flex: 1, backgroundColor: "#fff",
   },
   header: {
     width: "100%",

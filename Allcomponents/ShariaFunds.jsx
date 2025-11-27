@@ -150,7 +150,7 @@ const ShariaFunds = () => {
                                             .join('\n')                      // join lines back
                                             .replace(/[ \t]+/g, ' ');
                                         return <View key={index} style={styles.listItem}>
-                                            <Text style={[styles.itemText, { color: "#000", fontSize: moderateScale(15), fontWeight: "600" }]}>{cleanedPoint}</Text>
+                                            <Text style={[styles.itemText, { color: "#000", fontSize: moderateScale(16), fontWeight: "600" }]}>{cleanedPoint}</Text>
                                         </View>
                                     })
                                 )}
@@ -174,7 +174,7 @@ const ShariaFunds = () => {
                                             .join('\n')                      // join lines back
                                             .replace(/[ \t]+/g, ' ');
                                         return <View key={index} style={styles.listItem}>
-                                            <Text style={[styles.itemText, { color: "#000", fontSize: moderateScale(15), fontWeight: "600" }]}>{cleanedPoint}</Text>
+                                            <Text style={[styles.itemText, { color: "#000", fontSize: moderateScale(16), fontWeight: "600" }]}>{cleanedPoint}</Text>
                                         </View>
                                     })
                                 )}
@@ -198,7 +198,7 @@ const ShariaFunds = () => {
                                             .join('\n')                      // join lines back
                                             .replace(/[ \t]+/g, ' ');
                                         return <View key={index} style={styles.listItem}>
-                                            <Text style={[styles.itemText, { color: "#000", fontSize: moderateScale(15), fontWeight: "600" }]}>{cleanedPoint}</Text>
+                                            <Text style={[styles.itemText, { color: "#000", fontSize: moderateScale(16), fontWeight: "600" }]}>{cleanedPoint}</Text>
                                         </View>
                                     })
                                 )}
@@ -394,7 +394,7 @@ const ShariaFunds = () => {
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(17),
-                                fontSize: moderateScale(20),
+                                fontSize: moderateScale(19),
                                 color: "#000",
                                 fontWeight: "600",
                             }}>Large Cap Fund</Text>
@@ -403,7 +403,7 @@ const ShariaFunds = () => {
                                 marginBottom: verticalScale(17),
                                 fontSize: moderateScale(19),
                                 color: "#000",
-                                fontWeight: "600",
+                                fontWeight: "500",
                             }}>55%</Text>
                         </View>
 
@@ -412,7 +412,7 @@ const ShariaFunds = () => {
                             marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                         }}>Sector Included</Text>
                         <View style={{ gap: scale(10), marginBottom: verticalScale(10) }}>
                             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -444,7 +444,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                             lineHeight: verticalScale(20),
                         }}>Rational</Text>
                         <Text style={styles.rationaleText}>
@@ -456,16 +456,16 @@ const ShariaFunds = () => {
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
                                 fontWeight: "600",
                             }}>Diversified Fund</Text>
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
-                                fontWeight: "600",
+                                fontWeight: "500",
                             }}>25%</Text>
                         </View>
 
@@ -474,7 +474,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                         }}>Sector Included</Text>
                         <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
                             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -495,7 +495,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                             lineHeight: verticalScale(20),
                         }}>Rational</Text>
                         <Text style={styles.rationaleText}>
@@ -507,16 +507,16 @@ const ShariaFunds = () => {
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
                                 fontWeight: "600",
                             }}>Debt Fund</Text>
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
-                                fontWeight: "600",
+                                fontWeight: "500",
                             }}>20%</Text>
                         </View>
 
@@ -525,7 +525,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                         }}>Sector Included</Text>
                         <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
                             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -541,7 +541,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                             lineHeight: verticalScale(20),
                         }}>Rational</Text>
                         <Text style={styles.rationaleText}>
@@ -597,7 +597,7 @@ const ShariaFunds = () => {
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(17),
-                                fontSize: moderateScale(20),
+                                fontSize: moderateScale(19),
                                 color: "#000",
                                 fontWeight: "600",
                             }}>Large Cap Fund</Text>
@@ -606,7 +606,7 @@ const ShariaFunds = () => {
                                 marginBottom: verticalScale(17),
                                 fontSize: moderateScale(19),
                                 color: "#000",
-                                fontWeight: "600",
+                                fontWeight: "500",
                             }}>50%</Text>
                         </View>
 
@@ -615,7 +615,7 @@ const ShariaFunds = () => {
                             marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                         }}>Sector Included</Text>
                         <View style={{ gap: scale(10), marginBottom: verticalScale(10) }}>
                             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -649,7 +649,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                             lineHeight: verticalScale(20),
                         }}>Rational</Text>
                         <Text style={styles.rationaleText}>
@@ -661,16 +661,16 @@ const ShariaFunds = () => {
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
                                 fontWeight: "600",
                             }}>Diversified Fund</Text>
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
-                                fontWeight: "600",
+                                fontWeight: "500",
                             }}>35%</Text>
                         </View>
 
@@ -679,7 +679,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                         }}>Sector Included</Text>
                         <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
                             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -700,7 +700,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                             lineHeight: verticalScale(20),
                         }}>Rational</Text>
                         <Text style={styles.rationaleText}>
@@ -712,16 +712,16 @@ const ShariaFunds = () => {
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
                                 fontWeight: "600",
                             }}>Debt Fund</Text>
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
-                                fontWeight: "600",
+                                fontWeight: "500",
                             }}>15%</Text>
                         </View>
 
@@ -730,7 +730,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                         }}>Sector Included</Text>
                         <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
                             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -746,7 +746,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                             lineHeight: verticalScale(20),
                         }}>Rational</Text>
                         <Text style={styles.rationaleText}>
@@ -803,7 +803,7 @@ const ShariaFunds = () => {
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(17),
-                                fontSize: moderateScale(20),
+                                fontSize: moderateScale(19),
                                 color: "#000",
                                 fontWeight: "600",
                             }}>Large Cap Fund</Text>
@@ -812,7 +812,7 @@ const ShariaFunds = () => {
                                 marginBottom: verticalScale(17),
                                 fontSize: moderateScale(19),
                                 color: "#000",
-                                fontWeight: "600",
+                                fontWeight: "500",
                             }}>40%</Text>
                         </View>
 
@@ -821,7 +821,7 @@ const ShariaFunds = () => {
                             marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                         }}>Sector Included</Text>
                         <View style={{ gap: scale(10), marginBottom: verticalScale(10) }}>
                             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -850,7 +850,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                             lineHeight: verticalScale(20),
                         }}>Rational</Text>
                         <Text style={styles.rationaleText}>
@@ -862,16 +862,16 @@ const ShariaFunds = () => {
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
                                 fontWeight: "600",
                             }}>Diversified Fund</Text>
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
-                                fontWeight: "600",
+                                fontWeight: "500",
                             }}>35%</Text>
                         </View>
 
@@ -880,7 +880,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                         }}>Sector Included</Text>
                         <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
                             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -911,7 +911,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                             lineHeight: verticalScale(20),
                         }}>Rational</Text>
                         <Text style={styles.rationaleText}>
@@ -923,25 +923,25 @@ const ShariaFunds = () => {
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
                                 fontWeight: "600",
                             }}>Debt Fund</Text>
                             <Text style={{
                                 // marginTop: verticalScale(10),
                                 marginBottom: verticalScale(2),
-                                fontSize: moderateScale(19),
+                                fontSize: moderateScale(18),
                                 color: "#000",
-                                fontWeight: "600",
+                                fontWeight: "500",
                             }}>25%</Text>
                         </View>
 
                         <Text style={{
                             marginTop: verticalScale(10),
                             // marginBottom: verticalScale(10),
-                            fontSize: moderateScale(17),
+                            fontSize: moderateScale(18),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                         }}>Sector Included</Text>
                         <View style={{ gap: scale(10), marginBottom: verticalScale(10), marginTop: verticalScale(5) }}>
                             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -957,7 +957,7 @@ const ShariaFunds = () => {
                             // marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
                             color: "#000",
-                            fontWeight: "600",
+                            fontWeight: "500",
                             lineHeight: verticalScale(20),
                         }}>Rational</Text>
                         <Text style={styles.rationaleText}>
@@ -980,10 +980,10 @@ const ShariaFunds = () => {
 
                         {/* Table Header */}
                         <View style={styles.tableRow}>
-                            <Text style={[styles.tableHead, { fontSize: moderateScale(15) }]}>Risk Level</Text>
-                            <Text style={[styles.tableHead, { fontSize: moderateScale(15) }]}>Large</Text>
+                            <Text style={[styles.tableHead, { fontSize: moderateScale(15), textAlign: "left" }]}>Risk Level</Text>
+                            <Text style={[styles.tableHead, { fontSize: moderateScale(15), }]}>Large</Text>
                             <Text style={[styles.tableHead, { fontSize: moderateScale(15) }]}>Diversified</Text>
-                            <Text style={[styles.tableHead, { fontSize: moderateScale(15) }]}>Debt</Text>
+                            <Text style={[styles.tableHead, { fontSize: moderateScale(15), }]}>Debt</Text>
                         </View>
 
                         {/* Low */}
@@ -1016,26 +1016,25 @@ const ShariaFunds = () => {
 
                         <Text style={{
                             marginTop: verticalScale(4),
-                            marginBottom: verticalScale(10),
+                            marginBottom: verticalScale(5),
                             fontSize: moderateScale(19),
                             color: "#000",
                             fontWeight: "600",
                         }}>Key Observations</Text>
 
-                        <View style={[{marginBottom:verticalScale(30)}]}>
+                        <View style={[{ marginBottom: verticalScale(30) }]}>
 
                             <View style={[styles.listItem, { gap: scale(10), alignItems: 'center' }]}>
-                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(18), color: "#000" }]}>{"\u2022"}</Text>
-                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(15), color: "#000" }]}>Large Cap allocation decreases</Text>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(18), color: "#000", lineHeight: verticalScale(20) }]}>{"\u2022"}</Text>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(15), color: "#000", lineHeight: verticalScale(20) }]}>Large Cap allocation decreases</Text>
                             </View>
                             <Text style={styles.paragraph}>
                                 Provides downside protection AV stable yield.
                             </Text>
 
-
                             <View style={[styles.listItem, { gap: scale(10), alignItems: 'center' }]}>
-                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(18), color: "#000" }]}>{"\u2022"}</Text>
-                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(15), color: "#000" }]}>Diversified allocation</Text>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(18), color: "#000", lineHeight: verticalScale(20) }]}>{"\u2022"}</Text>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(15), color: "#000", lineHeight: verticalScale(20) }]}>Diversified allocation</Text>
                             </View>
                             <Text style={styles.paragraph}>
                                 remains fairly steady for balanced growth (25–35%).
@@ -1043,28 +1042,17 @@ const ShariaFunds = () => {
 
 
                             <View style={[styles.listItem, { gap: scale(10), alignItems: 'center' }]}>
-                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(18), color: "#000" }]}>{"\u2022"}</Text>
-                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(15), color: "#000" }]}>Debt allocation</Text>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(18), color: "#000", lineHeight: verticalScale(20) }]}>{"\u2022"}</Text>
+                                <Text style={[{ fontWeight: "600", fontSize: moderateScale(15), color: "#000", lineHeight: verticalScale(20) }]}>Debt allocation</Text>
                             </View>
                             <Text style={styles.paragraph}>
-                                 fluctuates (20% → 25%) to balance overall portfolio volatility.
+                                fluctuates (20% → 25%) to balance overall portfolio volatility.
                             </Text>
 
                         </View>
 
 
                     </View>
-
-
-
-
-
-
-
-
-
-
-
 
 
                 </ScrollView>
@@ -1139,27 +1127,24 @@ const styles = StyleSheet.create({
         marginTop: verticalScale(10)
     },
     sectionTitle: {
-        fontSize: moderateScale(18),
+        fontSize: moderateScale(24),
+        marginBottom:verticalScale(10),
         fontWeight: '600',
         color: '#C19945',
         // marginBottom: verticalScale(4),
     },
-    email: {
-        color: '#C19945',
-        textDecorationLine: "underline",
-        fontSize: moderateScale(13),
-        fontWeight: '500',
-    },
     paragraph: {
-        fontSize: moderateScale(13),
+        fontSize: moderateScale(14),
         fontWeight: '500',
         lineHeight: verticalScale(20),
+        textAlign: "justify",
         color: '#00000075',
     },
     listItem: {
         flexDirection: "row",
         alignItems: "flex-start",
         paddingHorizontal: scale(10),
+        marginTop: verticalScale(10),
     },
     bullet: {
         fontSize: moderateScale(18),
@@ -1258,7 +1243,7 @@ const styles = StyleSheet.create({
     },
 
     allocationTitle: {
-        fontSize: moderateScale(20),
+        fontSize: moderateScale(22),
         fontWeight: "600",
         color: "#C19945",
         width: "70%",
@@ -1299,9 +1284,10 @@ const styles = StyleSheet.create({
     },
 
     rationaleText: {
-        fontSize: moderateScale(13),
+        fontSize: moderateScale(14),
         fontWeight: "500",
         color: "#00000075",
+        textAlign: "justify",
         lineHeight: verticalScale(18),
         marginBottom: verticalScale(8),
     },
@@ -1310,8 +1296,15 @@ const styles = StyleSheet.create({
         padding: scale(14),
         borderRadius: scale(12),
         // marginTop: verticalScale(10),
-        borderWidth: 1,
+        borderWidth: scale(.5),
         borderColor: "#E8E2D0",
+        shadowColor: "#C19945",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 3,
+        elevation: scale(3),
+        backgroundColor: "#fff",
+        marginBottom: scale(15)
     },
 
     summaryTitle: {
@@ -1325,11 +1318,12 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         justifyContent: "space-between",
         paddingVertical: verticalScale(6),
+        width: "105%",
     },
 
     tableHead: {
         flex: 1,
-        fontSize: moderateScale(13),
+        fontSize: moderateScale(14),
         fontWeight: "600",
         color: "#000",
         textAlign: "center",
@@ -1337,7 +1331,7 @@ const styles = StyleSheet.create({
 
     tableCell: {
         flex: 1,
-        fontSize: moderateScale(12),
+        fontSize: moderateScale(13),
         color: "#00000090",
         textAlign: "center",
     },

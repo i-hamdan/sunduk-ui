@@ -479,6 +479,7 @@ const styles = StyleSheet.create({
         fontSize: moderateScale(13),
         fontWeight: '500',
         lineHeight: verticalScale(20),
+        textAlign:"justify",
         color: '#00000075',
     },
     listItem: {

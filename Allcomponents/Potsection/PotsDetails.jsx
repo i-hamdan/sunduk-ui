@@ -71,7 +71,9 @@ function PotsDetails({ route }) {
 
   const { setWithdrawalDepositCheck, showDelete, showDeleteSuccess, showDeleteFailed, BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh } = useContext(AppContext);
   const { pot, pots = [] } = route.params || {};
-  console.log("YE wala Pot", pot);
+console.log("YE wala Pot",pot);
+console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
+
   if (!pot) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -1387,12 +1389,12 @@ function PotsDetails({ route }) {
             pot={pot}
           />
 
-          <Internalpot
-            visible={showInternalPotsModal}
-            onClose={() => setShowInternalPotsModal(false)}
-            pot={pot}
-            potsList={potsList}
-          />
+      <Internalpot
+        visible={showInternalPotsModal}
+        onClose={() => setShowInternalPotsModal(false)}
+        pot={pot}
+        potsList={pots}
+      />
 
           <Externalwallet
             visible={showExternalWalletModal}
@@ -1401,13 +1403,13 @@ function PotsDetails({ route }) {
           />
 
 
-
-          <PayMoneyModal
-            visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
-            onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
-            pot={pot}
-            cameFromHome={false}
-          />
+ 
+<PayMoneyModal
+    visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
+    onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
+    pot={pot}
+    cameFromHome={false}
+/>
 
           <DepositInternalwallet
             visible={showDepositInternalWalletModal}
@@ -1415,12 +1417,12 @@ function PotsDetails({ route }) {
             pot={pot}
           />
 
-          <DepositInternalpot
-            visible={showDepositInternalPotsModal}
-            onClose={() => setShowDepositInternalPotsModal(false)}
-            pot={pot}
-            potsList={potsList}
-          />
+      <DepositInternalpot
+        visible={showDepositInternalPotsModal}
+        onClose={() => setShowDepositInternalPotsModal(false)}
+        pot={pot}
+        potsList={pots}
+      />
 
           <DepositExternalwallet
             visible={showDepositExternalWalletModal}
