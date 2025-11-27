@@ -18,7 +18,7 @@ import { WebView } from "react-native-webview";
 import { Linking } from "react-native";
 import CookieManager from "@react-native-cookies/cookies";
 import axios from "axios";
-import { scale, verticalScale,moderateScale } from "react-native-size-matters";
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { AppContext } from "../../Allcomponents/ContextApi";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
@@ -51,8 +51,28 @@ const keyLetters = {
 const ExternalAuthMPIN = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess, showFailed } = useContext(AppContext);
-  const { uuid, amount, pot, remark, cameFromHome, paymentMethod } = route.params || {};
+  const { BACKEND_URL, showSuccess, showFailed, WithdrawalDepositCheck } = useContext(AppContext);
+  const {
+    uuid,
+    amount,
+    remark,                    // Include remark if needed in success context
+    walletId,
+    Name,
+    Img,
+    date,   // 👈 use formatted date
+    moneytransfertype,
+    paymentMethod,
+    // target
+    leftsideLabel,
+    leftsideImage,
+    leftsideId,
+    // source
+    rightsideLabel,
+    rightsideImage,
+    rightsideId,
+    cameFromHome,
+    pot,
+  } = route.params || {};
 
   const [pin, setPin] = useState("");
   const [errorText, setErrorText] = useState("");
@@ -104,40 +124,40 @@ const ExternalAuthMPIN = () => {
       const stripe = cookies?.stripe_checkout_url?.value;
 
       // 🛑 Handle FAIL or incorrect/locked MPIN
-     const msg = response.data?.message?.toLowerCase() || "";
+      const msg = response.data?.message?.toLowerCase() || "";
 
-if (
-  response.data?.status === "FAILED" ||
-  msg.includes("incorrect") ||
-  msg.includes("locked") ||
-  msg.includes("blocked")
-) {
-  setModalMessage(response.data?.message || "Incorrect MPIN entered");
-  setModalVisible(true);
-  setPin("");
-  setLoading(false); // 🛑 Stop loader when MPIN is wrong
-  return;
-}
+      if (
+        response.data?.status === "FAILED" ||
+        msg.includes("incorrect") ||
+        msg.includes("locked") ||
+        msg.includes("blocked")
+      ) {
+        setModalMessage(response.data?.message || "Incorrect MPIN entered");
+        setModalVisible(true);
+        setPin("");
+        setLoading(false); // 🛑 Stop loader when MPIN is wrong
+        return;
+      }
 
-if (stripe) {
-  setStripeUrl(stripe);
-  setShowWebView(true);
-} else {
-  Alert.alert("Error", "Stripe URL not found.");
-}
-} catch (error) {
-  console.error("ExternalAuthMPIN Error:", error);
+      if (stripe) {
+        setStripeUrl(stripe);
+        setShowWebView(true);
+      } else {
+        Alert.alert("Error", "Stripe URL not found.");
+      }
+    } catch (error) {
+      console.error("ExternalAuthMPIN Error:", error);
 
-  const backendMsg =
-    error?.response?.data?.message ||
-    error?.response?.data?.error ||
-    error?.message ||
-    "Something went wrong. Please try again later.";
+      const backendMsg =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error?.message ||
+        "Something went wrong. Please try again later.";
 
-  setModalMessage(backendMsg);
-  setModalVisible(true);
-  setLoading(false); // 🛑 Stop loader on backend or network error
-}
+      setModalMessage(backendMsg);
+      setModalVisible(true);
+      setLoading(false); // 🛑 Stop loader on backend or network error
+    }
 
   };
 
@@ -165,23 +185,27 @@ if (stripe) {
         };
         const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
         const latest = res.data?.transactionHistory?.[0];
+        console.log(latest, "latestttttttttttttttttttttttttttt")
 
         if (latest) {
           const formatted = {
             amount,
-            walletId: pot.id,
-            name: pot.name,
-            img: pot.img,
-            date: new Date().toISOString(),
-            transactionGroupId: latest.transactionId,
-            moneytransfertype: "Payment To",
-            paymentMethod: "Card",
-            leftsideLabel: latest.toWallet,
-            leftsideImage: require("../../assets/addpotimages/Card.png"),
-            leftsideId: latest.toWalletId || "externalid",
-            rightsideLabel: pot.name,
-            rightsideImage: pot.img,
-            rightsideId: pot.id,
+            remark,
+            walletId,
+            name: Name,
+            img: Img,
+            date,
+            transactionGroupId: latest.transactionId || "No transactionId",
+            moneytransfertype,
+            paymentMethod,
+            // target
+            leftsideLabel,
+            leftsideImage,
+            leftsideId,
+            // source
+            rightsideLabel,
+            rightsideImage,
+            rightsideId,
             cameFromHome,
           };
 
@@ -329,61 +353,61 @@ if (stripe) {
           </SafeAreaView>
         </Modal>
       )}
-          {/* 🔐 Error / Lock Modal */}
+      {/* 🔐 Error / Lock Modal */}
       <Modal visible={modalVisible} transparent animationType="fade">
-              <View style={styles.overlay}>
-                <View style={styles.modalBox}>
-                  <Image source={faildimg} style={styles.modalImage} />
-                  <Text style={styles.modalTitle}>Incorrect MPIN</Text>
-                  <Text style={styles.modalSubtitle}>{modalMessage}</Text>
-      
-                  <View style={styles.btnRow}>
-                    {modalMessage.toLowerCase().includes("attempt") ? (
-                      <>
-                       <TouchableOpacity
-  style={styles.doneBtn}
-  onPress={() => {
-    setModalVisible(false);
-    setPin("");        // 🧹 Clear MPIN dots
-    setErrorText("");  // 🧹 Also clear any error text
-  }}
->
-  <Text style={styles.doneBtnText}>Retry</Text>
-</TouchableOpacity>
-      
-                        <TouchableOpacity
-                          style={styles.outlineBtn}
-                          onPress={() => {
-                            setModalVisible(false);
-                            navigation.navigate("ForgotMpinScreen");
-                          }}
-                        >
-                          <Text style={styles.outlineBtnText}>Forgot MPIN ?</Text>
-                        </TouchableOpacity>
-                      </>
-                    ) : (
-                      <>
-                        <TouchableOpacity
-                          style={styles.doneBtn}
-                          onPress={() => {
-                            setModalVisible(false);
-                            navigation.navigate("ForgotMpinScreen");
-                          }}
-                        >
-                          <Text style={styles.doneBtnText}>Forgot MPIN ?</Text>
-                        </TouchableOpacity>
-      
-                        <TouchableOpacity
-                          style={styles.outlineBtn}
-                          onPress={() => setModalVisible(false)}
-                        >
-                          <Text style={styles.outlineBtnText}>Close</Text>
-                        </TouchableOpacity>
-                      </>
-                    )}
-                  </View>
-                </View>
-              </View>
+        <View style={styles.overlay}>
+          <View style={styles.modalBox}>
+            <Image source={faildimg} style={styles.modalImage} />
+            <Text style={styles.modalTitle}>Incorrect MPIN</Text>
+            <Text style={styles.modalSubtitle}>{modalMessage}</Text>
+
+            <View style={styles.btnRow}>
+              {modalMessage.toLowerCase().includes("attempt") ? (
+                <>
+                  <TouchableOpacity
+                    style={styles.doneBtn}
+                    onPress={() => {
+                      setModalVisible(false);
+                      setPin("");        // 🧹 Clear MPIN dots
+                      setErrorText("");  // 🧹 Also clear any error text
+                    }}
+                  >
+                    <Text style={styles.doneBtnText}>Retry</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.outlineBtn}
+                    onPress={() => {
+                      setModalVisible(false);
+                      navigation.navigate("ForgotMpinScreen");
+                    }}
+                  >
+                    <Text style={styles.outlineBtnText}>Forgot MPIN ?</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <TouchableOpacity
+                    style={styles.doneBtn}
+                    onPress={() => {
+                      setModalVisible(false);
+                      navigation.navigate("ForgotMpinScreen");
+                    }}
+                  >
+                    <Text style={styles.doneBtnText}>Forgot MPIN ?</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.outlineBtn}
+                    onPress={() => setModalVisible(false)}
+                  >
+                    <Text style={styles.outlineBtnText}>Close</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
+          </View>
+        </View>
       </Modal>
     </SafeAreaView>
   );
@@ -463,45 +487,45 @@ const styles = StyleSheet.create({
   },
   keySubText: { fontSize: RFValue(8.5), color: "black", marginTop: scale(-8) },
   overlay: {
-       flex: 1,
-       backgroundColor: "rgba(0,0,0,0.5)",
-       justifyContent: "center",
-       alignItems: "center",
-     },
-     modalBox: {
-       width: "95%",
-       backgroundColor: "#fff",
-       borderRadius: moderateScale(16),
-       alignItems: "center",
-       padding: moderateScale(35),
-     },
-     modalImage: { width: scale(75), height: scale(75), resizeMode: "contain", marginBottom: 10 },
-     modalTitle: { fontSize: moderateScale(20), fontWeight: "700", color: "#000" },
-     modalSubtitle: {
-       fontSize: moderateScale(13),
-       color: "#555",
-       textAlign: "center",
-       marginVertical: scale(10),
-       paddingHorizontal: scale(10),
-     },
-     btnRow: { flexDirection: "row", gap:scale(20), width: "100%" },
-     doneBtn: {
-       flex: 1,
-       backgroundColor: "#C19945",
-       paddingVertical: verticalScale(10),
-       borderRadius: moderateScale(8),
-       alignItems: "center",
-       // marginHorizontal: scale(4),
-     },
-     doneBtnText: { color: "#fff", fontWeight: "700" },
-     outlineBtn: {
-       flex: 1,
-       borderWidth: 1,
-       borderColor: "#C19945",
-       paddingVertical: verticalScale(7),
-       borderRadius: moderateScale(8),
-       alignItems: "center",
-       marginHorizontal: scale(4),
-     },
-     outlineBtnText: { color: "#C19945", fontWeight:"500"},
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalBox: {
+    width: "95%",
+    backgroundColor: "#fff",
+    borderRadius: moderateScale(16),
+    alignItems: "center",
+    padding: moderateScale(35),
+  },
+  modalImage: { width: scale(75), height: scale(75), resizeMode: "contain", marginBottom: 10 },
+  modalTitle: { fontSize: moderateScale(20), fontWeight: "700", color: "#000" },
+  modalSubtitle: {
+    fontSize: moderateScale(13),
+    color: "#555",
+    textAlign: "center",
+    marginVertical: scale(10),
+    paddingHorizontal: scale(10),
+  },
+  btnRow: { flexDirection: "row", gap: scale(20), width: "100%" },
+  doneBtn: {
+    flex: 1,
+    backgroundColor: "#C19945",
+    paddingVertical: verticalScale(10),
+    borderRadius: moderateScale(8),
+    alignItems: "center",
+    // marginHorizontal: scale(4),
+  },
+  doneBtnText: { color: "#fff", fontWeight: "700" },
+  outlineBtn: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: "#C19945",
+    paddingVertical: verticalScale(7),
+    borderRadius: moderateScale(8),
+    alignItems: "center",
+    marginHorizontal: scale(4),
+  },
+  outlineBtnText: { color: "#C19945", fontWeight: "500" },
 });
