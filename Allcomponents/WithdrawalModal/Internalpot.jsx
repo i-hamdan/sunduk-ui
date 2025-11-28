@@ -99,18 +99,27 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
       // ✅ Navigate to AuthMPIN screen for authorization
       onClose(); // Close the modal before navigating
       navigation.navigate("AuthMPIN", {
-        uuid: uuid,
-        amount: transferAmount,
+
         sourceWalletId: pot.id, // Source Pot ID
         targetWalletId: selectedToPot.id, // Target Pot ID
-        potName: pot.name, // Source Pot Name
-        targetWalletName: selectedToPot.name, // Target Pot Name
+        uuid: uuid,
         remark: transferRemark,
-        
-        // Parameters required for showSuccess/showFailed transaction details
-        sourcePotImg: pot.img,// Source Pot Image
-        targetWalletImg: selectedToPot.img, // Target Pot Image
-        transactionType: "PotToPot", // Custom Type for AuthMPIN if needed
+        amount: transferAmount,
+        walletId: pot.id,
+        Name: pot.name,
+        Img: pot.img,
+        date: formatDate(new Date()),
+        moneytransfertype: "Payment To",
+        paymentMethod: "Internal",
+        // target
+        leftsideLabel: selectedToPot.name,
+        leftsideImage: selectedToPot.img,
+        leftsideId: selectedToPot.id,
+        // source
+        rightsideLabel: pot.name,
+        rightsideImage: pot.img,
+        rightsideId: pot.id,
+
       });
 
 

@@ -15,6 +15,8 @@ import {
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import card from '../../assets/addpotimages/Card.png';
+
 
 const { width, height } = Dimensions.get("window");
 const scale = (size) => (width / 375) * size;
@@ -92,14 +94,28 @@ const paymentMethod="CARD"
       onClose();
 
       // 🔹 Navigate to ExternalAuthMPIN screen
-      navigation.navigate("ExternalAuthScreen", {
-        uuid,
-        amount,
-        pot,
-        remark,
-        cameFromHome,
-        paymentMethod
-        
+      navigation.navigate("ExternalAuthScreen", {     
+      uuid,
+      sourceWalletId: pot.id,            // pot wallet id (Source)
+      amount,
+      remark,                    // Include remark if needed in success context
+      walletId: pot.id,
+      Name: pot.name,
+      Img: pot.img,
+      date: formatDate(new Date()),   // 👈 use formatted date
+      moneytransfertype: "Payment To",
+      paymentMethod: "CARD",
+      // target
+      leftsideLabel: "Card",
+      leftsideImage: card,
+      leftsideId:"Card iD",
+      // source
+      rightsideLabel: pot.name,
+      rightsideImage: pot.img,
+      rightsideId: pot.id,
+      cameFromHome,
+      pot,
+
       });
     } catch (error) {
       console.error("Navigation error:", error);
@@ -108,6 +124,29 @@ const paymentMethod="CARD"
       setLoading(false);
     }
   };
+
+    function padZero(n) {
+    return n < 10 ? `0${n}` : `${n}`;
+  }
+
+  const formatDate = (dateInput) => {
+    const d = new Date(dateInput);
+    if (!(d instanceof Date) || isNaN(d.getTime())) return "";
+    const day = d.getDate();
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const monthName = monthNames[d.getMonth()];
+    const year = d.getFullYear();
+    const hour = d.getHours();
+    const minute = d.getMinutes();
+    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+    const ampm = hour >= 12 ? "PM" : "AM";
+    return `${day} ${monthName} ${year} at ${hour12}:${padZero(minute)} ${ampm}`;
+  };
+
+
 
   return (
     <SafeAreaView>

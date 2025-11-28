@@ -234,7 +234,7 @@ const formatDate = (dateInput) => {
                 img: pot.img,
                 date: latest.date,
                 transactionGroupId: latest.transactionId || "",
-
+ 
                 moneytransfertype: "Received From",
                 paymentMethod: "Card",
                 leftsideLabel: latest.fromWallet,
