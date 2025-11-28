@@ -1457,7 +1457,7 @@ const markReminderPaid = async (reminderId) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, }}>
         {/* Header */}
         <View style={[styles.header, { marginTop: verticalScale(10) }]}>
           <TouchableOpacity style={{ marginLeft: scale(4) }} onPress={() => navigation.goBack()}>

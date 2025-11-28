@@ -53,7 +53,7 @@ const keyLetters = {
 export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess, setcamefromchatscreen,userData,setUserData } = useContext(AppContext);
+  const { BACKEND_URL, showSuccess, setcamefromchatscreen,userData,setUserData, WithdrawalDepositCheck } = useContext(AppContext);
 // 🔄 Add these new fields to detect chat-initiated MPIN authorization
 
   const {
@@ -380,7 +380,7 @@ export default function AuthMPINScreen() {
         name: Name,
         img: Img,
         date,
-        transactionGroupId: setcamefromchatscreen === "Deposit" ? data.targetTransactionId : data.sourceTransactionId,
+        transactionGroupId: WithdrawalDepositCheck === "Deposit" ? data.targetTransactionId : data.sourceTransactionId,
         moneytransfertype,
         paymentMethod,
         // target

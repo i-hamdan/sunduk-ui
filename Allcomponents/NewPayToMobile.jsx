@@ -336,6 +336,44 @@ const NewPayToMobile = () => {
           </TouchableOpacity>
         )}
 
+        {isSearching ? (
+                  <View style={styles.loaderContainer}>
+                    <ActivityIndicator size="large" color="#C19945" />
+                    <Text style={styles.searchingText}>Searching...</Text>
+                  </View>
+                ) : ( (filteredContacts.length === 0 && contacts.length > 0) && (!backendUser) ? (
+                  <View style={styles.noContactsContainer}>
+                    {/* <Text style={styles.noContactsText}>
+                      {search.length > 0
+                        ? `No contacts found for "${search}"`
+                        : ""
+                      }
+                    </Text> */}
+                    {search.length > 0 ? (
+                      <View  style={styles.contactCard}>
+                  <View style={styles.avatarSmall}>
+                    <Text style={styles.avatarText}>{getInitials(search)}</Text>
+                  </View>
+                  <View style={styles.contactInfo}>
+                    <Text style={styles.contactName}>
+                      {search}
+                    </Text>
+                    {/* {item.phoneNumbers[0] && ( */}
+                      <Text style={styles.contactPhone}>
+                        {"try using different keywords"}
+                      </Text>
+                    {/* )} */}
+                  </View>
+                </View>
+                    ): ("")}
+                  </View>
+                ) : (
+                  <Text style={styles.noContactsText}>
+                    {search.trim() ? "" : ""}
+                  </Text>
+                )
+                )}
+
         {/* Show filtered contacts if no backend user or if search term exists */}
         {(!backendUser || search.trim()) && (
           <FlatList
@@ -372,30 +410,47 @@ const NewPayToMobile = () => {
               </TouchableOpacity>
             )}
             contentContainerStyle={{ paddingBottom: verticalScale(100) }}
-            ListEmptyComponent={() => (
-              <View style={styles.noContactsContainer}>
-                {isSearching ? (
-                  <View style={styles.loaderContainer}>
-                    <ActivityIndicator size="large" color="#C19945" />
-                    <Text style={styles.searchingText}>Searching...</Text>
-                  </View>
-                ) : ( (filteredContacts.length === 0 && contacts.length > 0) && (!backendUser) ? (
-                  <View style={styles.noContactsContainer}>
-                    <Text style={styles.noContactsText}>
-                      {search.length > 0
-                        ? `No contacts found for "${search}"`
-                        : ""
-                      }
-                    </Text>
-                  </View>
-                ) : (
-                  <Text style={styles.noContactsText}>
-                    {search.trim() ? "" : ""}
-                  </Text>
-                )
-                )}
-              </View>
-            )}
+            // ListEmptyComponent={() => (
+            //   <View style={styles.noContactsContainer}>
+            //     {isSearching ? (
+            //       <View style={styles.loaderContainer}>
+            //         <ActivityIndicator size="large" color="#C19945" />
+            //         <Text style={styles.searchingText}>Searching...</Text>
+            //       </View>
+            //     ) : ( (filteredContacts.length === 0 && contacts.length > 0) && (!backendUser) ? (
+            //       <View style={styles.noContactsContainer}>
+            //         {/* <Text style={styles.noContactsText}>
+            //           {search.length > 0
+            //             ? `No contacts found for "${search}"`
+            //             : ""
+            //           }
+            //         </Text> */}
+            //         {search.length > 0 ? (
+            //           <View  style={styles.contactCard}>
+            //       <View style={styles.avatarSmall}>
+            //         <Text style={styles.avatarText}>{getInitials(search)}</Text>
+            //       </View>
+            //       <View style={styles.contactInfo}>
+            //         <Text style={styles.contactName}>
+            //           {search}
+            //         </Text>
+            //         {/* {item.phoneNumbers[0] && ( */}
+            //           <Text style={styles.contactPhone}>
+            //             {"try using different keywords"}
+            //           </Text>
+            //         {/* )} */}
+            //       </View>
+            //     </View>
+            //         ): ("")}
+            //       </View>
+            //     ) : (
+            //       <Text style={styles.noContactsText}>
+            //         {search.trim() ? "" : ""}
+            //       </Text>
+            //     )
+            //     )}
+            //   </View>
+            // )}
           />
         )}
       </View>
