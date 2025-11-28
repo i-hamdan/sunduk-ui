@@ -223,30 +223,50 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                       )}
                     </Pressable>
 
-                    {showPotDropdown && (
-                      <View style={styles.dropdownList}>
-                        <FlatList
-                          data={potsList.filter((p) => p.id !== pot.id)}
-                          keyExtractor={(item) => item.id.toString()}
-                          nestedScrollEnabled
-                          showsVerticalScrollIndicator={false}
-                          style={{ maxHeight: verticalScale(250) }}
-                          renderItem={({ item }) => (
-                            <Pressable style={styles.dropdownItem} onPress={() => {
-                              setSelectedFromPot(item);
-                              setShowPotDropdown(false);
-                              Keyboard.dismiss();
-                            }}>
-                              <Image source={item.img} style={styles.walletIcon} />
-                              <View style={{ flexShrink: 1 }}>
-                                <Text style={styles.walletName} numberOfLines={1} ellipsizeMode="tail">{truncateWords(item.name, 9)}</Text>
-                                <Text style={styles.walletBalance}><Text style={styles.AEDstyle}>AED</Text> {truncateAmount(item?.saved ? Number(item.saved).toLocaleString() : "0", 9)}</Text>
-                              </View>
-                            </Pressable>
-                          )}
-                        />
-                      </View>
-                    )}
+                    {/* POT DROPDOWN MODAL (WITHDRAWAL STYLE) */}
+                    <Modal
+                      visible={showPotDropdown}
+                      transparent
+                      animationType="fade"
+                      onRequestClose={() => setShowPotDropdown(false)}
+                    >
+                      <Pressable style={styles.dropdownOverlay} onPress={() => setShowPotDropdown(false)}>
+                        <View style={styles.dropdownModalBox}>
+
+                          <FlatList
+                            data={potsList.filter((p) => p.id !== pot.id)}
+                            keyExtractor={(item) => item.id.toString()}
+                            showsVerticalScrollIndicator={false}
+                            style={{ maxHeight: verticalScale(300) }}
+                            renderItem={({ item }) => (
+                              <Pressable
+                                style={styles.dropdownModalItem}
+                                onPress={() => {
+                                  setSelectedFromPot(item);
+                                  setShowPotDropdown(false);
+                                }}
+                              >
+                                <Image source={item.img} style={styles.walletIcon} />
+                                <View style={{ flexShrink: 1 }}>
+                                  <Text style={styles.walletName} numberOfLines={1} ellipsizeMode="tail">
+                                    {truncateWords(item.name, 9)}
+                                  </Text>
+                                  <Text style={styles.walletBalance}>
+                                    <Text style={styles.AEDstyle}>AED</Text>{" "}
+                                    {truncateAmount(
+                                      item?.saved
+                                        ? Number(item.saved).toLocaleString()
+                                        : "0"
+                                    )}
+                                  </Text>
+                                </View>
+                              </Pressable>
+                            )}
+                          />
+                        </View>
+                      </Pressable>
+                    </Modal>
+
                   </Pressable>
 
                   {/* To Pot */}
@@ -373,12 +393,12 @@ const styles = StyleSheet.create({
   },
   defaultText: {
     color: "black",
-    fontWeight: "700",
+    fontWeight: "500",
     fontSize: RFValue(12),
   },
   walletName: {
-    fontSize: RFValue(14),
-    fontWeight: "600",
+    fontSize: RFValue(12),
+    fontWeight: "500",
     color: "#000",
     flexShrink: 1,
   },
@@ -440,4 +460,40 @@ const styles = StyleSheet.create({
     color: "#000",
     fontSize: RFValue(13),
   },
+  dropdownOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  dropdownModalBox: {
+    width: scale(148),
+    maxHeight: verticalScale(350),
+    backgroundColor: "#fff",
+    padding: moderateScale(10),
+    borderRadius: moderateScale(10),
+
+    borderWidth: 1,
+    borderColor: "rgba(193,153,69,0.4)",
+    left: scale(22),
+    position: "absolute",
+    top: verticalScale(260),
+  },
+
+  dropdownTitle: {
+    fontSize: RFValue(16),
+    fontWeight: "500",
+    color: "#000",
+    marginBottom: verticalScale(10),
+  },
+
+  dropdownModalItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: verticalScale(10),
+    paddingHorizontal: scale(10),
+    borderBottomWidth: 1,
+    borderColor: "#eee",
+  },
+
 });

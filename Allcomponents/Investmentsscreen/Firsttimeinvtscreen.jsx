@@ -24,9 +24,6 @@ import Homeimg from "../../assets/addpotimages/Homeimg.png"
 const screenWidth = Dimensions.get("window").width;
 const { width } = Dimensions.get("window");
 
-
-
-
 export default function InvestmentScreen() {
   return (
     <SafeAreaView style={styles.root}>

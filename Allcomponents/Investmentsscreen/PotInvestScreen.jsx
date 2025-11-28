@@ -311,19 +311,23 @@ const PotInvestScreen = ({ navigation, route }) => {
 
 
         {/* cancel image */}
-    <Animated.Image
+<Animated.Image
   source={cancleimg}
   style={[
     styles.cancelImg,
     {
+      width: section === "summary" ? scale(80) : scale(110),
+      height: section === "summary" ? scale(80) : scale(110),
+
       opacity: imageOpacityMap[section].interpolate({
         inputRange: [0, 1],
-        outputRange: [0, 0.45]   //  Cancel image ko soft transparent banaya
+        outputRange: [0, 0.45]
       })
     }
   ]}
   resizeMode="contain"
 />
+
 
       </Animated.View>
     );
@@ -554,10 +558,13 @@ const PotInvestScreen = ({ navigation, route }) => {
 
   <View style={styles.chartRow}>
     <View style={styles.pieWrapper}>
-      <PieChart series={chartData} widthAndHeight={130} cover={0.7} padAngle={0.02} />
+      <PieChart series={chartData} widthAndHeight={scale(110)} cover={scale(0.6)} padAngle={0.02} />
       <View style={styles.centerLabel}>
         <Text style={styles.centerAED}>AED <Text style={styles.centerValue}>{potSaved.toLocaleString()}</Text></Text>
-        <Text style={styles.centerReturn}>Current Value</Text>
+        <Text style={styles.centerReturn}>
+  {blurEnabled ? "Invested Value" : "Current Value"}
+</Text>
+
       </View>
     </View>
 
@@ -804,22 +811,22 @@ const styles = StyleSheet.create({
   date: { fontSize: RFValue(10), color: "gray", marginTop: 2 },
   amount: { fontSize: RFValue(13), fontWeight: "600", color: "#000" },
 
-  buttonRow: { position: "absolute", bottom: 0, flexDirection: "row", justifyContent: "space-between", width: "100%", padding: scale(20), backgroundColor: "#FFF", gap: scale(12), paddingHorizontal: scale(23) },
+  buttonRow: { position: "absolute", bottom: 0, flexDirection:"row", justifyContent: "space-between", width: "100%", padding: scale(20), backgroundColor: "#FFF", gap: scale(12), paddingHorizontal: scale(23) },
   withdrawButton: { flex: 1, borderWidth: 1, borderColor: "red", borderRadius: 8, paddingVertical: verticalScale(8), alignItems: "center" },
   withdrawButtonText: { color: "red", fontWeight: "500" },
   depositButton: { flex: 1, backgroundColor: "green", borderRadius: 8, paddingVertical: verticalScale(9), alignItems: "center" },
   depositButtonText: { color: "#fff", fontWeight: "500" },
 
   pieSection: { marginTop: verticalScale(12), alignItems: "center", width: "49%", paddingVertical: scale(20), borderWidth: 2, borderColor: "rgba(193,153,69,0.1)", backgroundColor: "white", elevation: 2 },
-  annualSection: { marginTop: verticalScale(12), alignItems: "center", width: "48.5%", borderWidth: 3, borderColor: "rgba(193,153,69,0.1)", overflow: "hidden" },
+  annualSection: { marginTop: verticalScale(12), alignItems: "center", width: "48.5 %", borderWidth: 3, borderColor: "rgba(193,153,69,0.1)", overflow: "hidden" },
   chartRow: { flexDirection: "row", justifyContent: "center", alignItems: "center" },
   annualchartrow: { flexDirection: "row", justifyContent: "flex-start", alignItems: "center", paddingHorizontal: scale(12), marginRight: scale(30) },
 
   pieWrapper: { position: "relative", justifyContent: "center", alignItems: "center", marginRight: scale(20), marginBottom: scale(10) },
   centerLabel: { position: "absolute", justifyContent: "center", alignItems: "center", marginTop: scale(2) },
-  centerAED: { fontSize: RFValue(5), color: "black" },
-  centerValue: { fontSize: RFValue(8), fontWeight: "600", color: "#000" },
-  centerReturn: { fontSize: RFValue(7), color: "rgba(0,0,0,0.5)" },
+  centerAED: { fontSize: RFValue(6), color: "black" },
+  centerValue: { fontSize: RFValue(9), fontWeight: "600", color: "#000" },
+  centerReturn: { fontSize: RFValue(8), color: "rgba(0,0,0,0.5)",fontWeight:"500" },
 
   legendContainer: { justifyContent: "center"
    },
@@ -833,7 +840,18 @@ const styles = StyleSheet.create({
   menuText: { fontSize: scale(12) },
   dot: { width: scale(8), height: scale(8), borderRadius: 50 },
   overlayChart: {position: "absolute",left: 0,right: 0,top: 0,bottom: 0,justifyContent: "center",alignItems: "center",zIndex: 50,},
- cancelImg: {position: "absolute",width: scale(110),height: scale(110),tintColor: "lightgray"// drop overall opacityopacity: 1// smooth blur effect lookshadowColor: "black",shadowOpacity: 100,shadowRadius: 30// For Android shadow simulationelevation: 12,
+ cancelImg: {
+  position: "absolute",
+  width: scale(70),      // Smaller exactly like screenshot
+  height: scale(70),
+  tintColor: "lightgray",  // Soft white translucent
+  opacity: 10,        // NOT too dark, not too bright
+  shadowColor: "#000",
+  shadowOpacity: 0.90,
+  shadowRadius: 6,
+  elevation: 4,
+
+// drop overall opacityopacity: 1// smooth blur effect lookshadowColor: "black",shadowOpacity: 100,shadowRadius: 30// For Android shadow simulationelevation: 12,
 },
 // Invest Amount CTA styles (shown when withdrawn)
  investButton: {   width: '40%',   alignItems: 'flex-end',   justifyContent: 'center',   paddingVertical: verticalScale(8),   marginRight: scale(4), },
