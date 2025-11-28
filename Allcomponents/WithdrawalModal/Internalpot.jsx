@@ -71,7 +71,26 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
         );
       }
     }
+function padZero(n) {
+    return n < 10 ?` 0${n}` : `${n}`;
+  }
 
+  const formatDate = (dateInput) => {
+    const d = new Date(dateInput);
+    if (!(d instanceof Date) || isNaN(d.getTime())) return "";
+    const day = d.getDate();
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const monthName = monthNames[d.getMonth()];
+    const year = d.getFullYear();
+    const hour = d.getHours();
+    const minute = d.getMinutes();
+    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+    const ampm = hour >= 12 ? "PM" : "AM";
+    return `${day} ${monthName} ${year} at ${hour12}:${padZero(minute)} ${ampm}`;
+  };
     const availableBalance = parseFloat(pot?.saved) || 0;
     if (transferAmount > availableBalance) {
       Alert.alert("Error", "Insufficient balance in the source pot.");
