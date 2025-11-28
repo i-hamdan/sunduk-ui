@@ -69,7 +69,7 @@ import potimg from "../assets/addpotimages/potimg.png";
 
 
 
-const ChatTransactionScreen = ({ navigation, route }) => {
+const ChatTransactionScreen = ({ navigation, route }) => {  
   // Contact information from navigation params with fallback
   const { isNewContact: isNewContactParam } = route.params;
   const contact = route.params?.contact || {
@@ -1159,9 +1159,9 @@ useEffect(() => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={{ flex: 1 }}>
+      {/* <View> */}   
         {/* Header */}
-        <View style={[styles.header, { marginTop: verticalScale(10) }]}>
+        <View style={[styles.header, { marginTop: verticalScale(0) }]}>
           <TouchableOpacity style={{ marginLeft: scale(4) }} onPress={() => navigation.goBack()}>
             <HugeiconsIcon icon={ArrowLeft02Icon} size={28} color="black" />
           </TouchableOpacity>
@@ -1320,7 +1320,7 @@ useEffect(() => {
         {/* KeyboardAvoidingView wraps only the scrollable content and input */}
         <KeyboardAvoidingView
           behavior="padding"
-          style={{ flex: 1 }}
+          style={{ flex:1 }}
           keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
         >
           {isNewContact && (
@@ -1622,7 +1622,7 @@ useEffect(() => {
         
         
         </KeyboardAvoidingView>
-      </View>
+      {/* </View> */}
       {/* Mute Component */}
       <Mute
         visible={muteModalVisible}

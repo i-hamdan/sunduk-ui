@@ -247,7 +247,7 @@ const Internalwallet = ({ visible, onClose, pot }) => {
 
             {/* Transfer Btn */}
             <TouchableOpacity
-              style={[styles.transferBtn, { opacity: (isTransferring || amount.length === 0) ? 0.6 : 1 }]}
+              style={[styles.transferBtn,]}
               onPress={handleTransfer}
               disabled={isTransferring || amount.length === 0} // Disabled if transferring or amount is empty
             >
