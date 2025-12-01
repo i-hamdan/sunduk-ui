@@ -49,7 +49,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
 
     // Check if deposit exceeds the target pot's goal
     if (pot.goal && depositAmount > remainingAmount) {
-const exceedingAmount=depositAmount - remainingAmount
+const exceedingAmount=(depositAmount + pot.saved) - pot.goal
 setcheckgoalamountexceed(`${exceedingAmount} This Amount is exceeding more than goal amount`)
     }
 
