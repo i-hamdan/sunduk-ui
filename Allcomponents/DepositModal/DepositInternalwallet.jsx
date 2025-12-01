@@ -11,7 +11,7 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { useFocusEffect, useNavigation } from "@react-navigation/native"; // ✅ ADDED useNavigation
 
 const DepositInternalwallet = ({ visible, onClose, pot }) => {
-  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+  const { showSuccess, showFailed, BACKEND_URL, setcheckgoalamountexceed, } = useContext(AppContext);
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isDepositing, setIsDepositing] = useState(false);
@@ -49,10 +49,8 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
 
     // Check if deposit exceeds the target pot's goal
     if (pot.goal && depositAmount > remainingAmount) {
-      return Alert.alert(
-        "Goal limit exceeded",
-        `You can only add up to AED ${remainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} to this pot.`
-      );
+const exceedingAmount=depositAmount - remainingAmount
+setcheckgoalamountexceed(`${exceedingAmount} This Amount is exceeding more than goal amount`)
     }
 
 
@@ -245,7 +243,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
             </View>
 
             {/* Amount Input */}
-
+            <Text style={styles.label}>Amount</Text>
             <TextInput
               disableFullscreenUI
               placeholder="Enter your amount"

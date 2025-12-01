@@ -18,8 +18,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft02Icon, MessageQuestionIcon } from "@hugeicons/core-free-icons";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { AppContext, } from "../ContextApi";
@@ -27,6 +25,13 @@ import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
 import eventBus from "../../src/utils/eventBus"; // adjust path if needed
 import axios from "axios";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+
+
+import {
+  ArrowLeft02Icon,
+  MessageQuestionIcon,
+} from "@hugeicons/core-free-icons";
 
 const { width } = Dimensions.get("window");
 
@@ -53,8 +58,9 @@ const keyLetters = {
 export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess, setcamefromchatscreen,userData,setUserData, WithdrawalDepositCheck } = useContext(AppContext);
+  const { BACKEND_URL, showSuccess, setcamefromchatscreen,userData,setUserData, WithdrawalDepositCheck} = useContext(AppContext);
 // 🔄 Add these new fields to detect chat-initiated MPIN authorization
+
 
   const {
     uuid,
@@ -98,6 +104,8 @@ export default function AuthMPINScreen() {
   // 🔐 modal states
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
+
+
 
 
 
@@ -397,6 +405,7 @@ export default function AuthMPINScreen() {
         ...transactionDetails,
         message: "Transfer Successful",
       });
+
       navigation.navigate("MainTabs");
     } catch (error) {
       console.error("Transfer error:", error);
@@ -581,6 +590,8 @@ export default function AuthMPINScreen() {
           </View>
         </View>
       </Modal>
+
+
     </SafeAreaView>
   );
 }
@@ -769,3 +780,7 @@ const styles = StyleSheet.create({
   },
   outlineBtnText: { color: "#C19945", fontWeight: "500" },
 });
+
+
+
+
