@@ -236,16 +236,37 @@ useEffect(() => {
   useEffect(() => {
     const totalSlides = (pots?.length || 0) + 1; // 1 aggregate + N pots
     if (!potCarouselWidth || totalSlides <= 1) return;
-    const interval = setInterval(() => {
-      setCurrentPotIndex((prev) => {
+    
+    let interval;
+    let isScrolling = false;
+    
+    const autoScroll = () => {
+      if (isScrolling) return;
+      
+      setCurrentPotIndex(prev => {
         const nextIndex = (prev + 1) % totalSlides;
         if (potScrollRef.current) {
-          potScrollRef.current.scrollTo({ x: nextIndex * potCarouselWidth, animated: true });
+          isScrolling = true;
+          potScrollRef.current.scrollTo({
+            x: nextIndex * potCarouselWidth,
+            animated: true
+          });
+          
+          // Reset scrolling flag after animation completes
+          setTimeout(() => {
+            isScrolling = false;
+          }, 500);
         }
         return nextIndex;
       });
-    }, 3000);
-    return () => clearInterval(interval);
+    };
+    
+    interval = setInterval(autoScroll, 3000);
+    
+    // Clear interval on unmount
+    return () => {
+      if (interval) clearInterval(interval);
+    };
   }, [potCarouselWidth, pots]);
 
   const isNewUser = Number(walletBalance) === 0 && potCount === 0;
@@ -587,17 +608,41 @@ useEffect(() => {
                             showsHorizontalScrollIndicator={false}
                             snapToInterval={potCarouselWidth}
                             style={{ width: potCarouselWidth }}
-                            snapToAlignment="center"
                             decelerationRate="fast"
                             bounces={false}
                             disableIntervalMomentum={true}
-                            scrollEventThrottle={16}
+                            scrollEventThrottle={32}
+                            overScrollMode="never"
+                            contentContainerStyle={{
+                              flexGrow: 1,
+                              justifyContent: 'center',
+                            }}
+                            contentInsetAdjustmentBehavior="never"
+                            automaticallyAdjustContentInsets={false}
+                            bouncesZoom={false}
+                            directionalLockEnabled={true}
+                            disableScrollViewPanResponder={false}
+                            scrollsToTop={false}
+                            snapToAlignment="center"
+                            snapToStart={false}
+                            snapToEnd={false}
                             onMomentumScrollEnd={(e) => {
                               const offsetX = e.nativeEvent.contentOffset.x;
                               const measuredWidth = e.nativeEvent.layoutMeasurement?.width || potCarouselWidth;
                               if (!measuredWidth) return;
                               const totalSlides = (pots?.length || 0) + 1;
-                              const index = Math.round(offsetX / measuredWidth);
+                              let index = Math.round(offsetX / measuredWidth);
+                              
+                              // Ensure index stays within bounds
+                              index = Math.max(0, Math.min(index, totalSlides - 1));
+                              
+                              // Update the scroll position to ensure proper alignment
+                              if (potScrollRef.current) {
+                                potScrollRef.current.scrollTo({
+                                  x: index * measuredWidth,
+                                  animated: true
+                                });
+                              }
                               const clamped = Math.min(Math.max(index, 0), totalSlides - 1);
                               setCurrentPotIndex(clamped);
                             }}
