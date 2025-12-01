@@ -73,10 +73,10 @@ const moderateScale = (size, factor = 0.5) =>
                     color: "black",
                   }}
                 >
-                  Goal amount exceed
+                  {"You’ve reached your pot target!"}
                 </Text>
                 <Text style={{ fontSize: scale(9), color: "black" }}>
-                  {modalNotificationData ?? ""}
+                  {"The toast is non-blocking, auto-dismisses, and does not disrupt user flow."}
                 </Text>
               </View>
   

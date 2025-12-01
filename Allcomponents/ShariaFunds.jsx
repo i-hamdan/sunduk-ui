@@ -19,7 +19,7 @@ import {
     ArrowLeft02Icon,
 } from "@hugeicons/core-free-icons";
 
-
+    
 const ShariaFunds = () => {
     const { width } = useWindowDimensions();
 
