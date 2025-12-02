@@ -337,7 +337,7 @@ const ShariaFunds = () => {
                         )
                     })}
 
-                    <View style={{ width: "100%", justifyContent: "center", alignItems: "center", marginTop: verticalScale(12) }}>
+                    {/* <View style={{ width: "100%", justifyContent: "center", alignItems: "center", marginTop: verticalScale(12) }}>
                         <View style={{ width: "93%", overflow: "hidden", borderRadius: scale(10), justifyContent: "center", alignItems: "center", }}>
                             <View style={styles.LowMediumHigh}>
                                 <Text style={{ color: "#C19945", borderWidth: scale(1), fontWeight: "600", borderColor: "#D8B772", borderRadius: scale(10), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) }}>Low</Text>
@@ -345,7 +345,7 @@ const ShariaFunds = () => {
                                 <Text style={{ color: "#C19945", borderWidth: scale(1), fontWeight: "600", borderColor: "#D8B772", borderRadius: scale(10), paddingVertical: verticalScale(7), paddingHorizontal: scale(10) }}>High</Text>
                             </View>
                         </View>
-                    </View>
+                    </View> */}
 
 
                     <Text style={styles.allocationTitle}>Low Risk Allocation (Conservative)</Text>
@@ -610,7 +610,7 @@ const ShariaFunds = () => {
                             }}>50%</Text>
                         </View>
 
-                        <Text style={{
+                         <Text style={{
                             marginTop: verticalScale(10),
                             marginBottom: verticalScale(10),
                             fontSize: moderateScale(17),
