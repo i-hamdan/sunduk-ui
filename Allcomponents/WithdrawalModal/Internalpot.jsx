@@ -24,7 +24,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { RFValue } from "react-native-responsive-fontsize";
 
 const Internalpot = ({ visible, onClose, pot, potsList }) => {
-  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+  const { BACKEND_URL,setcheckgoalamountexceed } = useContext(AppContext);
   const [selectedToPot, setSelectedToPot] = useState(null);
 
   // separate dropdown modal state
@@ -65,12 +65,11 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
       const targetSaved = parseFloat(selectedToPot.saved || selectedToPot.balance || 0);
       const targetRemainingAmount = Math.max(0, selectedToPot.goal - targetSaved);
       if (transferAmount > targetRemainingAmount) {
-        return Alert.alert(
-          "Goal limit exceeded",
-          `You can only add up to AED ${targetRemainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} to this pot.`
-        );
+const exceedingAmount=(transferAmount + selectedToPot.saved) - selectedToPot.goal
+setcheckgoalamountexceed(`${exceedingAmount} This Amount is exceeding more than goal amount`)
       }
     }
+    
 function padZero(n) {
     return n < 10 ?` 0${n}` : `${n}`;
   }

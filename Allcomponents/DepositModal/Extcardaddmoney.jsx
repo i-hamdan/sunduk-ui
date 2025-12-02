@@ -40,7 +40,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
   const [paymentStatus, setPaymentStatus] = useState(null);
   const [transactionData, setTransactionData] = useState(null);
   const [isTransferLoading, setIsTransferLoading] = useState(false);
-  const { userData, showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+  const { userData, showSuccess, showFailed, BACKEND_URL,setcheckgoalamountexceed } = useContext(AppContext);
 
     // Clear amount & remark whenever modal opens
     useEffect(() => {
@@ -83,10 +83,8 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
 
   // ✅ Prevent adding more than goal
   if (pot && amount > remainingAmount) {
-    return Alert.alert(
-      "Goal limit exceeded",
-      `You can only add up to ${remainingAmount.toLocaleString()} to this pot.`
-    );
+const exceedingAmount=(amount + pot.saved) - pot.goal
+setcheckgoalamountexceed(`${exceedingAmount} This Amount is exceeding more than goal amount`)
   }
   {pot && (
   <Text style={{ fontSize: 12, color: 'gray', marginBottom: 5 }}>

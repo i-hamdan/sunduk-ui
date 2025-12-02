@@ -27,7 +27,7 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { useFocusEffect, useNavigation } from "@react-navigation/native"; // ✅ ADDED useNavigation
 
 const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
-  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+  const { BACKEND_URL,setcheckgoalamountexceed } = useContext(AppContext);
   const [selectedFromPot, setSelectedFromPot] = useState(null);
   const [showPotDropdown, setShowPotDropdown] = useState(false);
   const [amount, setAmount] = useState("");
@@ -89,10 +89,8 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
 
     // Check if deposit exceeds the target pot's goal
     if (pot.goal && depositAmount > remainingAmount) {
-      return Alert.alert(
-        "Goal limit exceeded",
-        `You can only add up to AED ${remainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} to this pot.`
-      );
+const exceedingAmount=(depositAmount + pot.saved) - pot.goal
+setcheckgoalamountexceed(`${exceedingAmount} This Amount is exceeding more than goal amount`)
     }
 
     // Check if source pot has sufficient balance
