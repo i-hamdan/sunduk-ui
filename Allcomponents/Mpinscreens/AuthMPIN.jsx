@@ -58,8 +58,8 @@ const keyLetters = {
 export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess, setcamefromchatscreen,userData,setUserData, WithdrawalDepositCheck} = useContext(AppContext);
-// 🔄 Add these new fields to detect chat-initiated MPIN authorization
+  const { BACKEND_URL, showSuccess, setcamefromchatscreen, userData, setUserData, WithdrawalDepositCheck } = useContext(AppContext);
+  // 🔄 Add these new fields to detect chat-initiated MPIN authorization
 
 
   const {
@@ -94,7 +94,7 @@ export default function AuthMPINScreen() {
     receiverName,   // <-- add
     receiverImg,    // <-- add
     sourcePotName,  // optional if you passed it
-    paymentTag
+    paymentTag,
   } = route.params || {};
 
   const [pin, setPin] = useState("");
@@ -259,7 +259,7 @@ export default function AuthMPINScreen() {
 
 
 
-// Verify MPIN with backend for USER_DETAILS request
+      // Verify MPIN with backend for USER_DETAILS request
       else if (route.params?.requestType === "USER_DETAILS") {
         try {
           const payload = {
@@ -294,49 +294,49 @@ export default function AuthMPINScreen() {
           }
         } catch (error) {
           console.error("Error verifying MPIN:", error.response?.data?.message || error.message);
-          setErrorText(  error.response?.data?.message);
+          setErrorText(error.response?.data?.message);
         }
-      } 
+      }
       // Verify MPIN with backend for VERIFY_MPIN request
       else if (route.params?.requestType === "VERIFY_MPIN") {
 
-        try{
-           const payload = {
-          uuid: userData.uuid,
-          mpin: pin,
-          userRequestType: "VERIFY_MPIN",
-        };
+        try {
+          const payload = {
+            uuid: userData.uuid,
+            mpin: pin,
+            userRequestType: "VERIFY_MPIN",
+          };
 
-        const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/user`, payload,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              "ngrok-skip-browser-warning": "true",
-            },
-          }
-        );
+          const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/user`, payload,
+            {
+              headers: {
+                "Content-Type": "application/json",
+                "ngrok-skip-browser-warning": "true",
+              },
+            }
+          );
 
-        if (res.data) {
-          if (route.params?.onSuccess) {
-            route.params.onSuccess();
+          if (res.data) {
+            if (route.params?.onSuccess) {
+              route.params.onSuccess();
+            }
+            navigation.goBack();
+          } else {
+            setErrorText(res.data?.message || "Invalid MPIN");
+            // Alert.alert("Error", res.data?.message || "Invalid MPIN");
+            console.error("Error:", response);
           }
-          navigation.goBack(); 
-        } else {
-          setErrorText(res.data?.message || "Invalid MPIN");
-          // Alert.alert("Error", res.data?.message || "Invalid MPIN");
-          console.error("Error:", response);
         }
+        catch (error) {
+          console.log("for MPIN verification:", error.response?.data?.message);
+          setErrorText(error.response?.data?.message);
+        }
+
       }
-      catch (error) {
-        console.log("for MPIN verification:", error.response?.data?.message);
-        setErrorText(error.response?.data?.message);
-      }
-
-    }
 
 
 
-      
+
       const payload = {
         uuid: uuid,
         requestType: "TRANSFER_MONEY",
@@ -405,8 +405,8 @@ export default function AuthMPINScreen() {
         ...transactionDetails,
         message: "Transfer Successful",
       });
+      navigation.goBack()
 
-      navigation.navigate("MainTabs");
     } catch (error) {
       console.error("Transfer error:", error);
       Alert.alert("Error", "Network error. Please try again later.");
