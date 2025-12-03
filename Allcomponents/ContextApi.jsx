@@ -117,7 +117,7 @@ const AppProvider = (props) => {
   const [modalNotificationForGoalExceed, setmodalNotificationForGoalExceed] = useState(false);
   const [modalNotificationData, setmodalNotificationData] = useState(null);
 
-  // https://wallet.sundukpay.com
+  // wallet.sundukpay.com
   const Domain_URL = `wallet.sundukpay.com`
   const BACKEND_URL = `https://${Domain_URL}`
 

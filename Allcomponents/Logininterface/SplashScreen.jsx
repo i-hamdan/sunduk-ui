@@ -62,6 +62,8 @@ const SplashScreen = ({ navigation }) => {
         { withCredentials: true, timeout: 6000 }
       );
 
+console.log(response,"this is response in splash screennnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn")
+
       if (response?.status === 200) {
         // Session is valid → Go to Home
         navigation.reset({
@@ -84,19 +86,6 @@ const SplashScreen = ({ navigation }) => {
         navigation.replace("Login");
         return;
       }
-
-      // If offline but userData exists → optional offline mode
-      const userDataRaw = await AsyncStorage.getItem("userData");
-      if (userDataRaw) {
-        navigation.reset({
-          index: 0,
-          routes: [
-            { name: "MainTabs", params: { screen: "Home", params: { offline: true } } }
-          ],
-        });
-        return;
-      }
-
       // Fallback
       navigation.replace("Login");
     }
