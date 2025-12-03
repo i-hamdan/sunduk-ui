@@ -43,7 +43,7 @@ const moderateScale = (size, factor = 0.5) =>
   const NotificationForGoalExceed = ({
   modalNotificationForGoalExceed,
   setmodalNotificationForGoalExceed,
-  modalNotificationData
+  modalNotificationData,
 })  => 
         (<Modal
           visible={modalNotificationForGoalExceed}
@@ -73,10 +73,10 @@ const moderateScale = (size, factor = 0.5) =>
                     color: "black",
                   }}
                 >
-                  {checkgoalamountexceed?.Title1?checkgoalamountexceed.Title1:""}
+                  {modalNotificationData?.Title1?modalNotificationData.Title1:""}
                 </Text>
                 <Text style={{ fontSize: scale(9), color: "black" }}>
-                  {checkgoalamountexceed?.Title2?checkgoalamountexceed.Title2:""}
+                  {modalNotificationData?.Title2?modalNotificationData.Title2:""}
                 </Text>
               </View>
   
@@ -1008,7 +1008,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
       {deleteSuccessVisible && <DeleteSuccess />}
       {deleteFailedVisible && <DeleteFailed />}
       {successMPINVisible && <MpinSuccess />}
-      {modalNotificationForGoalExceed && <NotificationForGoalExceed modalNotificationForGoalExceed={modalNotificationForGoalExceed} setmodalNotificationForGoalExceed={setmodalNotificationForGoalExceed} modalNotificationData={modalNotificationData} />}
+      {modalNotificationForGoalExceed && <NotificationForGoalExceed modalNotificationForGoalExceed={modalNotificationForGoalExceed} setmodalNotificationForGoalExceed={setmodalNotificationForGoalExceed} modalNotificationData={modalNotificationData}/>}
 
     </AppContext.Provider>
   );
