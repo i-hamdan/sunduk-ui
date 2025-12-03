@@ -90,7 +90,9 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
     // Check if deposit exceeds the target pot's goal
     if (pot.goal && depositAmount > remainingAmount) {
 const exceedingAmount=(depositAmount + pot.saved) - pot.goal
-setcheckgoalamountexceed(`${exceedingAmount} This Amount is exceeding more than goal amount`)
+setcheckgoalamountexceed({
+  Title1:"You’ve reached your pot target!",
+  Title2:"Goal amount is exceeded its limit."})
     }
 
     // Check if source pot has sufficient balance

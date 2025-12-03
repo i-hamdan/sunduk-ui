@@ -66,7 +66,9 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
       const targetRemainingAmount = Math.max(0, selectedToPot.goal - targetSaved);
       if (transferAmount > targetRemainingAmount) {
 const exceedingAmount=(transferAmount + selectedToPot.saved) - selectedToPot.goal
-setcheckgoalamountexceed(`${exceedingAmount} This Amount is exceeding more than goal amount`)
+setcheckgoalamountexceed({
+  Title1:"You’ve reached your pot target!",
+ Title2:"Goal amount is exceeded its limit."})
       }
     }
     

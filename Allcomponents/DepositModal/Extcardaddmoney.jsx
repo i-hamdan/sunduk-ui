@@ -84,7 +84,9 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
   // ✅ Prevent adding more than goal
   if (pot && amount > remainingAmount) {
 const exceedingAmount=(amount + pot.saved) - pot.goal
-setcheckgoalamountexceed(`${exceedingAmount} This Amount is exceeding more than goal amount`)
+setcheckgoalamountexceed({
+  Title1:"You’ve reached your pot target!",
+  Title2:"Goal amount is exceeded its limit."})
   }
   {pot && (
   <Text style={{ fontSize: 12, color: 'gray', marginBottom: 5 }}>

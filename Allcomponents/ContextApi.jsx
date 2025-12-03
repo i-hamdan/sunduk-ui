@@ -73,10 +73,10 @@ const moderateScale = (size, factor = 0.5) =>
                     color: "black",
                   }}
                 >
-                  {"You’ve reached your pot target!"}
+                  {checkgoalamountexceed?.Title1?checkgoalamountexceed.Title1:""}
                 </Text>
                 <Text style={{ fontSize: scale(9), color: "black" }}>
-                  {"The toast is non-blocking, auto-dismisses, and does not disrupt user flow."}
+                  {checkgoalamountexceed?.Title2?checkgoalamountexceed.Title2:""}
                 </Text>
               </View>
   
