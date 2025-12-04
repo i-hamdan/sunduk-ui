@@ -70,9 +70,9 @@ import { FooterComponent } from "react-native-screens/lib/typescript/components/
 function PotsDetails({ route }) {
 
   const { setWithdrawalDepositCheck, showDelete, showDeleteSuccess, showDeleteFailed, BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh } = useContext(AppContext);
-  const { pot, pots = [] } = route.params || {};
-console.log("YE wala Pot",pot);
-console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
+  const { pot, pots = [], potId } = route.params || {};
+  console.log("YE wala Pot", pot);
+  console.log("YE heeeeeeee Potsssssssssssssssssss", pots);
 
   if (!pot) {
     return (
@@ -111,7 +111,6 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
     },
 
   ];
-
 
   const investmentData = mockInvestmentData[0];
   const [allPots, setAllPots] = useState([]);
@@ -543,7 +542,19 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
 
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => Navigation.goBack()}>
+          <TouchableOpacity onPress={() => {
+          // Check navigation flow based on where user came from
+          if (route.params?.from === 'Home') {
+            // If came from HomeScreen, go back to HomeScreen
+            Navigation.navigate('Home');
+          } else if (route.params?.fromAddPot) {
+            // If came from AddPot, navigate to Pots screen
+            Navigation.navigate('Pots', { screen: 'PotsMain' });
+          } else {
+            // Default behavior
+            Navigation.goBack();
+          }
+        }}>
             <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
           </TouchableOpacity>
           <TouchableOpacity>
@@ -1389,12 +1400,12 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
             pot={pot}
           />
 
-      <Internalpot
-        visible={showInternalPotsModal}
-        onClose={() => setShowInternalPotsModal(false)}
-        pot={pot}
-        potsList={pots}
-      />
+          <Internalpot
+            visible={showInternalPotsModal}
+            onClose={() => setShowInternalPotsModal(false)}
+            pot={pot}
+            potsList={pots}
+          />
 
           <Externalwallet
             visible={showExternalWalletModal}
@@ -1403,13 +1414,13 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
           />
 
 
- 
-<PayMoneyModal
-    visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
-    onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
-    pot={pot}
-    cameFromHome={false}
-/>
+
+          <PayMoneyModal
+            visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
+            onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
+            pot={pot}
+            cameFromHome={false}
+          />
 
           <DepositInternalwallet
             visible={showDepositInternalWalletModal}
@@ -1417,12 +1428,12 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
             pot={pot}
           />
 
-      <DepositInternalpot
-        visible={showDepositInternalPotsModal}
-        onClose={() => setShowDepositInternalPotsModal(false)}
-        pot={pot}
-        potsList={pots}
-      />
+          <DepositInternalpot
+            visible={showDepositInternalPotsModal}
+            onClose={() => setShowDepositInternalPotsModal(false)}
+            pot={pot}
+            potsList={pots}
+          />
 
           <DepositExternalwallet
             visible={showDepositExternalWalletModal}

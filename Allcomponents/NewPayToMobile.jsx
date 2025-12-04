@@ -91,87 +91,40 @@ const NewPayToMobile = () => {
   };
 
   useEffect(() => {
-    if (!search.trim()) {
-      setFilteredContacts([]); // Blank screen when no search
+  const q = search.trim().toLowerCase();
+  const digits = search.replace(/\D/g, '');
+
+  if (!q) {
+    setFilteredContacts([]);
+    setBackendUser(null);
+    return;
+  }
+
+  setIsSearching(true);
+
+  const delay = setTimeout(() => {
+    // Filter contacts (highly optimized)
+    const results = contacts.filter((c) => {
+      const nameMatch = c.displayName.toLowerCase().includes(q);
+      const numberMatch = c.phoneNumbers.some((p) =>
+        p.number.replace(/[^\d]/g, '').includes(digits)
+      );
+      return nameMatch || numberMatch;
+    });
+
+    setFilteredContacts(results);
+    setIsSearching(false);
+
+    // backend lookup only if exact 10 digits + no local match
+    if (digits.length === 10 && results.length === 0) {
+      fetchUserFromBackend(digits);
+    } else {
       setBackendUser(null);
-      setIsSearching(false);
-      return;
     }
+  }, 120);
 
-    const searchTerm = search.toLowerCase();
-    const digitsOnly = search.replace(/\D/g, '');
-
-    // Early return for very short searches to avoid unnecessary processing
-    if (searchTerm.length < 1) {
-      setFilteredContacts([]); // Still blank for empty searches
-      setBackendUser(null);
-      setIsSearching(false);
-      return;
-    }
-
-    // Show loading state briefly while processing
-    setIsSearching(true);
-
-    // For single characters, be more restrictive to avoid too many results
-    if (searchTerm.length === 1) {
-      setTimeout(() => {
-        const filtered = contacts.filter((contact) => {
-          // Name search for single characters
-          if (contact.displayName.toLowerCase().startsWith(searchTerm)) {
-            return true;
-          }
-
-          // Phone search - check ALL phone numbers
-          if (digitsOnly.length >= 1 && contact.phoneNumbers.length > 0) {
-            const phoneMatches = contact.phoneNumbers.some((p) => {
-              const phoneDigits = p.number.replace(/[^\d]/g, ''); // clean number
-              return phoneDigits.includes(digitsOnly);
-            });
-            if (phoneMatches) return true;
-          }
-
-
-          return false;
-        }); // Removed sort
-
-        setFilteredContacts(filtered);
-        setIsSearching(false);
-      }, 100); // Small delay to show loader
-      setBackendUser(null); // Don't call backend for single characters
-      return;
-    }
-
-    // Process search results
-    setTimeout(() => {
-      const filtered = contacts.filter((contact) => {
-        // Name search - case insensitive, more flexible
-        if (contact.displayName.toLowerCase().includes(searchTerm)) {
-          return true;
-        }
-
-        // Phone search - check ALL phone numbers
-        if (digitsOnly.length >= 1 && contact.phoneNumbers.length > 0) {
-          const phoneMatches = contact.phoneNumbers.some((p) => {
-            const phoneDigits = p.number.replace(/[^\d]/g, ''); // clean number
-            return phoneDigits.includes(digitsOnly);
-          });
-          if (phoneMatches) return true;
-        }
-        return false;
-      })
-
-      setFilteredContacts(filtered);
-      setIsSearching(false);
-
-      // Backend call logic - only for complete 10-digit numbers with no results
-      if (digitsOnly.length === 10 && filtered.length === 0) {
-        console.log("Fetching from backend for number:", digitsOnly);
-        fetchUserFromBackend(digitsOnly);
-      } else {
-        setBackendUser(null);
-      }
-    }, 100); // Brief delay to show loader
-  }, [search, contacts]);
+  return () => clearTimeout(delay);
+}, [search, contacts]);
 
 
   // Highlight matching letters/numbers in golden color
@@ -341,7 +294,7 @@ const NewPayToMobile = () => {
                     <ActivityIndicator size="large" color="#C19945" />
                     <Text style={styles.searchingText}>Searching...</Text>
                   </View>
-                ) : ( (filteredContacts.length === 0 && contacts.length > 0) && (!backendUser) ? (
+                ) : ( (filteredContacts.length === 0 && contacts.length > 0) && (!backendUser && search.trim().length > 0) ? (
                   <View style={styles.noContactsContainer}>
                     {/* <Text style={styles.noContactsText}>
                       {search.length > 0
@@ -355,6 +308,10 @@ const NewPayToMobile = () => {
                     <Text style={styles.avatarText}>{getInitials(search)}</Text>
                   </View>
                   <View style={styles.contactInfo}>
+                    <View style={styles.badgeContainer}>
+                  <Text style={styles.badgeText}>No UPI id found
+                  </Text>
+                </View>
                     <Text style={styles.contactName}>
                       {search}
                     </Text>
@@ -558,7 +515,7 @@ const styles = StyleSheet.create({
   avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(14), marginTop: moderateScale(4) },
   contactName: { fontSize: RFValue(14), fontWeight: "500", color: "#000" },
   contactPhone: { fontSize: RFValue(12), color: "gray" },
-  noContactsContainer: { justifyContent: "center", alignItems: "center", marginTop: verticalScale(50) },
+  noContactsContainer: { justifyContent: "center", alignItems: "center"},
   noContactsText: { textAlign: "center", color: "rgba(0, 0, 0, 0.46)", fontSize: RFValue(14), fontWeight: "500" },
   loaderContainer: { justifyContent: "center", alignItems: "center", paddingVertical: verticalScale(20) },
   searchingText: { textAlign: "center", color: "#C19945", fontSize: RFValue(14), fontWeight: "500", marginTop: verticalScale(10) },

@@ -47,7 +47,7 @@ import Walletimg from "../../assets/addpotimages/Wallet.png"
 import userimg from "../../assets/addpotimages/user.png"
 import WalletImg from "../../assets/addpotimages/Wallet.png";
 import PotsImg from "../../assets/addpotimages/potimg.png";
-import axios from "axios";
+
 
 import { AppContext } from "../ContextApi";
 const { width } = Dimensions.get("window");
@@ -63,7 +63,6 @@ const Pot = () => {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const { BACKEND_URL, cameFromHome, setCameFromHome } = useContext(AppContext);
-const [mainWalletId, setMainWalletId] = useState(null);
 
 
   // Mapping of icon keys to images
@@ -142,7 +141,6 @@ const [mainWalletId, setMainWalletId] = useState(null);
 
       if (res.ok && data) {
         const mappedPots = data.subWallets.map((w) => ({
-          ...w,
           id: w.subWalletId,
           name: w.subWalletName,
           saved: w.balance,
@@ -162,21 +160,6 @@ const [mainWalletId, setMainWalletId] = useState(null);
     } finally {
       if (!refreshing) setLoading(false);
     }
-  };
-
-
-  
-   const fetchWalletID = async () => {
-    try {
-      const payload = { uuid, requestType: "FETCH_WALLET" };
-      const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
-      if (res.data?.mainWalletId) {
-        setMainWalletId(res.data.mainWalletId);
-      }
-
-    } catch (e) {
-
-    } 
   };
   
 
@@ -228,7 +211,6 @@ const [mainWalletId, setMainWalletId] = useState(null);
   useEffect(() => {
     if (isFocused) {
       fetchWallets();
-      fetchWalletID();
       fetchTransactions();
     }
   }, [isFocused]);
@@ -457,10 +439,10 @@ const [mainWalletId, setMainWalletId] = useState(null);
                         <TouchableOpacity
                           key={item.id}
                           style={styles.potCard}
-                          onPress={() => {
+                          onPress={() =>{ 
                             setCameFromHome(false)
-                            navigation.navigate("PotsDetails", {pot: { ...item, mainWalletId:'a2cd7bfb-a855-48ce-b8d1-1eb3cfafd091' }, pots})
-                            console.log({ ...item, mainWalletId:'a2cd7bfb-a855-48ce-b8d1-1eb3cfafd091',pots}, "item in Potttttttttttttssssssssssssssssssssss")
+                            navigation.navigate("PotsDetails", { pot: item,pots })
+                            console.log(item,"item in Pot")
                           }}
                         >
                           <View style={{ gap: scale(9) }} >

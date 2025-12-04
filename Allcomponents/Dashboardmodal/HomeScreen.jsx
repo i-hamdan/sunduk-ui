@@ -56,7 +56,6 @@ import notyetimg from "../../assets/notyet.png";
 const { width, height } = Dimensions.get("window");
 const isSmallScreen = width < 360;
 
-
 // responsive helpers
 const scale = (size) => {
   const baseWidth = 375;
@@ -79,7 +78,7 @@ export default function HomeScreen() {
   const [externalCardVisible, setExternalCardVisible] = useState(false);
   const [transactionMode, setTransactionMode] = useState(null);
   const [mainWalletId, setMainWalletId] = useState(null);
-  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar, cameFromHome, setCameFromHome,refreshUser,userLoading } = useContext(AppContext);
+  const { userData, BACKEND_URL, setWithdrawalDepositCheck, useAppStatusBar, cameFromHome, setCameFromHome, refreshUser, userLoading } = useContext(AppContext);
   const [walletBalance, setWalletBalance] = useState("0");
   const [totalPotBalance, setTotalPotBalance] = useState(0);
   const [potCount, setPotCount] = useState(0);
@@ -101,22 +100,26 @@ export default function HomeScreen() {
   const navigation = useNavigation();
   const uuid = userData?.uuid;
 
-if (!userData) {
-  return (
-    <SafeAreaView style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <ActivityIndicator size="large" color="#C19945" />
-    </SafeAreaView>
-  );
-}  
+  const autoScrollRef = useRef(null);
+  const isAutoScrolling = useRef(false);
 
-useEffect(() => {
-  if (route.params?.refetch) {
-    (async () => {
-      await refreshUser({ fetchFromServer: true });
-      navigation.setParams({ refetch: false }); // ✅ correct way
-    })();
+
+  if (!userData) {
+    return (
+      <SafeAreaView style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" color="#C19945" />
+      </SafeAreaView>
+    );
   }
-}, [route.params?.refetch]);
+
+  useEffect(() => {
+    if (route.params?.refetch) {
+      (async () => {
+        await refreshUser({ fetchFromServer: true });
+        navigation.setParams({ refetch: false }); // ✅ correct way
+      })();
+    }
+  }, [route.params?.refetch]);
 
 
 
@@ -234,40 +237,33 @@ useEffect(() => {
 
   // Auto-slide carousel every 3 seconds
   useEffect(() => {
-    const totalSlides = (pots?.length || 0) + 1; // 1 aggregate + N pots
+    const totalSlides = (pots?.length || 0) + 1;
     if (!potCarouselWidth || totalSlides <= 1) return;
-    
-    let interval;
-    let isScrolling = false;
-    
-    const autoScroll = () => {
-      if (isScrolling) return;
-      
-      setCurrentPotIndex(prev => {
+
+    autoScrollRef.current = setInterval(() => {
+      isAutoScrolling.current = true;
+
+      setCurrentPotIndex((prev) => {
         const nextIndex = (prev + 1) % totalSlides;
+
         if (potScrollRef.current) {
-          isScrolling = true;
           potScrollRef.current.scrollTo({
             x: nextIndex * potCarouselWidth,
-            animated: true
+            animated: true,
           });
-          
-          // Reset scrolling flag after animation completes
-          setTimeout(() => {
-            isScrolling = false;
-          }, 500);
         }
+
+        setTimeout(() => {
+          isAutoScrolling.current = false;
+        }, 500);
+
         return nextIndex;
       });
-    };
-    
-    interval = setInterval(autoScroll, 3000);
-    
-    // Clear interval on unmount
-    return () => {
-      if (interval) clearInterval(interval);
-    };
+    }, 3700);
+
+    return () => clearInterval(autoScrollRef.current);
   }, [potCarouselWidth, pots]);
+
 
   const isNewUser = Number(walletBalance) === 0 && potCount === 0;
   const [refreshing, setRefreshing] = useState(false);
@@ -400,7 +396,7 @@ useEffect(() => {
 
                 <View style={styles.cardBottomContentright}>
                   <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
-                    onPress={() => { navigation.navigate("Addpot") }}
+                    onPress={() => { navigation.navigate("Addpot", { from: 'Home' }) }}
                   >
                     <Text style={{ fontSize: moderateScale(12), color: "gray", fontWeight: '500' }}>
                       Create your first pot
@@ -416,7 +412,7 @@ useEffect(() => {
               <View style={[styles.actionsContainer, { width: "100%", paddingHorizontal: scale(10) }]}>
                 <View style={styles.actionsRow}>
                   <TouchableOpacity style={styles.action} activeOpacity={0.7}
-                    onPress={() => navigation.navigate("Addpot")}>
+                    onPress={() => navigation.navigate("Addpot", { from: 'Home' })}>
                     <View style={[
                       styles.actionIconContainer,
                       { backgroundColor: selected === "Addpot" ? "#C199454D" : "#fff" },
@@ -578,7 +574,7 @@ useEffect(() => {
 
                       <View style={styles.cardBottomContentright}>
                         <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
-                          onPress={() => { navigation.navigate("Addpot") }}
+                          onPress={() => { navigation.navigate("Addpot", { from: 'Home' }) }}
                         >
                           <Text style={{ fontSize: moderateScale(12), color: "gray", fontWeight: '500' }}>
                             Create your pot
@@ -588,15 +584,14 @@ useEffect(() => {
                       </View>
                     </View>
                   ) : (
-                    <View
-                      style={{ flex: 1 }}
-                          onLayout={(e) => {
-                            const width = e.nativeEvent.layout.width;
-                            setTimeout(() => setPotCarouselWidth(width), 50);
-                          }}
+                    <View style={{ flex: 1 }}
+                      onLayout={(e) => {
+                        const w = e.nativeEvent.layout.width;
+                        if (w !== potCarouselWidth) setPotCarouselWidth(w);
+                      }}
                     >
                       {potsLoading ? (
-                        <View style={{ height: verticalScale(130), justifyContent: "center", alignItems: "center" }}>
+                        <View style={{ height: verticalScale(130), justifyContent: 'center', alignItems: 'center' }}>
                           <ActivityIndicator size="small" color="#C19945" />
                         </View>
                       ) : (
@@ -606,45 +601,17 @@ useEffect(() => {
                             horizontal
                             pagingEnabled
                             showsHorizontalScrollIndicator={false}
-                            snapToInterval={potCarouselWidth}
-                            style={{ width: potCarouselWidth }}
-                            decelerationRate="fast"
                             bounces={false}
-                            disableIntervalMomentum={true}
-                            scrollEventThrottle={32}
+                            decelerationRate="fast"
+                            scrollEventThrottle={16}
                             overScrollMode="never"
-                            contentContainerStyle={{
-                              flexGrow: 1,
-                              justifyContent: 'center',
-                            }}
-                            contentInsetAdjustmentBehavior="never"
-                            automaticallyAdjustContentInsets={false}
-                            bouncesZoom={false}
-                            directionalLockEnabled={true}
-                            disableScrollViewPanResponder={false}
-                            scrollsToTop={false}
-                            snapToAlignment="center"
-                            snapToStart={false}
-                            snapToEnd={false}
-                            onMomentumScrollEnd={(e) => {
-                              const offsetX = e.nativeEvent.contentOffset.x;
-                              const measuredWidth = e.nativeEvent.layoutMeasurement?.width || potCarouselWidth;
-                              if (!measuredWidth) return;
-                              const totalSlides = (pots?.length || 0) + 1;
-                              let index = Math.round(offsetX / measuredWidth);
-                              
-                              // Ensure index stays within bounds
-                              index = Math.max(0, Math.min(index, totalSlides - 1));
-                              
-                              // Update the scroll position to ensure proper alignment
-                              if (potScrollRef.current) {
-                                potScrollRef.current.scrollTo({
-                                  x: index * measuredWidth,
-                                  animated: true
-                                });
+                            onScroll={(e) => {
+                              const w = potCarouselWidth;
+                              const x = e.nativeEvent.contentOffset.x;
+                              const index = Math.round(x / w);
+                              if (index !== currentPotIndex) {
+                                setCurrentPotIndex(index);
                               }
-                              const clamped = Math.min(Math.max(index, 0), totalSlides - 1);
-                              setCurrentPotIndex(clamped);
                             }}
                           >
                             {/* Aggregate (old) view as the first slide */}
@@ -675,12 +642,10 @@ useEffect(() => {
                               return (
                                 <TouchableOpacity
                                   key={item.id}
-                                  activeOpacity={0.85}
+                                  activeOpacity={0.8}
                                   style={[styles.cardTopContent, { width: potCarouselWidth }]}
                                   onPress={() => {
-                                    setCameFromHome(true)
-                                    navigation.navigate('PotsDetails', { pot: { ...item, mainWalletId: mainWalletId }, pots })
-                                    console.log({ ...item, mainWalletId: mainWalletId,pots }, "item in homescreennnnnnnnnnnnnnnnnnsssssssssssssss")
+                                    navigation.navigate('PotsDetails', { pot: { ...item, mainWalletId }, pots });
                                   }}
                                 >
                                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -731,7 +696,7 @@ useEffect(() => {
                                 style={[
                                   styles.dot,
                                   isActive && styles.activeDot,
-                                  { transform: [{ scale: isActive ? 1.4 : 1 }] }, // ✅ center dot bada
+                                  { transform: [{ scale: isActive ? 1.4 : 1 }] }, // center dot bada
                                 ]}
                               />
                             );
@@ -747,7 +712,7 @@ useEffect(() => {
               <View style={styles.actionsContainer}>
                 <View style={styles.actionsRow}>
                   <TouchableOpacity style={styles.action} activeOpacity={0.7}
-                    onPress={() => navigation.navigate("Addpot")}>
+                    onPress={() => navigation.navigate("Addpot", { from: 'Home' })}>
                     <View style={[
                       styles.actionIconContainer,
                       { backgroundColor: selected === "Addpot" ? "#C199454D" : "#fff" },
@@ -1010,8 +975,8 @@ useEffect(() => {
             setWithdrawalDepositCheck && setWithdrawalDepositCheck('Withdrawal');
             setWalletTransactionVisible(true);
           }}
-          onAddMoney={() => {                                                           
-            setWalletActionVisible(false); 
+          onAddMoney={() => {
+            setWalletActionVisible(false);
             setTransactionMode('add');
             setWithdrawalDepositCheck && setWithdrawalDepositCheck('Deposit');
             setWalletTransactionVisible(true);
