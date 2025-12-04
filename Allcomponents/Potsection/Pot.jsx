@@ -141,6 +141,7 @@ const Pot = () => {
 
       if (res.ok && data) {
         const mappedPots = data.subWallets.map((w) => ({
+          ...w,
           id: w.subWalletId,
           name: w.subWalletName,
           saved: w.balance,

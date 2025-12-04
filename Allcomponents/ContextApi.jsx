@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from "react";
+import React, { createContext, useState, useContext, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -20,6 +20,7 @@ import {
   Share08Icon,
   ArrowUp02Icon,
   ArrowDown02Icon,
+   Cancel01Icon,
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as RootNavigation from './RootNavigation'
@@ -37,6 +38,68 @@ const verticalScale = size => (height / 812) * size; // 812 = base iPhone X heig
 const moderateScale = (size, factor = 0.5) =>
   size + (scale(size) - size) * factor;
 
+
+        {/* Modal For Show notification for exeeding amount more than goal amount*/}
+  const NotificationForGoalExceed = ({
+  modalNotificationForGoalExceed,
+  setmodalNotificationForGoalExceed,
+  modalNotificationData,
+})  => 
+        (<Modal
+          visible={modalNotificationForGoalExceed}
+          transparent
+          animationType="slide" // you can change to 'none' if you'd rather
+          onRequestClose={() => setmodalNotificationForGoalExceed(false)}
+        >
+          {/* overlay catches taps anywhere outside popup */}
+          <Pressable
+            style={NotificationForGoalExceedstyles.modalOverlay}
+            onPress={() => setmodalNotificationForGoalExceed(false)}
+          >
+ 
+            <Pressable style={NotificationForGoalExceedstyles.popupContainer} onPress={(e) => e.stopPropagation()}       // Prevent overlay press
+            >
+              <Image
+                source={Successfull}
+                style={NotificationForGoalExceedstyles.popupImage}
+                resizeMode="contain"
+              />
+  
+              <View style={NotificationForGoalExceedstyles.popupText}>
+                <Text
+                  style={{
+                    fontSize: scale(14),
+                    fontWeight: "500",
+                    color: "black",
+                  }}
+                >
+                  {modalNotificationData?.Title1?modalNotificationData.Title1:""}
+                </Text>
+                <Text style={{ fontSize: scale(9), color: "black" }}>
+                  {modalNotificationData?.Title2?modalNotificationData.Title2:""}
+                </Text>
+              </View>
+  
+              {/* the close button just closes; overlay handles close+focus when user taps outside popup */}
+              <Pressable
+                style={{ marginBottom: scale(30) }}
+                onPress={() => setmodalNotificationForGoalExceed(false)}
+              >
+                <HugeiconsIcon
+                  icon={Cancel01Icon}
+                  size={25}
+                  color="rgba(213, 18, 18, 0.8)"
+                  strokeWidth={3}
+                />
+              </Pressable>
+            </Pressable>
+ 
+          </Pressable>
+        </Modal>
+        )
+  
+
+
 const AppProvider = (props) => {
   const [userData, setUserData] = useState(null);
   const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
@@ -49,9 +112,13 @@ const AppProvider = (props) => {
   const [potsDetailRefresh, setpotsDetailRefresh] = useState(false);
   const [userLoading, setUserLoading] = useState(true);
   const [ChatReminder, setChatReminder] = useState(false);
+  // It is for NotificationForGoalExceed
+  const [checkgoalamountexceed, setcheckgoalamountexceed] = useState(null);
+  const [modalNotificationForGoalExceed, setmodalNotificationForGoalExceed] = useState(false);
+  const [modalNotificationData, setmodalNotificationData] = useState(null);
 
-  // https://wallet.sundukpay.com
-  const Domain_URL = `wallet.sundukpay.com`
+  // wallet.sundukpay.com
+  const Domain_URL = `73d22f4c9f01.ngrok-free.app`
   const BACKEND_URL = `https://${Domain_URL}`
 
 
@@ -63,8 +130,11 @@ const AppProvider = (props) => {
   const [failedVisible, setFailedVisible] = useState(false);
   const [modalData, setModalData] = useState(null);
   const [selectedToPot, setSelectedToPot] = useState(null);
-  // delete
+ // It is for NotificationForGoalExceed 
+  const prevSuccessVisible = useRef(successVisible);
+const prevFailedVisible = useRef(failedVisible);
 
+// delete
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [deleteSuccessVisible, setDeleteSuccessVisible] = useState(false);
   const [deleteFailedVisible, setDeleteFailedVisible] = useState(false);
@@ -141,6 +211,38 @@ const AppProvider = (props) => {
     setModalData(data);
     setDeleteFailedVisible(true);
   };
+
+// It is for NotificationForGoalExceed
+  const showNotificationForGoalExceed = (data) => {
+    setmodalNotificationData(data)
+    setmodalNotificationForGoalExceed(true)
+  };
+
+
+// It is for NotificationForGoalExceed
+useEffect(() => {
+  const successJustClosed =
+    prevSuccessVisible.current === true && successVisible === false;
+
+  const failedJustClosed =
+    prevFailedVisible.current === true && failedVisible === false;
+
+  // 🔹 When either modal just closed, THEN show notification
+  if ((successJustClosed || failedJustClosed) && checkgoalamountexceed) {
+    showNotificationForGoalExceed(checkgoalamountexceed);
+    setcheckgoalamountexceed(null);
+
+    setTimeout(() => {
+      setmodalNotificationForGoalExceed(false);
+      setcheckgoalamountexceed(null);
+    }, 3000);
+  }
+
+  // update previous modal states
+  prevSuccessVisible.current = successVisible;
+  prevFailedVisible.current = failedVisible;
+}, [successVisible, failedVisible]);
+
 
 
   const hideSuccess = () => {
@@ -811,6 +913,9 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
     );
   };
 
+
+
+  
   //    const Mpinfaild = () => {
 
   //     return (
@@ -889,7 +994,9 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
         setpotsDetailRefresh,
         ShowMPINSuccess,
         ChatReminder, 
-        setChatReminder
+        setChatReminder,
+        checkgoalamountexceed, 
+        setcheckgoalamountexceed,
       }}
     >
       {props.children}
@@ -901,6 +1008,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
       {deleteSuccessVisible && <DeleteSuccess />}
       {deleteFailedVisible && <DeleteFailed />}
       {successMPINVisible && <MpinSuccess />}
+      {modalNotificationForGoalExceed && <NotificationForGoalExceed modalNotificationForGoalExceed={modalNotificationForGoalExceed} setmodalNotificationForGoalExceed={setmodalNotificationForGoalExceed} modalNotificationData={modalNotificationData}/>}
 
     </AppContext.Provider>
   );
@@ -1345,5 +1453,33 @@ const MpinSuccessStyles = StyleSheet.create({
     fontWeight: "700",
   },
 })
+
+
+// Styling For Show notification for exeeding amount more than goal amount
+const NotificationForGoalExceedstyles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+    alignItems: "center",
+  },
+    popupContainer: {
+      width: "90%",
+      backgroundColor: "#fff",
+      borderWidth: 1,
+      borderColor: "rgba(193, 153, 69, 1)",
+      paddingVertical: scale(10),
+      paddingHorizontal: scale(15),
+      marginBottom: scale(10),
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      
+    },
+    popupImage: { width: scale(50), height: scale(50), marginRight: scale(10) },
+    popupText: { flex: 1 },
+
+
+})
+
 
 export { AppContext, AppProvider };

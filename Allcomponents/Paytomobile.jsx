@@ -392,7 +392,9 @@ useEffect(() => {
       setLoading(false);
 
       // 🔥 Now load contacts async
-      loadContacts();
+      if (hasPermission){ 
+        loadContacts()
+      }
     }
   };
 
@@ -966,7 +968,7 @@ useEffect(() => {
           {/* Transactions (Still visible in No Permission state, but scrollable with the content) */}
           <View style={styles.recentContainer}>
             <View style={styles.recentHeader}>
-              <View style={{flexDirection:'row', alignItems:'center'}}>
+              <View style={{flexDirection:'row', alignItems:'center',justifyContent:'space-between',width:"100%"}}>
               <Text style={styles.sectionTitle}>{backendUser ? "Search results" : "Recent"}</Text>
               <Text style={styles.viewAll} onPress={() => { navigation.navigate("PhoneTransactionHistory") }}>View All</Text>
               </View>

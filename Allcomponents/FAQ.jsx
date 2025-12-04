@@ -223,7 +223,7 @@ const FAQ = () => {
 
             return (
               <View key={index}>
-                <Text style={[ styles.sectionTitle,{marginLeft:(scale(10))} ]}>{value.Title.replace(/[ \t]+/g, ' ')}</Text>
+                <Text style={[ styles.sectionTitle,{marginLeft:scale(10),marginTop:verticalScale(6)} ]}>{value.Title.replace(/[ \t]+/g, ' ')}</Text>
                 {value.Title2 && <Text style={[ styles.sectionTitle, ]}>{value.Title2.replace(/[ \t]+/g, ' ')}</Text>}
                 {value.Description && <Text style={styles.paragraph}>{index !== allTitleDescription.length - 1 ? value.Description
                   .split('\n')
@@ -248,7 +248,7 @@ const FAQ = () => {
                 )}
                 {value.Title3 && <Text style={[ styles.sectionTitle, ]}>{value.Title3.replace(/[ \t]+/g, ' ')}</Text>}
                 {value.Description2 && (
-                  <Text style={styles.paragraph}>{value.Description2
+                  <Text style={[styles.paragraph , index === allTitleDescription.length -1 && {marginBottom:verticalScale(10)}]}>{value.Description2
                     .split('\n')
                     .map(line => line.trim())
                     .filter(line => line.length > 0) // remove completely empty lines if any
@@ -264,7 +264,7 @@ const FAQ = () => {
                       .filter(line => line.length > 0) // remove completely empty lines if any
                       .join('\n')                      // join lines back
                       .replace(/[ \t]+/g, ' ');
-                    return <View key={index} style={styles.listItem}>
+                      return <View key={index} style={styles.listItem}>
                       <Text style={styles.bullet}>{"\u2022"}</Text>
                       <Text style={styles.itemText}>{cleanedPoint}</Text>
                     </View>
@@ -340,8 +340,8 @@ const FAQ = () => {
                       .join('\n')                      // join lines back
                       .replace(/[ \t]+/g, ' ');
                     return <View key={index2} style={styles.listItem}>
-                      <Text style={[styles.bullet, index == 2 && {fontWeight:"600",fontSize:moderateScale(18), color:"#000"}]}>{"\u2022"}</Text>
-                      <Text style={[styles.itemText, index == 2 && {fontWeight:"600",fontSize:moderateScale(15), color:"#000"}]}>{cleanedPoint}</Text>
+                      <Text style={[styles.bullet, index == 2 && {fontWeight:"500",fontSize:moderateScale(18), color:"#000"}]}>{"\u2022"}</Text>
+                      <Text style={[styles.itemText, index == 2 && {fontWeight:"500",fontSize:moderateScale(15), color:"#000"}]}>{cleanedPoint}</Text>
                     </View>
                   })
                 )}
@@ -367,8 +367,8 @@ const FAQ = () => {
                       .join('\n')                      // join lines back
                       .replace(/[ \t]+/g, ' ');
                     return <View key={index2} style={styles.listItem}>
-                      <Text style={[styles.bullet, index == 2 && {fontWeight:"600",fontSize:moderateScale(18), color:"#000"}]}>{"\u2022"}</Text>
-                      <Text style={[styles.itemText, index == 2 && {fontWeight:"600",fontSize:moderateScale(15), color:"#000"}]}>{cleanedPoint}</Text>
+                      <Text style={[styles.bullet, index == 2 && {fontWeight:"500",fontSize:moderateScale(18), color:"#000"}]}>{"\u2022"}</Text>
+                      <Text style={[styles.itemText, index == 2 && {fontWeight:"500",fontSize:moderateScale(15), color:"#000"}]}>{cleanedPoint}</Text>
                     </View>
                   })
                 )}
@@ -393,8 +393,8 @@ const FAQ = () => {
                       .join('\n')                      // join lines back
                       .replace(/[ \t]+/g, ' ');
                     return <View key={index2} style={styles.listItem}>
-                      <Text style={[styles.bullet, index == 2 && {fontWeight:"600",fontSize:moderateScale(18), color:"#000"}]}>{"\u2022"}</Text>
-                      <Text style={[styles.itemText, index == 2 && {fontWeight:"600",fontSize:moderateScale(15), color:"#000"}]}>{cleanedPoint}</Text>
+                      <Text style={[styles.bullet, index == 2 && {fontWeight:"500",fontSize:moderateScale(18), color:"#000"}]}>{"\u2022"}</Text>
+                      <Text style={[styles.itemText, index == 2 && {fontWeight:"500",fontSize:moderateScale(15), color:"#000"}]}>{cleanedPoint}</Text>
                     </View>
                   })
                 )}
@@ -526,9 +526,10 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(10)
   },
   sectionTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '600',
+    fontSize: moderateScale(17),
+    fontWeight: '500',
     color: '#000',
+    
     // marginBottom: verticalScale(4),
   },
   email: {
@@ -538,9 +539,10 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   paragraph: {
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(14),
     fontWeight: '500',
-    lineHeight: verticalScale(20),
+    textAlign: "justify",
+    lineHeight: verticalScale(18),
     color: '#00000075',
   },
   listItem: {
@@ -559,6 +561,6 @@ const styles = StyleSheet.create({
     color: "#00000075",
     fontSize: moderateScale(13),
     fontWeight: '500',
-    lineHeight: verticalScale(20),
+    lineHeight: verticalScale(18),
   },
 });

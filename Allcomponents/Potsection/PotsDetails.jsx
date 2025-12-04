@@ -112,7 +112,8 @@ function PotsDetails({ route }) {
 
   ];
 
-  const investmentData = mockInvestmentData[0];
+
+  const investmentData = pot;
   const [allPots, setAllPots] = useState([]);
   const [selectedIcon, setSelectedIcon] = useState(null);
   const [editGoal, setEditGoal] = useState(false);
@@ -770,7 +771,7 @@ function PotsDetails({ route }) {
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, potsList })}
+                    onPress={() => Navigation.navigate('PotInvestScreen', { pot})}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
