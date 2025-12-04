@@ -105,12 +105,22 @@ const NewPayToMobile = () => {
   const delay = setTimeout(() => {
     // Filter contacts (highly optimized)
     const results = contacts.filter((c) => {
-      const nameMatch = c.displayName.toLowerCase().includes(q);
-      const numberMatch = c.phoneNumbers.some((p) =>
-        p.number.replace(/[^\d]/g, '').includes(digits)
-      );
-      return nameMatch || numberMatch;
-    });
+  const name = c.displayName.toLowerCase();
+  const numbers = c.phoneNumbers.map((p) =>
+    p.number.replace(/[^\d]/g, "")
+  );
+
+  const nameMatch = name.includes(q);
+
+  let numberMatch = false;
+
+  // Only check numberMatch if user actually typed digits
+  if (digits.length > 0) {
+    numberMatch = numbers.some((num) => num.includes(digits));
+  }
+
+  return nameMatch || numberMatch;
+});
 
     setFilteredContacts(results);
     setIsSearching(false);
@@ -332,7 +342,7 @@ const NewPayToMobile = () => {
                 )}
 
         {/* Show filtered contacts if no backend user or if search term exists */}
-        {(!backendUser || search.trim()) && (
+        {filteredContacts.length > 0 && (
           <FlatList
             data={filteredContacts}
             keyExtractor={(item) => item.recordID}
