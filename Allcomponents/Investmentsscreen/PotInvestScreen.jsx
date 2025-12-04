@@ -1,6 +1,6 @@
 // src/screens/PotInvestScreen.jsx
 // src/screens/PotInvestScreen.jsx
-import React, { useRef, useState, useEffect, useContext,useCallback } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -42,9 +42,6 @@ import investimg from "../../assets/investimg.png";
 import bankimg from "../../assets/addpotimages/Bank.png";
 import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
 import cancleimg from "../../assets/cancelinvest.png"; // your cancel image
-import { useFocusEffect, useIsFocused } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AppContext } from "../ContextApi";
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -53,8 +50,6 @@ const SECTIONS = ["summary", "pie", "annual", "trends"];
 
 const PotInvestScreen = ({ navigation, route }) => {
   const { pot, selectedRisk, riskId, expectedReturn, range } = route?.params ?? {};
-const { BACKEND_URL } = useContext(AppContext);
-
 
   // refs / state
   const portfolioScrollRef = useRef(null); // portfolio pager ref
@@ -306,53 +301,6 @@ const { BACKEND_URL } = useContext(AppContext);
     if (!blurEnabled) return null;
 
     const { rotateY, opacity, translateX } = overlayInterpolations(section);
-
-  const isFocused = useIsFocused();
-
-
-  const fetchpotsdataforinvestment = async () => {
-    try {
-      if (!refreshing) setLoading(true);
-
-      const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
-      const uuid = userData?.uuid;
-
-      if (!uuid) return;
-
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ 
-          uuid:uuid,
-          subWalletId:pot.id,
-          requestType:"FETCH_INVESTMENTS",
-          investmentsFetchType:"POT_INVESTMENTS" 
-  }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data) {
-        console.log(data,"ye PotInvestScreen ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefgfgfgfgfgeeeee");
-        
-      }
-    } catch (error) {
-      console.error("Error fetching wallets:", error);
-    }
-  };
-
-
-  useFocusEffect(
-    useCallback(() => {
-fetchpotsdataforinvestment()
-    }, [])
-  );
-
-
-
-
 
     return (
       <Animated.View
