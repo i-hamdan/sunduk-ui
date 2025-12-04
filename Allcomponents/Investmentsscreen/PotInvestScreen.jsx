@@ -1,6 +1,6 @@
 // src/screens/PotInvestScreen.jsx
 // src/screens/PotInvestScreen.jsx
-import React, { useRef, useState, useEffect, useContext } from "react";
+import React, { useRef, useState, useEffect, useContext,useCallback } from "react";
 import {
   View,
   Text,
@@ -343,13 +343,12 @@ const { BACKEND_URL } = useContext(AppContext);
     }
   };
 
-  // --- Effects ---
-  useEffect(() => {
-    if (isFocused) {
-fetchpotsdataforinvestment()
-    }
-  }, [isFocused]);
 
+  useFocusEffect(
+    useCallback(() => {
+fetchpotsdataforinvestment()
+    }, [])
+  );
 
 
 
