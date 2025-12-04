@@ -130,14 +130,10 @@ console.log(contactNumber,"numbersssss");
       console.log("Reminder Add response:", data);
 
 if (res.ok && data && (data.success || data.status === "SUCCESS")) {
-  console.log("✅ Reminder saved successfully. Redirecting...");
+  console.log(" Reminder saved successfully. Redirecting...");
 
 // replace Reminderpage with ManageReminderScreen and pass only simple params (no ROUTE)
-navigation.navigate("ManageReminderScreen", {
-  contactNumber,
-  contactName,
-  fromReminderCreation: true,
-});
+navigation.goBack()
 
 }
  else {

@@ -87,6 +87,7 @@ const Login = () => {
       if (!jsessionid) throw new Error('No session ID received');
 
       const user = { email, fullName, uuid, isMpinCreated ,phoneNumber };
+console.log(user,"details of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
 
       // Save in Context & AsyncStorage
       setUserData(user);

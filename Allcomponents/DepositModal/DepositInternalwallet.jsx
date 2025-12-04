@@ -11,7 +11,7 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { useFocusEffect, useNavigation } from "@react-navigation/native"; // ✅ ADDED useNavigation
 
 const DepositInternalwallet = ({ visible, onClose, pot }) => {
-  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+  const { showSuccess, showFailed, BACKEND_URL, setcheckgoalamountexceed, } = useContext(AppContext);
   const [amount, setAmount] = useState("");
   const [remark, setRemark] = useState("");
   const [isDepositing, setIsDepositing] = useState(false);
@@ -40,19 +40,19 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
 
     const depositAmount = parseFloat(amount);
 
-  // Calculate remaining amount to goal
-  const remainingAmount = pot.goal ? Math.max(0, pot.goal - (pot.saved || 0)) : null;
+    // Calculate remaining amount to goal
+    const remainingAmount = pot.goal ? Math.max(0, pot.goal - (pot.saved || 0)) : null;
     if (!amount || depositAmount <= 0) {
       Alert.alert("Error", "Please enter a valid amount");
       return;
     }
-    
+
     // Check if deposit exceeds the target pot's goal
     if (pot.goal && depositAmount > remainingAmount) {
-      return Alert.alert(
-        "Goal limit exceeded",
-        `You can only add up to AED ${remainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} to this pot.`
-      );
+const exceedingAmount=(depositAmount + pot.saved) - pot.goal
+setcheckgoalamountexceed({
+  Title1:"You’ve reached your pot target!",
+  Title2:"Goal amount is exceeded its limit."})
     }
 
 
@@ -62,7 +62,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
       return;
     }
 
-    
+
 
     // Fetch user UUID
     const storedUser = await AsyncStorage.getItem("userData");
@@ -80,22 +80,27 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
     // ✅ FIX: Navigate to AuthMPIN instead of direct API call
     onClose(); // close modal first
     navigation.navigate("AuthMPIN", {
+
       uuid,
       amount: depositAmount,
       sourceWalletId: pot.mainWalletId, // My Wallet ID (Source)
       targetWalletId: pot.id,          // Pot ID (Target)
-      potName: pot.name,              // Pot Name
       remark: depositRemark,          // Remark
+      walletId: pot.id,
+      Name: pot.name,
+      Img: pot.img,
+      date: formatDate(new Date()),
+      moneytransfertype: "Received From",
+      paymentMethod: "Internal",
+      leftsideLabel: "My Wallet",
+      leftsideImage: wallet,
+      leftsideId: pot.mainWalletId,
+      rightsideLabel: pot.name,
+      rightsideImage: pot.img,
+      rightsideId: pot.id,
 
-      // 👇 Parameters required for showSuccess/showFailed transaction details
-      sourcePotImg: wallet,             // My Wallet Image (Source Image)
-      targetWalletImg: pot.img,         // Pot Image (Target Image)
-      targetWalletName: pot.name,       // Target is the Pot name
-      sourceWalletName: "My Wallet",   // Source is My Wallet
-      transactionType: "Deposit",       // Use this to adjust labels in AuthMPIN
     });
   };
-
 
   // ❌ REMOVED OLD handleDeposit implementation (API logic)
   // The original handleDeposit logic was wrong because it performed the API call
@@ -240,7 +245,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
             </View>
 
             {/* Amount Input */}
-      
+            <Text style={styles.label}>Amount</Text>
             <TextInput
               disableFullscreenUI
               placeholder="Enter your amount"

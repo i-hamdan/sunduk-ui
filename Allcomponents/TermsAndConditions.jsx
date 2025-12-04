@@ -430,16 +430,16 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: moderateScale(18),
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#000',
-    marginBottom: verticalScale(4),
+    // marginBottom: verticalScale(4),
   },
   paragraph: {
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(14),
     fontWeight: '500',
-    lineHeight: verticalScale(20),
+    lineHeight: verticalScale(18),
     textAlign:"justify",
     color: '#00000075',
-    marginBottom:verticalScale(4)
+    marginBottom:verticalScale(6)
   },
 });

@@ -485,9 +485,9 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: moderateScale(18),
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#000',
-    // marginBottom: verticalScale(4),
+    marginTop: verticalScale(4),
   },
     email:{
     color: '#C19945',
@@ -496,9 +496,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   paragraph: {
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(14),
     fontWeight: '500',
-    lineHeight: verticalScale(20),
+    lineHeight: verticalScale(18),
     textAlign:"justify",
     color: '#00000075',
   },
@@ -518,6 +518,7 @@ const styles = StyleSheet.create({
     color: "#00000075",
     fontSize: moderateScale(13),
     fontWeight: '500',
-    lineHeight: verticalScale(20),
+    textAlign:"justify",
+    lineHeight: verticalScale(18),
   },
 });

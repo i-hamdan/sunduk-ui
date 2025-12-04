@@ -27,7 +27,7 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { useFocusEffect, useNavigation } from "@react-navigation/native"; // ✅ ADDED useNavigation
 
 const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
-  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+  const { BACKEND_URL,setcheckgoalamountexceed } = useContext(AppContext);
   const [selectedFromPot, setSelectedFromPot] = useState(null);
   const [showPotDropdown, setShowPotDropdown] = useState(false);
   const [amount, setAmount] = useState("");
@@ -89,10 +89,10 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
 
     // Check if deposit exceeds the target pot's goal
     if (pot.goal && depositAmount > remainingAmount) {
-      return Alert.alert(
-        "Goal limit exceeded",
-        `You can only add up to AED ${remainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} to this pot.`
-      );
+const exceedingAmount=(depositAmount + pot.saved) - pot.goal
+setcheckgoalamountexceed({
+  Title1:"You’ve reached your pot target!",
+  Title2:"Goal amount is exceeded its limit."})
     }
 
     // Check if source pot has sufficient balance
@@ -120,18 +120,26 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
       // ✅ Navigate to AuthMPIN screen for authorization
       onClose(); // Close the modal before navigating
       navigation.navigate("AuthMPIN", {
+
         uuid: uuid,
         amount: depositAmount,
         sourceWalletId: selectedFromPot.id, // Source Pot ID
         targetWalletId: pot.id, // Target Pot ID
-        potName: pot.name,// Target Pot Name
-        sourceWalletName: selectedFromPot.name, // Source Pot Name
         remark: depositRemark,
+        amount: depositAmount,
+        walletId: pot.id,
+        Name: pot.name,
+        Img: pot.img,
+        date: formatDate(new Date()),
+        moneytransfertype: "Received From",
+        paymentMethod: "Internal",
+        leftsideLabel: selectedFromPot.name,
+        leftsideImage: selectedFromPot.img,
+        leftsideId: selectedFromPot.id,
+        rightsideLabel: pot.name,
+        rightsideImage: pot.img,
+        rightsideId: pot.id,
 
-        // Parameters required for showSuccess/showFailed transaction details
-        sourcePotImg: selectedFromPot.img, // Source Pot Image
-        targetWalletImg: pot.img,          // Target Pot Image
-        transactionType: "PotToPotDeposit", // Custom Type for AuthMPIN
       });
 
       // ❌ REMOVED: The rest of the original API call and success/failure logic is removed
@@ -185,7 +193,7 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
         onRequestClose={handleClose}
       >
         <View style={{ flex: 1 }}>
-        {/* <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}> */}
+          {/* <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}> */}
           <Pressable style={styles.modalOverlay} onPress={() => setShowPotDropdown(false)}>
             <Pressable style={styles.modalContent} onPress={() => null}>
               {/* <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"> */}
@@ -311,11 +319,11 @@ const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
                 >
                   <Text style={styles.transferBtnText}>{isDepositing ? "Processing..." : "Add Money"}</Text>
                 </TouchableOpacity>
-                </View>
+              </View>
               {/* </ScrollView> */}
             </Pressable>
           </Pressable>
-          </View>
+        </View>
         {/* </KeyboardAvoidingView> */}
       </Modal>
     </SafeAreaView>
