@@ -801,7 +801,7 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: false, potsList })}
+                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, potsList })}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>

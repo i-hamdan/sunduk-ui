@@ -318,19 +318,22 @@ export default function InvestmentScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#fff" },
   topHeader: {
+    width: "100%",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: scale(14),
-    paddingVertical: verticalScale(12),
-    marginTop: verticalScale(10),
+    marginBottom: verticalScale(8),
+    marginTop: verticalScale(3),
     backgroundColor: "#fff",
-    ...Platform.select({
-      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 4 },
-      android: { elevation: 4 },
-    }),
+    paddingHorizontal: scale(14),
+    paddingVertical: verticalScale(8),
+    shadowColor: "gray",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 8,
   },
-  headerTitle: { fontSize: RFValue(24), fontWeight: "500", color: "#C19945" },
+  headerTitle: { fontSize: RFValue(18), fontWeight: "500", color: "#C19945" },
   topHeaderRight: { flexDirection: "row", alignItems: "center" },
 
   insightsContainer: {
@@ -440,15 +443,19 @@ metricBox: {
   paddingHorizontal: scale(12),
   borderRadius: 10,
   borderWidth: 1,
-  borderColor: "transparent",
+  borderColor:"white",
+  shadowColor: "rgba(193, 153, 69, 1)",
+  elevation:4,
     ...Platform.select({
     ios: {
-      shadowColor: "#000",
+      shadowColor: "rgba(193, 153, 69, 1)",
       shadowOpacity: 0.04,
       shadowOffset: { width: 0, height: 2 },
       shadowRadius: 3,
+
     },
-    android: { elevation: 2 },
+  
+    
   }),
   width:"40%",
   alignItems:"center"

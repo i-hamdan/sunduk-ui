@@ -165,7 +165,7 @@ export default function AuthMPINScreen() {
 
         const txData =
           result?.transactionHistory?.[0] ||
-          result?.data ||
+          result?.data || 
           result ||
           {};
 

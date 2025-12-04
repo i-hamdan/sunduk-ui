@@ -32,8 +32,8 @@ export default function InvestmentLineChart() {
   const { width: screenWidth } = useWindowDimensions();
 
   // layout
-  const height = verticalScale(160);
-  const svgWidth = (screenWidth - scale(40)) * 2; // full scrollable width
+  const height = verticalScale(170);
+  const svgWidth = (screenWidth - scale(42)) * 2; // full scrollable width
   const paddingLeft = scale(25);
   const paddingRight = scale(25);
 

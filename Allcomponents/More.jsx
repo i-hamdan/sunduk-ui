@@ -233,7 +233,7 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 </View>
                 <Text style={styles.billLabel}>Broadband</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.billBox}>
+              <TouchableOpacity onPress={()=>navigation.navigate("Globalpotscreen")} style={styles.billBox}>
                 <View style={styles.circleWrap}>
                   <Image source={Cardimg} style={styles.billImage} />
                 </View>
