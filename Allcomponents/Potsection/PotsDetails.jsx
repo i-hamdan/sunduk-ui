@@ -71,7 +71,7 @@ function PotsDetails({ route }) {
 
   const { setWithdrawalDepositCheck, showDelete, showDeleteSuccess, showDeleteFailed, BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh } = useContext(AppContext);
   const { pot, pots = [] } = route.params || {};
-console.log("YE wala Pot",pot);
+console.log("YE wala Potttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",pot);
 console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
 
   if (!pot) {
@@ -113,7 +113,7 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
   ];
 
 
-  const investmentData = mockInvestmentData[0];
+  const investmentData = pot;
   const [allPots, setAllPots] = useState([]);
   const [selectedIcon, setSelectedIcon] = useState(null);
   const [editGoal, setEditGoal] = useState(false);
@@ -759,7 +759,7 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, potsList })}
+                    onPress={() => Navigation.navigate('PotInvestScreen', { pot})}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
