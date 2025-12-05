@@ -55,6 +55,48 @@ const PotInvestScreen = ({ navigation, route }) => {
   const { pot, selectedRisk, riskId, expectedReturn, range } = route?.params ?? {};
 const { BACKEND_URL } = useContext(AppContext);
 
+  const fetchpotsdataforinvestment = async () => {
+    try {
+
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+
+      if (!uuid) return;
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ 
+          uuid:uuid,
+          subWalletId:pot.id,
+          requestType:"FETCH_INVESTMENTS",
+          investmentsFetchType:"POT_INVESTMENTS" 
+  }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data) {
+        console.log(data,"ye PotInvestScreen ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefgfgfgfgfgeeeee");
+        
+      }
+    } catch (error) {
+      console.error("Error fetching wallets:", error);
+    }
+  };
+
+
+  useFocusEffect(
+    useCallback(() => {
+fetchpotsdataforinvestment()
+    }, [])
+  );
+
+
+
+
 
   // refs / state
   const portfolioScrollRef = useRef(null); // portfolio pager ref
@@ -306,49 +348,6 @@ const { BACKEND_URL } = useContext(AppContext);
     if (!blurEnabled) return null;
 
     const { rotateY, opacity, translateX } = overlayInterpolations(section);
-
-  const isFocused = useIsFocused();
-
-
-  const fetchpotsdataforinvestment = async () => {
-    try {
-      if (!refreshing) setLoading(true);
-
-      const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
-      const uuid = userData?.uuid;
-
-      if (!uuid) return;
-
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ 
-          uuid:uuid,
-          subWalletId:pot.id,
-          requestType:"FETCH_INVESTMENTS",
-          investmentsFetchType:"POT_INVESTMENTS" 
-  }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data) {
-        console.log(data,"ye PotInvestScreen ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefgfgfgfgfgeeeee");
-        
-      }
-    } catch (error) {
-      console.error("Error fetching wallets:", error);
-    }
-  };
-
-
-  useFocusEffect(
-    useCallback(() => {
-fetchpotsdataforinvestment()
-    }, [])
-  );
 
 
 

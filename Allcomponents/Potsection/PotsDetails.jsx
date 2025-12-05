@@ -565,7 +565,7 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
                 <Text style={styles.cardSubtitle}>Grow The Halal Way</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }}>
+              <TouchableOpacity style={{ marginTop: scale(8) }} onPress={()=>{Navigation.navigate("PotInvestScreen",{pot})}}>
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
