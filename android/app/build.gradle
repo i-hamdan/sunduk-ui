@@ -99,10 +99,12 @@ signingConfigs {
         keyPassword 'android'
     }
     release {
-        storeFile file("my-upload-key.keystore")  // ye wahi file jo tumne CMD me generate kiya
-        storePassword "sunduk"                // tumhara password
-        keyAlias "my-key-alias"                  // alias jo tumne use kiya
-        keyPassword "sunduk"                  // same password dobara
+        // Use environment variables so CI (and local dev) can provide signing info securely
+        def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?: file("my-upload-key.keystore").path
+        storeFile file(keystorePath)
+        storePassword System.getenv("KEYSTORE_PASSWORD") ?: "sundukpay"
+        keyAlias System.getenv("KEY_ALIAS") ?: "my-key-alias"
+        keyPassword System.getenv("KEY_PASSWORD") ?: "sundukpay"
     }
 }
     buildTypes {

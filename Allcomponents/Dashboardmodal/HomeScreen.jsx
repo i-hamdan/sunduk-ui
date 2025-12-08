@@ -510,7 +510,7 @@ export default function HomeScreen() {
               </TouchableOpacity>
               <View style={styles.headerIcons}>
                 <TouchableOpacity>
-                  <HugeiconsIcon icon={SearchIcon} size={moderateScale(22)} color="#000" />
+                  <HugeiconsIcon icon={SearchIcon} size={moderateScale(20)} color="#000" />
                 </TouchableOpacity>
                 <TouchableOpacity>
                   <HugeiconsIcon icon={MessageQuestionIcon} size={moderateScale(22)} color="#C19945" />

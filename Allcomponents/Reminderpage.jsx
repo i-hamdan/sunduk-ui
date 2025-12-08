@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   View,
   Text,
@@ -22,7 +22,9 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
-const BACKEND_URL = "https://wallet.sundukpay.com";
+import { AppContext } from "./ContextApi";
+
+
 
 const Reminderpage = () => {
   const navigation = useNavigation();
@@ -31,7 +33,7 @@ const Reminderpage = () => {
   // ✅ Receive contact data safely from ChatTransactionScreen
   const { contactName: passedName, contactNumber: passedNumber } = route.params || {};
 
-
+  const { BACKEND_URL } = useContext(AppContext);
   const [contactName, setContactName] = useState(passedName || "");
   const [contactNumber, setContactNumber] = useState(passedNumber || "");
   const [amount, setAmount] = useState("");
@@ -108,7 +110,7 @@ const Reminderpage = () => {
         amount: amount || "0",
         startDate: date,
         duration: duration.toUpperCase(),
-        remark: remark || "No remark provided",
+        remark: remark || "you haven't added a remark",
         // contactName,
         contactNumber,
         contactName,

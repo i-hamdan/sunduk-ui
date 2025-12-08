@@ -520,6 +520,7 @@ const disableInput = isNewContact && chatData.length === 0;
     loadChatReminders();
   }, [contact?.phoneNumbers?.[0]?.number, BACKEND_URL]);
 
+console.log(remindersList,"ye he remindersListttttttttttttttttttttttttttttttttttt")
 
 
   const ReminderList = () => {
@@ -585,7 +586,7 @@ const disableInput = isNewContact && chatData.length === 0;
                       <Text style={[styles.amountText, { color: "#C7A348" }]}>{amount}</Text>
                     </>
                   ) : (
-                    <Text style={{ color: "#00000088" }}></Text>
+                    <Text style={styles.AED}>No Amount</Text>
                   )}
                 </View>
               </View>
@@ -594,7 +595,7 @@ const disableInput = isNewContact && chatData.length === 0;
               <View style={styles.RightSideReminder}>
                 <Text style={styles.frequencyText}>{freqLabel}</Text>
 
-                <Text style={styles.reminderTitle} numberOfLines={2}>
+                <Text style={[styles.reminderTitle,title === "you haven't added a remark" && {color: "#00000075"}]} numberOfLines={2}>
                   {title}
                 </Text>
 

@@ -23,13 +23,15 @@ import { RFValue } from "react-native-responsive-fontsize";
 import axios from "axios";
 import { AppContext } from "./ContextApi";
 import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
-const BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/wallet";
+
+
 
 const ManageReminderScreen = () => {
 
- const { ChatReminder, setChatReminder } = useContext(AppContext);
 
+ const { ChatReminder, setChatReminder,BACKEND_URL } = useContext(AppContext);
 
+const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
   const navigation = useNavigation();
   const route = useRoute();
   const { contactNumber, contactName, } = route.params || {};
