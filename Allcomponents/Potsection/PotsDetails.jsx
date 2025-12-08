@@ -71,9 +71,9 @@ import { FooterComponent } from "react-native-screens/lib/typescript/components/
 function PotsDetails({ route }) {
 
   const { setWithdrawalDepositCheck, showDelete, showDeleteSuccess, showDeleteFailed, BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh } = useContext(AppContext);
-  const { pot, pots = [] } = route.params || {};
-console.log("YE wala Pot",pot);
-console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
+  const { pot, pots = [], potId } = route.params || {};
+  console.log("YE wala Pot", pot);
+  console.log("YE heeeeeeee Potsssssssssssssssssss", pots);
 
   if (!pot) {
     return (
@@ -114,7 +114,7 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
   ];
 
 
-  const investmentData = mockInvestmentData[0];
+  const investmentData = pot;
   const [allPots, setAllPots] = useState([]);
   const [selectedIcon, setSelectedIcon] = useState(null);
   const [editGoal, setEditGoal] = useState(false);
@@ -777,7 +777,7 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, potsList })}
+                    onPress={() => Navigation.navigate('PotInvestScreen', { pot})}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
@@ -1407,12 +1407,12 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
             pot={pot}
           />
 
-      <Internalpot
-        visible={showInternalPotsModal}
-        onClose={() => setShowInternalPotsModal(false)}
-        pot={pot}
-        potsList={pots}
-      />
+          <Internalpot
+            visible={showInternalPotsModal}
+            onClose={() => setShowInternalPotsModal(false)}
+            pot={pot}
+            potsList={pots}
+          />
 
           <Externalwallet
             visible={showExternalWalletModal}
@@ -1421,13 +1421,13 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
           />
 
 
- 
-<PayMoneyModal
-    visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
-    onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
-    pot={pot}
-    cameFromHome={false}
-/>
+
+          <PayMoneyModal
+            visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
+            onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
+            pot={pot}
+            cameFromHome={false}
+          />
 
           <DepositInternalwallet
             visible={showDepositInternalWalletModal}
@@ -1435,12 +1435,12 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
             pot={pot}
           />
 
-      <DepositInternalpot
-        visible={showDepositInternalPotsModal}
-        onClose={() => setShowDepositInternalPotsModal(false)}
-        pot={pot}
-        potsList={pots}
-      />
+          <DepositInternalpot
+            visible={showDepositInternalPotsModal}
+            onClose={() => setShowDepositInternalPotsModal(false)}
+            pot={pot}
+            potsList={pots}
+          />
 
           <DepositExternalwallet
             visible={showDepositExternalWalletModal}

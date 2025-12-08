@@ -10,6 +10,7 @@ import {
     Dimensions,
     Pressable,
     ScrollView,
+    Alert
 } from "react-native";
 import Slider from "@react-native-community/slider";
 // import { PieChart } from "react-native-chart-kit";
@@ -29,16 +30,19 @@ import {
 import PieChart from 'react-native-pie-chart'
 import { SafeAreaView } from "react-native-safe-area-context";
 import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppContext } from "./ContextApi";
+
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function RiskLevelScreen({ navigation, route }) {
-    
+
     // pot data (fallback example)
     const { pot, potsList, fromPotDetails = true } = route.params || {};
     const potAmount = Number(pot?.saved ?? 8000);
 
-    const [sliderValue, setSliderValue] = useState(0); 
-    const [selectedLevel, setSelectedLevel] = useState(null); 
+    const [sliderValue, setSliderValue] = useState(0);
+    const [selectedLevel, setSelectedLevel] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [isSliding, setIsSliding] = useState(false);
 
@@ -47,18 +51,33 @@ export default function RiskLevelScreen({ navigation, route }) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
 
 
+const { BACKEND_URL } = useContext(AppContext);
+
     // Levels config
     const LEVELS = [
-        { id: 1, label: "LOW", minPercent: 4, maxPercent: 6 },
-        { id: 2, label: "MEDIUM", minPercent: 6, maxPercent: 10 },
-        { id: 3, label: "HIGH", minPercent: 10, maxPercent: 14 },
+        {
+            id: 1, label: "LOW", minPercent: 4, maxPercent: 6, chartData: [
+                { value: 20, color: '#F91E4A' },  // debt fund
+                { value: 25, color: '#37B5EF' },  // diversified 
+                { value: 55, color: '#9400BD' },  // large 
+            ]
+        },
+        {
+            id: 2, label: "MEDIUM", minPercent: 6, maxPercent: 10, chartData: [
+                { value: 15, color: '#F91E4A' },  // debt fund
+                { value: 35, color: '#37B5EF' },  // diversified 
+                { value: 50, color: '#9400BD' },  // large 
+            ]
+        },
+        {
+            id: 3, label: "HIGH", minPercent: 10, maxPercent: 14, chartData: [
+                { value: 25, color: '#F91E4A' },  // debt fund
+                { value: 35, color: '#37B5EF' },  // diversified 
+                { value: 40, color: '#9400BD' },  // large 
+            ]
+        },
     ];
 
-    const chartData = [
-        { value: 15, color: '#F91E4A' },
-        { value: 35, color: '#37B5EF' },
-        { value: 50, color: '#9400BD' },
-    ];
 
     // Update selected level when slider value changes
     useEffect(() => {
@@ -89,10 +108,13 @@ export default function RiskLevelScreen({ navigation, route }) {
         if (!level) return null;
         const midPercent = (level.minPercent + level.maxPercent) / 2;
         const expectedReturn = Math.round((potAmount * midPercent) / 100);
+        const chartData = level.chartData
         return {
             expectedReturn,
             rangeText: `${level.minPercent}–${level.maxPercent}%`,
             percentText: `${midPercent}%`,
+            chartData: chartData,
+            level: level.label
         };
     };
 
@@ -112,6 +134,50 @@ export default function RiskLevelScreen({ navigation, route }) {
         return scale(80);
     };
 
+
+    const handlePot = async () => {
+        try {
+            const storedUser = await AsyncStorage.getItem('userData');
+            const userData = storedUser ? JSON.parse(storedUser) : null;
+            const uuid = userData?.uuid;
+
+            if (!uuid) {
+                Alert.alert("Error", "User UUID not found. Please login again.");
+                return;
+            }
+
+            const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                    uuid: uuid,
+                    subWalletId: pot.id,
+                    riskLevel: potential.level,
+                    requestType: "CREATE_INVESTMENT"
+                }),
+            });
+
+            if (res.ok) {
+                setShowConfirmModal(false);
+                navigation.navigate("PotInvestScreen", {
+                    pot,
+                    selectedRisk: LEVELS[selectedLevel]?.label,
+                    riskId: selectedLevel,
+                    expectedReturn: potential?.expectedReturn,
+                    range: potential?.rangeText,
+                });
+
+
+            } else {
+                Alert.alert("Error", data?.message || "Failed to create pot");
+            }
+        } catch (error) {
+            Alert.alert("Error", "Something went wrong. Please try again.");
+        }
+    };
+
+
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
@@ -123,95 +189,95 @@ export default function RiskLevelScreen({ navigation, route }) {
             {/* Main content */}
             <View style={styles.mainContent}>
                 {/* Pot Card */}
-            {fromPotDetails ? (
-                <View style={styles.potCard}>
-                    <View style={styles.potLeft}>
-                        {pot?.img ? (
-                            <Image
-                                source={typeof pot.img === "string" ? { uri: pot.img } : pot.img}
-                                style={styles.potIcon}
-                                resizeMode="contain"
-                            />
-                        ) : (
-                            <View style={styles.potPlaceholder} />
-                        )}
+                {fromPotDetails ? (
+                    <View style={styles.potCard}>
+                        <View style={styles.potLeft}>
+                            {pot?.img ? (
+                                <Image
+                                    source={typeof pot.img === "string" ? { uri: pot.img } : pot.img}
+                                    style={styles.potIcon}
+                                    resizeMode="contain"
+                                />
+                            ) : (
+                                <View style={styles.potPlaceholder} />
+                            )}
 
-                        <View style={styles.potInfo}>
-                            <Text style={styles.potTitle} numberOfLines={1}>
-                                {pot?.name ?? "Emergency"}
-                            </Text>
-                            <Text style={styles.potAedText}>
-                                AED <Text style={styles.potAmount}>{potAmount.toLocaleString()}</Text>
-                            </Text>
+                            <View style={styles.potInfo}>
+                                <Text style={styles.potTitle} numberOfLines={1}>
+                                    {pot?.name ?? "Emergency"}
+                                </Text>
+                                <Text style={styles.potAedText}>
+                                    AED <Text style={styles.potAmount}>{potAmount.toLocaleString()}</Text>
+                                </Text>
+                            </View>
                         </View>
                     </View>
-                </View>
-            ) : (
-                <>
-                <TouchableOpacity style={styles.potCard}
-                onPress={()=> setDropdownOpen(!dropdownOpen)}
-                >
-                    <View style={styles.potLeft}>
-                        {selectedPot?.img ? (
-                            <Image
-                                source={typeof selectedPot.img === "string" ? { uri: selectedPot.img } : selectedPot.img}
-                                style={styles.potIcon}
-                                resizeMode="contain"
-                            />
-                        ) : (
-                            <View style={styles.potPlaceholder} />
+                ) : (
+                    <>
+                        <TouchableOpacity style={styles.potCard}
+                            onPress={() => setDropdownOpen(!dropdownOpen)}
+                        >
+                            <View style={styles.potLeft}>
+                                {selectedPot?.img ? (
+                                    <Image
+                                        source={typeof selectedPot.img === "string" ? { uri: selectedPot.img } : selectedPot.img}
+                                        style={styles.potIcon}
+                                        resizeMode="contain"
+                                    />
+                                ) : (
+                                    <View style={styles.potPlaceholder} />
+                                )}
+
+                                <View style={styles.potInfo}>
+                                    <Text style={styles.potTitle} numberOfLines={1}>
+                                        {selectedPot?.name ?? "Emergency"}
+                                    </Text>
+                                    <Text style={styles.potAedText}>
+                                        AED <Text style={styles.potAmount}>{potAmount.toLocaleString()}</Text>
+                                    </Text>
+                                </View>
+                            </View>
+                            <HugeiconsIcon icon={dropdownOpen ? ArrowUp01Icon : ArrowDown01Icon} color='#C19945' size={24} />
+                        </TouchableOpacity>
+
+                        {dropdownOpen && (
+                            <View style={styles.dropdownList}>
+                                <ScrollView style={{ maxHeight: verticalScale(180) }}>
+                                    {potsList?.map((item, index) => (
+                                        <TouchableOpacity
+                                            key={index}
+                                            style={styles.dropdownItem}
+                                            onPress={() => {
+                                                setSelectedPot(item);
+                                                setDropdownOpen(false);
+                                            }}
+                                        >
+                                            <View style={styles.potLeft}>
+                                                {item.img ? (
+                                                    <Image
+                                                        source={typeof item.img === "string" ? { uri: item.img } : item.img}
+                                                        style={styles.potIcon}
+                                                        resizeMode="contain"
+                                                    />
+                                                ) : (
+                                                    <View style={styles.potPlaceholder} />
+                                                )}
+
+                                                <View style={styles.potInfo}>
+                                                    <Text style={styles.potTitle} numberOfLines={1}>{item.name}</Text>
+                                                    <Text style={styles.potAedText}>
+                                                        AED <Text style={styles.potAmount}>{Number(item.saved).toLocaleString()}</Text>
+                                                    </Text>
+                                                </View>
+                                            </View>
+                                        </TouchableOpacity>
+                                    ))}
+                                </ScrollView>
+                            </View>
                         )}
 
-                        <View style={styles.potInfo}>
-                            <Text style={styles.potTitle} numberOfLines={1}>
-                                {selectedPot?.name ?? "Emergency"}
-                            </Text>
-                            <Text style={styles.potAedText}>
-                                AED <Text style={styles.potAmount}>{potAmount.toLocaleString()}</Text>
-                            </Text>
-                        </View>
-                    </View>
-                    <HugeiconsIcon icon={dropdownOpen ? ArrowUp01Icon : ArrowDown01Icon} color='#C19945' size={24}/>
-                </TouchableOpacity>
-
-                {dropdownOpen && (
-    <View style={styles.dropdownList}>
-        <ScrollView style={{ maxHeight: verticalScale(180) }}>
-            {potsList?.map((item, index) => (
-                <TouchableOpacity
-                    key={index}
-                    style={styles.dropdownItem}
-                    onPress={() => {
-                        setSelectedPot(item);
-                        setDropdownOpen(false);
-                    }}
-                >
-                    <View style={styles.potLeft}>
-                        {item.img ? (
-                            <Image
-                                source={typeof item.img === "string" ? { uri: item.img } : item.img}
-                                style={styles.potIcon}
-                                resizeMode="contain"
-                            />
-                        ) : (
-                            <View style={styles.potPlaceholder} />
-                        )}
-
-                        <View style={styles.potInfo}>
-                            <Text style={styles.potTitle} numberOfLines={1}>{item.name}</Text>
-                            <Text style={styles.potAedText}>
-                                AED <Text style={styles.potAmount}>{Number(item.saved).toLocaleString()}</Text>
-                            </Text>
-                        </View>
-                    </View>
-                </TouchableOpacity>
-            ))}
-        </ScrollView>
-    </View>
-)}
-
-                </>
-            )}
+                    </>
+                )}
 
                 {/* Risk Level Section */}
                 <View style={styles.riskLevelSection}>
@@ -305,7 +371,7 @@ export default function RiskLevelScreen({ navigation, route }) {
                                             {/* Doughnut chart */}
                                             <View style={styles.pieWrapper}>
                                                 <PieChart
-                                                    series={chartData}
+                                                    series={potential.chartData}
                                                     widthAndHeight={120}
                                                     cover={0.68}
                                                     padAngle={0.02}
@@ -322,15 +388,15 @@ export default function RiskLevelScreen({ navigation, route }) {
                                             <View style={styles.legendContainer}>
                                                 <View style={styles.legendItem}>
                                                     <View style={[styles.legendDot, { backgroundColor: "#9400BD" }]} />
-                                                    <Text style={styles.legendText}>Large Corp Funds – 50%</Text>
+                                                    <Text style={styles.legendText}>Large Corp Funds – {potential.chartData[2].value}%</Text>
                                                 </View>
                                                 <View style={styles.legendItem}>
                                                     <View style={[styles.legendDot, { backgroundColor: "#37B5EF" }]} />
-                                                    <Text style={styles.legendText}>Diversified Funds – 35%</Text>
+                                                    <Text style={styles.legendText}>Diversified Funds – {potential.chartData[1].value}%</Text>
                                                 </View>
                                                 <View style={styles.legendItem}>
                                                     <View style={[styles.legendDot, { backgroundColor: "#F91E4A" }]} />
-                                                    <Text style={styles.legendText}>Debt Funds – 15%</Text>
+                                                    <Text style={styles.legendText}>Debt Funds – {potential.chartData[0].value}%</Text>
                                                 </View>
                                             </View>
                                         </View>
@@ -340,7 +406,7 @@ export default function RiskLevelScreen({ navigation, route }) {
                         </View>
                         {/* Info Icon at bottom right */}
                         <TouchableOpacity style={styles.infoIconWrapper} activeOpacity={0.8}
-                        onPress={()=>navigation.navigate("TermsAndConditions")}
+                            onPress={() => navigation.navigate("TermsAndConditions")}
                         >
                             <HugeiconsIcon icon={InformationCircleIcon} size={22} color="#000" />
                         </TouchableOpacity>
@@ -397,23 +463,15 @@ export default function RiskLevelScreen({ navigation, route }) {
                                 <Text style={styles.cancelText}>Cancel</Text>
                             </TouchableOpacity>
 
-                     <TouchableOpacity
-    style={styles.confirmBtn}
-    onPress={() => {
-        setShowConfirmModal(false);
-
-        navigation.navigate("PotInvestScreen", {
-            pot,
-            selectedRisk: LEVELS[selectedLevel]?.label,
-            riskId: selectedLevel,
-            expectedReturn: potential?.expectedReturn,
-            range: potential?.rangeText,
-        });
-    }}
-    activeOpacity={0.8}
->
-    <Text style={styles.confirmText}>Confirm</Text>
-</TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.confirmBtn}
+                                onPress={() => {
+                                      handlePot()
+                                }}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={styles.confirmText}>Confirm</Text>
+                            </TouchableOpacity>
 
                         </View>
                     </View>
@@ -688,19 +746,19 @@ const styles = StyleSheet.create({
     },
 
     dropdownList: {
-    width: "100%",
-    borderWidth: 1,
-    borderTopWidth:0,
-    borderColor: "#C199454D",
-    borderBottomLeftRadius: moderateScale(12),
-    borderBottomRightRadius: moderateScale(12),
-    backgroundColor: "#fff",
-    top: verticalScale(-8),
-    paddingVertical: scale(4),
-},
-dropdownItem: {
-    paddingVertical: scale(10),
-    paddingHorizontal: scale(12),
-},
+        width: "100%",
+        borderWidth: 1,
+        borderTopWidth: 0,
+        borderColor: "#C199454D",
+        borderBottomLeftRadius: moderateScale(12),
+        borderBottomRightRadius: moderateScale(12),
+        backgroundColor: "#fff",
+        top: verticalScale(-8),
+        paddingVertical: scale(4),
+    },
+    dropdownItem: {
+        paddingVertical: scale(10),
+        paddingHorizontal: scale(12),
+    },
 
 });

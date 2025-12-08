@@ -43,8 +43,7 @@ const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = fal
         setIsMuted(true);
         setShowMuteModal(false);
         if (onMuteSuccess) {
-            onMuteSuccess();
-            console.log(onMuteSuccess())
+            onMuteSuccess(true);
         }
         onClose();
     };
@@ -54,7 +53,7 @@ const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = fal
         setIsMuted(false);
         setShowUnmuteModal(false);
         if (onMuteSuccess) {
-            onMuteSuccess();
+            onMuteSuccess(false);
         }
         onClose();
     };

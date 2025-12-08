@@ -55,6 +55,7 @@ function AddPot({ route }) {
   const [targetAmount, setTargetAmount] = useState('');
   const [amountError, setAmountError] = useState('');
   const [currentPage, setCurrentPage] = useState(0);
+  const [potData, setPotData] = useState([])
 
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
@@ -175,12 +176,57 @@ const Navigation = useNavigation();
 
       const data = await res.json();
 
+      console.log("Data:",data);
+
       if (res.ok) {
-        Alert.alert("Pot Created", "Your saving pot has been created successfully!", [
+        // Fetch mainWalletId first
+        let mainWalletId = data.mainWalletId;
+        console.log(data)
+        if (!mainWalletId) {
+          try {
+            const walletRes = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({
+                requestType: "FETCH_WALLET",
+                uuid,
+              }),
+            });
+            const walletData = await walletRes.json();
+            console.log("Wallet Data:",walletData);
+            setPotData(walletData);
+            mainWalletId = walletData.mainWalletId;
+          } catch (error) {
+            console.error("Error fetching main wallet ID:", error);
+          }
+        }
+
+        // Create complete pot object
+        const newPot = {
+          id: data.createdSubWalletId,
+          name: potName,
+          goal: parseFloat(targetAmount),
+          saved: 0,
+          created: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+          goalDate: date.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,/g, '').replace(/  /g, ' '),
+          img: icons[selectedIcon],
+          mainWalletId: mainWalletId,
+          balance: "0"
+        };
+
+        console.log("Created pot object:", newPot);
+
+        Alert.alert("Pot Created", data.message, [
           {
             text: "OK",
             onPress: () => {
-              navigation.goBack();
+              navigation.navigate("PotsDetails", {
+                pot: newPot,
+                potId: data.createdSubWalletId,
+                fromAddPot: true,
+                from: route.params?.from || 'default' // Pass the from parameter
+              });
             },
           },
         ]);
