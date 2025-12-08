@@ -49,6 +49,7 @@ import potimg from "../assets/addpotimages/potimg.png";
 import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 
 // ================== Pot Mapping ==================
 const potIcons = {
@@ -137,21 +138,22 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
     <SafeAreaView style={styles.container}>
 
     {/* Header */}
-            <View style={styles.header}>
-              <Text style={styles.title}>Payments</Text>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: scale(20) }}>
-                <TouchableOpacity>
-                  <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} />
-                </TouchableOpacity>
-                <TouchableOpacity>
-                  <HugeiconsIcon
-                    icon={MessageQuestionIcon}
-                    size={moderateScale(20)}
-                    color="rgba(193, 153, 69, 0.8)"
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
+            <CommonHeader
+  title="Payments"
+  hideBack={true}
+  alignLeft={true}
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center", gap: scale(18) }}>
+      <TouchableOpacity>
+        <HugeiconsIcon icon={Settings01Icon} size={20} />
+      </TouchableOpacity>
+      <TouchableOpacity>
+        <HugeiconsIcon icon={MessageQuestionIcon} size={20} color="rgba(193,153,69,0.8)" />
+      </TouchableOpacity>
+    </View>
+  }
+/>
+
 
         {/* Search */}
         <View style={{paddingHorizontal:moderateScale(14)}}>
@@ -406,35 +408,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "white",
   },
-   header: {
-       width: "100%",
-       flexDirection: "row",
-       justifyContent: "space-between",
-       alignItems: "center",
-       marginBottom: verticalScale(15),
-       marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
-       paddingHorizontal: scale(10),
-       paddingVertical: verticalScale(10),
-       paddingLeft: moderateScale(10),
-       backgroundColor: "#fff",
-   
-       ...Platform.select({
-         ios: {
-           shadowColor: "gray",
-           shadowOffset: { width: 0, height: 2 },
-           shadowOpacity: 0.05,
-           shadowRadius: 3,
-         },
-         android: {
-           elevation: 6,
-         },
-       }),
-     },
-     title: {
-       fontSize: moderateScale(24),
-       fontWeight: "500",
-       color: "#C19945",
-     },
+ 
   searchBar: {
     width: "100%",
     alignSelf: "center",

@@ -31,7 +31,7 @@ import Contacts from "react-native-contacts";
 import { AppContext } from "./ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PERMISSIONS, RESULTS, check } from 'react-native-permissions';
-
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 const NewPayToMobile = () => {
   const navigation = useNavigation();
   const [contacts, setContacts] = useState([]);
@@ -248,24 +248,23 @@ const NewPayToMobile = () => {
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(28)} />
-        </TouchableOpacity>
-        <Text style={styles.title}>Pay to mobile</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: scale(15) }}>
-          <TouchableOpacity>
-            <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} color="black" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <HugeiconsIcon
-              icon={MessageQuestionIcon}
-              size={moderateScale(20)}
-              color="#C19945"
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
+      <CommonHeader
+  title="Pay to mobile"
+  navigation={navigation}
+  hideBack={false}     // back icon visible
+  hideRight={true}     // default right icon hide
+
+  rightComponent={
+    <View style={{ flexDirection: "row", gap: scale(12) }}>
+      <HugeiconsIcon icon={Settings01Icon} size={24} color="black" />
+
+      <TouchableOpacity onPress={() => setMenuVisible(true)}>
+        <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
+      </TouchableOpacity>
+    </View>
+  }
+/>
+
 
       {/* Search Bar */}
       <View style={styles.searchBar}>

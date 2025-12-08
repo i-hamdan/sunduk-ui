@@ -1127,7 +1127,7 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(3),
     backgroundColor: "#fff",
     paddingHorizontal: scale(14),
-    paddingVertical: verticalScale(8),
+    paddingVertical: verticalScale(6),
     shadowColor: "gray",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,

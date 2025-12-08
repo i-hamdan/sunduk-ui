@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
-  SafeAreaView,
   TextInput,
   Platform,
   AppState,
@@ -15,7 +14,6 @@ import {
   ScrollView,
   StatusBar
 } from "react-native";
-
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -62,7 +60,8 @@ import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
 import { AppContext } from "./ContextApi";  
-
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 // ================== Pot Mapping ==================
 const potIcons = {
@@ -537,19 +536,23 @@ useEffect(() => {
 
   // Component for the fixed header
   const HeaderComponent = (
-    <View style={[styles.header]}>
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(28)} />
-      </TouchableOpacity>
-      <Text style={styles.title}>Pay to mobile</Text>
-      <View style={{ flexDirection: "row", gap: scale(12) }}>
-        <HugeiconsIcon icon={Settings01Icon} size={24} color="black" />
-        <TouchableOpacity onPress={() => setMenuVisible(true)}>
-          <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
-        </TouchableOpacity>
-      </View>
+    <CommonHeader
+  title="Pay to mobile"
+  navigation={navigation}
+  hideBack={false}     // back icon visible
+  hideRight={true}     // default right icon hide
 
+  rightComponent={
+    <View style={{ flexDirection: "row", gap: scale(12) }}>
+      <HugeiconsIcon icon={Settings01Icon} size={24} color="black" />
+
+      <TouchableOpacity onPress={() => setMenuVisible(true)}>
+        <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
+      </TouchableOpacity>
     </View>
+  }
+/>
+
   );
 
   const handleToggleKeyboard = () => {

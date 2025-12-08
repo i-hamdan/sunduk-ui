@@ -20,7 +20,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   ArrowLeft02Icon,
   MessageQuestionIcon,
-  MoreVerticalIcon,
+  MoreVerticalCircle01Icon,
   AutoConversationsIcon,
   InformationCircleIcon,
   ArrowDown02Icon,
@@ -42,6 +42,7 @@ import investimg from "../../assets/investimg.png";
 import bankimg from "../../assets/addpotimages/Bank.png";
 import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
 import cancleimg from "../../assets/cancelinvest.png"; // your cancel image
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -490,22 +491,31 @@ const PotInvestScreen = ({ navigation, route }) => {
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
-      <View style={[styles.header, {}]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
-        </TouchableOpacity>
+           <CommonHeader
+  title="Pot Invest"
+  alignLeft={true}   // title left aligned
+  // hideBack={true}    // no back button (same as your code)
+  navigation={navigation}
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <TouchableOpacity>
+        <HugeiconsIcon
+          icon={MessageQuestionIcon}
+          size={24}
+          color="#C19945"
+        />
+      </TouchableOpacity>
 
-        <Text style={styles.title}>Pot Invest</Text>
-
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
-
-          <TouchableOpacity style={{ marginLeft: scale(12) }} onPress={() => setMenuVisible(true)}>
-            <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="black" />
-          </TouchableOpacity>
-        </View>
-      </View>
-
+      <TouchableOpacity style={{ marginLeft: scale(14) }}>
+        <HugeiconsIcon
+          icon={MoreVerticalCircle01Icon}
+          size={24}
+          color="#000"
+        />
+      </TouchableOpacity>
+    </View>
+  }
+/>
       {/* Menu overlay */}
       {menuVisible && (
         <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>

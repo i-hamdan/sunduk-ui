@@ -20,6 +20,8 @@ import { AppContext } from "../ContextApi";
 import sunduqlogoimg from "../../assets/sunduqlogo.png";
 import { data } from "autoprefixer";
 
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
+
 export default function ForgotMpinScreen() {
   const navigation = useNavigation();
   const { BACKEND_URL } = useContext(AppContext);
@@ -75,22 +77,10 @@ export default function ForgotMpinScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>Forgot MPIN</Text>
-        <View style={{ width: scale(0) }} />
-
-          <TouchableOpacity style={{ marginRight: scale(10) }}>
-          <HugeiconsIcon
-            icon={MessageQuestionIcon}
-            size={scale(20)}
-            color="rgba(193, 153, 69, 0.8)"
-          />
-        </TouchableOpacity>
-      </View>
+     <CommonHeader
+      title="Forget MPIN"
+      navigation={navigation}
+    />
 
       {/* Body */}
       <View style={styles.container}>
@@ -130,27 +120,7 @@ export default function ForgotMpinScreen() {
 }
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
-   header: {
-     width: "100%",
-     flexDirection: "row",
-     justifyContent: "space-between",
-     alignItems: "center",
-     backgroundColor: "#fff",
-     paddingHorizontal: scale(10),
-     paddingVertical: verticalScale(9),
-     ...Platform.select({
-       ios: {
-         zIndex: 10,
-         shadowColor: "#000",
-         shadowOffset: { width: 0, height: 1 },
-         shadowOpacity: 0.1,
-         shadowRadius: 1,
-       },
-       android: { elevation: 3 },
-     }),
-   },
-  backBtn: { width: scale(36), height: scale(36), justifyContent: "center", alignItems: "center" },
-  headerTitle: { fontSize: RFValue(18), color: "#c79b4b", fontWeight: "500",marginLeft:scale(20) },
+   
   container: { flex: 1, paddingHorizontal: scale(20) },
   lockImage: { width: scale(80), height: scale(80), marginTop: verticalScale(25) },
   title: { fontSize: RFValue(18), fontWeight: "600", color: "#222", marginTop: verticalScale(10) },

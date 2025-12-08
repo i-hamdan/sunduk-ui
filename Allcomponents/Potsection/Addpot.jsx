@@ -39,6 +39,7 @@ import {
   MessageQuestionIcon,
 } from "@hugeicons/core-free-icons";
 import { AppContext } from '../ContextApi';
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 const { width } = Dimensions.get('window');
 
@@ -80,7 +81,7 @@ function AddPot({ route }) {
   );
 
 
-
+const Navigation = useNavigation();
 
   // Handle Pot Name Validation
   const handlePotNameChange = (text) => {
@@ -226,15 +227,23 @@ function AddPot({ route }) {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 30 }}>
           {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity onPress={handleBack}>
-              <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="rgba(193,153,69,0.8)" />
-            </TouchableOpacity>
-          </View>
+<CommonHeader
+  title=""
+  alignLeft={true}   // title left aligned
+  navigation={Navigation}   // no back button (same as your code)
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <TouchableOpacity>
+        <HugeiconsIcon
+          icon={MessageQuestionIcon}
+          size={24}
+          color="#C19945"
+        />
+      </TouchableOpacity>
 
+    </View>
+  }
+/>
           <View style={styles.scrollContent}>
             <Text style={styles.heading}>Create Your Saving Pot</Text>
             <Text style={styles.subHeading}>Enter pot name, duration, amount, and icon to start saving.</Text>

@@ -26,6 +26,8 @@ import { launchImageLibrary } from "react-native-image-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
+
 const GOLD = "#C19945";
 
 const PersonalInfoScreen = ({ navigation, route }) => {
@@ -318,21 +320,11 @@ const PersonalInfoScreen = ({ navigation, route }) => {
         <SafeAreaView style={styles.container}>
             <StatusBar barStyle='dark-content' backgroundColor='white' />
             {/* Header */}
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => navigation.goBack()}>
-                    <HugeiconsIcon
-                        icon={ArrowLeft02Icon}
-                        size={moderateScale(28)}
-                        color="black"
-                    />
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>Personal info</Text>
-                <HugeiconsIcon
-                    icon={MessageQuestionIcon}
-                    size={moderateScale(20)}
-                    color={GOLD}
-                />
-            </View>
+           <CommonHeader
+      title="Personal info"
+      navigation={navigation}
+    //   rightIconPress={() => navigation.navigate("Fil")}
+    />
 
             <ScrollView
                 contentContainerStyle={styles.scrollContainer}

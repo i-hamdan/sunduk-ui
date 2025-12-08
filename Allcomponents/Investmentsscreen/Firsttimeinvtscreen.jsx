@@ -17,7 +17,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   MessageQuestionIcon,
-  MoreVerticalIcon,
+ MoreVerticalCircle01Icon,
   InformationCircleIcon,
   AutoConversationsIcon,
 } from "@hugeicons/core-free-icons";
@@ -33,7 +33,7 @@ import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
 import WalletImg from "../../assets/addpotimages/Wallet.png";
 import PotsImg from "../../assets/addpotimages/potimg.png";
 import { useNavigation } from "@react-navigation/native";
-
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 const { width } = Dimensions.get("window");
 
 // ICON MAP
@@ -211,17 +211,31 @@ const navigation = useNavigation();
     <SafeAreaView style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingBottom: verticalScale(50) }} showsVerticalScrollIndicator={false}>
         {/* HEADER */}
-        <View style={styles.topHeader}>
-          <Text style={styles.headerTitle}>Investment</Text>
-          <View style={styles.topHeaderRight}>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C19945" />
-            </TouchableOpacity>
-            <TouchableOpacity style={{ marginLeft: scale(14) }}>
-              <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="#000" />
-            </TouchableOpacity>
-          </View>
-        </View>
+       <CommonHeader
+  title="Investment"
+  alignLeft={true}   // title left aligned
+  hideBack={true}    // no back button (same as your code)
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <TouchableOpacity>
+        <HugeiconsIcon
+          icon={MessageQuestionIcon}
+          size={24}
+          color="#C19945"
+        />
+      </TouchableOpacity>
+
+      <TouchableOpacity style={{ marginLeft: scale(14) }}>
+        <HugeiconsIcon
+          icon={MoreVerticalCircle01Icon}
+          size={24}
+          color="#000"
+        />
+      </TouchableOpacity>
+    </View>
+  }
+/>
+
 
         {/* EMPTY BOX */}
         <View style={styles.textbox}>

@@ -20,7 +20,7 @@ import { RFValue } from "react-native-responsive-fontsize";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import { AppContext } from "../ContextApi";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 const { width } = Dimensions.get("window");
 
 const keypadKeys = [
@@ -180,35 +180,23 @@ export default function CreateMPINScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="#f8f6f2" />
 
       {/* Header */}
-      <View style={styles.header}>
-        {!hideBack && (
-          <TouchableOpacity
-            onPress={() => {
-              if (phase === "confirm") {
-                setPhase("enter");
-                setFirstPin("");
-                setPin("");
-                setErrorText("");
-                return;
-              }
-              navigation.goBack?.();
-            }}
-            style={styles.backBtn}
-          >
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
-          </TouchableOpacity>
-        )}
+     <CommonHeader
+  title="Create MPIN"
+  navigation={navigation}
+  rightIcon={MessageQuestionIcon}
+  rightIconPress={() => {}}
+  onBackPress={() => {
+    if (phase === "confirm") {
+      setPhase("enter");
+      setFirstPin("");
+      setPin("");
+      setErrorText("");
+      return;
+    }
+    navigation.goBack?.();
+  }}
+/>
 
-        <Text style={styles.headerTitle}>Create MPIN</Text>
-
-        <TouchableOpacity style={{ marginRight: scale(10) }}>
-          <HugeiconsIcon
-            icon={MessageQuestionIcon}
-            size={scale(20)}
-            color="rgba(193, 153, 69, 0.8)"
-          />
-        </TouchableOpacity>
-      </View>
 
       {/* Body */}
       <View style={styles.container}>

@@ -22,7 +22,7 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import axios from "axios";
 import { AppContext } from "./ContextApi";
-
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 const BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/wallet";
 
 const ManageReminderScreen = () => {
@@ -258,24 +258,17 @@ const ManageReminderScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => {
-            setChatReminder(true)
-            if (route.params?.fromReminderCreation) {
-            navigation.goBack();
-            } else {
-              navigation.goBack();
-            }
-          }}
-        >
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(20)} color="#000" />
-        </TouchableOpacity>
-
-
-        <Text style={styles.headerTitle}>Manage Reminder</Text>
-        <HugeiconsIcon icon={MessageQuestionIcon} size={moderateScale(20)} color="#C19945" />
-      </View>
+     <CommonHeader
+  title="Manage Reminder"
+  navigation={navigation}
+  onBackPress={() => {
+    setChatReminder(true);
+    navigation.goBack();
+  }}
+  rightIcon={MessageQuestionIcon}
+  rightIconPress={() => console.log("Help pressed")}
+  backgroundColor="#fff"
+/>
 
       {/* Body */}
       <ScrollView

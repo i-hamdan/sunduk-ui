@@ -11,7 +11,6 @@ import {
   StatusBar,
   AppState,
   Platform,
-  SafeAreaView,
 } from "react-native";
 import {
   Camera,
@@ -35,10 +34,11 @@ import {
   Settings01Icon,
 } from "@hugeicons/core-free-icons";
 import RNQRGenerator from "rn-qr-generator";
-
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 // Import gallery picker
 import { launchImageLibrary } from "react-native-image-picker";
 import { useFocusEffect } from "@react-navigation/native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const { width, height } = Dimensions.get("window");
 
@@ -275,21 +275,11 @@ const handleUploadQR = async () => {
       <View style={StyleSheet.absoluteFill}>
         {/* Header */}
         <SafeAreaView style={styles.headerSafeArea}>
-          <View style={styles.header}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-              <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(28)} />
-            </TouchableOpacity>
-            <Text style={styles.title}>Scan Any QR</Text>
-            <View style={styles.headerRight}>
-              <TouchableOpacity>
-                <HugeiconsIcon
-                  icon={MessageQuestionIcon}
-                  size={moderateScale(22)}
-                  color="#C19945"
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
+         <CommonHeader
+      title="Scan QR"
+      navigation={navigation}
+      rightIconPress={() => navigation.navigate("FilterScreen")}
+    />
         </SafeAreaView>
 
         {/* Scanner Box */}
