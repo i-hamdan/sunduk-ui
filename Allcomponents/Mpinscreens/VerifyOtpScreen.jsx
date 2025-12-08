@@ -28,7 +28,7 @@ import {
 import { AppContext } from "../ContextApi";
 import sunduqlogoimg from "../../assets/sunduqlogo.png";
 import successImg from "../../assets/addpotimages/successfull.png";
-
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 export default function VerifyOtpScreen() {
   const navigation = useNavigation();
   const route = useRoute();
@@ -144,24 +144,12 @@ export default function VerifyOtpScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backBtn}
-        >
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
-        </TouchableOpacity>
+      <CommonHeader
+  navigation={navigation}
+  title="Verify OTP"
+  rightIcon={MessageQuestionIcon}
+/>
 
-        <Text style={styles.headerTitle}>Verify OTP</Text>
-
-        <TouchableOpacity style={{ marginRight: scale(10) }}>
-          <HugeiconsIcon
-            icon={MessageQuestionIcon}
-            size={scale(20)}
-            color="rgba(193, 153, 69, 0.8)"
-          />
-        </TouchableOpacity>
-      </View>
 
       {/* Body */}
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>

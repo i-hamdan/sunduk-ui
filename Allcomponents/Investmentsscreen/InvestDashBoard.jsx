@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   MessageQuestionIcon,
-  MoreVerticalIcon,
+ MoreVerticalCircle01Icon,
   AutoConversationsIcon,
   InformationCircleIcon,
 
@@ -29,7 +29,7 @@ const cardHorizontalPadding = scale(12) * 2; // performanceCard padding * 2 (lef
 const outerPadding = scale(16) * 2; // performanceContainer horizontal padding * 2 (if needed)
 const chartWidth = Math.min(screenWidth - cardHorizontalPadding - scale(16), screenWidth * 0.95);
 
-
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 export default function InvestmentScreen() {
   return (
@@ -39,21 +39,31 @@ export default function InvestmentScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* HEADER */}
-        <View style={styles.topHeader}>
-          <Text style={styles.headerTitle}>Investment</Text>
-          <View style={styles.topHeaderRight}>
-            <TouchableOpacity>
-              <HugeiconsIcon
-                icon={MessageQuestionIcon}
-                size={24}
-                color="#C19945"
-              />
-            </TouchableOpacity>
-            <TouchableOpacity style={{ marginLeft: scale(14) }}>
-              <HugeiconsIcon icon={MoreVerticalIcon} size={24} color="#000" />
-            </TouchableOpacity>
-          </View>
-        </View>
+      <CommonHeader
+  title="Investment"
+  alignLeft={true}   // title left aligned
+  hideBack={true}    // no back button (same as your code)
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <TouchableOpacity>
+        <HugeiconsIcon
+          icon={MessageQuestionIcon}
+          size={24}
+          color="#C19945"
+        />
+      </TouchableOpacity>
+
+      <TouchableOpacity style={{ marginLeft: scale(14) }}>
+        <HugeiconsIcon
+          icon={MoreVerticalCircle01Icon}
+          size={24}
+          color="#000"
+        />
+      </TouchableOpacity>
+    </View>
+  }
+/>
+
 
         {/* INSIGHTS SECTION */}
         <ScrollView
@@ -317,21 +327,6 @@ export default function InvestmentScreen() {
 /* --------------------- STYLES --------------------- */
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#fff" },
-  topHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: scale(14),
-    paddingVertical: verticalScale(12),
-    marginTop: verticalScale(10),
-    backgroundColor: "#fff",
-    ...Platform.select({
-      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 4 },
-      android: { elevation: 4 },
-    }),
-  },
-  headerTitle: { fontSize: RFValue(24), fontWeight: "500", color: "#C19945" },
-  topHeaderRight: { flexDirection: "row", alignItems: "center" },
 
   insightsContainer: {
     flexDirection: "row",
@@ -440,15 +435,19 @@ metricBox: {
   paddingHorizontal: scale(12),
   borderRadius: 10,
   borderWidth: 1,
-  borderColor: "transparent",
+  borderColor:"white",
+  shadowColor: "rgba(193, 153, 69, 1)",
+  elevation:4,
     ...Platform.select({
     ios: {
-      shadowColor: "#000",
+      shadowColor: "rgba(193, 153, 69, 1)",
       shadowOpacity: 0.04,
       shadowOffset: { width: 0, height: 2 },
       shadowRadius: 3,
+
     },
-    android: { elevation: 2 },
+  
+    
   }),
   width:"40%",
   alignItems:"center"

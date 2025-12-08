@@ -64,8 +64,8 @@ import InvestDashBoard from './Allcomponents/Investmentsscreen/InvestDashBoard';
 import Firsttimeinvtcreen from './Allcomponents/Investmentsscreen/Firsttimeinvtscreen';
 import TechnologyPvt from './Allcomponents/TechnologyPvt';
 import ShariaFunds from './Allcomponents/ShariaFunds';
-
-
+import Globalpotscreen from "./Allcomponents/GlobalPots/Globalpotsscreen";
+import CommonHeader from "./Allcomponents/Reuseble componenets/CommonHeader"
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
@@ -365,6 +365,8 @@ function MainTabs() {
             <Stack.Screen  name="FAQ"  component={FAQ}/>
             <Stack.Screen  name="TechnologyPvt"  component={TechnologyPvt}/>
             <Stack.Screen  name="ShariaFunds"  component={ShariaFunds}/>
+            <Stack.Screen  name="Globalpotscreen"  component={Globalpotscreen}/>
+            <Stack.Screen  name="CommonHeader"  component={CommonHeader}/>
 
           </Stack.Navigator>
         </NavigationContainer>

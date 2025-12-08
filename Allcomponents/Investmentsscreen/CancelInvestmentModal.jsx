@@ -72,7 +72,7 @@ const CancelInvestmentModal = ({ visible, onClose, onWithdraw }) => {
 
                   <View style={styles.buttonRow}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text style={styles.cancelText}>Back</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.withdrawBtn} onPress={onWithdraw}>

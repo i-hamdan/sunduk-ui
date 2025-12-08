@@ -47,7 +47,7 @@ import Walletimg from "../../assets/addpotimages/Wallet.png"
 import userimg from "../../assets/addpotimages/user.png"
 import WalletImg from "../../assets/addpotimages/Wallet.png";
 import PotsImg from "../../assets/addpotimages/potimg.png";
-
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 import { AppContext } from "../ContextApi";
 const { width } = Dimensions.get("window");
@@ -262,21 +262,24 @@ const Pot = () => {
         }
       >
         {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Pots</Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: scale(20) }}>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon
-                icon={MessageQuestionIcon}
-                size={moderateScale(20)}
-                color="rgba(193, 153, 69, 0.8)"
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
+<CommonHeader
+  title="Pots"
+  hideBack={true}
+  alignLeft={true}
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
+      <TouchableOpacity>
+        <HugeiconsIcon icon={Settings01Icon} size={20} />
+      </TouchableOpacity>
+      <TouchableOpacity>
+        <HugeiconsIcon icon={MessageQuestionIcon} size={20} color="rgba(193,153,69,0.8)" />
+      </TouchableOpacity>
+    </View>
+  }
+/>
+
+
+
 
         <View style={{ paddingHorizontal: scale(12) }}>
           {/* ======================================= */}
@@ -688,37 +691,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1, backgroundColor: "#fff",
   },
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(15),
-    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(10),
-    paddingLeft: moderateScale(10),
-    backgroundColor: "#fff",
-
-    ...Platform.select({
-      ios: {
-        shadowColor: "gray",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 3,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
-  },
-  title: {
-    fontSize: moderateScale(24),
-    fontWeight: "500",
-    color: "#C19945",
-  },
+ 
   balanceCard: {
-    paddingTop: moderateScale(12),
+    marginTop: moderateScale(12),
     paddingLeft: moderateScale(15),
     paddingRight: moderateScale(15),
     paddingBottom: moderateScale(35),

@@ -75,7 +75,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
 
 
-  const { onMuteChange } = route.params || {};
+  const { onMuteChange, setMutedUser } = route.params || {};
 
 
   // Context data
@@ -143,8 +143,8 @@ const inputRef = useRef(null)
 
 
 
-  console.log("Contact boolean:", isNewContactParam)
-  console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
+  // console.log("Contact boolean:", isNewContactParam)
+  // console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
 
   const uuid = userData?.uuid;
 
@@ -685,8 +685,10 @@ const markReminderPaid = async (reminderId) => {
               <TouchableOpacity
                 style={[Block.doneBtnYES,]}
                 onPress={() => {
+                  const newVal = !isBlocked;
                   setIsBlocked((prev) => !prev);
                   setBlockVisible(false);
+                  handleSend("BLOCK_UPDATED", newVal);
                   Alert.alert(
                     isUnblockMode ? "Unblocked" : "Blocked",
                     `${contact.displayName} has been ${isUnblockMode ? "unblocked" : "blocked"}.`
@@ -723,7 +725,7 @@ const markReminderPaid = async (reminderId) => {
         return;
       }
 
-      const payload = { senderId, receiverId, isMuted };
+      const payload = { senderId, receiverId};
       console.log("📤 Fetching chat history payload:", payload);
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/chatHistory`, {
@@ -736,7 +738,6 @@ const markReminderPaid = async (reminderId) => {
       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
       const data = await res.json();
       console.log("📦 fetchChatHistory responseeeeeeeeeeeeeeeeeessssss:", data);
-      console.log("mute:", data.isMute)
 
       if (!Array.isArray(data)) {
         console.warn("⚠️ Invalid chat history format:", data);
@@ -873,6 +874,23 @@ const markReminderPaid = async (reminderId) => {
       setChatData(mergedWithDates);
       setLoading(false);
 
+      const lastChatMessage = data
+        .filter(item => item.type === "CHAT")
+        .map(item => item.data)
+        .pop();
+
+      if (lastChatMessage) {
+        if (lastChatMessage && lastChatMessage.isMute !== undefined) {
+          console.log("Backend mute status from history:", lastChatMessage.isMute);
+          setIsMuted(lastChatMessage.isMute);
+        }
+        if (lastChatMessage.isBlocked !== undefined) {
+          console.log("Backend block status:", lastChatMessage.isBlocked);
+          setIsBlocked(lastChatMessage.isBlocked);
+        }
+      }
+
+
       console.log("✅ Chat history updated with", data.length, "items");
     } catch (error) {
       console.error("❌ fetchChatHistory error:", error);
@@ -884,9 +902,9 @@ const markReminderPaid = async (reminderId) => {
 
 
   // ---------------------- handleSend ----------------------
-  const handleSend = async () => {
+  const handleSend = async (overrideInput, value) => {
     try {
-      const input = inputText.trim();
+      const input = overrideInput ?? inputText.trim();
       if (!input) return;
 
       const storedUser = await AsyncStorage.getItem("userData");
@@ -896,6 +914,36 @@ const markReminderPaid = async (reminderId) => {
       const senderPhone = userData?.uuid;
       const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number);
       const sourceWalletId = selectedPot?.id; // ✅ pot or wallet selected in your UI
+
+      if (input === "MUTE_UPDATED") {
+
+        const payload = {
+          senderId: senderPhone,
+          receiverId: receiverId,
+          content: '',
+          isMute: value,
+        };
+
+        console.log("Sending mute update:", payload);
+        sendMessageWS(payload);
+        setMutedUser(value);
+        return;
+      }
+
+      if (input === "BLOCK_UPDATED") {
+
+        const payload = {
+          senderId: senderPhone,
+          receiverId: receiverId,
+          // content: '',
+          isBlocked: value,
+        };
+
+        console.log("Sending mute update:", payload);
+        sendMessageWS(payload);
+        setIsBlocked(value);
+        return;
+      }
 
       if (!senderId || !receiverId) {
         Alert.alert("Error", "Missing sender or receiver ID.");
@@ -914,13 +962,23 @@ const markReminderPaid = async (reminderId) => {
           return;
         }
 
+        if (input === "BLOCK_UPDATED" || input === "MUTE_UPDATED") {
+          return; // just return safely
+        }
+
+        console.log("Mute when sending backend:", isMuted);
+
         const messageObj = {
           senderId: senderPhone,
           receiverId,
           content: input,
+          isMute: isMuted,
+          isBlocked: isBlocked
         };
 
         sendMessageWS(messageObj); // send over WebSocket
+
+        console.log(messageObj);
 
         // locally add message bubble
         setChatData((prev) => {
@@ -973,7 +1031,6 @@ const markReminderPaid = async (reminderId) => {
           selectedReminderId,
           markReminderPaid
         });
-
         return;
       }
     } catch (err) {
@@ -1177,6 +1234,7 @@ const markReminderPaid = async (reminderId) => {
         return <Text style={styles.dateDivider}>{item.text}</Text>;
 
       case "senderMessage":
+        if (!item.text || item.text.trim() === "") return null;
         return (
           <View style={styles.messageBubbleRight}>
             <Text style={styles.messageTextRight}>{item.text}</Text>
@@ -1185,6 +1243,7 @@ const markReminderPaid = async (reminderId) => {
         );
 
       case "receiverMessage":
+        if (!item.text || item.text.trim() === "") return null;
         return (
           <View style={styles.messageBubbleLeft}>
             <Text style={styles.messageTextLeft}>{item.text}</Text>
@@ -1629,6 +1688,7 @@ const markReminderPaid = async (reminderId) => {
                       setMenuVisible(false);
                       setBlockVisible(true); // 👈 show block modal
                       setModalMode(isBlocked ? "unblock" : "block"); // 👈 dynamically set mode
+                      handleSend(isBlocked)
                     }}>
                     <Image source={modalMode !== "block" ? UnblockImg : BlockImg} style={styles.menuIcon} />
                     <Text style={styles.menuText}>{isBlocked ? "Unblock" : "Block"}</Text>
@@ -1953,7 +2013,11 @@ const markReminderPaid = async (reminderId) => {
         onClose={() => setMuteModalVisible(false)}
         contactName={contact.displayName || contact.name}
         contactNumber={contact.phoneNumbers?.[0]?.number}
-        onMuteSuccess={fetchChatHistory}
+        onMuteSuccess={(value) => {
+          setIsMuted(value); // <-- THIS FIXES YOUR ISSUE
+          console.log("Mute value updated:", value);
+          handleSend("MUTE_UPDATED", value);
+        }}
         initialMuted={isMuted}
       />
       <BlockModal />

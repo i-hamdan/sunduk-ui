@@ -10,7 +10,8 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   ArrowUp02Icon, ArrowDown02Icon, DeleteThrowIcon, Pen01Icon,
   ArrowLeft02Icon, MessageQuestionIcon, CancelCircleIcon,
-  InformationCircleIcon
+  InformationCircleIcon ,
+  MoreVerticalCircle01Icon,
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
@@ -18,7 +19,6 @@ import { AppContext } from "../ContextApi";
 import axios from "axios";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { navigationRef } from "../RootNavigation";
-
 
 // Images
 import notyetimg from "../../assets/notyet.png";
@@ -65,14 +65,15 @@ import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 import { FooterComponent } from "react-native-screens/lib/typescript/components/ScreenFooter";
 // import MPINConfirmationModal from './MPINConfirmationModal'; 
 // import { useNavigation } from "@react-navigation/native";
+      import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 
 function PotsDetails({ route }) {
 
   const { setWithdrawalDepositCheck, showDelete, showDeleteSuccess, showDeleteFailed, BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh } = useContext(AppContext);
-  const { pot, pots = [] } = route.params || {};
-console.log("YE wala Potttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",pot);
-console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
+  const { pot, pots = [], potId } = route.params || {};
+  console.log("YE wala Pot", pot);
+  console.log("YE heeeeeeee Potsssssssssssssssssss", pots);
 
   if (!pot) {
     return (
@@ -542,14 +543,31 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
 
 
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => Navigation.goBack()}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="rgba(193,153,69,0.8)" />
-          </TouchableOpacity>
-        </View>
+<CommonHeader
+  title=""
+  alignLeft={true}   // title left aligned
+  navigation={Navigation}   // no back button (same as your code)
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <TouchableOpacity>
+        <HugeiconsIcon
+          icon={MessageQuestionIcon}
+          size={24}
+          color="#C19945"
+        />
+      </TouchableOpacity>
+
+      <TouchableOpacity style={{ marginLeft: scale(14) }}>
+        <HugeiconsIcon
+          icon={MoreVerticalCircle01Icon}
+          size={24}
+          color="#000"
+        
+        />
+      </TouchableOpacity>
+    </View>
+  }
+/>
 
         {/* Cards */}
         <ScrollView
@@ -801,7 +819,7 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: false, potsList })}
+                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, potsList })}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
@@ -1389,12 +1407,12 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
             pot={pot}
           />
 
-      <Internalpot
-        visible={showInternalPotsModal}
-        onClose={() => setShowInternalPotsModal(false)}
-        pot={pot}
-        potsList={pots}
-      />
+          <Internalpot
+            visible={showInternalPotsModal}
+            onClose={() => setShowInternalPotsModal(false)}
+            pot={pot}
+            potsList={pots}
+          />
 
           <Externalwallet
             visible={showExternalWalletModal}
@@ -1403,13 +1421,13 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
           />
 
 
- 
-<PayMoneyModal
-    visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
-    onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
-    pot={pot}
-    cameFromHome={false}
-/>
+
+          <PayMoneyModal
+            visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
+            onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
+            pot={pot}
+            cameFromHome={false}
+          />
 
           <DepositInternalwallet
             visible={showDepositInternalWalletModal}
@@ -1417,12 +1435,12 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
             pot={pot}
           />
 
-      <DepositInternalpot
-        visible={showDepositInternalPotsModal}
-        onClose={() => setShowDepositInternalPotsModal(false)}
-        pot={pot}
-        potsList={pots}
-      />
+          <DepositInternalpot
+            visible={showDepositInternalPotsModal}
+            onClose={() => setShowDepositInternalPotsModal(false)}
+            pot={pot}
+            potsList={pots}
+          />
 
           <DepositExternalwallet
             visible={showDepositExternalWalletModal}
