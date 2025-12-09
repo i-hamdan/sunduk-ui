@@ -469,8 +469,12 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
     );
   }, [transactions, pot.id]);
 
-  const progressPct = pot.goal > 0 && isFinite(pot.goal)
-    ? Math.min(100, Math.max(0, (Number(pot.saved || 0) / Number(pot.goal || 0)) * 100))
+const saved = Number(pot.saved) || 0;
+const goal1 = Number(pot.goal) || 0;
+
+const progressPct =
+  goal1 > 0
+    ? Math.min(100, Math.max(0, (saved / goal1) * 100))
     : 0;
 
 
@@ -565,7 +569,7 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
                 <Text style={styles.cardSubtitle}>Grow The Halal Way</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }} onPress={()=>{Navigation.navigate("PotInvestScreen",{pot})}}>
+              <TouchableOpacity style={{ marginTop: scale(8) }} onPress={() => Navigation.navigate('PotInvestScreen', { pot})}>
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -749,7 +753,7 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
                       AED
                     </Text>
                     <Text style={[styles.balanceAmount, { fontSize: width < 400 ? 20 : 24 }]}>
-                      {Number(pot.saved || 0).toLocaleString()}
+                      {pot.saved}
                     </Text>
                   </View>
                 </View>

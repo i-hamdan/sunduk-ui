@@ -158,7 +158,8 @@ export default function AuthMPINScreen() {
           requestType: "TRANSFER_MONEY",
           mpin: pin,
           remark: remark || `Chat transfer of ${amount}`,
-          paymentTag
+          paymentTag,
+          // reminderId:reminderId
         };
         console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {

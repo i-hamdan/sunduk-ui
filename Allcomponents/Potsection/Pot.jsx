@@ -111,6 +111,7 @@ const Pot = () => {
 
       if (!uuid) return;
 
+
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -119,6 +120,7 @@ const Pot = () => {
       });
 
       const data = await res.json();
+console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
 
         const potIcons = {
           car: carimg,
@@ -144,10 +146,10 @@ const Pot = () => {
           ...w,
           id: w.subWalletId,
           name: w.subWalletName,
-          saved: w.balance,
+          saved: Number(String(w.balance).replace(/,/g, "")),
           goal: w.targetBalance,
           goalDate: w.targetDate,
-          progress: w.targetBalance > 0 ? w.balance / w.targetBalance : 0,
+          progress: w.targetBalance > 0 ? Number(String(w.balance).replace(/,/g, "")) / w.targetBalance : 0,
           created: w.createdAt,
           img: getIcon(w.subWalletIcon || w.icon || w.walletIcon || w.subWalletName),
           icon: w.subWalletName,
@@ -163,7 +165,7 @@ const Pot = () => {
     }
   };
   
-
+  
   const fetchTransactions = async () => {
     try {
       if (!refreshing) setTxnLoading(true);
@@ -248,7 +250,7 @@ const Pot = () => {
 
   if (loading) return <ActivityIndicator size="large" style={{ flex: 1, justifyContent: "center" }} color="#C7A348" />;
 
-  const combinedBalance = pots.reduce((acc, p) => acc + p.saved, 0);
+  const combinedBalance = pots.reduce((acc, p) => acc + Number(String(p.balance).replace(/,/g, "")), 0);
   const combinedGoal = pots.reduce((acc, p) => acc + p.goal, 0);
 
   // --- Render ---
@@ -305,7 +307,7 @@ const Pot = () => {
                   <Text style={{ fontSize: RFValue(12), fontWeight: "500", color: "black" }}>
                     AED{" "}
                   </Text>
-                  {combinedBalance.toLocaleString("en-US")}
+                  {Number(combinedBalance.toFixed(2)).toLocaleString("en-US")}
                 </Text>
                 <Text style={styles.balanceGoal}>
                   <Text style={{ fontSize: RFValue(12), fontWeight: "500", color: "gray" }} >of AED</Text>{" "}

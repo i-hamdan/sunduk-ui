@@ -62,7 +62,7 @@ const Internalpot = ({ visible, onClose, pot, potsList }) => {
     const transferAmount = parseFloat(amount);
 
     if (selectedToPot && selectedToPot.goal) {
-      const targetSaved = parseFloat(selectedToPot.saved || selectedToPot.balance || 0);
+      const targetSaved = selectedToPot.saved || selectedToPot.balance || 0;
       const targetRemainingAmount = Math.max(0, selectedToPot.goal - targetSaved);
       if (transferAmount > targetRemainingAmount) {
 const exceedingAmount=(transferAmount + selectedToPot.saved) - selectedToPot.goal
@@ -92,7 +92,7 @@ function padZero(n) {
     const ampm = hour >= 12 ? "PM" : "AM";
     return `${day} ${monthName} ${year} at ${hour12}:${padZero(minute)} ${ampm}`;
   };
-    const availableBalance = parseFloat(pot?.saved) || 0;
+    const availableBalance = (pot?.saved) || 0;
     if (transferAmount > availableBalance) {
       Alert.alert("Error", "Insufficient balance in the source pot.");
       return;
@@ -184,7 +184,7 @@ function padZero(n) {
                   <View>
                     <Text style={styles.walletName} numberOfLines={1}>{pot.name}</Text>
                     <Text style={styles.fromwalletBalance}>
-                      <Text style={styles.fromAEDstyle}>AED</Text> {pot?.saved ? Number(pot.saved).toLocaleString() : "0"}
+                      <Text style={styles.fromAEDstyle}>AED</Text> {pot?.saved ? pot.saved.toLocaleString() : "0"}
                     </Text>
                   </View>
                 </View>

@@ -1,6 +1,6 @@
 // src/screens/PotInvestScreen.jsx
 // src/screens/PotInvestScreen.jsx
-import React, { useRef, useState, useEffect, useContext,useCallback } from "react";
+import React, { useRef, useState, useEffect, useContext, useCallback } from "react";
 import {
   View,
   Text,
@@ -37,6 +37,8 @@ import PieChart from "react-native-pie-chart";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CancelInvestmentModal from "./CancelInvestmentModal";
 import InvestmentLineChart from "./InvestmentLineChart";
+import InvestmentLineChartWithdrawalTrends from "./InvestmentLineChartWithdrawalTrends";
+
 
 import investimg from "../../assets/investimg.png";
 import bankimg from "../../assets/addpotimages/Bank.png";
@@ -52,8 +54,12 @@ const screenWidth = Dimensions.get("window").width;
 const SECTIONS = ["summary", "pie", "annual", "trends"];
 
 const PotInvestScreen = ({ navigation, route }) => {
-  const { pot, selectedRisk, riskId, expectedReturn, range } = route?.params ?? {};
-const { BACKEND_URL } = useContext(AppContext);
+  const { pot:pot1, selectedRisk, riskId, expectedReturn, range } = route?.params ?? {};
+  const { BACKEND_URL } = useContext(AppContext);
+  const [pot, setpot] = useState({});
+
+console.log(pot.riskLevel,"ye ye riskLevellllllllllllllllllllllllllllll");
+
 
   const fetchpotsdataforinvestment = async () => {
     try {
@@ -68,19 +74,19 @@ const { BACKEND_URL } = useContext(AppContext);
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ 
-          uuid:uuid,
-          subWalletId:pot.id,
-          requestType:"FETCH_INVESTMENTS",
-          investmentsFetchType:"POT_INVESTMENTS" 
-  }),
+        body: JSON.stringify({
+          uuid: uuid,
+          subWalletId: pot1.id,
+          requestType: "FETCH_INVESTMENTS",
+          investmentsFetchType: "POT_INVESTMENTS"
+        }),
       });
 
       const data = await res.json();
 
       if (res.ok && data) {
-        console.log(data,"ye PotInvestScreen ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefgfgfgfgfgeeeee");
-        
+        console.log(data, "ye PotInvestScreen ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefgfgfgfgfgeeeee");
+        setpot(data)
       }
     } catch (error) {
       console.error("Error fetching wallets:", error);
@@ -90,7 +96,7 @@ const { BACKEND_URL } = useContext(AppContext);
 
   useFocusEffect(
     useCallback(() => {
-fetchpotsdataforinvestment()
+      fetchpotsdataforinvestment()
     }, [])
   );
 
@@ -131,9 +137,10 @@ fetchpotsdataforinvestment()
   }, [blurEnabled]);
 
   // fallback pot values
-  const potSaved = Number(pot?.saved ?? 8000);
-  const potGoal = Number(pot?.goal ?? 12000);
-  const potProgress = potGoal ? potSaved / potGoal : 0;
+const potSaved = parseFloat(pot1?.saved) || 0;
+const potGoal = parseFloat(pot1?.goal) || 1;  // avoid divide-by-zero
+const potProgress =
+  potGoal > 0 && !isNaN(potSaved / potGoal) ? potSaved / potGoal : 0;
 
   // animation timing
   const ANIM_DURATION = 600; // 0.6s
@@ -179,11 +186,26 @@ fetchpotsdataforinvestment()
   const trendsResumeTimerRef = useRef(null);
 
   // chart data
-  const chartData = [
-    { value: 15, color: "#F91E4A" },
-    { value: 35, color: "#37B5EF" },
-    { value: 50, color: "#9400BD" },
+  const chartDataLOW = [
+    { value: 20, color: '#F91E4A' },  // debt fund
+    { value: 25, color: '#37B5EF' },  // diversified 
+    { value: 55, color: '#9400BD' },  // large 
   ];
+
+
+  const chartDataMEDIUM = [
+    { value: 15, color: '#F91E4A' },  // debt fund
+    { value: 35, color: '#37B5EF' },  // diversified 
+    { value: 50, color: '#9400BD' },  // large 
+  ];
+
+  const chartDataHIGH = [
+    { value: 25, color: '#F91E4A' },  // debt fund
+    { value: 35, color: '#37B5EF' },  // diversified 
+    { value: 40, color: '#9400BD' },  // large 
+  ];
+
+
 
   // menu items
   const menuItems = [
@@ -627,7 +649,7 @@ fetchpotsdataforinvestment()
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
                 <View style={styles.iconWrapper}>
-                  <Image source={typeof pot?.img === "string" ? { uri: pot.img } : pot?.img ?? emergencyimg} style={styles.potImage} />
+                  <Image source={typeof pot1?.img === "string" ? { uri: pot1.img } : pot1?.img ?? emergencyimg} style={styles.potImage} />
                 </View>
 
                 <View style={{ marginLeft: scale(5), flex: 1 }}>
@@ -638,7 +660,7 @@ fetchpotsdataforinvestment()
                       {blurEnabled ? "No Investment" : (selectedRisk ?? "—")}
                     </Text>
                   </View>
-                  <Text style={styles.potTitle} numberOfLines={1} ellipsizeMode="tail">{pot?.name ?? "Emergency"}</Text>
+                  <Text style={styles.potTitle} numberOfLines={1} ellipsizeMode="tail">{pot1?.name ?? "Emergency"}</Text>
                 </View>
               </View>
             </View>
@@ -660,7 +682,7 @@ fetchpotsdataforinvestment()
               </View>
               <Text style={styles.summaryTitle}>Net Profit & Loss</Text>
             </View>
-            <Text style={[styles.summaryValue, { color: "black" }]}><Text style={{ color: "rgba(0,0,0,0.5)", fontSize: scale(9) }}>AED</Text> 0(0%)</Text>
+            <Text style={[styles.summaryValue, { color: "black" }]}><Text style={{ color: "rgba(0,0,0,0.5)", fontSize: scale(9) }}>AED</Text> {pot?.netProfitLoss}({pot?.profitLossPercent}%)</Text>
             <Text style={styles.summarySub}>{blurEnabled ? "Last time we invest" : "Last Month"}</Text>
             <Text style={{ color: "#C7A348" }}><Text style={{ color: "rgba(0,0,0,0.5)", fontSize: scale(8), fontWeight: "500" }}>AED </Text>8000</Text>
 
@@ -716,7 +738,7 @@ fetchpotsdataforinvestment()
 
                   setBlurEnabled(false);
 
-                  navigation.navigate("RiskLevel", { pot });
+                  navigation.navigate("RiskLevel", { pot1 });
                 }}
               >
                 <View style={styles.investTextContainer}>
@@ -773,7 +795,7 @@ fetchpotsdataforinvestment()
               <View style={[styles.pieSection, { width: screenWidth - scale(32), borderRadius: scale(10) }]}>
                 <View style={styles.chartRow}>
                   <View style={styles.pieWrapper}>
-                    <PieChart series={chartData} widthAndHeight={scale(110)} cover={scale(0.6)} padAngle={0.02} />
+                    <PieChart series={pot?.riskLevel === "LOW" ? chartDataLOW : pot?.riskLevel === "MEDIUM" ? chartDataMEDIUM : chartDataHIGH} widthAndHeight={scale(110)} cover={scale(0.6)} padAngle={0.02} />
                     <View style={styles.centerLabel}>
                       <Text style={styles.centerAED}>AED <Text style={styles.centerValue}>{potSaved.toLocaleString()}</Text></Text>
                       <Text style={styles.centerReturn}>
@@ -788,11 +810,11 @@ fetchpotsdataforinvestment()
                         <Text style={styles.periodText}>
                           Period : <Text style={styles.periodBold}>01 May 2025</Text> <Text style={{ fontWeight: "500", color: "black" }}>to </Text><Text style={styles.periodBold}>01 June 2025</Text>
                         </Text>
-                      </View>
+                      </View>    
                     )}
-                    <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: "#9400BD" }]} /><Text style={styles.legendText}>Large Corp Funds – 50%</Text></View>
-                    <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: "#37B5EF" }]} /><Text style={styles.legendText}>Diversified Funds – 35%</Text></View>
-                    <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: "#F91E4A" }]} /><Text style={styles.legendText}>Debt Funds – 15%</Text></View>
+                    <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: "#9400BD" }]} /><Text style={styles.legendText}>Large Corp Funds – {pot?.riskLevel === "LOW" ? chartDataLOW[2].value : pot?.riskLevel === "MEDIUM" ? chartDataMEDIUM[2].value : chartDataHIGH[2].value}%</Text></View>
+                    <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: "#37B5EF" }]} /><Text style={styles.legendText}>Diversified Funds – {pot?.riskLevel === "LOW" ? chartDataLOW[1].value : pot?.riskLevel === "MEDIUM" ? chartDataMEDIUM[1].value : chartDataHIGH[1].value}%</Text></View>
+                    <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: "#F91E4A" }]} /><Text style={styles.legendText}>Debt Funds – {pot?.riskLevel === "LOW" ? chartDataLOW[0].value : pot?.riskLevel === "MEDIUM" ? chartDataMEDIUM[0].value : chartDataHIGH[0].value}%</Text></View>
                   </View>
                 </View>
 
@@ -869,18 +891,18 @@ fetchpotsdataforinvestment()
 
         {/* Investment & Withdrawal Trends */}
         <View style={styles.section}>
-{trendsIndex === 0 && (
-  <>
-    <Text style={styles.sectionTitle}>Investment & Withdrawal Trends</Text>
+          {trendsIndex === 0 && (
+            <>
+              <Text style={styles.sectionTitle}>Investment & Withdrawal Trends</Text>
 
-    <Text style={styles.subLabel}>
-      {blurEnabled ? "Last time we invest " : "Last Month "}
-      <Text style={{ color: "rgba(10,128,14,1)", fontWeight: "500" }}>
-        <Text style={{ color: "black", fontSize: scale(9) }}>AED</Text> +8000
-      </Text>
-    </Text>
-  </>
-)}
+              <Text style={styles.subLabel}>
+                {blurEnabled ? "Last time we invest " : "Last Month "}
+                <Text style={{ color: "rgba(10,128,14,1)", fontWeight: "500" }}>
+                  <Text style={{ color: "black", fontSize: scale(9) }}>AED</Text> +8000
+                </Text>
+              </Text>
+            </>
+          )}
 
 
           {/* Horizontal pager for trends (page0: chart, page1: performance container) */}
@@ -896,24 +918,243 @@ fetchpotsdataforinvestment()
             onScrollBeginDrag={() => {
               handleUserInteractTrends();
             }}
-            // style={{marginLeft:20}}
+          // style={{marginLeft:20}}
           >
             {/* Page 1: chart */}
-            <View style={[styles.performanceCard, { height: "80%", width: screenWidth - scale(45), marginRight: scale(15), borderRadius: scale(10),overflow:"hidden",marginTop:scale(20) }]}>
-          <View
-  style={{
-    width: screenWidth - scale(40),
-    borderRadius: scale(10),
-    backgroundColor: "#fff",
-    paddingVertical: scale(12),
-    paddingHorizontal: scale(10),
-    alignSelf: "center",
-  }}
->
-  <View style={{ width: "100%", height: verticalScale(150) }}>
-    <InvestmentLineChart />
-  </View>
-</View>
+            <View style={[styles.performanceCard, { height: "80%", width: screenWidth - scale(45), marginRight: scale(15), borderRadius: scale(10), overflow: "hidden", marginTop: scale(20) }]}>
+              <View
+                style={{
+                  width: screenWidth - scale(40),
+                  borderRadius: scale(10),
+                  backgroundColor: "#fff",
+                  paddingVertical: scale(12),
+                  paddingHorizontal: scale(10),
+                  alignSelf: "center",
+                }}
+              >
+                <View style={{ width: "100%", height: verticalScale(150) }}>
+                 {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={ {
+  Aug: [
+    {
+      rawDateTime: "2025-08-05T10:12:11.532000",
+      rawDate: "2025-08-05",
+      date: "05 August 2025 10:12:11",
+      balance: 7200.50
+    },
+    {
+      rawDateTime: "2025-08-14T14:44:21.221000",
+      rawDate: "2025-08-14",
+      date: "14 August 2025 14:44:21",
+      balance: 6900.25
+    },
+    {
+      rawDateTime: "2025-08-28T18:20:05.155000",
+      rawDate: "2025-08-28",
+      date: "28 August 2025 18:20:05",
+      balance: 7050.92
+    }
+  ],
+
+  Sep: [
+    {
+      rawDateTime: "2025-09-03T09:32:43.442000",
+      rawDate: "2025-09-03",
+      date: "03 September 2025 09:32:43",
+      balance: 7100.11
+    },
+    {
+      rawDateTime: "2025-09-15T13:22:19.289000",
+      rawDate: "2025-09-15",
+      date: "15 September 2025 13:22:19",
+      balance: 7500.55
+    },
+    {
+      rawDateTime: "2025-09-27T16:41:55.912000",
+      rawDate: "2025-09-27",
+      date: "27 September 2025 16:41:55",
+      balance: 7300.78
+    }
+  ],
+
+  Oct: [
+    {
+      rawDateTime: "2025-10-04T11:28:10.887000",
+      rawDate: "2025-10-04",
+      date: "04 October 2025 11:28:10",
+      balance: 7600.00
+    },
+    {
+      rawDateTime: "2025-10-18T15:10:35.112000",
+      rawDate: "2025-10-18",
+      date: "18 October 2025 15:10:35",
+      balance: 7800.30
+    },
+    {
+      rawDateTime: "2025-10-29T17:59:49.550000",
+      rawDate: "2025-10-29",
+      date: "29 October 2025 17:59:49",
+      balance: 7900.75
+    }
+  ],
+
+  Nov: [
+    {
+      rawDateTime: "2025-11-02T10:40:18.662000",
+      rawDate: "2025-11-02",
+      date: "02 November 2025 10:40:18",
+      balance: 8100.42
+    },
+    {
+      rawDateTime: "2025-11-15T14:27:09.345000",
+      rawDate: "2025-11-15",
+      date: "15 November 2025 14:27:09",
+      balance: 8200.10
+    },
+    {
+      rawDateTime: "2025-11-28T19:03:31.905000",
+      rawDate: "2025-11-28",
+      date: "28 November 2025 19:03:31",
+      balance: 8300.66
+    }
+  ],
+
+  Dec: [
+    {
+      rawDateTime: "2025-12-08T11:58:28.642346",
+      rawDate: "2025-12-08",
+      date: "08 December 2025 11:58:28",
+      balance: 5000
+    },
+    {
+      rawDateTime: "2025-12-09T14:57:14.596557",
+      rawDate: "2025-12-09",
+      date: "09 December 2025 14:57:14",
+      balance: 1833.9050521963316
+    },
+    {
+      rawDateTime: "2025-12-09T14:57:30.046912",
+      rawDate: "2025-12-09",
+      date: "09 December 2025 14:57:30",
+      balance: 1863.9050521963316
+    },
+    {
+      rawDateTime: "2025-12-09T15:00:38.233968",
+      rawDate: "2025-12-09",
+      date: "09 December 2025 15:00:38",
+      balance: 2863.905052196332
+    },
+    {
+      rawDateTime: "2025-12-09T15:32:00.254646",
+      rawDate: "2025-12-09",
+      date: "09 December 2025 15:32:00",
+      balance: 2853.905052196332
+    }
+  ],
+Jan: [
+  {
+    rawDateTime: "2026-01-03T10:15:22.000Z",
+    rawDate: "2026-01-03",
+    date: "03 January 2026 10:15:22",
+    balance: 3100.45
+  },
+  {
+    rawDateTime: "2026-01-14T14:47:10.000Z",
+    rawDate: "2026-01-14",
+    date: "14 January 2026 14:47:10",
+    balance: 3300.22
+  },
+  {
+    rawDateTime: "2026-01-27T18:05:41.000Z",
+    rawDate: "2026-01-27",
+    date: "27 January 2026 18:05:41",
+    balance: 3500.65
+  }
+]
+}
+}
+                              /> : <InvestmentLineChart data={{ 
+                              Jun:
+                              [ { rawDate: '2025-06-09',
+                              date: '09 June 2025',
+                              balance: 5015.781360970224 },
+                              { rawDate: '2025-06-10',
+                              date: '10 June 2025',
+                              balance: 5031.120462308272 },
+                              { rawDate: '2025-06-11',
+                              date: '11 June 2025',
+                              balance: 5039.61375232532 },
+                              { rawDate: '2025-06-12',
+                              date: '12 June 2025',
+                              balance: 5071.531668319905 },
+                              { rawDate: '2025-06-13',
+                              date: '13 June 2025',
+                              balance: 5076.991199382376 },
+                              { rawDate: '2025-06-16',
+                              date: '16 June 2025',
+                              balance: 5064.931732450927 },
+                              { rawDate: '2025-06-17',
+                              date: '17 June 2025',
+                              balance: 5051.162142693893 },
+                              { rawDate: '2025-06-18',
+                              date: '18 June 2025',
+                              balance: 5042.034774123434 },
+                              { rawDate: '2025-06-20',
+                              date: '20 June 2025',
+                              balance: 5034.529981358572 },
+                              { rawDate: '2025-06-23',
+                              date: '23 June 2025',
+                              balance: 5061.569719285816 },
+                              { rawDate: '2025-06-24',
+                              date: '24 June 2025',
+                              balance: 5046.372317198484 },
+                              { rawDate: '2025-06-25',
+                              date: '25 June 2025',
+                              balance: 5051.9535240794685 },
+                              { rawDate: '2025-06-26',
+                              date: '26 June 2025',
+                              balance: 5060.774262445396 },
+                              { rawDate: '2025-06-27',
+                              date: '27 June 2025',
+                              balance: 5027.204417088006 },
+                              { rawDate: '2025-06-30',
+                              date: '30 June 2025',
+                              balance: 5061.529619306393 } ],
+                              Jul:
+                              [ { rawDate: '2025-07-01',
+                              date: '01 July 2025',
+                              balance: 5076.439126853235 },
+                              { rawDate: '2025-07-02',
+                              date: '02 July 2025',
+                              balance: 5105.176318668006 },
+                              { rawDate: '2025-07-03',
+                              date: '03 July 2025',
+                              balance: 5101.434820697264 },
+                              { rawDate: '2025-07-07',
+                              date: '07 July 2025',
+                              balance: 5080.660652175321 },
+                              { rawDate: '2025-07-08',
+                              date: '08 July 2025',
+                              balance: 5066.562765777681 },
+                              { rawDate: '2025-07-09',
+                              date: '09 July 2025',
+                              balance: 5087.650630659638 },
+                              { rawDate: '2025-07-10',
+                              date: '10 July 2025',
+                              balance: 5094.379450813693 },
+                              { rawDate: '2025-07-11',
+                              date: '11 July 2025',
+                              balance: 5105.259992782541 },
+                              { rawDate: '2025-07-14',
+                              date: '14 July 2025',
+                              balance: 5098.932678486486 },
+                              { rawDate: '2025-07-15',
+                              date: '15 July 2025',
+                              balance: 5080.062894073009 },
+                              { rawDate: '2025-07-16',
+                               balance: 5090.062894073009 }]
+                              }}/> } 
+                </View>
+              </View>
 
               {/* overlay for the last-month chart area */}
               {blurEnabled && (
@@ -928,73 +1169,292 @@ fetchpotsdataforinvestment()
                 </Pressable>
               )}
             </View>
-{/* </View> */}
+            {/* </View> */}
             {/* Page 2: performance metrics (your provided layout) */}
             <View
-  style={[
-    styles.performanceContainer,
-    { width: screenWidth - scale(32), marginLeft: scale(0) },
-  ]}
->
+              style={[
+                styles.performanceContainer,
+                { width: screenWidth - scale(32), marginLeft: scale(0) },
+              ]}
+            >
 
-  {/*  TITLE ALWAYS VISIBLE */}
-  {trendsIndex === 1 && (
-    <Text style={styles.performanceHeading}>
-      {blurEnabled ? "Investment Performance" : "Investment Performance"}
-    </Text>
-  )}
+              {/*  TITLE ALWAYS VISIBLE */}
+              {trendsIndex === 1 && (
+                <Text style={styles.performanceHeading}>
+                  {blurEnabled ? "Investment Performance" : "Investment Performance"}
+                </Text>
+              )}
 
-  {/* 👇 WE WRAP BLUR-ABLE CONTENT */}
-  <View style={{ position: "relative", overflow: "hidden",}}>
+              {/* 👇 WE WRAP BLUR-ABLE CONTENT */}
+              <View style={{ position: "relative", overflow: "hidden", }}>
 
-    {/* TOP 2 METRIC CARDS */}
-    <View style={styles.metricRow}>
-      <View style={styles.metricBox}>
-        <Text style={styles.metricTitle}>Portfolio value</Text>
-        <Text style={styles.metricValue}>
-          <Text style={styles.metricCurrency}>AED </Text>11,712
-        </Text>
-      </View>
+                {/* TOP 2 METRIC CARDS */}
+                <View style={styles.metricRow}>
+                  <View style={styles.metricBox}>
+                    <Text style={styles.metricTitle}>Portfolio value</Text>
+                    <Text style={styles.metricValue}>
+                      <Text style={styles.metricCurrency}>AED </Text>11,712
+                    </Text>
+                  </View>
 
-      <View style={[styles.metricBox]}>
-        <Text style={styles.metricTitle}>Last 6 month</Text>
-        <Text style={[styles.metricValue, { color: "#0A800E" }]}>+12%</Text>
-      </View>
-    </View>
+                  <View style={[styles.metricBox]}>
+                    <Text style={styles.metricTitle}>Last 6 month</Text>
+                    <Text style={[styles.metricValue, { color: "#0A800E" }]}>+12%</Text>
+                  </View>
+                </View>
 
-    <View style={styles.performanceRightCard}>
-      <View style={styles.chartWrapperRight}>
-        <InvestmentLineChart />
-      </View>
-    </View>
+                <View style={styles.performanceRightCard}>
+                  <View style={styles.chartWrapperRight}>
+                    {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={ {
+  Aug: [
+    {
+      rawDateTime: "2025-08-05T10:12:11.532000",
+      rawDate: "2025-08-05",
+      date: "05 August 2025 10:12:11",
+      balance: 7200.50
+    },
+    {
+      rawDateTime: "2025-08-14T14:44:21.221000",
+      rawDate: "2025-08-14",
+      date: "14 August 2025 14:44:21",
+      balance: 6900.25
+    },
+    {
+      rawDateTime: "2025-08-28T18:20:05.155000",
+      rawDate: "2025-08-28",
+      date: "28 August 2025 18:20:05",
+      balance: 7050.92
+    }
+  ],
 
-    {/*  BLUR ONLY INNER CONTENT (NOT THE HEADING) */}
-    {blurEnabled && (
-      <Pressable
-        style={StyleSheet.absoluteFill}
-        onLongPress={() => onUserLongPressOverlay("trends")}
-        delayLongPress={0}
-        pointerEvents={
-          overlayPointerEvents["trends"] === "none" ? "none" : "auto"
-        }
-        onPressIn={() => pauseTrendsAutoplayThenResume()}
-      >
-        <SectionOverlay section="trends" />
-      </Pressable>
-    )}
-  </View>
-</View>
+  Sep: [
+    {
+      rawDateTime: "2025-09-03T09:32:43.442000",
+      rawDate: "2025-09-03",
+      date: "03 September 2025 09:32:43",
+      balance: 7100.11
+    },
+    {
+      rawDateTime: "2025-09-15T13:22:19.289000",
+      rawDate: "2025-09-15",
+      date: "15 September 2025 13:22:19",
+      balance: 7500.55
+    },
+    {
+      rawDateTime: "2025-09-27T16:41:55.912000",
+      rawDate: "2025-09-27",
+      date: "27 September 2025 16:41:55",
+      balance: 7300.78
+    }
+  ],
+
+  Oct: [
+    {
+      rawDateTime: "2025-10-04T11:28:10.887000",
+      rawDate: "2025-10-04",
+      date: "04 October 2025 11:28:10",
+      balance: 7600.00
+    },
+    {
+      rawDateTime: "2025-10-18T15:10:35.112000",
+      rawDate: "2025-10-18",
+      date: "18 October 2025 15:10:35",
+      balance: 7800.30
+    },
+    {
+      rawDateTime: "2025-10-29T17:59:49.550000",
+      rawDate: "2025-10-29",
+      date: "29 October 2025 17:59:49",
+      balance: 7900.75
+    }
+  ],
+
+  Nov: [
+    {
+      rawDateTime: "2025-11-02T10:40:18.662000",
+      rawDate: "2025-11-02",
+      date: "02 November 2025 10:40:18",
+      balance: 8100.42
+    },
+    {
+      rawDateTime: "2025-11-15T14:27:09.345000",
+      rawDate: "2025-11-15",
+      date: "15 November 2025 14:27:09",
+      balance: 8200.10
+    },
+    {
+      rawDateTime: "2025-11-28T19:03:31.905000",
+      rawDate: "2025-11-28",
+      date: "28 November 2025 19:03:31",
+      balance: 8300.66
+    }
+  ],
+
+  Dec: [
+    {
+      rawDateTime: "2025-12-08T11:58:28.642346",
+      rawDate: "2025-12-08",
+      date: "08 December 2025 11:58:28",
+      balance: 5000
+    },
+    {
+      rawDateTime: "2025-12-09T14:57:14.596557",
+      rawDate: "2025-12-09",
+      date: "09 December 2025 14:57:14",
+      balance: 1833.9050521963316
+    },
+    {
+      rawDateTime: "2025-12-09T14:57:30.046912",
+      rawDate: "2025-12-09",
+      date: "09 December 2025 14:57:30",
+      balance: 1863.9050521963316
+    },
+    {
+      rawDateTime: "2025-12-09T15:00:38.233968",
+      rawDate: "2025-12-09",
+      date: "09 December 2025 15:00:38",
+      balance: 2863.905052196332
+    },
+    {
+      rawDateTime: "2025-12-09T15:32:00.254646",
+      rawDate: "2025-12-09",
+      date: "09 December 2025 15:32:00",
+      balance: 2853.905052196332
+    }
+  ],
+Jan: [
+  {
+    rawDateTime: "2026-01-03T10:15:22.000Z",
+    rawDate: "2026-01-03",
+    date: "03 January 2026 10:15:22",
+    balance: 3100.45
+  },
+  {
+    rawDateTime: "2026-01-14T14:47:10.000Z",
+    rawDate: "2026-01-14",
+    date: "14 January 2026 14:47:10",
+    balance: 3300.22
+  },
+  {
+    rawDateTime: "2026-01-27T18:05:41.000Z",
+    rawDate: "2026-01-27",
+    date: "27 January 2026 18:05:41",
+    balance: 3500.65
+  }
+]
+}
+}
+/> : <InvestmentLineChart data={{ 
+                              Jun:
+                              [ { rawDate: '2025-06-09',
+                              date: '09 June 2025',
+                              balance: 5015.781360970224 },
+                              { rawDate: '2025-06-10',
+                              date: '10 June 2025',
+                              balance: 5031.120462308272 },
+                              { rawDate: '2025-06-11',
+                              date: '11 June 2025',
+                              balance: 5039.61375232532 },
+                              { rawDate: '2025-06-12',
+                              date: '12 June 2025',
+                              balance: 5071.531668319905 },
+                              { rawDate: '2025-06-13',
+                              date: '13 June 2025',
+                              balance: 5076.991199382376 },
+                              { rawDate: '2025-06-16',
+                              date: '16 June 2025',
+                              balance: 5064.931732450927 },
+                              { rawDate: '2025-06-17',
+                              date: '17 June 2025',
+                              balance: 5051.162142693893 },
+                              { rawDate: '2025-06-18',
+                              date: '18 June 2025',
+                              balance: 5042.034774123434 },
+                              { rawDate: '2025-06-20',
+                              date: '20 June 2025',
+                              balance: 5034.529981358572 },
+                              { rawDate: '2025-06-23',
+                              date: '23 June 2025',
+                              balance: 5061.569719285816 },
+                              { rawDate: '2025-06-24',
+                              date: '24 June 2025',
+                              balance: 5046.372317198484 },
+                              { rawDate: '2025-06-25',
+                              date: '25 June 2025',
+                              balance: 5051.9535240794685 },
+                              { rawDate: '2025-06-26',
+                              date: '26 June 2025',
+                              balance: 5060.774262445396 },
+                              { rawDate: '2025-06-27',
+                              date: '27 June 2025',
+                              balance: 5027.204417088006 },
+                              { rawDate: '2025-06-30',
+                              date: '30 June 2025',
+                              balance: 5061.529619306393 } ],
+                              Jul:
+                              [ { rawDate: '2025-07-01',
+                              date: '01 July 2025',
+                              balance: 5076.439126853235 },
+                              { rawDate: '2025-07-02',
+                              date: '02 July 2025',
+                              balance: 5105.176318668006 },
+                              { rawDate: '2025-07-03',
+                              date: '03 July 2025',
+                              balance: 5101.434820697264 },
+                              { rawDate: '2025-07-07',
+                              date: '07 July 2025',
+                              balance: 5080.660652175321 },
+                              { rawDate: '2025-07-08',
+                              date: '08 July 2025',
+                              balance: 5066.562765777681 },
+                              { rawDate: '2025-07-09',
+                              date: '09 July 2025',
+                              balance: 5087.650630659638 },
+                              { rawDate: '2025-07-10',
+                              date: '10 July 2025',
+                              balance: 5094.379450813693 },
+                              { rawDate: '2025-07-11',
+                              date: '11 July 2025',
+                              balance: 5105.259992782541 },
+                              { rawDate: '2025-07-14',
+                              date: '14 July 2025',
+                              balance: 5098.932678486486 },
+                              { rawDate: '2025-07-15',
+                              date: '15 July 2025',
+                              balance: 5080.062894073009 },
+                              { rawDate: '2025-07-16',
+                               balance: 5090.062894073009 }]
+                              }}/> } 
+                  </View>
+                </View>
+
+                {/*  BLUR ONLY INNER CONTENT (NOT THE HEADING) */}
+                {blurEnabled && (
+                  <Pressable
+                    style={StyleSheet.absoluteFill}
+                    onLongPress={() => onUserLongPressOverlay("trends")}
+                    delayLongPress={0}
+                    pointerEvents={
+                      overlayPointerEvents["trends"] === "none" ? "none" : "auto"
+                    }
+                    onPressIn={() => pauseTrendsAutoplayThenResume()}
+                  >
+                    <SectionOverlay section="trends" />
+                  </Pressable>
+                )}
+              </View>
+            </View>
 
           </ScrollView>
         </View>
 
         {/* Investment History */}
-       <View
-  style={{
-    paddingHorizontal: scale(15),
-    marginTop: trendsIndex === 0 ? 0 : scale(20),
-  }}
->
+        <View
+          style={{
+            paddingHorizontal: scale(15),
+            marginTop: trendsIndex === 0 ? 0 : scale(20),
+          }}
+        >
 
           <Text style={{ fontSize: RFValue(14), fontWeight: "500", color: "black", marginBottom: verticalScale(10) }}>Investment History</Text>
 
@@ -1184,15 +1644,15 @@ const styles = StyleSheet.create({
     color: "gray",
   },
 
-    paddingVertical: scale(8),
-    paddingVertical: scale(8),
-  performanceCard: { backgroundColor: "#fff", borderRadius: 12,   paddingVertical: scale(10),paddingTop: scale(10), paddingRight: scale(12), borderWidth: 1, borderColor: "rgba(193,153,69,0.15)" },
+  paddingVertical: scale(8),
+  paddingVertical: scale(8),
+  performanceCard: { backgroundColor: "#fff", borderRadius: 12, paddingVertical: scale(10), paddingTop: scale(10), paddingRight: scale(12), borderWidth: 1, borderColor: "rgba(193,153,69,0.15)" },
   chartWrapper: { alignItems: "center", justifyContent: "center", paddingRight: scale(10), width: "100%" },
-performanceRightCard: {
+  performanceRightCard: {
     backgroundColor: "#fff",
     borderRadius: 12,
     paddingVertical: scale(8),
-    paddingRight:scale(12),
+    paddingRight: scale(12),
     borderWidth: 1,
     borderColor: "rgba(193,153,69,0.15)",
   },
