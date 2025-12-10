@@ -390,7 +390,6 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
   };
 
 
-
   // Update pot goal
   const updatePotGoal = async () => {
     try {
@@ -569,7 +568,7 @@ const progressPct =
                 <Text style={styles.cardSubtitle}>Grow The Halal Way</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }} onPress={() => Navigation.navigate('PotInvestScreen', { pot})}>
+              <TouchableOpacity style={{ marginTop: scale(8) }}>
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -773,8 +772,8 @@ const progressPct =
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
                           style={styles.investReturnText}>
-                          Gaining
-                          <Text style={[styles.investReturnText, { color: investmentData.currentReturn >= 0 ? '#10B981' : '#EF4444' }]}>{investmentData.currentReturn >= 0 ? '+' : '-'} {Math.abs(investmentData.currentReturn)}% </Text>
+                          {pot.profitLossPercent >= 0 ? "Gaining" : "Lossing"}
+                          <Text style={[styles.investReturnText, { color: pot.profitLossPercent >= 0 ? '#10B981' : '#EF4444' }]}>{pot.profitLossPercent >= 0 ? '+' : '-'} {pot.profitLossPercent}% </Text>
                           Return
                         </Text>
                         <TouchableOpacity
@@ -813,7 +812,7 @@ const progressPct =
                         <View style={styles.textUnderline} />
                       </View>
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text style={styles.investReturnText}>Get {investmentData.returnRate}% return</Text>
+                        <Text style={styles.investReturnText}>Get {"14"}% return</Text>
                         <TouchableOpacity
                           style={{ marginLeft: 4 }}
                           onPress={() => setShowNotInvestedTooltip(!showNotInvestedTooltip)}
@@ -999,7 +998,7 @@ const progressPct =
                 const externalLabel = isCredit ? item.fromWallet : item.toWallet;
                 const selfLabel = isCredit ? item.toWallet : item.fromWallet;
                 const isFailed = item.status === "FAILED";
-
+                   if(item.transactionLevel === "INVESTED") return
 
                 const potIcons = {
                   car: carimg,

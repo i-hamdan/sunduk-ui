@@ -38,7 +38,7 @@ export default function RiskLevelScreen({ navigation, route }) {
 
     // pot data (fallback example)
     const { pot, potsList, fromPotDetails = true } = route.params || {};
-    const potAmount = Number(pot?.saved ?? 8000);
+    const potAmount = Number(pot?.saved?.toString().replace(/,/g, "")) || 8000;
 
     const [sliderValue, setSliderValue] = useState(0);
     const [selectedLevel, setSelectedLevel] = useState(null);

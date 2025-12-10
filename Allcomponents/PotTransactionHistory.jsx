@@ -129,6 +129,8 @@ const PotTransactionHistory = () => {
     const selfLabel = isCredit ? item.toWallet : item.fromWallet;
     const isFailed = item.status === "FAILED"; // Add status check
 
+    if(item.transactionLevel === "INVESTED") return
+
     // Icon logic refined for safety
     const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
     const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);

@@ -64,7 +64,7 @@ import InvestDashBoard from './Allcomponents/Investmentsscreen/InvestDashBoard';
 import Firsttimeinvtcreen from './Allcomponents/Investmentsscreen/Firsttimeinvtscreen';
 import TechnologyPvt from './Allcomponents/TechnologyPvt';
 import ShariaFunds from './Allcomponents/ShariaFunds';
-
+import PotInvestmentTransactionHistory from './Allcomponents/Investmentsscreen/PotInvestmentTransactionHistory';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -359,6 +359,7 @@ function MainTabs() {
             <Stack.Screen name="VerifyOtpScreen" component={VerifyOtpScreen} />
             <Stack.Screen name="ResetMpinScreen" component={ResetMpinScreen} />
             <Stack.Screen name="PotInvestScreen" component={PotInvestScreen} />
+            <Stack.Screen name="PotInvestmentTransactionHistory" component={PotInvestmentTransactionHistory} />
             <Stack.Screen name="TermsAndConditions" component={TermsAndConditions} />
             <Stack.Screen  name="PrivacyPolicyPage"  component={PrivacyPolicyPage}/>
              <Stack.Screen  name="Firsttimeinvtcreen"  component={Firsttimeinvtcreen}/>

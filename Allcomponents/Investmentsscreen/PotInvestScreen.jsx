@@ -40,13 +40,32 @@ import InvestmentLineChart from "./InvestmentLineChart";
 import InvestmentLineChartWithdrawalTrends from "./InvestmentLineChartWithdrawalTrends";
 
 
-import investimg from "../../assets/investimg.png";
-import bankimg from "../../assets/addpotimages/Bank.png";
-import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
+import INVESTED from "../../assets/investimg.png";
 import cancleimg from "../../assets/cancelinvest.png"; // your cancel image
+import notyetimg from "../../assets/notyet.png";
+
+import potimg from "../../assets/addpotimages/potimg.png";
+import carimg from "../../assets/addpotimages/carimg.png";
+import Homeimg from "../../assets/addpotimages/Homeimg.png";
+import aeroplaneimg from "../../assets/addpotimages/aeroplaneimg.png";
+import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
+import hajjimg from "../../assets/addpotimages/hajjimg.png";
+import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
+import wallet from '../../assets/addpotimages/Wallet.png';
+import bank from '../../assets/addpotimages/Bank.png';
+import QR from '../../assets/addpotimages/QR.png';
+import card from '../../assets/addpotimages/Card.png';
+import defaultimg from "../../assets/addpotimages/user.png"; // fallback
+import investIcon from '../../assets/investimg.png';
+
+
+
+
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppContext } from "../ContextApi";
+
+
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -54,11 +73,51 @@ const screenWidth = Dimensions.get("window").width;
 const SECTIONS = ["summary", "pie", "annual", "trends"];
 
 const PotInvestScreen = ({ navigation, route }) => {
-  const { pot:pot1, selectedRisk, riskId, expectedReturn, range } = route?.params ?? {};
+  const { pot: pot1, selectedRisk, riskId, expectedReturn, range } = route?.params ?? {};
   const { BACKEND_URL } = useContext(AppContext);
   const [pot, setpot] = useState({});
+  const [transactions, setTransactions] = useState([]);
 
-console.log(pot.riskLevel,"ye ye riskLevellllllllllllllllllllllllllllll");
+
+  console.log(pot.riskLevel, "ye ye riskLevellllllllllllllllllllllllllllll");
+
+
+  const fetchTransactions = async () => {
+    try {
+      const storedUser = await AsyncStorage.getItem('userData');
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+      if (!uuid) return;
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          requestType: "FETCH_TRANSACTIONS",
+          uuid,
+          walletId: pot1.id,
+          page: "0",
+          size: "3",
+          sortBy: "dateTime",
+          sortDirection: "desc",
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.transactionHistory)) {
+        setTransactions(data.transactionHistory);
+      } else {
+        setTransactions([]);
+      }
+    } catch (error) {
+      console.error(error);
+      setTransactions([]);
+    }
+  };
+
+
+
+
 
 
   const fetchpotsdataforinvestment = async () => {
@@ -97,6 +156,7 @@ console.log(pot.riskLevel,"ye ye riskLevellllllllllllllllllllllllllllll");
   useFocusEffect(
     useCallback(() => {
       fetchpotsdataforinvestment()
+      fetchTransactions();
     }, [])
   );
 
@@ -137,10 +197,10 @@ console.log(pot.riskLevel,"ye ye riskLevellllllllllllllllllllllllllllll");
   }, [blurEnabled]);
 
   // fallback pot values
-const potSaved = parseFloat(pot1?.saved) || 0;
-const potGoal = parseFloat(pot1?.goal) || 1;  // avoid divide-by-zero
-const potProgress =
-  potGoal > 0 && !isNaN(potSaved / potGoal) ? potSaved / potGoal : 0;
+  const potSaved = parseFloat(pot1?.saved) || 0;
+  const potGoal = parseFloat(pot1?.goal) || 1;  // avoid divide-by-zero
+  const potProgress =
+    potGoal > 0 && !isNaN(potSaved / potGoal) ? potSaved / potGoal : 0;
 
   // animation timing
   const ANIM_DURATION = 600; // 0.6s
@@ -653,11 +713,27 @@ const potProgress =
                 </View>
 
                 <View style={{ marginLeft: scale(5), flex: 1 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    {/* If user has withdrawn (blurEnabled true) show "No Investment", else show risk */}
-                    <View style={{ width: scale(6), height: scale(6), borderRadius: 10, backgroundColor: blurEnabled ? "rgba(193, 153, 69, 1)" : "rgba(253,159,71,1)", marginRight: scale(4), marginBottom: scale(2) }} />
-                    <Text style={{ fontSize: RFValue(9), color: blurEnabled ? "rgba(193, 153, 69, 1)" : "rgba(253,159,71,1)", fontWeight: "500" }}>
-                      {blurEnabled ? "No Investment" : (selectedRisk ?? "—")}
+                  <View style={styles.listItem}>
+                    <Text style={[
+                      styles.bullet,
+                      {
+                        color: pot?.riskLevel === "HIGH" ? "#B5179E"
+                          : pot?.riskLevel === "MEDIUM" ? "#FD9F47"
+                            : "#F4C430",
+                        fontWeight: "500",
+                        fontSize: moderateScale(12),
+                      }
+                    ]}>{"\u2022"}</Text>
+
+                    <Text style={{
+                      color: pot?.riskLevel === "HIGH" ? "#B5179E"
+                        : pot?.riskLevel === "MEDIUM" ? "#FD9F47"
+                          : "#F4C430",
+                      fontWeight: "500",
+                      fontSize: moderateScale(12),
+                    }}>
+                      {pot?.riskLevel?.charAt(0)}
+                      {pot?.riskLevel?.slice(1)?.toLowerCase()}
                     </Text>
                   </View>
                   <Text style={styles.potTitle} numberOfLines={1} ellipsizeMode="tail">{pot1?.name ?? "Emergency"}</Text>
@@ -810,7 +886,7 @@ const potProgress =
                         <Text style={styles.periodText}>
                           Period : <Text style={styles.periodBold}>01 May 2025</Text> <Text style={{ fontWeight: "500", color: "black" }}>to </Text><Text style={styles.periodBold}>01 June 2025</Text>
                         </Text>
-                      </View>    
+                      </View>
                     )}
                     <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: "#9400BD" }]} /><Text style={styles.legendText}>Large Corp Funds – {pot?.riskLevel === "LOW" ? chartDataLOW[2].value : pot?.riskLevel === "MEDIUM" ? chartDataMEDIUM[2].value : chartDataHIGH[2].value}%</Text></View>
                     <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: "#37B5EF" }]} /><Text style={styles.legendText}>Diversified Funds – {pot?.riskLevel === "LOW" ? chartDataLOW[1].value : pot?.riskLevel === "MEDIUM" ? chartDataMEDIUM[1].value : chartDataHIGH[1].value}%</Text></View>
@@ -933,226 +1009,64 @@ const potProgress =
                 }}
               >
                 <View style={{ width: "100%", height: verticalScale(150) }}>
-                 {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={ {
-  Aug: [
-    {
-      rawDateTime: "2025-08-05T10:12:11.532000",
-      rawDate: "2025-08-05",
-      date: "05 August 2025 10:12:11",
-      balance: 7200.50
-    },
-    {
-      rawDateTime: "2025-08-14T14:44:21.221000",
-      rawDate: "2025-08-14",
-      date: "14 August 2025 14:44:21",
-      balance: 6900.25
-    },
-    {
-      rawDateTime: "2025-08-28T18:20:05.155000",
-      rawDate: "2025-08-28",
-      date: "28 August 2025 18:20:05",
-      balance: 7050.92
-    }
-  ],
+                  {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={{
 
-  Sep: [
-    {
-      rawDateTime: "2025-09-03T09:32:43.442000",
-      rawDate: "2025-09-03",
-      date: "03 September 2025 09:32:43",
-      balance: 7100.11
-    },
-    {
-      rawDateTime: "2025-09-15T13:22:19.289000",
-      rawDate: "2025-09-15",
-      date: "15 September 2025 13:22:19",
-      balance: 7500.55
-    },
-    {
-      rawDateTime: "2025-09-27T16:41:55.912000",
-      rawDate: "2025-09-27",
-      date: "27 September 2025 16:41:55",
-      balance: 7300.78
-    }
-  ],
+                    Nov: [
+                      {
+                        rawDateTime: "2025-11-02T10:40:18.662000",
+                        rawDate: "2025-11-02",
+                        date: "02 November 2025 10:40:18",
+                        balance: 8100.42
+                      },
+                      {
+                        rawDateTime: "2025-11-15T14:27:09.345000",
+                        rawDate: "2025-11-15",
+                        date: "15 November 2025 14:27:09",
+                        balance: 8200.10
+                      },
+                      {
+                        rawDateTime: "2025-11-28T19:03:31.905000",
+                        rawDate: "2025-11-28",
+                        date: "28 November 2025 19:03:31",
+                        balance: 8300.66
+                      }
+                    ],
 
-  Oct: [
-    {
-      rawDateTime: "2025-10-04T11:28:10.887000",
-      rawDate: "2025-10-04",
-      date: "04 October 2025 11:28:10",
-      balance: 7600.00
-    },
-    {
-      rawDateTime: "2025-10-18T15:10:35.112000",
-      rawDate: "2025-10-18",
-      date: "18 October 2025 15:10:35",
-      balance: 7800.30
-    },
-    {
-      rawDateTime: "2025-10-29T17:59:49.550000",
-      rawDate: "2025-10-29",
-      date: "29 October 2025 17:59:49",
-      balance: 7900.75
-    }
-  ],
-
-  Nov: [
-    {
-      rawDateTime: "2025-11-02T10:40:18.662000",
-      rawDate: "2025-11-02",
-      date: "02 November 2025 10:40:18",
-      balance: 8100.42
-    },
-    {
-      rawDateTime: "2025-11-15T14:27:09.345000",
-      rawDate: "2025-11-15",
-      date: "15 November 2025 14:27:09",
-      balance: 8200.10
-    },
-    {
-      rawDateTime: "2025-11-28T19:03:31.905000",
-      rawDate: "2025-11-28",
-      date: "28 November 2025 19:03:31",
-      balance: 8300.66
-    }
-  ],
-
-  Dec: [
-    {
-      rawDateTime: "2025-12-08T11:58:28.642346",
-      rawDate: "2025-12-08",
-      date: "08 December 2025 11:58:28",
-      balance: 5000
-    },
-    {
-      rawDateTime: "2025-12-09T14:57:14.596557",
-      rawDate: "2025-12-09",
-      date: "09 December 2025 14:57:14",
-      balance: 1833.9050521963316
-    },
-    {
-      rawDateTime: "2025-12-09T14:57:30.046912",
-      rawDate: "2025-12-09",
-      date: "09 December 2025 14:57:30",
-      balance: 1863.9050521963316
-    },
-    {
-      rawDateTime: "2025-12-09T15:00:38.233968",
-      rawDate: "2025-12-09",
-      date: "09 December 2025 15:00:38",
-      balance: 2863.905052196332
-    },
-    {
-      rawDateTime: "2025-12-09T15:32:00.254646",
-      rawDate: "2025-12-09",
-      date: "09 December 2025 15:32:00",
-      balance: 2853.905052196332
-    }
-  ],
-Jan: [
-  {
-    rawDateTime: "2026-01-03T10:15:22.000Z",
-    rawDate: "2026-01-03",
-    date: "03 January 2026 10:15:22",
-    balance: 3100.45
-  },
-  {
-    rawDateTime: "2026-01-14T14:47:10.000Z",
-    rawDate: "2026-01-14",
-    date: "14 January 2026 14:47:10",
-    balance: 3300.22
-  },
-  {
-    rawDateTime: "2026-01-27T18:05:41.000Z",
-    rawDate: "2026-01-27",
-    date: "27 January 2026 18:05:41",
-    balance: 3500.65
-  }
-]
-}
-}
-                              /> : <InvestmentLineChart data={{ 
-                              Jun:
-                              [ { rawDate: '2025-06-09',
-                              date: '09 June 2025',
-                              balance: 5015.781360970224 },
-                              { rawDate: '2025-06-10',
-                              date: '10 June 2025',
-                              balance: 5031.120462308272 },
-                              { rawDate: '2025-06-11',
-                              date: '11 June 2025',
-                              balance: 5039.61375232532 },
-                              { rawDate: '2025-06-12',
-                              date: '12 June 2025',
-                              balance: 5071.531668319905 },
-                              { rawDate: '2025-06-13',
-                              date: '13 June 2025',
-                              balance: 5076.991199382376 },
-                              { rawDate: '2025-06-16',
-                              date: '16 June 2025',
-                              balance: 5064.931732450927 },
-                              { rawDate: '2025-06-17',
-                              date: '17 June 2025',
-                              balance: 5051.162142693893 },
-                              { rawDate: '2025-06-18',
-                              date: '18 June 2025',
-                              balance: 5042.034774123434 },
-                              { rawDate: '2025-06-20',
-                              date: '20 June 2025',
-                              balance: 5034.529981358572 },
-                              { rawDate: '2025-06-23',
-                              date: '23 June 2025',
-                              balance: 5061.569719285816 },
-                              { rawDate: '2025-06-24',
-                              date: '24 June 2025',
-                              balance: 5046.372317198484 },
-                              { rawDate: '2025-06-25',
-                              date: '25 June 2025',
-                              balance: 5051.9535240794685 },
-                              { rawDate: '2025-06-26',
-                              date: '26 June 2025',
-                              balance: 5060.774262445396 },
-                              { rawDate: '2025-06-27',
-                              date: '27 June 2025',
-                              balance: 5027.204417088006 },
-                              { rawDate: '2025-06-30',
-                              date: '30 June 2025',
-                              balance: 5061.529619306393 } ],
-                              Jul:
-                              [ { rawDate: '2025-07-01',
-                              date: '01 July 2025',
-                              balance: 5076.439126853235 },
-                              { rawDate: '2025-07-02',
-                              date: '02 July 2025',
-                              balance: 5105.176318668006 },
-                              { rawDate: '2025-07-03',
-                              date: '03 July 2025',
-                              balance: 5101.434820697264 },
-                              { rawDate: '2025-07-07',
-                              date: '07 July 2025',
-                              balance: 5080.660652175321 },
-                              { rawDate: '2025-07-08',
-                              date: '08 July 2025',
-                              balance: 5066.562765777681 },
-                              { rawDate: '2025-07-09',
-                              date: '09 July 2025',
-                              balance: 5087.650630659638 },
-                              { rawDate: '2025-07-10',
-                              date: '10 July 2025',
-                              balance: 5094.379450813693 },
-                              { rawDate: '2025-07-11',
-                              date: '11 July 2025',
-                              balance: 5105.259992782541 },
-                              { rawDate: '2025-07-14',
-                              date: '14 July 2025',
-                              balance: 5098.932678486486 },
-                              { rawDate: '2025-07-15',
-                              date: '15 July 2025',
-                              balance: 5080.062894073009 },
-                              { rawDate: '2025-07-16',
-                               balance: 5090.062894073009 }]
-                              }}/> } 
+                    Dec: [
+                      {
+                        rawDateTime: "2025-12-08T11:58:28.642346",
+                        rawDate: "2025-12-08",
+                        date: "08 December 2025 11:58:28",
+                        balance: 5000
+                      },
+                      {
+                        rawDateTime: "2025-12-09T14:57:14.596557",
+                        rawDate: "2025-12-09",
+                        date: "09 December 2025 14:57:14",
+                        balance: 1833.9050521963316
+                      },
+                      {
+                        rawDateTime: "2025-12-09T14:57:30.046912",
+                        rawDate: "2025-12-09",
+                        date: "09 December 2025 14:57:30",
+                        balance: 1863.9050521963316
+                      },
+                      {
+                        rawDateTime: "2025-12-09T15:00:38.233968",
+                        rawDate: "2025-12-09",
+                        date: "09 December 2025 15:00:38",
+                        balance: 2863.905052196332
+                      },
+                      {
+                        rawDateTime: "2025-12-09T15:32:00.254646",
+                        rawDate: "2025-12-09",
+                        date: "09 December 2025 15:32:00",
+                        balance: 2853.905052196332
+                      }
+                    ],
+                  }
+                  }
+                  /> : <InvestmentLineChart data={pot.dailyInvestmentGraph} />}
                 </View>
               </View>
 
@@ -1205,226 +1119,64 @@ Jan: [
 
                 <View style={styles.performanceRightCard}>
                   <View style={styles.chartWrapperRight}>
-                    {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={ {
-  Aug: [
-    {
-      rawDateTime: "2025-08-05T10:12:11.532000",
-      rawDate: "2025-08-05",
-      date: "05 August 2025 10:12:11",
-      balance: 7200.50
-    },
-    {
-      rawDateTime: "2025-08-14T14:44:21.221000",
-      rawDate: "2025-08-14",
-      date: "14 August 2025 14:44:21",
-      balance: 6900.25
-    },
-    {
-      rawDateTime: "2025-08-28T18:20:05.155000",
-      rawDate: "2025-08-28",
-      date: "28 August 2025 18:20:05",
-      balance: 7050.92
-    }
-  ],
+                    {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={{
 
-  Sep: [
-    {
-      rawDateTime: "2025-09-03T09:32:43.442000",
-      rawDate: "2025-09-03",
-      date: "03 September 2025 09:32:43",
-      balance: 7100.11
-    },
-    {
-      rawDateTime: "2025-09-15T13:22:19.289000",
-      rawDate: "2025-09-15",
-      date: "15 September 2025 13:22:19",
-      balance: 7500.55
-    },
-    {
-      rawDateTime: "2025-09-27T16:41:55.912000",
-      rawDate: "2025-09-27",
-      date: "27 September 2025 16:41:55",
-      balance: 7300.78
-    }
-  ],
+                      Nov: [
+                        {
+                          rawDateTime: "2025-11-02T10:40:18.662000",
+                          rawDate: "2025-11-02",
+                          date: "02 November 2025 10:40:18",
+                          balance: 8100.42
+                        },
+                        {
+                          rawDateTime: "2025-11-15T14:27:09.345000",
+                          rawDate: "2025-11-15",
+                          date: "15 November 2025 14:27:09",
+                          balance: 8200.10
+                        },
+                        {
+                          rawDateTime: "2025-11-28T19:03:31.905000",
+                          rawDate: "2025-11-28",
+                          date: "28 November 2025 19:03:31",
+                          balance: 8300.66
+                        }
+                      ],
 
-  Oct: [
-    {
-      rawDateTime: "2025-10-04T11:28:10.887000",
-      rawDate: "2025-10-04",
-      date: "04 October 2025 11:28:10",
-      balance: 7600.00
-    },
-    {
-      rawDateTime: "2025-10-18T15:10:35.112000",
-      rawDate: "2025-10-18",
-      date: "18 October 2025 15:10:35",
-      balance: 7800.30
-    },
-    {
-      rawDateTime: "2025-10-29T17:59:49.550000",
-      rawDate: "2025-10-29",
-      date: "29 October 2025 17:59:49",
-      balance: 7900.75
-    }
-  ],
-
-  Nov: [
-    {
-      rawDateTime: "2025-11-02T10:40:18.662000",
-      rawDate: "2025-11-02",
-      date: "02 November 2025 10:40:18",
-      balance: 8100.42
-    },
-    {
-      rawDateTime: "2025-11-15T14:27:09.345000",
-      rawDate: "2025-11-15",
-      date: "15 November 2025 14:27:09",
-      balance: 8200.10
-    },
-    {
-      rawDateTime: "2025-11-28T19:03:31.905000",
-      rawDate: "2025-11-28",
-      date: "28 November 2025 19:03:31",
-      balance: 8300.66
-    }
-  ],
-
-  Dec: [
-    {
-      rawDateTime: "2025-12-08T11:58:28.642346",
-      rawDate: "2025-12-08",
-      date: "08 December 2025 11:58:28",
-      balance: 5000
-    },
-    {
-      rawDateTime: "2025-12-09T14:57:14.596557",
-      rawDate: "2025-12-09",
-      date: "09 December 2025 14:57:14",
-      balance: 1833.9050521963316
-    },
-    {
-      rawDateTime: "2025-12-09T14:57:30.046912",
-      rawDate: "2025-12-09",
-      date: "09 December 2025 14:57:30",
-      balance: 1863.9050521963316
-    },
-    {
-      rawDateTime: "2025-12-09T15:00:38.233968",
-      rawDate: "2025-12-09",
-      date: "09 December 2025 15:00:38",
-      balance: 2863.905052196332
-    },
-    {
-      rawDateTime: "2025-12-09T15:32:00.254646",
-      rawDate: "2025-12-09",
-      date: "09 December 2025 15:32:00",
-      balance: 2853.905052196332
-    }
-  ],
-Jan: [
-  {
-    rawDateTime: "2026-01-03T10:15:22.000Z",
-    rawDate: "2026-01-03",
-    date: "03 January 2026 10:15:22",
-    balance: 3100.45
-  },
-  {
-    rawDateTime: "2026-01-14T14:47:10.000Z",
-    rawDate: "2026-01-14",
-    date: "14 January 2026 14:47:10",
-    balance: 3300.22
-  },
-  {
-    rawDateTime: "2026-01-27T18:05:41.000Z",
-    rawDate: "2026-01-27",
-    date: "27 January 2026 18:05:41",
-    balance: 3500.65
-  }
-]
-}
-}
-/> : <InvestmentLineChart data={{ 
-                              Jun:
-                              [ { rawDate: '2025-06-09',
-                              date: '09 June 2025',
-                              balance: 5015.781360970224 },
-                              { rawDate: '2025-06-10',
-                              date: '10 June 2025',
-                              balance: 5031.120462308272 },
-                              { rawDate: '2025-06-11',
-                              date: '11 June 2025',
-                              balance: 5039.61375232532 },
-                              { rawDate: '2025-06-12',
-                              date: '12 June 2025',
-                              balance: 5071.531668319905 },
-                              { rawDate: '2025-06-13',
-                              date: '13 June 2025',
-                              balance: 5076.991199382376 },
-                              { rawDate: '2025-06-16',
-                              date: '16 June 2025',
-                              balance: 5064.931732450927 },
-                              { rawDate: '2025-06-17',
-                              date: '17 June 2025',
-                              balance: 5051.162142693893 },
-                              { rawDate: '2025-06-18',
-                              date: '18 June 2025',
-                              balance: 5042.034774123434 },
-                              { rawDate: '2025-06-20',
-                              date: '20 June 2025',
-                              balance: 5034.529981358572 },
-                              { rawDate: '2025-06-23',
-                              date: '23 June 2025',
-                              balance: 5061.569719285816 },
-                              { rawDate: '2025-06-24',
-                              date: '24 June 2025',
-                              balance: 5046.372317198484 },
-                              { rawDate: '2025-06-25',
-                              date: '25 June 2025',
-                              balance: 5051.9535240794685 },
-                              { rawDate: '2025-06-26',
-                              date: '26 June 2025',
-                              balance: 5060.774262445396 },
-                              { rawDate: '2025-06-27',
-                              date: '27 June 2025',
-                              balance: 5027.204417088006 },
-                              { rawDate: '2025-06-30',
-                              date: '30 June 2025',
-                              balance: 5061.529619306393 } ],
-                              Jul:
-                              [ { rawDate: '2025-07-01',
-                              date: '01 July 2025',
-                              balance: 5076.439126853235 },
-                              { rawDate: '2025-07-02',
-                              date: '02 July 2025',
-                              balance: 5105.176318668006 },
-                              { rawDate: '2025-07-03',
-                              date: '03 July 2025',
-                              balance: 5101.434820697264 },
-                              { rawDate: '2025-07-07',
-                              date: '07 July 2025',
-                              balance: 5080.660652175321 },
-                              { rawDate: '2025-07-08',
-                              date: '08 July 2025',
-                              balance: 5066.562765777681 },
-                              { rawDate: '2025-07-09',
-                              date: '09 July 2025',
-                              balance: 5087.650630659638 },
-                              { rawDate: '2025-07-10',
-                              date: '10 July 2025',
-                              balance: 5094.379450813693 },
-                              { rawDate: '2025-07-11',
-                              date: '11 July 2025',
-                              balance: 5105.259992782541 },
-                              { rawDate: '2025-07-14',
-                              date: '14 July 2025',
-                              balance: 5098.932678486486 },
-                              { rawDate: '2025-07-15',
-                              date: '15 July 2025',
-                              balance: 5080.062894073009 },
-                              { rawDate: '2025-07-16',
-                               balance: 5090.062894073009 }]
-                              }}/> } 
+                      Dec: [
+                        {
+                          rawDateTime: "2025-12-08T11:58:28.642346",
+                          rawDate: "2025-12-08",
+                          date: "08 December 2025 11:58:28",
+                          balance: 5000
+                        },
+                        {
+                          rawDateTime: "2025-12-09T14:57:14.596557",
+                          rawDate: "2025-12-09",
+                          date: "09 December 2025 14:57:14",
+                          balance: 1833.9050521963316
+                        },
+                        {
+                          rawDateTime: "2025-12-09T14:57:30.046912",
+                          rawDate: "2025-12-09",
+                          date: "09 December 2025 14:57:30",
+                          balance: 1863.9050521963316
+                        },
+                        {
+                          rawDateTime: "2025-12-09T15:00:38.233968",
+                          rawDate: "2025-12-09",
+                          date: "09 December 2025 15:00:38",
+                          balance: 2863.905052196332
+                        },
+                        {
+                          rawDateTime: "2025-12-09T15:32:00.254646",
+                          rawDate: "2025-12-09",
+                          date: "09 December 2025 15:32:00",
+                          balance: 2853.905052196332
+                        }
+                      ],
+                    }
+                    }
+                    /> : <InvestmentLineChart data={pot.dailyInvestmentGraph} />}
                   </View>
                 </View>
 
@@ -1456,45 +1208,224 @@ Jan: [
           }}
         >
 
-          <Text style={{ fontSize: RFValue(14), fontWeight: "500", color: "black", marginBottom: verticalScale(10) }}>Investment History</Text>
+          <View style={styles.transactionHeader}>
+            <Text style={[styles.transactionTitle, { fontSize: moderateScale(16) }]}>Investment History</Text>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate("PotInvestmentTransactionHistory", {
+                  // ✅ FIX: 'transactions.id' aur 'transactions.name' ki jagah 
+                  // 'pot.id' aur 'pot.name' ka istemaal karein
+                  potId: pot1.id,
+                  potName: pot1.name,
+                })
+              }
+            >
+              <Text style={styles.viewAllText}>View All</Text>
+            </TouchableOpacity>
 
-          {[
-            { id: "1", investedtype: "medium", type: "CREDIT", name: "invested", date: "2025-10-05", amount: "1000", fromIcon: investimg, toIcon: emergencyimg, toname: "emergency" },
-            { id: "2", type: "DEBIT", name: "Bank", date: "2025-09-15", amount: "500", fromIcon: bankimg, toIcon: emergencyimg, toname: "emergency" },
-          ].map((item, index) => {
-            const isCredit = item.type === "CREDIT";
-            const isMedium = item.investedtype === "medium";
-            return (
-              <View key={index} style={[styles.historyCard, isMedium && { borderColor: "rgba(253,159,71,1)" }]}>
-                <View style={[styles.leftIconWrapper, isMedium && { backgroundColor: "transparent", borderColor: "rgba(253,159,71,1)" }]}>
-                  <Image source={item.fromIcon} style={styles.icon} />
-                </View>
+          </View>
 
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.description}>{isCredit ? "Received From" : "Paid To"}</Text>
-                  <Text style={{ fontWeight: "500", fontSize: RFValue(12), color: "#333" }}>{item.name}</Text>
-                  <Text style={styles.date}>{item.date}</Text>
-                </View>
+          {transactions.length > 0 ? (
+            transactions.map((item, index) => {
+              const isCredit = item.transactionType === "CREDIT";
+              const topLine = isCredit ? "Received From" : "Paid To";
 
-                <View style={{ alignItems: "flex-end" }}>
-                  {isMedium && (
+              const externalLabel = isCredit ? item.fromWallet : item.toWallet;
+              const selfLabel = isCredit ? item.toWallet : item.fromWallet;
+              const isFailed = item.status === "FAILED";
+
+              const potIcons = {
+                car: carimg,
+                home: Homeimg,
+                aeroplane: aeroplaneimg,
+                vacation: aeroplaneimg,
+                emergency: emergencyimg,
+                hajj: hajjimg,
+                education: eduactionimg,
+                mainwallet: wallet,
+                external: defaultimg,
+                INVESTED:INVESTED,
+                default: potimg,
+              };
+
+              const getIcon = (name) => {
+                if (!name) return potIcons.default;
+                const key = name.toLowerCase().replace(/\s/g, "");
+                return potIcons[key] || potIcons.default;
+              };
+
+              const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
+              const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
+
+              // ✅ Decide payment method text
+              let paymentText = null
+
+              if (item.transactionLevel === "EXTERNAL") {
+                if (item.paymentMethod == "PHONE_NUMBER") {
+                  paymentText = "Mobile"
+                } else if (item.paymentMethod == "CARD") {
+                  paymentText = "Card"
+                } else {
+                  paymentText = item.paymentMethod
+                }
+              } else {
+                paymentText = "Internal"
+              }
+
+
+              return (
+                <TouchableOpacity key={index}
+                  style={[styles.txnCard, item?.riskLevel && { borderColor: item?.riskLevel === "HIGH" ? "#B5179E" : item?.riskLevel === "MEDIUM" ? "#FD9F47" : "#F4C430", }]}
+                  onPress={() => {
+                    console.log("Navigating to transactiondetails from PotsDetail.jsx with:", {
+                      status: item.status,
+                      sourceId: item.fromWalletId,
+                      targetId: item.toWalletId,
+                      transactionGroupId: item.transactionId,
+                    });
+
+                    navigation.navigate('TransactionDetailsScreen', {
+
+                      data: {
+                        name: externalLabel || "Unknown",
+                        walletId: item.toWalletId || item.fromWalletId,
+                        amount: item.amount,
+                        date: item.dateTime,
+                        transactionGroupId: item.transactionId,
+                        moneytransfertype: topLine,
+                        paymentMethod: paymentText,
+                        leftsideLabel: externalLabel,
+                        leftsideImage: externalIcon,
+                        leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
+                        rightsideLabel: selfLabel,
+                        rightsideImage: selfIcon,
+                        rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
+                      },
+                      pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+                      status: item.status === "FAILED" ? "failed" : "success",
+                      cameFromHome: null,
+                    });
+
+                  }}>
+
+                  <View style={styles.txnLeftIconWrapper}>
+                    <Image source={externalIcon} style={styles.txnIconBig} />
+                  </View>
+
+                  <View style={{ flex: 1 }}>
+                    {item?.riskLevel &&
+                      <View style={styles.listItem}>
+                        <Text style={[
+                          styles.bullet,
+                          {
+                            color: item?.riskLevel === "HIGH" ? "#B5179E"
+                              : item?.riskLevel === "MEDIUM" ? "#FD9F47"
+                                : "#F4C430",
+                            fontWeight: "500",
+                            fontSize: moderateScale(12),
+                          }
+                        ]}>{"\u2022"}</Text>
+
+                        <Text style={{
+                          color: item?.riskLevel === "HIGH" ? "#B5179E"
+                            : item?.riskLevel === "MEDIUM" ? "#FD9F47"
+                              : "#F4C430",
+                          fontWeight: "500",
+                          fontSize: moderateScale(12),
+                        }}>
+                          {item?.riskLevel?.charAt(0)}
+                          {item?.riskLevel?.slice(1)?.toLowerCase()}
+                        </Text>
+                      </View>
+                    }
+                    <Text style={styles.txnDescription}>{topLine}</Text>
+                    <Text style={styles.txnName}>{externalLabel || "Unknown"}</Text>
+                    <Text style={styles.txnDate}>{item.date}</Text>
+                  </View>
+
+                  <View style={{ alignItems: "flex-end" }}>
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
-                      <View style={{ width: scale(8), height: scale(8), borderRadius: 10, backgroundColor: "rgba(253,159,71,1)", marginRight: scale(4), marginBottom: scale(3) }} />
-                      <Text style={{ fontSize: RFValue(11), color: "rgba(253,159,71,1)", fontWeight: "600" }}>Medium</Text>
+                      <Text style={styles.txnAmount}>
+                        <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
+                        {Number(item.amount || 0).toLocaleString()}
+                      </Text>
+                      <HugeiconsIcon
+                        icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
+                        size={scale(20)}
+                        color={isCredit ? "green" : "red"}
+                      />
                     </View>
-                  )}
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <Text style={styles.amount}><Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text> {item.amount}</Text>
-                    <HugeiconsIcon icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon} size={scale(16)} color={isCredit ? "green" : "red"} />
+
+                    {selfLabel ? (
+                      <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+                        <Text style={styles.txnPotName}>{selfLabel}</Text>
+                        <Image source={selfIcon} style={styles.txnPotIcon} />
+                      </View>
+                    ) : null}
+
+                    {/* Payment method */}
+                    {!item?.riskLevel &&
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                      <Text
+                        style={{
+                          fontSize: RFValue(10),
+                          color: isFailed ? "red" : "#000000",
+                          marginTop: 4,
+                          fontWeight: "400",
+                          marginRight: scale(4),
+                        }}
+                      >
+                        {isFailed ? "" : paymentText}
+                      </Text>
+                    </View>
+            }
+                    {isFailed && (
+                      <View
+                        style={{
+                          color: "red",
+                          fontSize: RFValue(10),
+                          fontWeight: "700",
+                          marginTop: 4,
+                          flexDirection: "row",
+                          gap: scale(4),
+                          justifyContent: "flex-end",
+
+                        }}
+                      >
+                        <Text style={{
+                          color: "red",
+                          fontSize: RFValue(10),
+                          fontWeight: "700",
+                          marginTop: 4,
+                          flexDirection: "row",
+                          gap: scale(5)
+                        }} >
+                          Failed
+                        </Text>
+                        <View style={{
+                          color: "red",
+                          fontSize: RFValue(10),
+                          fontWeight: "700",
+                          marginTop: 4,
+                          flexDirection: "row",
+                          gap: scale(5)
+                        }}>
+                          <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+                        </View>
+                      </View>
+
+                    )}
                   </View>
-                  <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-                    <Text style={{ fontSize: RFValue(10), color: "rgba(0,0,0,0.46)", fontWeight: "600", marginRight: 4 }}>{item.toname}</Text>
-                    <Image source={item.toIcon} style={{ width: scale(24), height: scale(24) }} />
-                  </View>
-                </View>
-              </View>
-            );
-          })}
+                </TouchableOpacity>
+              );
+            })
+          ) : (
+            <View style={styles.emptyTransactionsWrapper}>
+              <Image style={styles.notyetimg} source={notyetimg} />
+              <Text style={styles.emptyTransactionsText}>You don’t have pot transaction yet</Text>
+            </View>
+          )}
+
         </View>
       </ScrollView>
 
@@ -1726,4 +1657,112 @@ const styles = StyleSheet.create({
   icon: { width: scale(38), height: scale(38), resizeMode: "contain" },
   periodWrapper: { marginBottom: scale(10), paddingVertical: scale(3) },
   periodText: { fontSize: scale(10), color: "#00000090", fontWeight: "600" },
+  listItem: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  bullet: {
+    fontSize: moderateScale(12),
+    lineHeight: verticalScale(16),
+    marginRight: scale(2),
+  },
+  transactionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: verticalScale(16),
+  },
+  transactionTitle: { fontWeight: '500', color: '#000', fontSize: moderateScale(14), },
+  viewAllText: { fontSize: moderateScale(12), fontWeight: '400', color: '#000' },
+
+  // transactions
+
+  emptyTransactionsText: {
+    fontSize: moderateScale(18),
+    fontWeight: "600",
+    color: "rgba(0, 0, 0, 0.46)",
+    marginTop: verticalScale(8),
+  },
+  txnCard: {
+    flexDirection: "row",
+    backgroundColor: "white",
+    borderRadius: scale(12),
+    padding: scale(12),
+    marginBottom: verticalScale(12),
+    alignItems: "center",
+    borderColor: "#C1994566",
+    borderWidth: 1,
+    shadowRadius: 4,
+  },
+  txnLeft: {
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(50),
+    backgroundColor: "rgba(193, 153, 69, 0.3)",
+    borderColor: "rgba(193, 153, 69, 0.3)",
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(12),
+  },
+  txnIcon: {
+    width: scale(34),
+    height: scale(34),
+    resizeMode: "contain",
+  },
+
+  emptyTransactionsWrapper: {
+    alignItems: 'center',
+    marginTop: verticalScale(70),
+  },
+
+  txnLeftIconWrapper: {
+    width: 50,
+    height: 50,
+    borderRadius: 50,
+    backgroundColor: "rgba(193, 153, 69, 0.3)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 10,
+    borderWidth: 1,
+    borderColor: "rgba(193, 153, 69, 0.3)",
+  },
+  txnIconBig: {
+    width: 40,
+    height: 40,
+    resizeMode: "contain",
+  },
+  txnDescription: {
+    fontSize: RFValue(10),
+    color: "rgba(0, 0, 0, 0.46)",
+  },
+  txnDate: {
+    fontSize: RFValue(10),
+    color: "gray",
+  },
+  txnAmount: {
+    fontSize: RFValue(14),
+    fontWeight: "500",
+    color: "#000",
+  },
+  txnPotName: {
+    fontSize: RFValue(10),
+    color: "rgba(0, 0, 0, 0.46)",
+    fontWeight: "400",
+    marginRight: 4,
+  },
+  notyetimg: {
+    width: scale(50),
+    height: scale(50),
+    resizeMode: "contain",
+  },
+  txnPotIcon: {
+    width: scale(24),
+    height: scale(24),
+    resizeMode: "contain",
+  },
+
+
+
 });
