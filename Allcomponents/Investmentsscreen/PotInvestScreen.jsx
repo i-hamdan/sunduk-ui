@@ -40,10 +40,10 @@ import InvestmentLineChart from "./InvestmentLineChart";
 import InvestmentLineChartWithdrawalTrends from "./InvestmentLineChartWithdrawalTrends";
 
 
-import INVESTED from "../../assets/investimg.png";
 import cancleimg from "../../assets/cancelinvest.png"; // your cancel image
 import notyetimg from "../../assets/notyet.png";
 
+import Investment from "../../assets/investimg.png";
 import potimg from "../../assets/addpotimages/potimg.png";
 import carimg from "../../assets/addpotimages/carimg.png";
 import Homeimg from "../../assets/addpotimages/Homeimg.png";
@@ -1244,7 +1244,7 @@ const PotInvestScreen = ({ navigation, route }) => {
                 education: eduactionimg,
                 mainwallet: wallet,
                 external: defaultimg,
-                INVESTED:INVESTED,
+                investment:Investment,
                 default: potimg,
               };
 

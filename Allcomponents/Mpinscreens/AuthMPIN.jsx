@@ -159,7 +159,7 @@ export default function AuthMPINScreen() {
           mpin: pin,
           remark: remark || `Chat transfer of ${amount}`,
           paymentTag,
-          // reminderId:reminderId
+          // reminderId:selectedReminderId || null 
         };
         console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
@@ -222,9 +222,6 @@ export default function AuthMPINScreen() {
 
           setcamefromchatscreen(true);
 
-          if (selectedReminderId) {
-            markReminderPaid(selectedReminderId);
-          }
 
           // build transactionDetails in same shape as your pot-flow so Success modal works
           const transactionDetails = {

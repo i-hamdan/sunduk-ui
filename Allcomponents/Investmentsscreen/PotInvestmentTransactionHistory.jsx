@@ -33,6 +33,7 @@ import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
 import walletimg from "../../assets/addpotimages/Wallet.png";
 import userimg from "../../assets/addpotimages/user.png";
 import potimg from "../../assets/addpotimages/potimg.png";
+import Investment from "../../assets/investimg.png";
 
 const potIcons = {
   car: carimg,
@@ -44,6 +45,7 @@ const potIcons = {
   education: eduactionimg,
   mainwallet: walletimg, // key in small letters
   external: userimg,
+  investment: Investment,
   default: potimg, // Fallback for Pot
 };
 
