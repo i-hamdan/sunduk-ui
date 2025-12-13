@@ -12,9 +12,6 @@ import {
   ActivityIndicator,
   Modal,
   Animated,
-  // for chat reminder
-  selectedReminderId,
-  markReminderPaid,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -95,6 +92,9 @@ export default function AuthMPINScreen() {
     receiverImg,    // <-- add
     sourcePotName,  // optional if you passed it
     paymentTag,
+    // for chat reminder
+    selectedReminderId,
+    setSelectedReminderId
   } = route.params || {};
 
   const [pin, setPin] = useState("");
@@ -193,7 +193,7 @@ export default function AuthMPINScreen() {
           paymentText = "Internal"
         }
 
-
+setSelectedReminderId(null)
 
 
         const enrichedData = {

@@ -406,6 +406,8 @@ const computeLabelFromNextDue = (rem, showAt) => {
   const nd = typeof rem.nextDue === "number" ? rem.nextDue : parseInt(rem.nextDue, 10);
   const nextDue = Number.isFinite(nd) ? nd : null;
 
+  const now = new Date();
+
   // NEXT DUE > 0 => "N days due"
   if (nextDue > 0) {
     return {
@@ -414,30 +416,53 @@ const computeLabelFromNextDue = (rem, showAt) => {
     };
   }
 
- // NEXT DUE = 0 => show hours left based on TODAY only (not showAt)
-if (nextDue === 0) {
-  const now = new Date();
 
-  // End of today (23:59:59)
-  const endOfToday = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-    23, 59, 59, 999
-  );
+  // ----- nextDue === 0 → compute hours left using TODAY + time-of-day from dateTime
+  if (nextDue === 0) {
+    let parsed = null;
 
-  const diffMs = endOfToday.getTime() - now.getTime();
+    if (rem.dateTime) {
+      parsed = safeDate(rem.dateTime);
+      if (isNaN(parsed.getTime())) parsed = null;
+    }
 
-  // If time has passed (should not happen, but safe)
-  if (diffMs <= 0) {
-    return { label: "Overdue", overdue: true };
+    // if dateTime is available → use only the TIME part
+    if (parsed) {
+      const targetToday = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        parsed.getHours(),
+        parsed.getMinutes(),
+        parsed.getSeconds(),
+        parsed.getMilliseconds()
+      );
+
+      // still pending today → show hours left
+      if (targetToday > now) {
+        const diffMs = targetToday - now;
+        const hoursLeft = Math.ceil(diffMs / (1000 * 60 * 60));
+        return { label: `${hoursLeft} hrs left`, overdue: false };
+      }
+
+      // already passed today
+      return { label: "Overdue", overdue: true };
+    }
+
+    // fallback → end of day
+    const endOfToday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      23, 59, 59, 999
+    );
+    const diffMs = endOfToday - now;
+    if (diffMs <= 0) return { label: "Overdue", overdue: true };
+    return {
+      label: `${Math.ceil(diffMs / (1000 * 60 * 60))} hrs left`,
+      overdue: false,
+    };
   }
-
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const hoursLeft = Math.max(1, diffHours);
-
-  return { label: `${hoursLeft} hrs left`, overdue: false };
-}
 
   // NEXT DUE < 0 => overdue
   if (nextDue < 0) {
@@ -514,31 +539,41 @@ const loadChatReminders = async () => {
 
     const contactNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || "";
 
-    const payload = {
-      requestType: "FETCH_REMINDERS",
-      uuid,
-      contactNumber,
-      page: "0",
-      size: "50", // larger so we don't miss scheduled showAt items
-      sortBy: "startDate",
-      sortDirection: "desc",
-    };
+    // const payload = {
+    //   requestType: "FETCH_REMINDERS",
+    //   uuid,
+    //   contactNumber,
+    //   page: "0",
+    //   size: "50", // larger so we don't miss scheduled showAt items
+    //   sortBy: "startDate",
+    //   sortDirection: "desc",
+    // };
 
-    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    // const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+    //   method: "POST",
+    //   headers: { "Content-Type": "application/json" },
+    //   body: JSON.stringify(payload),
+    // });
 
-    const text = await res.text();
-    if (!res.ok) {
-      console.error("Failed to load reminders:", res.status, text);
-      setRemindersList([]);
-      return [];
-    }
+    // const text = await res.text();
+    // if (!res.ok) {
+    //   console.error("Failed to load reminders:", res.status, text);
+    //   setRemindersList([]);
+    //   return [];
+    // }
 
-    const data = JSON.parse(text);
-    const list = data?.reminders || data || [];
+    // const data = JSON.parse(text);
+    // const list = data?.reminders || data || [];
+
+const list = [ { reminderId: 'eafe0777-3b86-4c83-bf2f-173f75ee3453',
+                 amount: 100,
+                 duration: 'DAILY',
+                 startDate: '2025-12-11',
+                 remark: 'you haven\'t added a remark',
+                 nextDue: 1,
+                 contactName: 'Mohsin Backend',
+                 dateTime: '2025-12-11T16:20:00.038882',
+                 id: 'eafe0777-3b86-4c83-bf2f-173f75ee3453' } ]
 
 
     const now = new Date();
@@ -605,7 +640,7 @@ const formatReminderAsChatItem = (rem) => {
   })();
 
   return {
-    id: rem.id,
+    id: rem.reminderId,
     type: "reminder",
     raw: rem,
     title: rem.remark || rem.title || "Reminder",
@@ -1017,6 +1052,7 @@ const formatReminderAsChatItem = (rem) => {
           remark: `Chat transfer of ${amount}`,
           paymentTag: paymentTag,
           selectedReminderId,
+          setSelectedReminderId
         });
 
         return;
