@@ -16,13 +16,13 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft02Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon,MessageQuestionIcon } from "@hugeicons/core-free-icons";
 import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppContext } from "../ContextApi";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
-
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 const { width } = Dimensions.get("window");
 
 const keypadKeys = [
@@ -173,13 +173,12 @@ export default function ResetMpinScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="#f8f6f2" />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Reset MPIN</Text>
-        <View style={{ width: scale(26) }} />
-      </View>
+            <CommonHeader
+  navigation={navigation}
+  title="Reset MPIN"
+  rightIcon={MessageQuestionIcon}
+/>
+
 
       {/* Body */}
       <View style={styles.container}>
@@ -281,38 +280,7 @@ const GOLD = "#c79b4b";
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
   container: { flex: 1, marginTop: scale(20) },
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(15),
-    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(10),
-    backgroundColor: "#fff",
-    ...Platform.select({
-      ios: {
-        shadowColor: "gray",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 3,
-      },
-      android: { elevation: 6 },
-    }),
-  },
-  backBtn: {
-    width: scale(36),
-    height: scale(36),
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  headerTitle: {
-    fontSize: RFValue(19),
-    fontWeight: "500",
-    color: "rgba(193, 153, 69, 1)",
-    marginLeft: scale(36),
-  },
+ 
   content: {
     paddingHorizontal: scale(24),
     paddingTop: verticalScale(14),

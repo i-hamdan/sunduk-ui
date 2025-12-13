@@ -37,6 +37,9 @@ import potimg from "../assets/addpotimages/potimg.png";
 import { AppContext } from "./ContextApi";
 import { moderateScale } from "react-native-size-matters";
 
+
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
+
 // ================== Pot Mapping ==================
 const potIcons = {
   car: carimg,
@@ -347,46 +350,35 @@ const handlePress = () => {
   } 
     
   // ================== Main ==================
-  return (
-    <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity 
-          onPress={() => {
-              navigation.goBack();
-          }}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(22)} />
-        </TouchableOpacity>
+ return (
+  <SafeAreaView style={styles.container}>
 
-        <Text style={styles.title}>History</Text>
+    {/* ⭐ Reusable Header Added Here */}
 
-        <TouchableOpacity onPress={()=>{
-          navigation.navigate("FilterScreen")
-        }}>
-          <HugeiconsIcon
-            icon={MessageQuestionIcon}
-            size={22}
-            color="rgba(193, 153, 69, 0.8)"
-          />
-        </TouchableOpacity>
-      </View>
+    <CommonHeader
+      title="History"
+      navigation={navigation}
+      rightIconPress={() => navigation.navigate("FilterScreen")}
+    />
 
-      {/* Transactions List */}
-      <FlatList
-        data={transactions}
-        keyExtractor={(item, index) => String(item.transactionId || index)}
-        renderItem={renderItem}
-        contentContainerStyle={{ padding: scale(15) }}
-        ListEmptyComponent={
-          <Text style={{ textAlign: "center", marginTop: 30 }}>
-            No transactions found
-          </Text>
-        }
-        refreshing={refreshing} 
-        onRefresh={handleRefresh}    
-      />
-    </SafeAreaView>
-  );
+    {/* Transactions List */}
+    <FlatList
+      data={transactions}
+      keyExtractor={(item, index) => String(item.transactionId || index)}
+      renderItem={renderItem}
+      contentContainerStyle={{ padding: scale(15) }}
+      ListEmptyComponent={
+        <Text style={{ textAlign: "center", marginTop: 30 }}>
+          No transactions found
+        </Text>
+      }
+      refreshing={refreshing}
+      onRefresh={handleRefresh}
+    />
+
+  </SafeAreaView>
+);
+
 };
 
 export default HistoryScreen;
@@ -397,26 +389,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
   },
-   header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: verticalScale(10),
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(10),
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 4,
-  },
-    title: {
-      fontSize: moderateScale(24),
-      fontWeight: "500",
-      color: "#C19945",
-    },
+ 
   
   card: {
     flexDirection: "row",

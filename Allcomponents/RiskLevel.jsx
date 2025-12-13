@@ -29,6 +29,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import PieChart from 'react-native-pie-chart'
 import { SafeAreaView } from "react-native-safe-area-context";
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppContext } from "./ContextApi";
 
@@ -180,17 +181,10 @@ const { BACKEND_URL } = useContext(AppContext);
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
-            <View style={styles.header}>
-                <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack?.()}>
-                    <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="#000" />
-                </TouchableOpacity>
-
-                <Text style={styles.headerTitle}>Select Risk Level</Text>
-
-                <TouchableOpacity style={styles.helpButton}>
-                    <HugeiconsIcon icon={MessageQuestionIcon} size={scale(20)} color="rgba(193,153,69,0.95)" />
-                </TouchableOpacity>
-            </View>
+               <CommonHeader
+      title="Select Risk Level"
+      navigation={navigation}
+    />
 
             {/* Main content */}
             <View style={styles.mainContent}>
