@@ -149,7 +149,7 @@ useEffect(() => {
       if (res.data.subWallets && Array.isArray(res.data.subWallets)) {
         const subWallets = res.data.subWallets;
         const totalSubWalletBalance = subWallets.reduce(
-          (sum, w) => sum + (Number(w.balance) || 0),
+          (sum, w) => sum + (w.balance) || 0,
           0
         );
         setPotCount(subWallets.length);
@@ -657,7 +657,7 @@ useEffect(() => {
                                   <Text style={styles.subLabel}>Savings</Text>
                                   <View style={styles.amountRow}>
                                     <Text style={styles.aedTextDark}>AED</Text>
-                                    <Text style={styles.balance}>{showPotBalance ? Number(item.saved || 0).toLocaleString("en-US") : "*****"}</Text>
+                                    <Text style={styles.balance}>{showPotBalance ? (item.saved || 0).toLocaleString("en-US") : "*****"}</Text>
                                     <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
                                       <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
                                     </TouchableOpacity>
