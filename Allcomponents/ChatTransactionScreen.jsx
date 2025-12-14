@@ -539,41 +539,41 @@ const loadChatReminders = async () => {
 
     const contactNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || "";
 
-    // const payload = {
-    //   requestType: "FETCH_REMINDERS",
-    //   uuid,
-    //   contactNumber,
-    //   page: "0",
-    //   size: "50", // larger so we don't miss scheduled showAt items
-    //   sortBy: "startDate",
-    //   sortDirection: "desc",
-    // };
+    const payload = {
+      requestType: "FETCH_REMINDERS",
+      uuid,
+      contactNumber,
+      page: "0",
+      size: "50", // larger so we don't miss scheduled showAt items
+      sortBy: "startDate",
+      sortDirection: "desc",
+    };
 
-    // const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify(payload),
-    // });
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
 
-    // const text = await res.text();
-    // if (!res.ok) {
-    //   console.error("Failed to load reminders:", res.status, text);
-    //   setRemindersList([]);
-    //   return [];
-    // }
+    const text = await res.text();
+    if (!res.ok) {
+      console.error("Failed to load reminders:", res.status, text);
+      setRemindersList([]);
+      return [];
+    }
 
-    // const data = JSON.parse(text);
-    // const list = data?.reminders || data || [];
+    const data = JSON.parse(text);
+    const list = data?.reminders || data || [];
 
-const list = [ { reminderId: 'eafe0777-3b86-4c83-bf2f-173f75ee3453',
-                 amount: 100,
-                 duration: 'DAILY',
-                 startDate: '2025-12-11',
-                 remark: 'you haven\'t added a remark',
-                 nextDue: 1,
-                 contactName: 'Mohsin Backend',
-                 dateTime: '2025-12-11T16:20:00.038882',
-                 id: 'eafe0777-3b86-4c83-bf2f-173f75ee3453' } ]
+// const list = [ { reminderId: 'eafe0777-3b86-4c83-bf2f-173f75ee3453',
+//                  amount: 100,
+//                  duration: 'DAILY',
+//                  startDate: '2025-12-11',
+//                  remark: 'you haven\'t added a remark',
+//                  nextDue: 1,
+//                  contactName: 'Mohsin Backend',
+//                  dateTime: '2025-12-11T16:20:00.038882',
+//                  id: 'eafe0777-3b86-4c83-bf2f-173f75ee3453' } ]
 
 
     const now = new Date();

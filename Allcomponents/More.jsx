@@ -229,7 +229,7 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 </View>
                 <Text style={styles.billLabel}>Electricity</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.billBox} >
+              <TouchableOpacity style={styles.billBox} onPress={()=>{navigation.navigate("GlobalPotChatTransactionScreen")}}>
                 <View style={styles.circleWrap}>
                   <Image source={Broadbandimg} style={styles.billImage} />
                 </View>

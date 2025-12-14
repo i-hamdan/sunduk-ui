@@ -65,6 +65,7 @@ import Firsttimeinvtcreen from './Allcomponents/Investmentsscreen/Firsttimeinvts
 import TechnologyPvt from './Allcomponents/TechnologyPvt';
 import ShariaFunds from './Allcomponents/ShariaFunds';
 import PotInvestmentTransactionHistory from './Allcomponents/Investmentsscreen/PotInvestmentTransactionHistory';
+import GlobalPotChatTransactionScreen from './Allcomponents/GlobalPotChatTransactionScreen';
 
 import Globalpotscreen from "./Allcomponents/GlobalPots/Globalpotsscreen";
 import CommonHeader from "./Allcomponents/Reuseble componenets/CommonHeader"
@@ -370,6 +371,7 @@ function MainTabs() {
             <Stack.Screen  name="ShariaFunds"  component={ShariaFunds}/>
             <Stack.Screen  name="Globalpotscreen"  component={Globalpotscreen}/>
             <Stack.Screen  name="CommonHeader"  component={CommonHeader}/>
+            <Stack.Screen  name="GlobalPotChatTransactionScreen"  component={GlobalPotChatTransactionScreen}/>
 
           </Stack.Navigator>
         </NavigationContainer>
