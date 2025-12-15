@@ -40,7 +40,7 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
+import LinearGradient from "react-native-linear-gradient";
 
 const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
@@ -89,7 +89,6 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   //   Backend compatible
 
   const [chatData, setChatData] = useState([
-
     {
       id: "m1",
       type: "receiverMessage",
@@ -114,7 +113,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       amount: "500",
       time: "1:05 pm",
       dateTime: "2025-09-02T13:05:00Z",
-      status: "SUCCESS",
+      status: "Received",
       success: true,
       transactionType: "CREDIT",
       senderId: "u3",
@@ -147,6 +146,47 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       transactionId: "TXN_GP_002",
       paymentTag: "#Fuel fuel payment",
     },
+    // NEW — PAID FROM POT TRANSACTION
+    {
+      id: "m6",
+      type: "senderAmount",
+      amount: "245",
+      time: "3:30 pm",
+      dateTime: "2025-12-14T15:30:00Z",
+      status: "Paid",
+      success: true,
+      transactionType: "DEBIT",
+      senderId: "u19",
+      senderName: "Abdullah",
+      paidFromPot: true, // IMPORTANT FLAG
+      fromWallet: "Group Wallet",
+      fromWalletId: "WALLET_GROUP",
+      toWallet: "Hospital",
+      toWalletId: "WALLET_HOSPITAL",
+      paymentMethod: "Pot Balance",
+      transactionId: "TXN_GP_003",
+      paymentTag: "#Zakat payment for Typhoid",
+    },
+    {
+      id: "m6",
+      type: "senderAmount",
+      amount: "245",
+      time: "3:30 pm",
+      dateTime: "2025-12-14T15:30:00Z",
+      status: "Paid",
+      success: true,
+      transactionType: "DEBIT",
+      senderId: "u1",
+      senderName: "Rehan",
+      paidFromPot: true, // IMPORTANT FLAG
+      fromWallet: "Group Wallet",
+      fromWalletId: "WALLET_GROUP",
+      toWallet: "Hospital",
+      toWalletId: "WALLET_HOSPITAL",
+      paymentMethod: "Pot Balance",
+      transactionId: "TXN_GP_003",
+      paymentTag: "#Hospital payment for Typhoid",
+    },
     {
       id: "m5",
       type: "receiverMessage",
@@ -157,6 +197,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderName: "Faizan",
     },
   ]);
+
 
 
   // for today date
@@ -250,10 +291,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
       case "senderMessage":
         return (
-          <View style={styles.messageBubbleRight }>
-            <Text style={styles.senderName}>
-              {item.senderName}
-            </Text>
+          <View style={styles.messageBubbleRight}>
             <Text style={styles.messageTextRight}>
               {item.text}
             </Text>
@@ -282,81 +320,166 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         const tx = item.raw || item;
         const paymentTag = tx.paymentTag ? tx.paymentTag : ""
 
+        const isPaidFromPot = item.paidFromPot === true;
 
-        return (
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => { }}
-            style={[
-              styles.transactionCard,
-              paymentTag && { padding: scale(12) },
-              item.pending
-                ? { backgroundColor: "#FFF7E0" }
-                : item.success
-                  ? styles.paidCard
-                  : styles.failedCard,
-              styles.rightAlign,
-            ]}
-          >
-            <View style=
-              {[styles.row, { justifyContent: "space-between", }]}>
-              <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
-                <Text style={styles.AED}>AED</Text>
-                <Text style={[styles.amountText, { color: "white" }]}>{item.amount}</Text>
-              </View>
-              <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color={item.pending ? "gray" : item.success ? "#fff" : "#D9534F"} />
-            </View>
-            {paymentTag && (() => {
-              const shortText =
-                paymentTag.length > 25
-                  ? paymentTag.substring(0, 25) + "..."
-                  : paymentTag
-              return (<Text
-                numberOfLines={1} // ⛔ show single line only
-                // ellipsizeMode="tail" // ➕ add "..." at the end
-                style={{ flexWrap: "wrap", marginTop: scale(6) }}>
-                {shortText.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
-                  const isTag = part.startsWith("#");
-                  return (
-                    <Text
-                      key={index}
-                      style={{
-                        color: isTag ? "white" : "#FFFFFFA6", // 🟡 Yellow for tag, gray for normal text
-                        fontWeight: isTag ? "600" : "400",
-                        fontSize: scale(13),
-                      }}
-                    >
-                      {part}
-                    </Text>
-                  );
-                })}
-              </Text>)
-            })()}
-            <View style={styles.separatorLight} />
-            <View style={styles.row}>
-              <HugeiconsIcon
-                icon={
-                  item.pending
-                    ? MoreVerticalIcon
-                    : item.success
-                      ? CheckmarkCircle02Icon
-                      : CancelCircleIcon
+        if (isPaidFromPot) {
+          return (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => { }}
+              style={[
+                styles.transactionCard,
+                paymentTag && { padding: scale(12) },
+                item.pending
+                  ? { backgroundColor: "#FFF7E0" }
+                  : item.success
+                    ? styles.paidCard
+                    : styles.failedCard,
+                styles.centerAlign,
+                {
+                  borderWidth: 1.5,
+                  borderStyle: "dashed",
+                  borderColor: "#fff",
                 }
-                size={scale(18)}
-                color="#fff"
+              ]}
+            >
+              <View style=
+                {[styles.row, { justifyContent: "space-between", }]}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
+                  <Text style={styles.AED}>AED</Text>
+                  <Text style={[styles.amountText, { color: "white" }]}>{item.amount}</Text>
+                </View>
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color={item.pending ? "gray" : item.success ? "#fff" : "#D9534F"} />
+              </View>
+              {paymentTag && (() => {
+                const shortText =
+                  paymentTag.length > 25
+                    ? paymentTag.substring(0, 25) + "..."
+                    : paymentTag
+                return (<Text
+                  numberOfLines={1} // ⛔ show single line only
+                  // ellipsizeMode="tail" // ➕ add "..." at the end
+                  style={{ flexWrap: "wrap", marginTop: scale(6) }}>
+                  {shortText.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
+                    const isTag = part.startsWith("#");
+                    return (
+                      <Text
+                        key={index}
+                        style={{
+                          color: isTag ? "white" : "#FFFFFFA6", // 🟡 Yellow for tag, gray for normal text
+                          fontWeight: isTag ? "600" : "400",
+                          fontSize: scale(13),
+                        }}
+                      >
+                        {part}
+                      </Text>
+                    );
+                  })}
+                </Text>)
+              })()}
+              <View style={styles.separatorLight} />
+              <View style={styles.row}>
+                <HugeiconsIcon
+                  icon={
+                    item.pending
+                      ? MoreVerticalIcon
+                      : item.success
+                        ? CheckmarkCircle02Icon
+                        : CancelCircleIcon
+                  }
+                  size={scale(18)}
+                  color="#fff"
 
-              />
-              <Text
-                style={[
-                  styles.statusText,
-                  {color: "#FFFFFFA6"},
-                ]}
-              >
-                {item.status} {item.pending ? "" : `at ${item.time}`}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        );
+                />
+                <Text
+                  style={[
+                    styles.statusText,
+                    { color: "#FFFFFFA6" },
+                  ]}
+                >
+                  {item.status} {item.pending ? "" : `at ${item.time}`}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        }
+        else {
+          return (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => { }}
+              style={[
+                styles.transactionCard,
+                paymentTag && { padding: scale(12) },
+                item.pending
+                  ? { backgroundColor: "#FFF7E0" }
+                  : item.success
+                    ? styles.paidCard
+                    : styles.failedCard,
+                styles.rightAlign,
+              ]}
+            >
+              <View style=
+                {[styles.row, { justifyContent: "space-between", }]}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
+                  <Text style={styles.AED}>AED</Text>
+                  <Text style={[styles.amountText, { color: "white" }]}>{item.amount}</Text>
+                </View>
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color={item.pending ? "gray" : item.success ? "#fff" : "#D9534F"} />
+              </View>
+              {paymentTag && (() => {
+                const shortText =
+                  paymentTag.length > 25
+                    ? paymentTag.substring(0, 25) + "..."
+                    : paymentTag
+                return (<Text
+                  numberOfLines={1} // ⛔ show single line only
+                  // ellipsizeMode="tail" // ➕ add "..." at the end
+                  style={{ flexWrap: "wrap", marginTop: scale(6) }}>
+                  {shortText.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
+                    const isTag = part.startsWith("#");
+                    return (
+                      <Text
+                        key={index}
+                        style={{
+                          color: isTag ? "white" : "#FFFFFFA6", // 🟡 Yellow for tag, gray for normal text
+                          fontWeight: isTag ? "600" : "400",
+                          fontSize: scale(13),
+                        }}
+                      >
+                        {part}
+                      </Text>
+                    );
+                  })}
+                </Text>)
+              })()}
+              <View style={styles.separatorLight} />
+              <View style={styles.row}>
+                <HugeiconsIcon
+                  icon={
+                    item.pending
+                      ? MoreVerticalIcon
+                      : item.success
+                        ? CheckmarkCircle02Icon
+                        : CancelCircleIcon
+                  }
+                  size={scale(18)}
+                  color="#fff"
+
+                />
+                <Text
+                  style={[
+                    styles.statusText,
+                    { color: "#FFFFFFA6" },
+                  ]}
+                >
+                  {item.status} {item.pending ? "" : `at ${item.time}`}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        }
+
       }
 
       case "receiverAmount": {
@@ -364,57 +487,139 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         const tx = item.raw || item;
         const isCredit = tx.transactionType === "CREDIT";
         const paymentTag = tx.paymentTag ? tx.paymentTag : ""
+        const isPaidFromPot = item.paidFromPot === true;
 
-        return (
-          <TouchableOpacity
-            activeOpacity={0.8} style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
-              <Text style={styles.senderName}>
-              {item.senderName}
-            </Text> 
-            <View style={[styles.row, { justifyContent: "space-between" }]}>
-              <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
-                <Text style={[styles.AED, { color: "#000" }]}>AED</Text>
-                <Text style={[styles.amountText, { color: "#C19945" }]}>{item.amount}</Text>
+        if (isPaidFromPot) {
+          return (
+            <TouchableOpacity
+              activeOpacity={0.8} style={[styles.transactionCard, styles.receivedCard, styles.centerAlign, styles.whiteCard,
+              {
+                borderWidth: 1.5,
+                borderStyle: "dashed",
+                borderColor: "#C7A348",
+              }
+              ]}>
+
+
+              <LinearGradient
+                colors={[
+                  "rgba(255,255,255,0.0)", // center stays white
+                  "rgba(213,18,18,0.18)",  // red edge glow
+                ]}
+                start={{ x: 0.3, y: 0.6 }}   // center
+                end={{ x: 1, y: 1 }}         // edges
+                style={styles.innerGradient}
+                pointerEvents="none"
+              />
+
+              {/* CONTENT */}
+                <View style={[styles.row, { justifyContent: "space-between" }]}>
+                  <Text style={styles.senderName}>
+                    {item.senderName}
+                  </Text>
+                  <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="gray" />
+                </View>
+                <View style={[styles.row, { justifyContent: "space-between" }]}>
+                  <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
+                    <Text style={[styles.AED, { color: "#000" }]}>AED</Text>
+                    <Text style={[styles.amountText, { color: "#C19945" }]}>{item.amount}</Text>
+                  </View>
+
+                </View>
+
+                {paymentTag && (() => {
+                  const shortText =
+                    paymentTag.length > 25
+                      ? paymentTag.substring(0, 25) + "..."
+                      : paymentTag
+                  return (<Text
+                    numberOfLines={1} // ⛔ show single line only
+                    // ellipsizeMode="tail" // ➕ add "..." at the end
+                    style={{ flexWrap: "wrap", marginTop: scale(6) }}>
+                    {shortText.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
+                      const isTag = part.startsWith("#");
+                      return (
+                        <Text
+                          key={index}
+                          style={{
+                            color: isTag ? "#C19945" : "gray", // 🟡 Yellow for tag, gray for normal text
+                            fontWeight: isTag ? "600" : "400",
+                            fontSize: scale(13)
+                          }}
+                        >
+                          {part}
+                        </Text>
+                      );
+                    })}
+                  </Text>)
+                })()}
+
+                <View style={styles.separator} />
+                <View style={styles.row}>
+                  <HugeiconsIcon icon={CheckmarkCircle02Icon} size={scale(18)} color="#0A800E75" />
+                  <Text style={[styles.statusText, { color: item.pending ? "gray" : item.success ? "#0A800E75" : "#D9534F" }]}>
+                    {item.status} at {item.time}
+                  </Text>
+                </View>
+            </TouchableOpacity>
+          );
+        }
+
+        else {
+          return (
+            <TouchableOpacity
+              activeOpacity={0.8} style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
+              <View style={[styles.row, { justifyContent: "space-between" }]}>
+                <Text style={styles.senderName}>
+                  {item.senderName}
+                </Text>
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="gray" />
               </View>
-              <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="#0A800E75" />
-            </View>
+              <View style={[styles.row, { justifyContent: "space-between" }]}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
+                  <Text style={[styles.AED, { color: "#000" }]}>AED</Text>
+                  <Text style={[styles.amountText, { color: "#C19945" }]}>{item.amount}</Text>
+                </View>
 
-            {paymentTag && (() => {
-              const shortText =
-                paymentTag.length > 25
-                  ? paymentTag.substring(0, 25) + "..."
-                  : paymentTag
-              return (<Text
-                numberOfLines={1} // ⛔ show single line only
-                // ellipsizeMode="tail" // ➕ add "..." at the end
-                style={{ flexWrap: "wrap", marginTop: scale(6) }}>
-                {shortText.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
-                  const isTag = part.startsWith("#");
-                  return (
-                    <Text
-                      key={index}
-                      style={{
-                        color: isTag ? "#C19945" : "gray", // 🟡 Yellow for tag, gray for normal text
-                        fontWeight: isTag ? "600" : "400",
-                        fontSize: scale(13)
-                      }}
-                    >
-                      {part}
-                    </Text>
-                  );
-                })}
-              </Text>)
-            })()}
+              </View>
 
-            <View style={styles.separator} />
-            <View style={styles.row}>
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={scale(18)} color="#0A800E75" />
-              <Text style={[styles.statusText, { color: item.pending ? "gray" : item.success ? "#0A800E75" : "#D9534F" }]}>
-                {item.status} at {item.time}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        );
+              {paymentTag && (() => {
+                const shortText =
+                  paymentTag.length > 25
+                    ? paymentTag.substring(0, 25) + "..."
+                    : paymentTag
+                return (<Text
+                  numberOfLines={1} // ⛔ show single line only
+                  // ellipsizeMode="tail" // ➕ add "..." at the end
+                  style={{ flexWrap: "wrap", marginTop: scale(6) }}>
+                  {shortText.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
+                    const isTag = part.startsWith("#");
+                    return (
+                      <Text
+                        key={index}
+                        style={{
+                          color: isTag ? "#C19945" : "gray", // 🟡 Yellow for tag, gray for normal text
+                          fontWeight: isTag ? "600" : "400",
+                          fontSize: scale(13)
+                        }}
+                      >
+                        {part}
+                      </Text>
+                    );
+                  })}
+                </Text>)
+              })()}
+
+              <View style={styles.separator} />
+              <View style={styles.row}>
+                <HugeiconsIcon icon={CheckmarkCircle02Icon} size={scale(18)} color="#0A800E75" />
+                <Text style={[styles.statusText, { color: item.pending ? "gray" : item.success ? "#0A800E75" : "#D9534F" }]}>
+                  {item.status} at {item.time}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        }
       }
 
 
@@ -468,37 +673,41 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         />
 
         {/* ================= INPUT BAR ================= */}
-        <View style={styles.inputContainer}>
-          <TextInput
-            ref={inputRef}
-            value={inputText}
-            onChangeText={setInputText}
-            placeholder="Type a message"
-            style={styles.textInput}
-          />
+        <View style={styles.bottomInputWrapper}>
 
-          <TouchableOpacity
-            onPress={() => {
-              if (!inputText.trim()) return;
+          <View style={[
+            styles.inputContainer,
+            styles.inputContainerUnfocused,
+          ]}>
+            <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
 
-              setChatData((prev) => [
-                ...prev,
-                {
-                  id: Date.now().toString(),
-                  type: "senderMessage",
-                  text: inputText,
-                  time: "Now",
-                  dateTime: new Date().toISOString(),
-                  senderId: MY_USER_ID,
-                  senderName: "Rehan",
-                },
-              ]);
-
-              setInputText("");
-            }}
-          >
-            <Text>Send</Text>
-          </TouchableOpacity>
+              <TextInput
+                value={inputText}
+                onChangeText={setInputText}
+                // editable={!disableInput}
+                placeholder="Enter amount or chat"
+                placeholderTextColor="#C7A348"
+                keyboardType="default"
+                maxLength={230}
+                // onFocus={() => !disableInput && setIsInputFocused(true)}
+                // onBlur={() => !disableInput && setIsInputFocused(false)}
+                style={[
+                  styles.input,
+                  // isNumericInput && { paddingLeft: scale(6) }, // Adjust padding for AED prefix
+                  // disableInput && { opacity: 0.5 }
+                ]}
+              />
+              <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
+                <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
+                <TouchableOpacity
+                  style={styles.sendButton}
+                >
+                  <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -672,6 +881,8 @@ const styles = StyleSheet.create({
   messageBubbleLeft: {
     alignSelf: "flex-start",
     backgroundColor: "#FFFFFF", // Golden color for received messages
+    borderWidth: 0.3,
+    borderColor: "#C7A348",
     borderRadius: scale(20),
     borderBottomLeftRadius: 0, // Distinctive shape for received messages
     padding: scale(10),
@@ -679,7 +890,7 @@ const styles = StyleSheet.create({
     maxWidth: "65%",
     paddingHorizontal: scale(16),
     marginHorizontal: scale(6),
-    // ...shadowStyle,
+    ...shadowStyle,
   },
   messageBubbleRight: {
     alignSelf: "flex-end",
@@ -694,10 +905,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(16),
     marginHorizontal: scale(6),
     ...shadowStyle,
-    
+
   },
-  messageTextLeft: { color: "#000", fontSize: moderateScale(13),fontWeight: "500" },
-  messageTextRight: { color: "#fff", fontSize: moderateScale(13),  },
+  messageTextLeft: { color: "#000", fontSize: moderateScale(13), fontWeight: "500" },
+  messageTextRight: { color: "#fff", fontSize: moderateScale(13), },
+
 
   // Time text styling for messages
   timeText: {
@@ -712,6 +924,25 @@ const styles = StyleSheet.create({
     color: "gray",
     opacity: 0.8,
     marginTop: 2,
+  },
+  whiteCard: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: "#C7A348",
+    borderRadius: scale(16),
+    overflow: "hidden",
+  },
+
+  innerGradient: {
+    position: "absolute",
+
+    // 👇 THIS CREATES THE INNER GLOW EFFECT
+    top: scale(30),
+    left: scale(130),
+    right: 0,
+    bottom: 0,
+
   },
 
   // Transaction card styling - Payment history cards
@@ -757,6 +988,16 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     gap: scale(8),
   },
+  centerAlign: {
+    borderTopLeftRadius: scale(10),
+    borderTopRightRadius: scale(10),
+    borderBottomLeftRadius: scale(10),
+    borderBottomRightRadius: scale(10),
+    alignSelf: "center",
+    overflow: "hidden",
+    gap: scale(8),
+  },
+
 
   // Common layout utilities
   row: { flexDirection: "row", alignItems: "center", gap: scale(4) },
@@ -1135,5 +1376,6 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontWeight: "600",
   },
+
 });
 
