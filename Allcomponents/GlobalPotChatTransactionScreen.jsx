@@ -41,6 +41,8 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import LinearGradient from "react-native-linear-gradient";
+import HealthCareImage from "../assets/GlobalScreenimages/healthimg.png"
+
 
 const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
@@ -640,16 +642,22 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         {/* ================= SIMPLE GLOBAL HEADER ================= */}
         <View style={styles.simpleHeader}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={24} color="#000" />
+            <HugeiconsIcon icon={ArrowLeft02Icon} size={26} color="#000" />
           </TouchableOpacity>
 
           <View style={styles.simpleHeaderCenter}>
+                    <View style={[ styles.actionIconContainer,]}>
+                      <Image source={HealthCareImage} style={styles.actionImg} />
+                    </View>
+
+            <View>
             <Text style={styles.simpleHeaderTitle}>
               {groupMeta.name}
             </Text>
             <Text style={styles.simpleHeaderSubtitle}>
-              {groupMeta.subtitle}
+              {groupMeta.subtitle.slice(0,3)}<Text style={{color:"#C19945",fontSize: RFValue(13),}}>{groupMeta.subtitle.slice(3,)}</Text>
             </Text>
+            </View>
           </View>
 
           <TouchableOpacity onPress={() => setMenuVisible(true)}>
@@ -741,23 +749,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(14),
     paddingVertical: verticalScale(10),
     backgroundColor: "#fff",
+    borderTopWidth: 1,
     borderBottomWidth: 1,
+    borderTopColor: "#00000010",
     borderBottomColor: "#00000010",
   },
 
   simpleHeaderCenter: {
     flex: 1,
-    marginLeft: scale(12),
+    flexDirection:"row",
+    marginRight:scale(20),
+    alignItems:"center",
+    justifyContent:"center",
+    gap:scale(8)
   },
 
   simpleHeaderTitle: {
     fontSize: RFValue(16),
     fontWeight: "600",
     color: "#000",
+    lineHeight:moderateScale(20)
   },
 
   simpleHeaderSubtitle: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(9),
     color: "#00000075",
     marginTop: verticalScale(2),
   },
@@ -837,6 +852,25 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(16),
     fontWeight: '600',
   },
+
+// header icon
+  actionIconContainer: {
+    width: scale(40),
+    height: scale(40),
+    borderRadius: scale(20),
+    backgroundColor: "#fff",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#C199454D",
+    overflow:"hidden"
+  },
+actionImg: {
+  width: scale(60),  // ⬅️ reduce size
+  height: scale(60),
+  resizeMode: "contain",
+},
+
 
   // Modal overlay styling for menu popup
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.1)" },
@@ -1376,6 +1410,7 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontWeight: "600",
   },
+
 
 });
 
