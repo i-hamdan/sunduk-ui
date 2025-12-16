@@ -75,7 +75,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
 
 
-  const { onMuteChange, setMutedUser } = route.params || {};
+  const { onMuteChange } = route.params || {};
 
 
   // Context data
@@ -144,8 +144,8 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
 
 
-  // console.log("Contact boolean:", isNewContactParam)
-  // console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
+  console.log("Contact boolean:", isNewContactParam)
+  console.log("Contactsssssssssssssssssssssssssssssssssss:", contact);
 
   const uuid = userData?.uuid;
 
@@ -392,100 +392,100 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   // --- reminders logic  ----
   // get next due date based on startDate + duration
 
-const safeDate = (str) => {
-  if (!str) return null;
-  // Remove fractional seconds (microseconds) that break Date parsing
-  const cleaned = String(str).replace(/\.\d+$/, "");
-  const d = new Date(cleaned);
-  return isNaN(d) ? null : d;
-};
+  const safeDate = (str) => {
+    if (!str) return null;
+    // Remove fractional seconds (microseconds) that break Date parsing
+    const cleaned = String(str).replace(/\.\d+$/, "");
+    const d = new Date(cleaned);
+    return isNaN(d) ? null : d;
+  };
 
 
-const computeLabelFromNextDue = (rem, showAt) => {
-  // normalize nextDue (may be string)
-  const nd = typeof rem.nextDue === "number" ? rem.nextDue : parseInt(rem.nextDue, 10);
-  const nextDue = Number.isFinite(nd) ? nd : null;
+  const computeLabelFromNextDue = (rem, showAt) => {
+    // normalize nextDue (may be string)
+    const nd = typeof rem.nextDue === "number" ? rem.nextDue : parseInt(rem.nextDue, 10);
+    const nextDue = Number.isFinite(nd) ? nd : null;
 
-  const now = new Date();
+    const now = new Date();
 
-  // NEXT DUE > 0 => "N days due"
-  if (nextDue > 0) {
-    return {
-      label: nextDue === 1 ? "1 day due" : `${nextDue} days due`,
-      overdue: false,
-    };
-  }
-
-
-  // ----- nextDue === 0 → compute hours left using TODAY + time-of-day from dateTime
-  if (nextDue === 0) {
-    let parsed = null;
-
-    if (rem.dateTime) {
-      parsed = safeDate(rem.dateTime);
-      if (isNaN(parsed.getTime())) parsed = null;
+    // NEXT DUE > 0 => "N days due"
+    if (nextDue > 0) {
+      return {
+        label: nextDue === 1 ? "1 day due" : `${nextDue} days due`,
+        overdue: false,
+      };
     }
 
-    // if dateTime is available → use only the TIME part
-    if (parsed) {
-      const targetToday = new Date(
+
+    // ----- nextDue === 0 → compute hours left using TODAY + time-of-day from dateTime
+    if (nextDue === 0) {
+      let parsed = null;
+
+      if (rem.dateTime) {
+        parsed = safeDate(rem.dateTime);
+        if (isNaN(parsed.getTime())) parsed = null;
+      }
+
+      // if dateTime is available → use only the TIME part
+      if (parsed) {
+        const targetToday = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+          parsed.getHours(),
+          parsed.getMinutes(),
+          parsed.getSeconds(),
+          parsed.getMilliseconds()
+        );
+
+        // still pending today → show hours left
+        if (targetToday > now) {
+          const diffMs = targetToday - now;
+          const hoursLeft = Math.ceil(diffMs / (1000 * 60 * 60));
+          return { label: `${hoursLeft} hrs left`, overdue: false };
+        }
+
+        // already passed today
+        return { label: "Overdue", overdue: true };
+      }
+
+      // fallback → end of day
+      const endOfToday = new Date(
         now.getFullYear(),
         now.getMonth(),
         now.getDate(),
-        parsed.getHours(),
-        parsed.getMinutes(),
-        parsed.getSeconds(),
-        parsed.getMilliseconds()
+        23, 59, 59, 999
       );
+      const diffMs = endOfToday - now;
+      if (diffMs <= 0) return { label: "Overdue", overdue: true };
+      return {
+        label: `${Math.ceil(diffMs / (1000 * 60 * 60))} hrs left`,
+        overdue: false,
+      };
+    }
 
-      // still pending today → show hours left
-      if (targetToday > now) {
-        const diffMs = targetToday - now;
-        const hoursLeft = Math.ceil(diffMs / (1000 * 60 * 60));
-        return { label: `${hoursLeft} hrs left`, overdue: false };
+    // NEXT DUE < 0 => overdue
+    if (nextDue < 0) {
+      const daysOverdue = Math.abs(nextDue);
+
+      // For -1 we may want to show "Overdue" (or "1 day overdue" if you prefer)
+      if (daysOverdue === 1) {
+        // check if within last 24h relative to showAt → show "Overdue" else "1 day overdue"
+        const ref = showAt instanceof Date ? showAt : safeDate(rem.dateTime) || getNextDueDate(rem.startDate, rem.duration);
+        if (!ref) return { label: "Overdue", overdue: true };
+
+        const now = new Date();
+        const diffMs = now.getTime() - ref.getTime();
+        const diffHours = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60));
+        if (diffHours < 24) return { label: "Overdue", overdue: true };
+        return { label: "1 day overdue", overdue: true };
       }
 
-      // already passed today
-      return { label: "Overdue", overdue: true };
+      // -2, -3, ... show "N days overdue"
+      return { label: `${daysOverdue} days overdue`, overdue: true };
     }
 
-    // fallback → end of day
-    const endOfToday = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate(),
-      23, 59, 59, 999
-    );
-    const diffMs = endOfToday - now;
-    if (diffMs <= 0) return { label: "Overdue", overdue: true };
-    return {
-      label: `${Math.ceil(diffMs / (1000 * 60 * 60))} hrs left`,
-      overdue: false,
-    };
-  }
-
-  // NEXT DUE < 0 => overdue
-  if (nextDue < 0) {
-    const daysOverdue = Math.abs(nextDue);
-
-    // For -1 we may want to show "Overdue" (or "1 day overdue" if you prefer)
-    if (daysOverdue === 1) {
-      // check if within last 24h relative to showAt → show "Overdue" else "1 day overdue"
-      const ref = showAt instanceof Date ? showAt : safeDate(rem.dateTime) || getNextDueDate(rem.startDate, rem.duration);
-      if (!ref) return { label: "Overdue", overdue: true };
-
-      const now = new Date();
-      const diffMs = now.getTime() - ref.getTime();
-      const diffHours = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60));
-      if (diffHours < 24) return { label: "Overdue", overdue: true };
-      return { label: "1 day overdue", overdue: true };
-    }
-
-    // -2, -3, ... show "N days overdue"
-    return { label: `${daysOverdue} days overdue`, overdue: true };
-  }
-
-};
+  };
 
 
 
@@ -530,131 +530,123 @@ const computeLabelFromNextDue = (rem, showAt) => {
 
 
   // fetch reminders for this contact
-const loadChatReminders = async () => {
-  try {
-    setRemindersLoading(true);
-    const storedUser = await AsyncStorage.getItem("userData");
-    const userData = storedUser ? JSON.parse(storedUser) : null;
-    const uuid = userData?.uuid;
+  const loadChatReminders = async () => {
+    try {
+      setRemindersLoading(true);
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
 
-    const contactNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || "";
+      const contactNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || "";
 
-    const payload = {
-      requestType: "FETCH_REMINDERS",
-      uuid,
-      contactNumber,
-      page: "0",
-      size: "50", // larger so we don't miss scheduled showAt items
-      sortBy: "startDate",
-      sortDirection: "desc",
-    };
+      const payload = {
+        requestType: "FETCH_REMINDERS",
+        uuid,
+        contactNumber,
+        page: "0",
+        size: "50", // larger so we don't miss scheduled showAt items
+        sortBy: "startDate",
+        sortDirection: "desc",
+      };
 
-    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-    const text = await res.text();
-    if (!res.ok) {
-      console.error("Failed to load reminders:", res.status, text);
+      const text = await res.text();
+      if (!res.ok) {
+        console.error("Failed to load reminders:", res.status, text);
+        setRemindersList([]);
+        return [];
+      }
+
+      const data = JSON.parse(text);
+      const list = data?.reminders || data || [];
+
+      const now = new Date();
+
+      // Normalize: add id and showAt (parsed dateTime)
+      const normalized = list
+        .map(r => {
+          const id = r.id ?? r.reminderId;
+          const showAt = r.dateTime ? safeDate(r.dateTime) : null; // parsed backend datetime (when item should show)
+          return { ...r, id, showAt };
+        })
+        // Keep only reminders that have a valid showAt and showAt <= now (it's time to display)
+        .filter(r => r.showAt instanceof Date);
+
+      setRemindersList(normalized);
+      return normalized;
+    } catch (err) {
+      console.error("loadChatReminders error:", err);
       setRemindersList([]);
       return [];
+    } finally {
+      setRemindersLoading(false);
     }
-
-    const data = JSON.parse(text);
-    const list = data?.reminders || data || [];
-
-// const list = [ { reminderId: 'eafe0777-3b86-4c83-bf2f-173f75ee3453',
-//                  amount: 100,
-//                  duration: 'DAILY',
-//                  startDate: '2025-12-11',
-//                  remark: 'you haven\'t added a remark',
-//                  nextDue: 1,
-//                  contactName: 'Mohsin Backend',
-//                  dateTime: '2025-12-11T16:20:00.038882',
-//                  id: 'eafe0777-3b86-4c83-bf2f-173f75ee3453' } ]
-
-
-    const now = new Date();
-
-    // Normalize: add id and showAt (parsed dateTime)
-    const normalized = list
-      .map(r => {
-        const id = r.id ?? r.reminderId;
-        const showAt = r.dateTime ? safeDate(r.dateTime) : null; // parsed backend datetime (when item should show)
-        return { ...r, id, showAt };
-      })
-      // Keep only reminders that have a valid showAt and showAt <= now (it's time to display)
-      .filter(r => r.showAt instanceof Date && r.showAt <= now);
-
-    setRemindersList(normalized);
-    return normalized;
-  } catch (err) {
-    console.error("loadChatReminders error:", err);
-    setRemindersList([]);
-    return [];
-  } finally {
-    setRemindersLoading(false);
-  }
-};
+  };
 
   // load reminders when screen mounts or contact changes
-  useEffect(() => {
-    loadChatReminders();
-  }, [contact?.phoneNumbers?.[0]?.number, BACKEND_URL]);
+  useFocusEffect(
+    useCallback(() => {
+      loadChatReminders();
+    }, [contact?.phoneNumbers?.[0]?.number, BACKEND_URL])
+  );
 
   console.log(remindersList, "ye he remindersListttttttttttttttttttttttttttttttttttt")
+  console.log(selectedReminderId, "ye he selectedReminderId");
 
 
 
 
-const formatReminderAsChatItem = (rem) => {
-  // prefer backend-provided showAt (parsed) if available
-  const showAt = rem.showAt instanceof Date ? rem.showAt : (rem.dateTime ? safeDate(rem.dateTime) : null);
-  // fallback to computed next due if needed (but we filtered out reminders without showAt)
-  const usedDate = showAt || getNextDueDate(rem.startDate, rem.duration) || new Date();
+  const formatReminderAsChatItem = (rem) => {
+    // prefer backend-provided showAt (parsed) if available
+    const showAt = rem.showAt instanceof Date ? rem.showAt : (rem.dateTime ? safeDate(rem.dateTime) : null);
+    // fallback to computed next due if needed (but we filtered out reminders without showAt)
+    const usedDate = showAt || getNextDueDate(rem.startDate, rem.duration) || new Date();
 
-  // compute time-left label from showAt
-  const { label, overdue } = computeLabelFromNextDue(rem, showAt);
+    // compute time-left label from showAt
+    const { label, overdue } = computeLabelFromNextDue(rem, showAt);
 
-  // format date header like "7 Nov 2025" or "Today"
-  const monthNamesShort = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const today = new Date();
-  const todayFormatted = `${today.getDate()} ${monthNamesShort[today.getMonth()]} ${today.getFullYear()}`;
+    // format date header like "7 Nov 2025" or "Today"
+    const monthNamesShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const today = new Date();
+    const todayFormatted = `${today.getDate()} ${monthNamesShort[today.getMonth()]} ${today.getFullYear()}`;
 
-  const candidateLabel = `${usedDate.getDate()} ${monthNamesShort[usedDate.getMonth()]} ${usedDate.getFullYear()}`;
-  const dateLabel = candidateLabel === todayFormatted ? "Today" : candidateLabel;
+    const candidateLabel = `${usedDate.getDate()} ${monthNamesShort[usedDate.getMonth()]} ${usedDate.getFullYear()}`;
+    const dateLabel = candidateLabel === todayFormatted ? "Today" : candidateLabel;
 
-  // time ISO for ordering
-  const timeIso = usedDate.toISOString();
+    // time ISO for ordering
+    const timeIso = usedDate.toISOString();
 
-  // UI-friendly displayed time (e.g., "4:42 am")
-  const displayTime = (() => {
-    const d = usedDate;
-    let hours = d.getHours();
-    const minutes = d.getMinutes().toString().padStart(2, "0");
-    const ampm = hours >= 12 ? "pm" : "am";
-    hours = hours % 12 || 12;
-    return `${hours}:${minutes} ${ampm}`;
-  })();
+    // UI-friendly displayed time (e.g., "4:42 am")
+    const displayTime = (() => {
+      const d = usedDate;
+      let hours = d.getHours();
+      const minutes = d.getMinutes().toString().padStart(2, "0");
+      const ampm = hours >= 12 ? "pm" : "am";
+      hours = hours % 12 || 12;
+      return `${hours}:${minutes} ${ampm}`;
+    })();
 
-  return {
-    id: rem.reminderId,
-    type: "reminder",
-    raw: rem,
-    title: rem.remark || rem.title || "Reminder",
-    amount: rem.amount ? String(rem.amount) : null,
-    nextDue: usedDate,
-    showAt: usedDate,
-    timeLeft: label,
-    overdue,
-    dateLabel,
-    time: timeIso,   // used for ordering
-    displayTime,     // used for UI (shows time)
-    displayDate: dateLabel, // for UI header or small text
+    return {
+      id: rem.reminderId,
+      type: "reminder",
+      raw: rem,
+      title: rem.remark || rem.title || "Reminder",
+      amount: rem.amount ? String(rem.amount) : null,
+      nextDue: usedDate,
+      showAt: usedDate,
+      timeLeft: label,
+      overdue,
+      dateLabel,
+      time: timeIso,   // used for ordering
+      displayTime,     // used for UI (shows time)
+      displayDate: dateLabel, // for UI header or small text
+    };
   };
-};
 
   const mergeChatAndReminders = (messagesWithDateHeaders, reminderItems) => {
     // messagesWithDateHeaders: array already containing date headers and items in groups:
@@ -760,10 +752,8 @@ const formatReminderAsChatItem = (rem) => {
               <TouchableOpacity
                 style={[Block.doneBtnYES,]}
                 onPress={() => {
-                  const newVal = !isBlocked;
                   setIsBlocked((prev) => !prev);
                   setBlockVisible(false);
-                  handleSend("BLOCK_UPDATED", newVal);
                   Alert.alert(
                     isUnblockMode ? "Unblocked" : "Blocked",
                     `${contact.displayName} has been ${isUnblockMode ? "unblocked" : "blocked"}.`
@@ -800,7 +790,7 @@ const formatReminderAsChatItem = (rem) => {
         return;
       }
 
-      const payload = { senderId, receiverId};
+      const payload = { senderId, receiverId, isMuted };
       console.log("📤 Fetching chat history payload:", payload);
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/chatHistory`, {
@@ -813,6 +803,7 @@ const formatReminderAsChatItem = (rem) => {
       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
       const data = await res.json();
       console.log("📦 fetchChatHistory responseeeeeeeeeeeeeeeeeessssss:", data);
+      console.log("mute:", data.isMute)
 
       if (!Array.isArray(data)) {
         console.warn("⚠️ Invalid chat history format:", data);
@@ -954,21 +945,7 @@ const formatReminderAsChatItem = (rem) => {
       setRawMessages(mergedWithDates);
       setLoading(false);
 
-      const lastChatMessage = data
-        .filter(item => item.type === "CHAT")
-        .map(item => item.data)
-        .pop();
 
-      if (lastChatMessage) {
-        if (lastChatMessage && lastChatMessage.isMute !== undefined) {
-          console.log("Backend mute status from history:", lastChatMessage.isMute);
-          setIsMuted(lastChatMessage.isMute);
-        }
-        if (lastChatMessage.isBlocked !== undefined) {
-          console.log("Backend block status:", lastChatMessage.isBlocked);
-          setIsBlocked(lastChatMessage.isBlocked);
-        }
-      }
 
 
       console.log("✅ Chat history updated with", data.length, "items");
@@ -980,9 +957,9 @@ const formatReminderAsChatItem = (rem) => {
 
 
   // ---------------------- handleSend ----------------------
-  const handleSend = async (overrideInput, value) => {
+  const handleSend = async () => {
     try {
-      const input = overrideInput ?? inputText.trim();
+      const input = inputText.trim();
       if (!input) return;
 
       const storedUser = await AsyncStorage.getItem("userData");
@@ -992,36 +969,6 @@ const formatReminderAsChatItem = (rem) => {
       const senderPhone = userData?.uuid;
       const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number);
       const sourceWalletId = selectedPot?.id; // ✅ pot or wallet selected in your UI
-
-      if (input === "MUTE_UPDATED") {
-
-        const payload = {
-          senderId: senderPhone,
-          receiverId: receiverId,
-          content: '',
-          isMute: value,
-        };
-
-        console.log("Sending mute update:", payload);
-        sendMessageWS(payload);
-        setMutedUser(value);
-        return;
-      }
-
-      if (input === "BLOCK_UPDATED") {
-
-        const payload = {
-          senderId: senderPhone,
-          receiverId: receiverId,
-          // content: '',
-          isBlocked: value,
-        };
-
-        console.log("Sending mute update:", payload);
-        sendMessageWS(payload);
-        setIsBlocked(value);
-        return;
-      }
 
       if (!senderId || !receiverId) {
         Alert.alert("Error", "Missing sender or receiver ID.");
@@ -1040,23 +987,13 @@ const formatReminderAsChatItem = (rem) => {
           return;
         }
 
-        if (input === "BLOCK_UPDATED" || input === "MUTE_UPDATED") {
-          return; // just return safely
-        }
-
-        console.log("Mute when sending backend:", isMuted);
-
         const messageObj = {
           senderId: senderPhone,
           receiverId,
           content: input,
-          isMute: isMuted,
-          isBlocked: isBlocked
         };
 
         sendMessageWS(messageObj); // send over WebSocket
-
-        console.log(messageObj);
 
         // locally add message bubble
         setChatData((prev) => {
@@ -1109,6 +1046,7 @@ const formatReminderAsChatItem = (rem) => {
           selectedReminderId,
           setSelectedReminderId
         });
+
         return;
       }
     } catch (err) {
@@ -1312,7 +1250,6 @@ const formatReminderAsChatItem = (rem) => {
         return <Text style={styles.dateDivider}>{item.text}</Text>;
 
       case "senderMessage":
-        if (!item.text || item.text.trim() === "") return null;
         return (
           <View style={styles.messageBubbleRight}>
             <Text style={styles.messageTextRight}>{item.text}</Text>
@@ -1321,7 +1258,6 @@ const formatReminderAsChatItem = (rem) => {
         );
 
       case "receiverMessage":
-        if (!item.text || item.text.trim() === "") return null;
         return (
           <View style={styles.messageBubbleLeft}>
             <Text style={styles.messageTextLeft}>{item.text}</Text>
@@ -1501,17 +1437,17 @@ const formatReminderAsChatItem = (rem) => {
 
       case "reminder": {
 
-  const rem = item.raw || item;
-  // If merged item passed, use item fields (displayTime, timeLeft, etc.)
-  const leftLabel = item.timeLeft || computeLabelFromNextDue(rem, item.showAt).label;  
-  const overdue = item.overdue ?? computeLabelFromNextDue(rem, item.showAt).overdue;
+        const rem = item.raw || item;
+        // If merged item passed, use item fields (displayTime, timeLeft, etc.)
+        const leftLabel = item.timeLeft || computeLabelFromNextDue(rem, item.showAt).label;
+        const overdue = item.overdue ?? computeLabelFromNextDue(rem, item.showAt).overdue;
 
-  // hide rule (same as before)
-  if (!leftLabel) return null;
+        // hide rule (same as before)
+        if (!leftLabel) return null;
 
-  const freqLabel = rem.duration ? rem.duration.charAt(0).toUpperCase() + rem.duration.slice(1).toLowerCase() : "One time";
-  const amount = rem.amount ? String(rem.amount) : null;
-  const title = rem.remark || rem.contactName || "Reminder";
+        const freqLabel = rem.duration ? rem.duration.charAt(0).toUpperCase() + rem.duration.slice(1).toLowerCase() : "One time";
+        const amount = rem.amount ? String(rem.amount) : null;
+        const title = rem.remark || rem.contactName || "Reminder";
 
 
         return (
@@ -1542,15 +1478,13 @@ const formatReminderAsChatItem = (rem) => {
               <TouchableOpacity
                 style={styles.payButton}
                 onPress={() => {
-                  if (rem.amount) {
-                    setInputText(String(rem.amount));
+     
+                  setInputText(String(rem.amount));
                     setIsNumericInput(true);
                     setIsInputActive(true);
                     setSelectedReminderId(rem.id);
                     setTimeout(() => inputRef?.current?.focus?.(), 80);
-                  } else {
-                    // open details
-                  }
+
                 }}
               >
                 <Text style={styles.payButtonText}>Pay</Text>
@@ -1801,158 +1735,156 @@ const formatReminderAsChatItem = (rem) => {
                 </TouchableOpacity>
 
 
-              <TouchableOpacity
-                    style={styles.menuItem}
-                    onPress={() => {
-                      setMenuVisible(false);
-                      setMuteModalVisible(true);
-                    }}
-                  >
-                    <Image source={muteimg} style={styles.menuIcon} />
-                    <Text style={styles.menuText}>{isMuted ? 'Unmute' : 'Mute'}</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.menuItem}
-                    onPress={() => {
-                      setMenuVisible(false);
-                      navigation.navigate("ChatTransactionHistory", { contact, receiverId: formatPhoneNumber(contact?.phoneNumbers?.[0]?.number) });
-                    }}
-                  >
-                    <Image source={hestoryimg} style={styles.menuIcon} />
-                    <Text style={styles.menuText}>History</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.menuItem}
-                    onPress={() => {
-                      setMenuVisible(false);
-                      setBlockVisible(true); // 👈 show block modal
-                      setModalMode(isBlocked ? "unblock" : "block"); // 👈 dynamically set mode
-                      handleSend(isBlocked)
-                    }}>
-                    <Image source={modalMode !== "block" ? UnblockImg : BlockImg} style={styles.menuIcon} />
-                    <Text style={styles.menuText}>{isBlocked ? "Unblock" : "Block"}</Text>
-                  </TouchableOpacity>
-                </View>
-              </TouchableWithoutFeedback>
-            </View>
-          </TouchableWithoutFeedback>
-        </Modal>
-
-        {/* KeyboardAvoidingView wraps only the scrollable content and input */}
-        <KeyboardAvoidingView
-          behavior="padding"
-          style={{ flex:1 }}
-          keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
-        >
-
-          {(isNewContact && chatData.length === 0) ? (
-            <>
-              {!isContactSaved && (
-                <View style={styles.saveContact}>
-                  <Text style={styles.saveContactText}>
-                    {maskPhoneNumber(contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone)} is not in your contact
-                  </Text>
-                  <TouchableOpacity style={styles.saveButton}>
-                    <Text style={styles.saveButtonText}
-                      onPress={() => {
-                        handleSaveContact(contact)
-                        // setIsContactSaved(true)
-                      }}
-                    >Save</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-              {/* NON-UPI user screen */}
-              {!contact?.recipientUpiId && contact.recipientUpiId.trim() === '' ? (
-                <View style={styles.centerContent}>
-                  <Image source={sundukLogo} style={styles.logoContainer} />
-                  <Text style={styles.messageHeading}>No UPI ID linked with this number</Text>
-                  <Text style={styles.messageSubHeading}>
-                    This mobile number is not linked any UPI payment app .Please try making this payment after the user register with Sunduk Pay or any Other UPI app
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.continueButton}
-                    onPress={handleSendInvite}>
-                    <Text style={styles.continueButtonText}>Invite</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <View style={styles.centerContent}>
-                  <Image source={sundukLogo} style={styles.logoContainer} />
-                  <Text style={styles.messageHeading}>Number not in your contact</Text>
-                  <Text style={styles.messageSubHeading}>Review details before transaction</Text>
-                  <TouchableOpacity style={styles.continueButton}
-                    onPress={() => {
-                      setIsInputActive(true)
-                      setIsNewContact(false)
-                    }}
-                  >
-                    <Text style={styles.continueButtonText}>Continue to pay & chat</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </>
-          ) : (
-            <FlatList
-              ref={flatListRef}
-              data={[...chatData].reverse()}
-              keyExtractor={(item) => item.id.toString()}
-              renderItem={renderItem}
-              inverted
-              showsVerticalScrollIndicator={false}
-              onScrollBeginDrag={() => (flatListRef.current.isUserScrolling = true)}
-              onMomentumScrollEnd={() => (flatListRef.current.isUserScrolling = false)}
-              ListEmptyComponent={
-                (!isNewContact || (contact?.recipientUpiId && contact.recipientUpiId.trim() === '')) &&
-                <View style={styles.emptyChatContainer}>
-                  <Text style={styles.emptyChatText}>
-                    The easiest way to interact is to start a chat or send a payment.
-                  </Text>
-                </View>
-              }
-
-
-              contentContainerStyle={{
-                flexGrow: 1,
-                justifyContent: "flex-end",
-                paddingHorizontal: scale(16),
-                paddingBottom: verticalScale(20), // small padding is enough now
-                backgroundColor: "#fff",
-              }}
-              style={{ flex: 1 }}
-            />
-          )}
-
-          {isBlocked ? (
-            <View style={{ paddingHorizontal: scale(10), paddingBottom: verticalScale(12) }}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  backgroundColor: "#fff",
-                  borderRadius: moderateScale(10),
-                  borderWidth: 1,
-                  borderColor: "#C19945",
-                  padding: scale(8),
-                }}
-              >
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <Text style={{ color: "#000", fontSize: RFValue(16), fontWeight: "500" }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(0, 6)}</Text>
-                  <Text style={{ color: "#000", fontSize: RFValue(14), fontWeight: "500", marginTop: scale(2) }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(6,)} has been blocked</Text>
-                </View>
-
                 <TouchableOpacity
+                  style={styles.menuItem}
                   onPress={() => {
-                    setModalMode("unblock"); // switch modal to unblock mode
-                    setBlockVisible(true);
+                    setMenuVisible(false);
+                    setMuteModalVisible(true);
                   }}
-                  style={{
-                    borderWidth: 1,
-                    borderColor: "#E0C7A6",
-                    borderRadius: moderateScale(8),
-                    paddingVertical: verticalScale(2),
-                    paddingHorizontal: scale(6),
+                >
+                  <Image source={muteimg} style={styles.menuIcon} />
+                  <Text style={styles.menuText}>{isMuted ? 'Unmute' : 'Mute'}</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.menuItem}
+                  onPress={() => {
+                    setMenuVisible(false);
+                    navigation.navigate("ChatTransactionHistory", { contact, receiverId: formatPhoneNumber(contact?.phoneNumbers?.[0]?.number) });
+                  }}
+                >
+                  <Image source={hestoryimg} style={styles.menuIcon} />
+                  <Text style={styles.menuText}>History</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.menuItem}
+                  onPress={() => {
+                    setMenuVisible(false);
+                    setBlockVisible(true); // 👈 show block modal
+                    setModalMode(isBlocked ? "unblock" : "block"); // 👈 dynamically set mode
+                  }}>
+                  <Image source={modalMode !== "block" ? UnblockImg : BlockImg} style={styles.menuIcon} />
+                  <Text style={styles.menuText}>{isBlocked ? "Unblock" : "Block"}</Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+
+      {/* KeyboardAvoidingView wraps only the scrollable content and input */}
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
+      >
+
+        {(isNewContact && chatData.length === 0) ? (
+          <>
+            {!isContactSaved && (
+              <View style={styles.saveContact}>
+                <Text style={styles.saveContactText}>
+                  {maskPhoneNumber(contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone)} is not in your contact
+                </Text>
+                <TouchableOpacity style={styles.saveButton}>
+                  <Text style={styles.saveButtonText}
+                    onPress={() => {
+                      handleSaveContact(contact)
+                      // setIsContactSaved(true)
+                    }}
+                  >Save</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {/* NON-UPI user screen */}
+            {!contact?.recipientUpiId && contact.recipientUpiId.trim() === '' ? (
+              <View style={styles.centerContent}>
+                <Image source={sundukLogo} style={styles.logoContainer} />
+                <Text style={styles.messageHeading}>No UPI ID linked with this number</Text>
+                <Text style={styles.messageSubHeading}>
+                  This mobile number is not linked any UPI payment app .Please try making this payment after the user register with Sunduk Pay or any Other UPI app
+                </Text>
+                <TouchableOpacity
+                  style={styles.continueButton}
+                  onPress={handleSendInvite}>
+                  <Text style={styles.continueButtonText}>Invite</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={styles.centerContent}>
+                <Image source={sundukLogo} style={styles.logoContainer} />
+                <Text style={styles.messageHeading}>Number not in your contact</Text>
+                <Text style={styles.messageSubHeading}>Review details before transaction</Text>
+                <TouchableOpacity style={styles.continueButton}
+                  onPress={() => {
+                    setIsInputActive(true)
+                    setIsNewContact(false)
+                  }}
+                >
+                  <Text style={styles.continueButtonText}>Continue to pay & chat</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </>
+        ) : (
+          <FlatList
+            ref={flatListRef}
+            data={[...chatData].reverse()}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderItem}
+            inverted
+            showsVerticalScrollIndicator={false}
+            onScrollBeginDrag={() => (flatListRef.current.isUserScrolling = true)}
+            onMomentumScrollEnd={() => (flatListRef.current.isUserScrolling = false)}
+            ListEmptyComponent={
+              (!isNewContact || (contact?.recipientUpiId && contact.recipientUpiId.trim() === '')) &&
+              <View style={styles.emptyChatContainer}>
+                <Text style={styles.emptyChatText}>
+                  The easiest way to interact is to start a chat or send a payment.
+                </Text>
+              </View>
+            }
+
+            contentContainerStyle={{
+              flexGrow: 1,
+              justifyContent: "flex-end",
+              paddingHorizontal: scale(16),
+              paddingBottom: verticalScale(20), // small padding is enough now
+              backgroundColor: "#fff",
+            }}
+            style={{ flex: 1 }}
+          />
+        )}
+
+        {isBlocked ? (
+          <View style={{ paddingHorizontal: scale(10), paddingBottom: verticalScale(12) }}>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                backgroundColor: "#fff",
+                borderRadius: moderateScale(10),
+                borderWidth: 1,
+                borderColor: "#C19945",
+                padding: scale(8),
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={{ color: "#000", fontSize: RFValue(16), fontWeight: "500" }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(0, 6)}</Text>
+                <Text style={{ color: "#000", fontSize: RFValue(14), fontWeight: "500", marginTop: scale(2) }}>{maskPhoneNumber(contact.phoneNumbers[0].number).slice(6,)} has been blocked</Text>
+              </View>
+
+              <TouchableOpacity
+                onPress={() => {
+                  setModalMode("unblock"); // switch modal to unblock mode
+                  setBlockVisible(true);
+                }}
+                style={{
+                  borderWidth: 1,
+                  borderColor: "#E0C7A6",
+                  borderRadius: moderateScale(8),
+                  paddingVertical: verticalScale(2),
+                  paddingHorizontal: scale(6),
                 }}
               >
                 <Text style={{ color: "#C19945", fontWeight: "600" }}>Unblock</Text>
@@ -2151,11 +2083,7 @@ const formatReminderAsChatItem = (rem) => {
         onClose={() => setMuteModalVisible(false)}
         contactName={contact.displayName || contact.name}
         contactNumber={contact.phoneNumbers?.[0]?.number}
-        onMuteSuccess={(value) => {
-          setIsMuted(value); // <-- THIS FIXES YOUR ISSUE
-          console.log("Mute value updated:", value);
-          handleSend("MUTE_UPDATED", value);
-        }}
+        onMuteSuccess={fetchChatHistory}
         initialMuted={isMuted}
       />
       <BlockModal />
