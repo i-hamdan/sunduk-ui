@@ -146,10 +146,10 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
           ...w,
           id: w.subWalletId,
           name: w.subWalletName,
-          saved: Number(String(w.balance).replace(/,/g, "")),
+          saved: Math.floor(Number(String(w.balance).replace(/,/g, ""))),
           goal: w.targetBalance,
           goalDate: w.targetDate,
-          progress: w.targetBalance > 0 ? Number(String(w.balance).replace(/,/g, "")) / w.targetBalance : 0,
+          progress: w.targetBalance > 0 ? Math.floor(Number(String(w.balance).replace(/,/g, ""))) / w.targetBalance : 0,
           created: w.createdAt,
           img: getIcon(w.subWalletIcon || w.icon || w.walletIcon || w.subWalletName),
           icon: w.subWalletName,
@@ -447,7 +447,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                           style={styles.potCard}
                           onPress={() =>{ 
                             setCameFromHome(false)
-                            navigation.navigate("PotsDetails", { pot: item,pots })
+                            navigation.navigate("PotsDetails", { pot:item,pots })
                             console.log(item,"item in Pot")
                           }}
                         >
@@ -545,7 +545,8 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
 
                 const externalLabel = isCredit ? item.fromWallet : item.toWallet;
                 const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-
+                  if(item.transactionLevel === "INVESTED") return
+                  
                 const potIcons = {
                   car: carimg,
                   home: Homeimg,

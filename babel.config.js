@@ -1,9 +1,9 @@
 module.exports = {
   presets: [
-    'module:@react-native/babel-preset',
+    'module:metro-react-native-babel-preset',
     'nativewind/babel',
   ],
   plugins: [
-    'react-native-reanimated/plugin', // 👈 hamesha last line me rakho
+    'react-native-reanimated/plugin', // must be LAST
   ],
 };

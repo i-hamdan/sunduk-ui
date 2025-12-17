@@ -164,6 +164,8 @@ console.log(transactions);
 
   const externalIcon = getIcon(isCredit ? item.fromWalletIcon : item.toWalletIcon);
   const selfIcon = getIcon(isCredit ? item.toWalletIcon : item.fromWalletIcon);
+if(item.transactionLevel === "INVESTED") return
+
 
   // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
   const isFailed = item.status === "FAILED";

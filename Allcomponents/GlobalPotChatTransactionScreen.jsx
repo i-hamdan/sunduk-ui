@@ -170,7 +170,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       paymentTag: "#Zakat payment for Typhoid",
     },
     {
-      id: "m6",
+      id: "m61",
       type: "senderAmount",
       amount: "245",
       time: "3:30 pm",
@@ -660,7 +660,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
             </View>
           </View>
 
-          <TouchableOpacity onPress={() => setMenuVisible(true)}>
+          <TouchableOpacity>
             <HugeiconsIcon icon={MoreVerticalIcon} size={22} color="#000" />
           </TouchableOpacity>
         </View>
@@ -697,12 +697,8 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                 placeholderTextColor="#C7A348"
                 keyboardType="default"
                 maxLength={230}
-                // onFocus={() => !disableInput && setIsInputFocused(true)}
-                // onBlur={() => !disableInput && setIsInputFocused(false)}
                 style={[
                   styles.input,
-                  // isNumericInput && { paddingLeft: scale(6) }, // Adjust padding for AED prefix
-                  // disableInput && { opacity: 0.5 }
                 ]}
               />
               <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>

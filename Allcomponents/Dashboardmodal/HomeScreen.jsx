@@ -152,7 +152,7 @@ export default function HomeScreen() {
       if (res.data.subWallets && Array.isArray(res.data.subWallets)) {
         const subWallets = res.data.subWallets;
         const totalSubWalletBalance = subWallets.reduce(
-          (sum, w) => sum + (w.balance) || 0,
+          (sum, w) => sum + Math.floor(w.balance) || 0,
           0
         );
         setPotCount(subWallets.length);
@@ -180,7 +180,7 @@ export default function HomeScreen() {
         setPots(subWallets.map(p => ({
           ...p,
           id: p.subWalletId,
-          saved: p.balance,
+          saved: Math.floor(p.balance),
           name: p.subWalletName,
           goal: p.targetBalance,
           created: p.createdAt || p.created || p.creationDate, // Try different possible field names
@@ -813,7 +813,8 @@ export default function HomeScreen() {
                     const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
                     const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
                     const isFailed = item.status === "FAILED";
-
+                     if(item.transactionLevel === "INVESTED") return
+                     
                     // ✅ Decide payment method text
                     let paymentText = null
 

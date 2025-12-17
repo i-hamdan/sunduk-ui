@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect, useContext, useCallback } from "react";
 import {
   View,
   Text,
@@ -14,14 +14,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   MessageQuestionIcon,
- MoreVerticalCircle01Icon,
+  MoreVerticalCircle01Icon,
   AutoConversationsIcon,
   InformationCircleIcon,
 
 } from "@hugeicons/core-free-icons";
 import { LineChart } from "react-native-chart-kit";
-import InvestmentLineChart from './InvestmentLineChart'
-import { RFValue } from "react-native-responsive-fontsize";
+import InvestmentLineChartGlobalScreen from "./InvestmentLineChartGlobalScreen";
 
 const screenWidth = Dimensions.get("window").width;
 const { width } = Dimensions.get("window");
@@ -29,9 +28,99 @@ const cardHorizontalPadding = scale(12) * 2; // performanceCard padding * 2 (lef
 const outerPadding = scale(16) * 2; // performanceContainer horizontal padding * 2 (if needed)
 const chartWidth = Math.min(screenWidth - cardHorizontalPadding - scale(16), screenWidth * 0.95);
 
+import { useFocusEffect, useIsFocused } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppContext } from "../ContextApi";
+
 import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 export default function InvestmentScreen() {
+
+  const { BACKEND_URL } = useContext(AppContext);
+  const [transactions, setTransactions] = useState([]);
+  const [Allpotdata, setAllpotdata] = useState([]);
+
+
+  const fetchTransactions = async () => {
+    try {
+
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+
+      if (!uuid) return;
+
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          requestType: "FETCH_TRANSACTIONS",
+          uuid,
+          page: "0",
+          size: "2",
+          sortBy: "dateTime",
+          sortDirection: "desc",
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data) {
+        setTransactions(data.transactionHistory || []);
+      }
+    } catch (err) {
+      console.error("Error fetching transactions:", err);
+    }
+  };
+
+
+
+  const fetchdataforinvestment = async () => {
+
+    try {
+
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+
+      if (!uuid) return;
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          uuid: uuid,
+          requestType: "FETCH_INVESTMENTS",
+          investmentsFetchType: "ALL_INVESTMENTS"
+        }),
+      });
+
+      const data = await res.json();
+    
+      if (res.ok && data) {
+        console.log(data, "ye DashboardInvestScreen ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
+        setAllpotdata(data)
+      }
+
+    } catch (error) {
+      console.error("Error fetching wallets:", error);
+    }
+  };
+
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchdataforinvestment()
+      fetchTransactions();
+    }, [])
+  );
+
+
+
+
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView
@@ -39,30 +128,30 @@ export default function InvestmentScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* HEADER */}
-      <CommonHeader
-  title="Investment"
-  alignLeft={true}   // title left aligned
-  hideBack={true}    // no back button (same as your code)
-  rightComponent={
-    <View style={{ flexDirection: "row", alignItems: "center" }}>
-      <TouchableOpacity>
-        <HugeiconsIcon
-          icon={MessageQuestionIcon}
-          size={24}
-          color="#C19945"
-        />
-      </TouchableOpacity>
+        <CommonHeader
+          title="Investment"
+          alignLeft={true}   // title left aligned
+          hideBack={true}    // no back button (same as your code)
+          rightComponent={
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <TouchableOpacity>
+                <HugeiconsIcon
+                  icon={MessageQuestionIcon}
+                  size={24}
+                  color="#C19945"
+                />
+              </TouchableOpacity>
 
-      <TouchableOpacity style={{ marginLeft: scale(14) }}>
-        <HugeiconsIcon
-          icon={MoreVerticalCircle01Icon}
-          size={24}
-          color="#000"
+              <TouchableOpacity style={{ marginLeft: scale(14) }}>
+                <HugeiconsIcon
+                  icon={MoreVerticalCircle01Icon}
+                  size={24}
+                  color="#000"
+                />
+              </TouchableOpacity>
+            </View>
+          }
         />
-      </TouchableOpacity>
-    </View>
-  }
-/>
 
 
         {/* INSIGHTS SECTION */}
@@ -123,7 +212,7 @@ export default function InvestmentScreen() {
             </View>
             <Text style={styles.balanceValue}>
               <Text style={{ fontSize: moderateScale(10), color: "gray" }}>AED</Text>{" "}
-              10,500
+              {Allpotdata.totalInvestedAmount}
             </Text>
             <View
               style={{
@@ -150,7 +239,10 @@ export default function InvestmentScreen() {
             </View>
             <Text style={styles.balanceValue}>
               <Text style={{ fontSize: moderateScale(10), color: "gray" }}>AED</Text>{" "}
-              0.00
+                {isNaN(Number(String(Allpotdata.totalNetProfitLoss || '0').replace(/,/g, '')))
+                  ? '0.00'
+                  : Number(String(Allpotdata.totalNetProfitLoss || '0').replace(/,/g, '')).toFixed(2)}
+
             </Text>
             <View
               style={{
@@ -164,7 +256,9 @@ export default function InvestmentScreen() {
                 style={[styles.balanceHighlight, { color: "#C19945" }]}
               >
                 <Text style={{ fontSize: moderateScale(9), color: "gray" }}>AED</Text>{" "}
-                10,500
+                {isNaN(Number(String(Allpotdata.totalCurrentValue || '0').replace(/,/g, '')))
+                  ? '0.00'
+                  : Number(String(Allpotdata.totalCurrentValue || '0').replace(/,/g, '')).toFixed(2)}
               </Text>
             </View>
           </View>
@@ -174,21 +268,21 @@ export default function InvestmentScreen() {
         <View style={styles.performanceContainer}>
           <Text style={styles.performanceHeading}>Performance</Text>
 
-              {/* TOP 2 METRIC CARDS */}
-  <View style={styles.metricRow}>
-    <View style={styles.metricBox}>
-      <Text style={styles.metricTitle}>Portfolio value</Text>
-      <Text style={styles.metricValue}>
-        <Text style={styles.metricCurrency}>AED </Text>11,712
-      </Text>
-    </View>
+          {/* TOP 2 METRIC CARDS */}
+          <View style={styles.metricRow}>
+            <View style={styles.metricBox}>
+              <Text style={styles.metricTitle}>Portfolio value</Text>
+              <Text style={styles.metricValue}>
+                <Text style={styles.metricCurrency}>AED </Text>11,712
+              </Text>
+            </View>
 
-    <View style={[styles.metricBox]}>
-      <Text style={styles.metricTitle}>Last 6 month</Text>
-      <Text style={[styles.metricValue, { color: "#0A800E" }]}>+12%</Text>
-    </View>
-  </View>
-  
+            <View style={[styles.metricBox]}>
+              <Text style={styles.metricTitle}>Last 6 month</Text>
+              <Text style={[styles.metricValue, { color: "#0A800E" }]}>+12%</Text>
+            </View>
+          </View>
+
           <View style={styles.performanceCard}>
 
             <View style={styles.chartWrapper}>
@@ -197,7 +291,7 @@ export default function InvestmentScreen() {
                 source={require("../../assets/Graphinitialimg.png")}
                 style={styles.performanceBars}
               /> */}
-              <InvestmentLineChart />
+              <InvestmentLineChartGlobalScreen data={Allpotdata.dailyInvestmentGraph} />
             </View>
           </View>
         </View>
@@ -224,7 +318,7 @@ export default function InvestmentScreen() {
             .map((item, index) => (
               <View key={index} style={styles.potCard}>
                 {/* LEFT: icon + text (takes remaining space) */}
-  
+
                 <View style={styles.potLeft}>
                   <View style={styles.potLeft2}>
                     <View style={styles.potIconWrap}>
@@ -422,54 +516,54 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(6),
   },
 
-metricRow: {
-  flexDirection: "row",
-  justifyContent: "space-around",
-  paddingHorizontal: scale(10),
-  marginBottom: verticalScale(10),
-},
+  metricRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingHorizontal: scale(10),
+    marginBottom: verticalScale(10),
+  },
 
-metricBox: {
-  backgroundColor: "#fff",
-  paddingVertical: verticalScale(10),
-  paddingHorizontal: scale(12),
-  borderRadius: 10,
-  borderWidth: 1,
-  borderColor:"white",
-  shadowColor: "rgba(193, 153, 69, 1)",
-  elevation:4,
+  metricBox: {
+    backgroundColor: "#fff",
+    paddingVertical: verticalScale(10),
+    paddingHorizontal: scale(12),
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "white",
+    shadowColor: "rgba(193, 153, 69, 1)",
+    elevation: 4,
     ...Platform.select({
-    ios: {
-      shadowColor: "rgba(193, 153, 69, 1)",
-      shadowOpacity: 0.04,
-      shadowOffset: { width: 0, height: 2 },
-      shadowRadius: 3,
+      ios: {
+        shadowColor: "rgba(193, 153, 69, 1)",
+        shadowOpacity: 0.04,
+        shadowOffset: { width: 0, height: 2 },
+        shadowRadius: 3,
 
-    },
-  
-    
-  }),
-  width:"40%",
-  alignItems:"center"
-},
+      },
 
-metricTitle: {
-  fontSize: moderateScale(12),
-  color: "#000",
-  fontWeight: "600",
-},
 
-metricValue: {
-  fontSize: moderateScale(14),
-  fontWeight: "700",
-  color: "#C19945",
-  marginTop: verticalScale(2),
-},
+    }),
+    width: "40%",
+    alignItems: "center"
+  },
 
-metricCurrency: {
-  fontSize: moderateScale(10),
-  color: "gray",
-},
+  metricTitle: {
+    fontSize: moderateScale(12),
+    color: "#000",
+    fontWeight: "600",
+  },
+
+  metricValue: {
+    fontSize: moderateScale(14),
+    fontWeight: "700",
+    color: "#C19945",
+    marginTop: verticalScale(2),
+  },
+
+  metricCurrency: {
+    fontSize: moderateScale(10),
+    color: "gray",
+  },
 
 
   // performanceCard: {
@@ -488,7 +582,7 @@ metricCurrency: {
     backgroundColor: "#fff",
     borderRadius: 12,
     paddingVertical: scale(8),
-    paddingRight:scale(12),
+    paddingRight: scale(12),
     borderWidth: 1,
     borderColor: "rgba(193,153,69,0.15)",
   },
