@@ -43,6 +43,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import LinearGradient from "react-native-linear-gradient";
 import HealthCareImage from "../assets/GlobalScreenimages/healthimg.png"
 
+// Images
+import muneeb from "../assets/globalchatscreen/Muneeb.jpg"
+import Abdullah from "../assets/globalchatscreen/Abdullah.jpg"
+import IslamSir from "../assets/globalchatscreen/IslamSir.jpg"
+import Bilal from "../assets/globalchatscreen/Bilal.jpg"
 
 const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
@@ -119,7 +124,8 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       success: true,
       transactionType: "CREDIT",
       senderId: "u3",
-      senderName: "Mustafa",
+      senderName: "~Mustafa",
+      isAnonymous: false,
       fromWallet: "Mustafa",
       fromWalletId: "WALLET_MUSTAFA",
       toWallet: "Group Wallet",
@@ -140,6 +146,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       transactionType: "DEBIT",
       senderId: "u1",
       senderName: "Rehan",
+      isAnonymous: false,
       fromWallet: "Rehan Wallet",
       fromWalletId: "WALLET_REHAN",
       toWallet: "Electricity Board",
@@ -148,7 +155,47 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       transactionId: "TXN_GP_002",
       paymentTag: "#Fuel fuel payment",
     },
-    // NEW — PAID FROM POT TRANSACTION
+    {
+      id: "m7",
+      type: "receiverAmount",
+      amount: "150",
+      time: "4:10 pm",
+      dateTime: "2025-12-14T16:10:00Z",
+      status: "Received",
+      success: true,
+      transactionType: "CREDIT",
+      senderId: "u7",
+      senderName: "Islam Mansuri",
+      isAnonymous: true,
+      fromWallet: "Islam Wallet",
+      fromWalletId: "WALLET_ISLAM",
+      toWallet: "Group Wallet",
+      toWalletId: "WALLET_GROUP",
+      paymentMethod: "UPI",
+      transactionId: "TXN_GP_004",
+      paymentTag: "#Hospital contribution",
+    },
+    {
+      id: "m8",
+      type: "senderAmount",
+      amount: "300",
+      time: "4:30 pm",
+      dateTime: "2025-12-14T16:30:00Z",
+      status: "Received",
+      success: true,
+      transactionType: "CREDIT",
+      senderId: "u5",
+      senderName: "Ayaan",
+      isAnonymous: false,
+      fromWallet: "Ayaan Wallet",
+      fromWalletId: "WALLET_AYAAN",
+      toWallet: "Group Wallet",
+      toWalletId: "WALLET_GROUP",
+      paymentMethod: "UPI",
+      transactionId: "TXN_GP_005",
+      paymentTag: "#Donation",
+    },
+    // PAID FROM POT — NO isAnonymous (unchanged)
     {
       id: "m6",
       type: "senderAmount",
@@ -160,7 +207,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       transactionType: "DEBIT",
       senderId: "u19",
       senderName: "Abdullah",
-      paidFromPot: true, // IMPORTANT FLAG
+      paidFromPot: true,
       fromWallet: "Group Wallet",
       fromWalletId: "WALLET_GROUP",
       toWallet: "Hospital",
@@ -180,7 +227,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       transactionType: "DEBIT",
       senderId: "u1",
       senderName: "Rehan",
-      paidFromPot: true, // IMPORTANT FLAG
+      paidFromPot: true,
       fromWallet: "Group Wallet",
       fromWalletId: "WALLET_GROUP",
       toWallet: "Hospital",
@@ -198,9 +245,42 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderId: "u4",
       senderName: "Faizan",
     },
+       {
+      id: "m88",
+      type: "senderAmount",
+      amount: "280",
+      time: "4:30 pm",
+      dateTime: "2025-12-17T16:30:00Z",
+      status: "Received",
+      success: true,
+      transactionType: "DEBIT",
+      senderId: "u51",
+      senderName: "Rehman",
+      isAnonymous: true,
+      fromWallet: "Ayaan Wallet",
+      fromWalletId: "WALLET_AYAAN",
+      toWallet: "Group Wallet",
+      toWalletId: "WALLET_GROUP",
+      paymentMethod: "UPI",
+      transactionId: "TXN_GP_005",
+      paymentTag: "#Donation",
+    },
   ]);
 
+  // for Anonymous
+  const getDisplayName = (item) => {
+    if (item.isAnonymous) {
+      return {
+        name: "~Anonymous",
+        code: item.anonymousCode || "#0000",
+      };
+    }
 
+    return {
+      name: item.senderName,
+      code: null,
+    };
+  };
 
   // for today date
   const getDateLabelFromDateTime = (dateTime) => {
@@ -515,67 +595,81 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
               />
 
               {/* CONTENT */}
-                <View style={[styles.row, { justifyContent: "space-between" }]}>
-                  <Text style={styles.senderName}>
-                    {item.senderName}
-                  </Text>
-                  <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="gray" />
-                </View>
-                <View style={[styles.row, { justifyContent: "space-between" }]}>
-                  <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
-                    <Text style={[styles.AED, { color: "#000" }]}>AED</Text>
-                    <Text style={[styles.amountText, { color: "#C19945" }]}>{item.amount}</Text>
-                  </View>
-
-                </View>
-
-                {paymentTag && (() => {
-                  const shortText =
-                    paymentTag.length > 25
-                      ? paymentTag.substring(0, 25) + "..."
-                      : paymentTag
-                  return (<Text
-                    numberOfLines={1} // ⛔ show single line only
-                    // ellipsizeMode="tail" // ➕ add "..." at the end
-                    style={{ flexWrap: "wrap", marginTop: scale(6) }}>
-                    {shortText.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
-                      const isTag = part.startsWith("#");
-                      return (
-                        <Text
-                          key={index}
-                          style={{
-                            color: isTag ? "#C19945" : "gray", // 🟡 Yellow for tag, gray for normal text
-                            fontWeight: isTag ? "600" : "400",
-                            fontSize: scale(13)
-                          }}
-                        >
-                          {part}
-                        </Text>
-                      );
-                    })}
-                  </Text>)
-                })()}
-
-                <View style={styles.separator} />
-                <View style={styles.row}>
-                  <HugeiconsIcon icon={CheckmarkCircle02Icon} size={scale(18)} color="#0A800E75" />
-                  <Text style={[styles.statusText, { color: item.pending ? "gray" : item.success ? "#0A800E75" : "#D9534F" }]}>
-                    {item.status} at {item.time}
-                  </Text>
-                </View>
-            </TouchableOpacity>
-          );
-        }
-
-        else {
-          return (
-            <TouchableOpacity
-              activeOpacity={0.8} style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
               <View style={[styles.row, { justifyContent: "space-between" }]}>
                 <Text style={styles.senderName}>
                   {item.senderName}
                 </Text>
                 <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="gray" />
+              </View>
+              <View style={[styles.row, { justifyContent: "space-between" }]}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
+                  <Text style={[styles.AED, { color: "#000" }]}>AED</Text>
+                  <Text style={[styles.amountText, { color: "#C19945" }]}>{item.amount}</Text>
+                </View>
+
+              </View>
+
+              {paymentTag && (() => {
+                const shortText =
+                  paymentTag.length > 25
+                    ? paymentTag.substring(0, 25) + "..."
+                    : paymentTag
+                return (<Text
+                  numberOfLines={1} // ⛔ show single line only
+                  // ellipsizeMode="tail" // ➕ add "..." at the end
+                  style={{ flexWrap: "wrap", marginTop: scale(6) }}>
+                  {shortText.split(/(\#[A-Za-z0-9_]+)/g).map((part, index) => {
+                    const isTag = part.startsWith("#");
+                    return (
+                      <Text
+                        key={index}
+                        style={{
+                          color: isTag ? "#C19945" : "gray", // 🟡 Yellow for tag, gray for normal text
+                          fontWeight: isTag ? "600" : "400",
+                          fontSize: scale(13)
+                        }}
+                      >
+                        {part}
+                      </Text>
+                    );
+                  })}
+                </Text>)
+              })()}
+
+              <View style={styles.separator} />
+              <View style={styles.row}>
+                <HugeiconsIcon icon={CheckmarkCircle02Icon} size={scale(18)} color="#0A800E75" />
+                <Text style={[styles.statusText, { color: item.pending ? "gray" : item.success ? "#0A800E75" : "#D9534F" }]}>
+                  {item.status} at {item.time}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        }
+
+        else {
+          const { name, code } = getDisplayName(item);
+          return (
+            <TouchableOpacity
+              activeOpacity={0.8} style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
+              <View style={[styles.row, { justifyContent: "space-between" }]}>
+                <Text
+                  style={[
+                    styles.senderName,
+                    item.isAnonymous && { color: "#A2001D", fontWeight: "600" },
+                  ]}
+                >
+                  {name}
+                </Text>
+                
+                <View style={{flexDirection:"row"}}>
+                {code && (
+                  <Text style={{ fontSize: scale(11), color: "#A2001D" }}>
+                    {code}
+                  </Text>
+                )}
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(16)} color={code ? "#A2001D" : "gray"} />
+                </View>
               </View>
               <View style={[styles.row, { justifyContent: "space-between" }]}>
                 <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1) }}>
@@ -646,17 +740,17 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
           </TouchableOpacity>
 
           <View style={styles.simpleHeaderCenter}>
-                    <View style={[ styles.actionIconContainer,]}>
-                      <Image source={HealthCareImage} style={styles.actionImg} />
-                    </View>
+            <View style={[styles.actionIconContainer,]}>
+              <Image source={HealthCareImage} style={styles.actionImg} />
+            </View>
 
             <View>
-            <Text style={styles.simpleHeaderTitle}>
-              {groupMeta.name}
-            </Text>
-            <Text style={styles.simpleHeaderSubtitle}>
-              {groupMeta.subtitle.slice(0,3)}<Text style={{color:"#C19945",fontSize: RFValue(13),}}>{groupMeta.subtitle.slice(3,)}</Text>
-            </Text>
+              <Text style={styles.simpleHeaderTitle}>
+                {groupMeta.name}
+              </Text>
+              <Text style={styles.simpleHeaderSubtitle}>
+                {groupMeta.subtitle.slice(0, 3)}<Text style={{ color: "#C19945", fontSize: RFValue(13), }}>{groupMeta.subtitle.slice(3,)}</Text>
+              </Text>
             </View>
           </View>
 
@@ -753,18 +847,18 @@ const styles = StyleSheet.create({
 
   simpleHeaderCenter: {
     flex: 1,
-    flexDirection:"row",
-    marginRight:scale(20),
-    alignItems:"center",
-    justifyContent:"center",
-    gap:scale(8)
+    flexDirection: "row",
+    marginRight: scale(20),
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(8)
   },
 
   simpleHeaderTitle: {
     fontSize: RFValue(16),
     fontWeight: "600",
     color: "#000",
-    lineHeight:moderateScale(20)
+    lineHeight: moderateScale(20)
   },
 
   simpleHeaderSubtitle: {
@@ -849,7 +943,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-// header icon
+  // header icon
   actionIconContainer: {
     width: scale(40),
     height: scale(40),
@@ -859,13 +953,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#C199454D",
-    overflow:"hidden"
+    overflow: "hidden"
   },
-actionImg: {
-  width: scale(60),  // ⬅️ reduce size
-  height: scale(60),
-  resizeMode: "contain",
-},
+  actionImg: {
+    width: scale(60),  // ⬅️ reduce size
+    height: scale(60),
+    resizeMode: "contain",
+  },
 
 
   // Modal overlay styling for menu popup
