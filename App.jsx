@@ -76,6 +76,7 @@ const PotsStackNav = createNativeStackNavigator();
 
 
 import { TextEncoder, TextDecoder } from "text-encoding";
+import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/GlobalTransactionDetailsScreen';
 
 if (typeof global.TextEncoder === "undefined") {
   global.TextEncoder = TextEncoder;
@@ -349,6 +350,7 @@ function MainTabs() {
             <Stack.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
             <Stack.Screen name="InvestmentTransactionDetails" component={InvestmentTransactionDetails} />
             <Stack.Screen name="ChatTransactionScreen" component={ChatTransactionScreen} />
+            <Stack.Screen name="GlobalTransactionDetailsScreen" component={GlobalTransactionDetailsScreen} />
             <Stack.Screen name="TransactionDetailsScreenUser" component={TransactionDetailsScreenUser} />
             <Stack.Screen name="ChatTransactionHistory" component={ChatTransactionHistory} />
             <Stack.Screen name="ManageReminderScreen" component={ManageReminderScreen} />

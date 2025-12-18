@@ -44,10 +44,13 @@ import LinearGradient from "react-native-linear-gradient";
 import HealthCareImage from "../assets/GlobalScreenimages/healthimg.png"
 
 // Images
-import muneeb from "../assets/globalchatscreen/Muneeb.jpg"
+import Muneeb from "../assets/globalchatscreen/Muneeb.jpg"
 import Abdullah from "../assets/globalchatscreen/Abdullah.jpg"
 import IslamSir from "../assets/globalchatscreen/IslamSir.jpg"
 import Bilal from "../assets/globalchatscreen/Bilal.jpg"
+import Model from "../assets/globalchatscreen/Model1.jpg"
+import Model2 from "../assets/globalchatscreen/Model2.jpg"
+import User from "../assets/addpotimages/user.png"
 
 const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
@@ -81,11 +84,11 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   // "content": "I paid",
   // "dateTime": "2025-12-14T10:30:00Z"
   // }
-  // But UI needs = senderName: "Mustafa"
+  // But UI needs = senderName: "Bilal"
   const GROUP_USERS = [
     { id: "u1", name: "Rehan" },
     { id: "u2", name: "Abdul" },
-    { id: "u3", name: "Mustafa" },
+    { id: "u3", name: "Bilal" },
     { id: "u4", name: "Faizan" },
     { id: "u5", name: "Ayaan" },
   ];
@@ -124,15 +127,16 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       success: true,
       transactionType: "CREDIT",
       senderId: "u3",
-      senderName: "~Mustafa",
+      senderName: "~Bilal",
       isAnonymous: false,
-      fromWallet: "Mustafa",
-      fromWalletId: "WALLET_MUSTAFA",
-      toWallet: "Group Wallet",
-      toWalletId: "WALLET_GROUP",
+      fromWallet: "Bilal",
+      fromWalletId: "snfj24683434sdsd",
+      toWallet: "Medical",
+      toWalletId: "AEB72468MUEE123434",
       paymentMethod: "UPI",
       transactionId: "TXN_GP_001",
       paymentTag: "#Zakat this payment is for zakat",
+      icon: Bilal,
     },
     {
       id: "m4",
@@ -148,12 +152,13 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderName: "Rehan",
       isAnonymous: false,
       fromWallet: "Rehan Wallet",
-      fromWalletId: "WALLET_REHAN",
-      toWallet: "Electricity Board",
-      toWalletId: "WALLET_ELEC",
+      fromWalletId: "2323dcfdfw3232323",
+      toWallet: "Medical",
+      toWalletId: "AEB72468MUEE123434",
       paymentMethod: "Card",
       transactionId: "TXN_GP_002",
       paymentTag: "#Fuel fuel payment",
+      icon: Muneeb,
     },
     {
       id: "m7",
@@ -168,16 +173,17 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderName: "Islam Mansuri",
       isAnonymous: true,
       fromWallet: "Islam Wallet",
-      fromWalletId: "WALLET_ISLAM",
-      toWallet: "Group Wallet",
-      toWalletId: "WALLET_GROUP",
+      fromWalletId: "W232321212DDE",
+      toWallet: "Medical",
+      toWalletId: "AEB72468MUEE123434",
       paymentMethod: "UPI",
       transactionId: "TXN_GP_004",
       paymentTag: "#Hospital contribution",
+      icon: IslamSir,
     },
     {
       id: "m8",
-      type: "senderAmount",
+      type: "receiverAmount",
       amount: "300",
       time: "4:30 pm",
       dateTime: "2025-12-14T16:30:00Z",
@@ -188,12 +194,13 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderName: "Ayaan",
       isAnonymous: false,
       fromWallet: "Ayaan Wallet",
-      fromWalletId: "WALLET_AYAAN",
-      toWallet: "Group Wallet",
-      toWalletId: "WALLET_GROUP",
+      fromWalletId: "WAL34342321FD32323",
+      toWallet: "Medical",
+      toWalletId: "AEB72468MUEE123434",
       paymentMethod: "UPI",
       transactionId: "TXN_GP_005",
       paymentTag: "#Donation",
+      icon: Bilal
     },
     // PAID FROM POT — NO isAnonymous (unchanged)
     {
@@ -208,13 +215,14 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderId: "u19",
       senderName: "Abdullah",
       paidFromPot: true,
-      fromWallet: "Group Wallet",
-      fromWalletId: "WALLET_GROUP",
-      toWallet: "Hospital",
-      toWalletId: "WALLET_HOSPITAL",
-      paymentMethod: "Pot Balance",
+      fromWallet: "Medical",
+      fromWalletId: "AEB72468MFHTUEE123434",
+      toWallet: "Ibrahim",
+      toWalletId: "1212323232323232323dsdsdsd",
+      paymentMethod: "Card",
       transactionId: "TXN_GP_003",
       paymentTag: "#Zakat payment for Typhoid",
+      icon: Model,
     },
     {
       id: "m61",
@@ -228,13 +236,14 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderId: "u1",
       senderName: "Rehan",
       paidFromPot: true,
-      fromWallet: "Group Wallet",
-      fromWalletId: "WALLET_GROUP",
-      toWallet: "Hospital",
-      toWalletId: "WALLET_HOSPITAL",
-      paymentMethod: "Pot Balance",
+      fromWallet: "Medical",
+      fromWalletId: "AEB72468MUEEFGTG123434",
+      toWallet: "Samy",
+      toWalletId: "1212323232323232323dsdsdsd",
+      paymentMethod: "Card",
       transactionId: "TXN_GP_003",
       paymentTag: "#Hospital payment for Typhoid",
+      icon: Model2,
     },
     {
       id: "m5",
@@ -245,9 +254,9 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderId: "u4",
       senderName: "Faizan",
     },
-       {
+    {
       id: "m88",
-      type: "senderAmount",
+      type: "receiverAmount",
       amount: "280",
       time: "4:30 pm",
       dateTime: "2025-12-17T16:30:00Z",
@@ -257,13 +266,14 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderId: "u51",
       senderName: "Rehman",
       isAnonymous: true,
-      fromWallet: "Ayaan Wallet",
-      fromWalletId: "WALLET_AYAAN",
-      toWallet: "Group Wallet",
-      toWalletId: "WALLET_GROUP",
+      fromWallet: "Rehman Wallet",
+      fromWalletId: "CVCV23234545FVDFSDSD",
+      toWallet: "Medical",
+      toWalletId: "AEB72468MUEE123434",
       paymentMethod: "UPI",
       transactionId: "TXN_GP_005",
       paymentTag: "#Donation",
+      icon: Muneeb
     },
   ]);
 
@@ -404,11 +414,53 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
         const isPaidFromPot = item.paidFromPot === true;
 
+
         if (isPaidFromPot) {
+
+          const tx = item.raw || item;
+          const isCredit = tx.transactionType === "CREDIT";
+          const topLine = isCredit ? "Received From" : "Paid To";
+
+          // Safe extractions and fallbacks
+          const externalLabel = isCredit ? tx.fromWallet || tx.fromWalletName : tx.toWallet || tx.toWalletName;
+          const selfLabel = isCredit ? tx.toWallet || tx.toWalletName : tx.fromWallet || tx.fromWalletName;
+          const walletId = tx.toWalletId || tx.fromWalletId;
+          const leftsideId = isCredit ? tx.fromWalletId : tx.toWalletId;
+          const rightsideId = isCredit ? tx.toWalletId : tx.fromWalletId;
+          const paymentTag = tx.paymentTag ? tx.paymentTag : ""
+          // Attempt to reuse any icons passed from backend, otherwise fallback to default
+          const leftsideImage = tx.icon || null;
+          const rightsideImage = HealthCareImage || null;
+          const paymentMethod = tx.paymentMethod || tx.method || "UPI";
+
+
+
           return (
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => { }}
+              onPress={() =>
+                navigation.navigate("GlobalTransactionDetailsScreen", {
+                  data: {
+                    name: externalLabel || "Unknown",
+                    walletId: walletId,
+                    amount: tx.amount || item.amount,
+                    date: tx.dateTime || new Date().toISOString(),
+                    transactionGroupId: tx.transactionId || tx.transactionGroupId || item.id,
+                    moneytransfertype: topLine,
+                    paymentMethod: paymentMethod,
+                    leftsideLabel: externalLabel || "No name",
+                    leftsideImage: leftsideImage,
+                    leftsideId: leftsideId,
+                    rightsideLabel: selfLabel,
+                    rightsideImage: rightsideImage,
+                    rightsideId: rightsideId,
+                    remark: paymentTag || null,
+                    senderName:tx.senderName
+                  },
+                  pot: { id: walletId, name: externalLabel },
+                  status: tx.status === "FAILED" ? "failed" : "success",
+                })
+              }
               style={[
                 styles.transactionCard,
                 paymentTag && { padding: scale(12) },
@@ -486,10 +538,46 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
           );
         }
         else {
+
+          const tx = item.raw || item;
+          const isCredit = tx.transactionType === "CREDIT";
+          const topLine = "Paid from";
+
+          // Safe extractions and fallbacks
+          const externalLabel = tx.fromWallet || tx.fromWalletName
+          const selfLabel = tx.toWallet || tx.toWalletName
+          const walletId = tx.toWalletId || tx.fromWalletId;
+          const leftsideId = tx.fromWalletId;
+          const rightsideId = tx.toWalletId;
+          const paymentTag = tx.paymentTag ? tx.paymentTag : ""
+          // Attempt to reuse any icons passed from backend, otherwise fallback to default
+          const leftsideImage = tx.icon || null;
+          const rightsideImage = HealthCareImage || null;
+          const paymentMethod = tx.paymentMethod || tx.method || "UPI";
+
           return (
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => { }}
+              onPress={() =>
+                navigation.navigate("GlobalTransactionDetailsScreen", {
+                  data: {
+                    name: externalLabel || "Unknown",
+                    amount: tx.amount || item.amount,
+                    transactionGroupId: tx.transactionId || tx.transactionGroupId || item.id,
+                    moneytransfertype: topLine,
+                    paymentMethod: paymentMethod,
+                    leftsideLabel: externalLabel || "No name",
+                    leftsideImage: leftsideImage,
+                    leftsideId: leftsideId || "no id",
+                    rightsideLabel: selfLabel,
+                    rightsideImage: rightsideImage,
+                    rightsideId: rightsideId,
+                    remark: paymentTag || null,
+                  },
+                  pot: { id: walletId, name: externalLabel },
+                  status: tx.status === "FAILED" ? "failed" : "success",
+                })
+              }
               style={[
                 styles.transactionCard,
                 paymentTag && { padding: scale(12) },
@@ -572,8 +660,50 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         const isPaidFromPot = item.paidFromPot === true;
 
         if (isPaidFromPot) {
+
+          const tx = item.raw || item;
+          const isCredit = tx.transactionType === "CREDIT";
+          const topLine = isCredit ? "Received From" : "Paid To";
+
+          // Safe extractions and fallbacks
+          const externalLabel = isCredit ? tx.fromWallet || tx.fromWalletName : tx.toWallet || tx.toWalletName;
+          const selfLabel = isCredit ? tx.toWallet || tx.toWalletName : tx.fromWallet || tx.fromWalletName;
+          const walletId = tx.toWalletId || tx.fromWalletId;
+          const leftsideId = isCredit ? tx.fromWalletId : tx.toWalletId;
+          const rightsideId = isCredit ? tx.toWalletId : tx.fromWalletId;
+          const paymentTag = tx.paymentTag ? tx.paymentTag : ""
+          // Attempt to reuse any icons passed from backend, otherwise fallback to default
+          const leftsideImage = tx.icon || null;
+          const rightsideImage = HealthCareImage || null;
+          const paymentMethod = tx.paymentMethod || tx.method || "UPI";
+
+
+
           return (
             <TouchableOpacity
+              onPress={() =>
+                navigation.navigate("GlobalTransactionDetailsScreen", {
+                  data: {
+                    name: externalLabel || "Unknown",
+                    walletId: walletId,
+                    amount: tx.amount || item.amount,
+                    date: tx.dateTime || new Date().toISOString(),
+                    transactionGroupId: tx.transactionId || tx.transactionGroupId || item.id,
+                    moneytransfertype: topLine,
+                    paymentMethod: paymentMethod,
+                    leftsideLabel: externalLabel || "No name",
+                    leftsideImage: leftsideImage,
+                    leftsideId: leftsideId,
+                    rightsideLabel: selfLabel,
+                    rightsideImage: rightsideImage,
+                    rightsideId: rightsideId,
+                    remark: paymentTag || null,
+                    senderName:tx.senderName
+                  },
+                  pot: { id: walletId, name: externalLabel },
+                  status: tx.status === "FAILED" ? "failed" : "success",
+                })
+              }
               activeOpacity={0.8} style={[styles.transactionCard, styles.receivedCard, styles.centerAlign, styles.whiteCard,
               {
                 borderWidth: 1.5,
@@ -648,9 +778,51 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         }
 
         else {
+
+          const tx = item.raw || item;
+          const isCredit = tx.transactionType === "CREDIT";
+          const topLine = isCredit ? "Received From" : "Paid To";
+
+          // Safe extractions and fallbacks
+          const externalLabel = isCredit ? tx.fromWallet || tx.fromWalletName : tx.toWallet || tx.toWalletName;
+          const selfLabel = isCredit ? tx.toWallet || tx.toWalletName : tx.fromWallet || tx.fromWalletName;
+          const walletId = tx.toWalletId || tx.fromWalletId;
+          const leftsideId = isCredit ? tx.fromWalletId : tx.toWalletId;
+          const rightsideId = isCredit ? tx.toWalletId : tx.fromWalletId;
+          const paymentTag = tx.paymentTag ? tx.paymentTag : ""
+          // Attempt to reuse any icons passed from backend, otherwise fallback to default
+          const leftsideImage = tx.icon || null;
+          const rightsideImage = HealthCareImage || null;
+          const paymentMethod = tx.paymentMethod || tx.method || "UPI";
+
+
+
           const { name, code } = getDisplayName(item);
           return (
             <TouchableOpacity
+              onPress={() =>
+                navigation.navigate("GlobalTransactionDetailsScreen", {
+                  data: {
+                    name: externalLabel || "Unknown",
+                    walletId: walletId,
+                    amount: tx.amount || item.amount,
+                    date: tx.dateTime || new Date().toISOString(),
+                    transactionGroupId: tx.transactionId || tx.transactionGroupId || item.id,
+                    moneytransfertype: topLine,
+                    paymentMethod: paymentMethod,
+                    leftsideLabel:  item.isAnonymous ? "~Anonymous" : externalLabel || "No name",
+                    leftsideImage: item.isAnonymous ? User : leftsideImage,
+                    leftsideId: leftsideId,
+                    rightsideLabel: selfLabel,
+                    rightsideImage: rightsideImage,
+                    rightsideId: rightsideId,
+                    remark: paymentTag || null,
+                    code:code
+                  },
+                  pot: { id: walletId, name: externalLabel },
+                  status: tx.status === "FAILED" ? "failed" : "success",
+                })
+              }
               activeOpacity={0.8} style={[styles.transactionCard, styles.receivedCard, styles.leftAlign]}>
               <View style={[styles.row, { justifyContent: "space-between" }]}>
                 <Text
@@ -661,14 +833,14 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                 >
                   {name}
                 </Text>
-                
-                <View style={{flexDirection:"row"}}>
-                {code && (
-                  <Text style={{ fontSize: scale(11), color: "#A2001D" }}>
-                    {code}
-                  </Text>
-                )}
-                <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(16)} color={code ? "#A2001D" : "gray"} />
+
+                <View style={{ flexDirection: "row" }}>
+                  {code && (
+                    <Text style={{ fontSize: scale(11), color: "#A2001D" }}>
+                      {code}
+                    </Text>
+                  )}
+                  <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(16)} color={code ? "#A2001D" : "gray"} />
                 </View>
               </View>
               <View style={[styles.row, { justifyContent: "space-between" }]}>

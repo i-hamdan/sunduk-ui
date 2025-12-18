@@ -17,8 +17,12 @@ export default function InvestmentLineChart({ data: dataObj }) {
   const bottomLimit = height - verticalScale(35);
   const numLines = 4;
   const step = (bottomLimit - topLimit) / (numLines - 1);
+  const usableWidth = svgWidth - paddingLeft - paddingRight;
 
-  const monthNamesShort = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  console.log(dataObj, "ye InvestmentLineChart ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
+
+
+  const monthNamesShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   // ---------- FLATTEN DAILY DATA ----------
   const dailyPoints = useMemo(() => {
@@ -47,12 +51,26 @@ export default function InvestmentLineChart({ data: dataObj }) {
       });
     }
 
-    return arr.sort((a, b) => a.ts - b.ts);
+    if (arr.length === 0) return [];
+
+    // ✅ sort first
+    arr.sort((a, b) => a.ts - b.ts);
+
+    // ✅ last 6 months filter
+    const latestDate = arr[arr.length - 1].date;
+    const cutoff = new Date(latestDate);
+    cutoff.setMonth(cutoff.getMonth() - 5); // last 6 months incl. current
+
+    return arr.filter(p => p.date >= cutoff);
   }, [dataObj]);
+  ;
 
   if (dailyPoints.length === 0) {
     return null;
   }
+
+
+
 
   // ---------- Y SCALE ----------
   const values = dailyPoints.map(p => p.value);
@@ -79,21 +97,22 @@ export default function InvestmentLineChart({ data: dataObj }) {
 
   // ---------- MONTH LABEL POSITIONS ----------
   const monthLabels = useMemo(() => {
-    const result = [];
-    let lastMonth = null;
+    const map = new Map();
 
     dailyPoints.forEach((p, i) => {
       const m = p.date.getMonth();
-      if (m !== lastMonth) {
-        result.push({
-          index: i,
-          label: monthNamesShort[m],
-        });
-        lastMonth = m;
+
+      if (!map.has(m)) {
+        map.set(m, { start: i, end: i });
+      } else {
+        map.get(m).end = i;
       }
     });
 
-    return result;
+    return Array.from(map.entries()).map(([month, { start, end }]) => ({
+      label: monthNamesShort[month],
+      index: (start + end) / 2, // ✅ CENTER of the month
+    }));
   }, [dailyPoints]);
 
   // ---------- INTERACTION ----------
@@ -157,7 +176,7 @@ export default function InvestmentLineChart({ data: dataObj }) {
             ))}
 
             {/* LINE */}
-            <Path d={linePath} stroke="#C19945" strokeWidth={moderateScale(3.5)} fill="none" />
+            <Path d={linePath} stroke="#C19945" strokeWidth={moderateScale(2.5)} fill="none" />
 
             {/* SELECTOR */}
             {selectedPoint && (
@@ -180,36 +199,64 @@ export default function InvestmentLineChart({ data: dataObj }) {
             )}
 
             {/* MONTH LABELS */}
-            {monthLabels.map(({ index, label }) => (
-              <SvgText
-                key={index}
-                x={xScale(index)}
-                y={height - verticalScale(5)}
-                fontSize={moderateScale(12)}
-                fill="rgba(0,0,0,0.45)"
-                textAnchor="middle"
-                fontWeight="500"
-              >
-                {label}
-              </SvgText>
-            ))}
+            {monthLabels.map(({ label }, i) => {
+              const count = monthLabels.length;
+
+              const x =
+                paddingLeft +
+                (count === 1 ? usableWidth / 2 : (i / (count - 1)) * usableWidth);
+
+              return (
+                <SvgText
+                  key={`${label}_${i}`}
+                  x={x}
+                  y={height - verticalScale(5)}
+                  fontSize={moderateScale(12)}
+                  fill="rgba(0,0,0,0.45)"
+                  textAnchor="middle"
+                  fontWeight="500"
+                >
+                  {label}
+                </SvgText>
+              );
+            })}
+
 
             {/* TOOLTIP */}
-            {selectedPoint && (
-              <G>
-                <SvgText x={xScale(selectedIndex)} y={verticalScale(10)} textAnchor="middle">
-                  <TSpan fill="gray" fontSize={moderateScale(8)}>
-                    AED{" "}
-                  </TSpan>
-                  <TSpan fill="#C19945" fontSize={moderateScale(13)} fontWeight="700">
-                    {Math.round(selectedPoint.value)}
-                  </TSpan>
-                  <TSpan fill="#000" fontSize={moderateScale(11)}>
-                    {" "} | {fmtDate(selectedPoint.date)}
-                  </TSpan>
-                </SvgText>
-              </G>
-            )}
+{selectedPoint && (
+  <G>
+    {/* LEFT: AMOUNT */}
+    <SvgText
+      x={xScale(selectedIndex) - moderateScale(16)}
+      y={verticalScale(20)}
+      textAnchor="end"
+    >
+      <TSpan dx={moderateScale(1)} fill="gray" fontSize={moderateScale(8)}>
+        AED{" "}
+      </TSpan>
+      <TSpan
+       dx={moderateScale(12)}
+        fill="#C19945"
+        fontSize={moderateScale(13)}
+        fontWeight="700"
+      >
+        {selectedPoint.value.toFixed(0)}
+      </TSpan>
+    </SvgText>
+
+    {/* RIGHT: DATE */}
+    <SvgText
+      x={xScale(selectedIndex) + moderateScale(16)}
+      y={verticalScale(20)}
+      textAnchor="start"
+      fill="#000"
+      fontSize={moderateScale(11)}
+      fontWeight="500"
+    >
+      {fmtDate(selectedPoint.date)}
+    </SvgText>
+  </G>
+)}
           </Svg>
 
           {/* GESTURE LAYER */}
