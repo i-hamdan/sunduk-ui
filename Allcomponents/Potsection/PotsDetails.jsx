@@ -773,7 +773,7 @@ const progressPct =
                       AED
                     </Text>
                     <Text style={[styles.balanceAmount, { fontSize: width < 400 ? 20 : 24 }]}>
-                      {pot.saved}
+                      {Math.floor(pot.saved)}
                     </Text>
                   </View>
                 </View>
