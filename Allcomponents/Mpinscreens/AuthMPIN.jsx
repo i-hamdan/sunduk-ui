@@ -95,8 +95,8 @@ export default function AuthMPINScreen() {
     sourcePotName,  // optional if you passed it
     paymentTag,
     // for chat reminder
-    selectedReminderId,
-    setSelectedReminderId
+    // selectedReminderId,
+    // setSelectedReminderId
   } = route.params || {};
 
   const [pin, setPin] = useState("");
@@ -163,6 +163,7 @@ export default function AuthMPINScreen() {
             mpin: pin,
             recipientUpiId: recipientUpiId,
             paymentTag,
+            // reminderId:selectedReminderId || null 
           }
         }else{
          payload = {
@@ -175,7 +176,7 @@ export default function AuthMPINScreen() {
           mpin: pin,
           remark: remark || `Chat transfer of ${amount}`,
           paymentTag,
-          reminderId:selectedReminderId || null 
+          // reminderId:selectedReminderId || null 
         };
       }
         console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
@@ -212,7 +213,7 @@ export default function AuthMPINScreen() {
           paymentText = "Internal"
         }
 
-setSelectedReminderId(null)
+// setSelectedReminderId(null)
 
 
         const enrichedData = {
