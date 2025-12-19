@@ -16,16 +16,15 @@ import {
   Platform,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import LinearGradient from 'react-native-linear-gradient';
 import InAppBrowser from 'react-native-inappbrowser-reborn';
 import CookieManager from '@react-native-cookies/cookies';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import axios from 'axios';
+// import axios from 'axios';
 import { AppContext } from '../ContextApi';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Tick02Icon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
 import sunduklogo from '../../assets/sunduqlogo.png';
-import Contacts from 'react-native-contacts';
+// import Contacts from 'react-native-contacts';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -446,7 +445,6 @@ export default Login;
 // } from 'react-native';
 // import { useNavigation } from '@react-navigation/native';
 // import LinearGradient from 'react-native-linear-gradient';
-// import InAppBrowser from 'react-native-inappbrowser-reborn';
 // import CookieManager from '@react-native-cookies/cookies';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import axios from 'axios';

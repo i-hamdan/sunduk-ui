@@ -341,7 +341,9 @@ export default function HomeScreen() {
             {/* Welcome + Transfer */}
             <View style={{ marginBottom: verticalScale(28), paddingHorizontal: scale(18) }}>
               <View style={styles.headerRow}>
-                <Text style={styles.welcome}>Welcome {userData.fullName?.split(" ")[0]}</Text>
+<Text testID="welcome-text" style={styles.welcome}>
+  Welcome {userData.fullName?.split(" ")[0]}
+</Text>
                 <TouchableOpacity
                   style={styles.addMoneyBtn}
                   onPress={() => setWalletActionVisible(true)}

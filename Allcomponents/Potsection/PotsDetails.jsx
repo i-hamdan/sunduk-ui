@@ -62,7 +62,6 @@ import DepositInternalpot from "../DepositModal/DepositInternalpot";
 import DepositExternalwallet from "../DepositModal/DepositExternalwallet";
 import AddMoneyModal from "../DepositModal/Extcardaddmoney";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
-import { FooterComponent } from "react-native-screens/lib/typescript/components/ScreenFooter";
 // import MPINConfirmationModal from './MPINConfirmationModal'; 
 // import { useNavigation } from "@react-navigation/native";
       import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
@@ -586,7 +585,9 @@ const progressPct =
                 <Text style={styles.cardSubtitle}>Grow The Halal Way</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }}>
+              <TouchableOpacity style={{ marginTop: scale(8) }}
+              onPress={()=>Navigation.navigate('TechnologyPvt')} 
+              >
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -600,7 +601,9 @@ const progressPct =
                 <Text style={styles.cardSubtitle}>Know. Invest. Grow.</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }}>
+              <TouchableOpacity style={{ marginTop: scale(8) }}
+              onPress={()=>Navigation.navigate('ShariaFunds')}
+              >
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>

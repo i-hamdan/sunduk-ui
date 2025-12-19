@@ -20,7 +20,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   ArrowLeft02Icon,
   MessageQuestionIcon,
-  MoreVerticalCircle01Icon,
+  MoreVerticalCircle01Icon, 
   AutoConversationsIcon,
   InformationCircleIcon,
   ArrowDown02Icon,
@@ -64,9 +64,9 @@ import investIcon from '../../assets/investimg.png';
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppContext } from "../ContextApi";
+
+
 import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
-
-
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -635,7 +635,8 @@ const PotInvestScreen = ({ navigation, route }) => {
         />
       </TouchableOpacity>
 
-      <TouchableOpacity style={{ marginLeft: scale(14) }}>
+      <TouchableOpacity style={{ marginLeft: scale(14) }}
+      onPress={()=> setMenuVisible(true)}>
         <HugeiconsIcon
           icon={MoreVerticalCircle01Icon}
           size={24}
@@ -800,6 +801,7 @@ const PotInvestScreen = ({ navigation, route }) => {
                     portfolioScrollRef.current.scrollTo({ x: nextIndex * screenWidth, animated: true });
                     setShowProjectedReturn(!showProjectedReturn);
                   }
+                  navigation.navigate("RiskLevel", { pot:pot1, fromPotInvest: true});
                 }}
                 style={{ borderWidth: 1, borderColor: "#C7A348", paddingHorizontal: scale(12), paddingVertical: scale(7), borderRadius: scale(10) }}
               >

@@ -889,7 +889,7 @@ useEffect(() => {
           const normalizedPhone = phone.replace(/\s+/g, ""); // remove spaces
           const contactToSend = {
             ...item,
-            recipientUpiId: item.recipientUpiId ?? normalizedPhone ?? "",
+            recipientUpiId: item.recipientUpiId ?? "",
           };
 
           navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact: false, setMutedUser });

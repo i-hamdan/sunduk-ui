@@ -77,6 +77,7 @@ export default function AuthMPINScreen() {
     transactionGroupId,
     moneytransfertype,
     paymentMethod,
+    recipientUpiId,
     // target
     leftsideLabel,
     leftsideImage,
@@ -150,7 +151,21 @@ export default function AuthMPINScreen() {
 
       // ---------------- Chat-initiated transfer ----------------
       if (fromChat && senderId && receiverId && tempId) {
-        const payload = {
+
+        let payload = null
+
+        if(recipientUpiId){
+           payload={
+            uuid: senderId,
+            amount: String(amount),
+            paymentMethod: "UPI",
+            requestType: "TRANSFER_MONEY",
+            mpin: pin,
+            recipientUpiId: recipientUpiId,
+            paymentTag,
+          }
+        }else{
+         payload = {
           senderId,
           receiverId,
           amount: String(amount),
@@ -162,7 +177,10 @@ export default function AuthMPINScreen() {
           paymentTag,
           reminderId:selectedReminderId || null 
         };
+      }
         console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
+
+        console.log("payload Mpin:",payload);
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },

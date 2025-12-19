@@ -78,7 +78,7 @@ const PaymentsScreen = () => {
  useAppStatusBar("#ffffff", "dark-content");
 let pr=PixelRatio.get()
 let figma=24;
-finalvalue=figma/pr
+let finalvalue=figma/pr
 console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
 
 
@@ -194,7 +194,9 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 <Text style={styles.quickLabel}>Scan{"\n"}QR</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity  style={styles.quickBox}>
+              <TouchableOpacity  style={styles.quickBox}
+              onPress={()=>navigation.navigate('Testimonial')}
+              >
                 <View style={styles.circleWrap}>
                   <Image source={BanktransferImg} style={styles.quickImage} />
                 </View>
@@ -229,13 +231,17 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
                 </View>
                 <Text style={styles.billLabel}>Electricity</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.billBox} onPress={()=>{navigation.navigate("GlobalPotChatTransactionScreen")}}>
+              <TouchableOpacity style={styles.billBox} 
+              onPress={()=>navigation.navigate('GlobalPotChatTransactionScreen')}
+              >
                 <View style={styles.circleWrap}>
                   <Image source={Broadbandimg} style={styles.billImage} />
                 </View>
                 <Text style={styles.billLabel}>Broadband</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={()=>navigation.navigate("Globalpotscreen")} style={styles.billBox}>
+              <TouchableOpacity 
+              onPress={()=>navigation.navigate('Globalpotscreen')} 
+              style={styles.billBox}>
                 <View style={styles.circleWrap}>
                   <Image source={Cardimg} style={styles.billImage} />
                 </View>
