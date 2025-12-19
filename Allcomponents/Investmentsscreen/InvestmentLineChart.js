@@ -151,6 +151,10 @@ export default function InvestmentLineChart({ data: dataObj }) {
   const fmtDate = (d) =>
     `${d.getDate()} ${monthNamesShort[d.getMonth()]} ${d.getFullYear()}`;
 
+
+console.log("render in investchart", dailyPoints.length);
+
+
   // ---------- RENDER ----------
   return (
     <View style={{ height: verticalScale(165), alignItems: "center", backgroundColor: "#fff" }}>

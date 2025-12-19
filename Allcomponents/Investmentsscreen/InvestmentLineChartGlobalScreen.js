@@ -65,9 +65,6 @@ export default function InvestmentLineChartGlobalScreen({ data: dataObj }) {
   }, [dataObj]);
   ;
 
-  if (dailyPoints.length === 0) {
-    return null;
-  }
 
 
 
@@ -150,6 +147,12 @@ export default function InvestmentLineChartGlobalScreen({ data: dataObj }) {
 
   const fmtDate = (d) =>
     `${d.getDate()} ${monthNamesShort[d.getMonth()]} ${d.getFullYear()}`;
+
+  
+  if (dailyPoints.length === 0) {
+    return null;
+  }
+
 
   // ---------- RENDER ----------
   return (
