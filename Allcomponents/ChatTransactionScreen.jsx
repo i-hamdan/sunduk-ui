@@ -720,235 +720,197 @@ const markReminderPaid = async (reminderId) => {
 
   // ---------------------- fetchChatHistory ----------------------
   const fetchChatHistory = async () => {
-    try {
-      setLoading(true);
+  try {
+    setLoading(true);
 
-      // 🧠 Get user and contact info
-      const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
-      const senderId = userData?.uuid;
-      const receiverId = formatPhoneNumber(contact?.phoneNumbers?.[0]?.number);
+    // 🔹 Get logged-in user
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
 
-      console.log("Reciver Id:", receiverId);
+    const senderId = userData?.uuid;
+    const receiverId = formatPhoneNumber(contact?.phoneNumbers?.[0]?.number);
 
-      console.log("RecipientUpiId:",recipientUpiId);
+    if (!senderId || !receiverId) {
+      console.warn("⚠️ Missing senderId or receiverId");
+      setLoading(false);
+      return;
+    }
 
-      console.log("ContactRecipientUpiId:",contact.recipientUpiId);
+    const isUpiUser = Boolean(recipientUpiId || contact?.recipientUpiId);
 
-      if (!senderId || !receiverId) {
-        console.warn("⚠️ Missing senderId or receiverId in fetchChatHistory");
-        setLoading(false);
-        return;
-      }
+    let rawItems = []; // 👈 SINGLE SOURCE FOR UI
 
-      let payload = null
+    /* ======================================================
+       🔴 CASE 1: UPI USER → ONLY WALLET TRANSACTIONS
+    ====================================================== */
+    if (isUpiUser) {
+      const upi = recipientUpiId || contact.recipientUpiId;
 
-      if(recipientUpiId || contact.recipientUpiId){
+      const walletPayload = {
+        uuid: senderId,
+        recipientUpiId: upi,
+        requestType: "FETCH_TRANSACTIONS",
+      };
 
-        let upi = recipientUpiId || contact.recipientUpiId
-
-        console.log("UPI:",upi)
-
-        payload = {
-          uuid: senderId,
-          recipientUpiId: upi,
-          requestType: "FETCH_TRANSACTIONS",
-        }
-
-        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+      const res = await fetch(
+        `${BACKEND_URL}/api/sunduk-service/wallet`,
+        {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify(payload),
-        })
-
-        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      const data = await res.json();
-      console.log(" fetchChatHistory response:", data);
-
-      if (!Array.isArray(data)) {
-        console.warn("⚠️ Invalid chat history format:", data);
-        setLoading(false);
-        return;
-      }
-
-      }else{
-
-       payload = { senderId, receiverId};
-
-      }
-      console.log("📤 Fetching chat history payload:", payload);
-
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/chatHistory`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      const data = await res.json();
-      console.log("📦 fetchChatHistory responseeeeeeeeeeeeeeeeeessssss:", data);
-
-      if (!Array.isArray(data)) {
-        console.warn("⚠️ Invalid chat history format:", data);
-        setLoading(false);
-        return;
-      }
-    
-
-      // 🔹 Format today like backend → "7 Nov 2025"
-      const today = new Date();
-      const day = today.getDate();
-      const monthNames = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-      ];
-      const month = monthNames[today.getMonth()];
-      const year = today.getFullYear();
-      const todayFormatted = `${day} ${month} ${year}`;
-
-      // 🔹 Group messages by date (replace today's date with "Today")
-      const grouped = {};
-
-      data.forEach((item) => {
-        const msgType = item.type;
-        const msgData = item.data;
-        if (!msgData) return;
-
-        let dateLabel = msgData.date?.trim() || "Unknown Date";
-        // Normalize long month names like “07 November 2025” → “7 Nov 2025”
-        try {
-          const parsed = new Date(dateLabel);
-          if (!isNaN(parsed)) {
-            const d = parsed.getDate();
-            const m = monthNames[parsed.getMonth()];
-            const y = parsed.getFullYear();
-            dateLabel = `${d} ${m} ${y}`;
-          }
-        } catch (e) { }
-
-        if (dateLabel === todayFormatted) dateLabel = "Today";
-
-        let message = null;
-
-        // 📨 If it's a CHAT message
-        if (msgType === "CHAT") {
-          message = {
-            id: msgData.messageId || Math.random().toString(),
-            type:
-              msgData.senderId === senderId
-                ? "senderMessage"
-                : "receiverMessage",
-            text: msgData.content || "",
-            time: msgData.time || "",
-            raw: msgData,
-            category: "CHAT",
-          };
+          body: JSON.stringify(walletPayload),
         }
+      );
 
-        // 💸 If it's a TRANSACTION
-        else if (msgType === "TRANSACTION") {
-          const isSender =
-            msgData.fromPhoneNumber === userData?.phoneNumber ||
-            msgData.transactionType === "DEBIT";
+      if (!res.ok) throw new Error(`Wallet API error ${res.status}`);
 
-          if (isSender) {
-            setWithdrawalDepositCheck("Withdrawal")
-          }
+      const walletData = await res.json();
 
-          const status =
-            msgData.status === "FAILED"
-              ? "Failed"
-              : msgData.status === "SUCCESS"
-                ? (isSender ? "Paid" : "Received")
-                : "Pending";
-
-          // ⏰ Format time like "1:07 pm"
-          const formattedTime = (() => {
-            if (!msgData.dateTime) return "";
-
-            const date = new Date(msgData.dateTime);
-            let hours = date.getHours();
-            const minutes = date.getMinutes().toString().padStart(2, "0");
-            const ampm = hours >= 12 ? "pm" : "am";
-            hours = hours % 12 || 12; // convert to 12-hour format, making 0 → 12
-            return `${hours}:${minutes} ${ampm}`;
-          })();
-          const enrichedData = {
-            id: msgData.transactionId || msgData.transactionGroupId || `tx_${Math.random().toString(36).slice(2)}`,
-            type: isSender ? "senderAmount" : "receiverAmount", // ✅ Required for renderer
-            status,
-            success: status !== "FAILED",
-            time: formattedTime,
-            transactionId: msgData.transactionId || msgData.transactionGroupId,
-            transactionType: msgData.transactionType || "DEBIT",
-            amount: msgData.amount?.toString() || "0",
-            fromWallet: msgData.fromWallet,
-            fromWalletId: msgData.fromWalletId || msgData.sourceWalletId,
-            toWallet: msgData.toWallet,
-            toWalletId: msgData.toWalletId || msgData.destinationWalletId,
-            paymentMethod: msgData.paymentMethod || "PHONE_NUMBER",
-            dateTime: msgData.dateTime || new Date().toISOString(),
-            description: msgData.description || "Transfer",
-            fromPhoneNumber: msgData.fromPhoneNumber,
-            toPhoneNumber: msgData.toPhoneNumber,
-            fromWalletIcon: msgData.fromWalletIcon || "mainWallet",
-            toWalletIcon: msgData.toWalletIcon || "external",
-            raw: msgData,
-            category: "TRANSACTION",
-            paymentTag: msgData.paymentTag
-          };
-
-          message = enrichedData;
-          console.log(message, "messageeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeees")
-        }
-        if (!message) return;
-
-        if (!grouped[dateLabel]) grouped[dateLabel] = [];
-        grouped[dateLabel].push(message);
-      });
-
-      // 🔹 Keep order as backend gives (already sorted)
-      const dateLabels = Object.keys(grouped);
-      const mergedWithDates = [];
-
-      dateLabels.forEach((label) => {
-        mergedWithDates.push({
-          type: "date",
-          id: `date_${label}`,
-          text: label,
-        });
-        grouped[label].forEach((m) => mergedWithDates.push(m));
-      });
-
-      // ✅ Update state
-      setChatData(mergedWithDates);
-      setLoading(false);
-
-      const lastChatMessage = data
-        .filter(item => item.type === "CHAT")
-        .map(item => item.data)
-        .pop();
-
-      if (lastChatMessage) {
-        if (lastChatMessage && lastChatMessage.isMute !== undefined) {
-          console.log("Backend mute status from history:", lastChatMessage.isMute);
-          setIsMuted(lastChatMessage.isMute);
-        }
-        if (lastChatMessage.isBlocked !== undefined) {
-          console.log("Backend block status:", lastChatMessage.isBlocked);
-          setIsBlocked(lastChatMessage.isBlocked);
-        }
-      }
-
-
-      console.log("✅ Chat history updated with", data.length, "items");
-    } catch (error) {
-      console.error("❌ fetchChatHistory error:", error);
-      setLoading(false);
+      rawItems = (walletData?.transactionHistory || []).map(tx => ({
+        type: "TRANSACTION",
+        data: tx,
+      }));
     }
-  };
+
+    /* ======================================================
+       🟢 CASE 2: PHONE NUMBER USER → CHAT + TRANSACTIONS
+    ====================================================== */
+    else {
+      const chatPayload = { senderId, receiverId };
+
+      const res = await fetch(
+        `${BACKEND_URL}/api/sunduk-service/chatHistory`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(chatPayload),
+        }
+      );
+
+      if (!res.ok) throw new Error(`Chat API error ${res.status}`);
+
+      rawItems = await res.json(); // already { type, data }[]
+    }
+
+    if (!Array.isArray(rawItems)) {
+      console.warn("⚠️ Invalid history format:", rawItems);
+      setLoading(false);
+      return;
+    }
+
+    /* ======================================================
+       📅 DATE GROUPING & UI FORMATTING (COMMON)
+    ====================================================== */
+
+    const today = new Date();
+    const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const todayFormatted = `${today.getDate()} ${monthNames[today.getMonth()]} ${today.getFullYear()}`;
+
+    const grouped = {};
+
+    rawItems.forEach(item => {
+      const msgType = item.type;
+      const msgData = item.data;
+      if (!msgData) return;
+
+      let dateLabel = msgData.date || "Unknown Date";
+
+      try {
+        const parsed = new Date(dateLabel);
+        if (!isNaN(parsed)) {
+          dateLabel = `${parsed.getDate()} ${monthNames[parsed.getMonth()]} ${parsed.getFullYear()}`;
+        }
+      } catch {}
+
+      if (dateLabel === todayFormatted) dateLabel = "Today";
+
+      let message = null;
+
+      /* 💬 CHAT */
+      if (msgType === "CHAT") {
+        message = {
+          id: msgData.messageId || Math.random().toString(),
+          type: msgData.senderId === senderId ? "senderMessage" : "receiverMessage",
+          text: msgData.content || "",
+          time: msgData.time || "",
+          raw: msgData,
+          category: "CHAT",
+        };
+      }
+
+      /* 💸 TRANSACTION */
+      else if (msgType === "TRANSACTION") {
+        const isSender =
+          msgData.transactionType === "DEBIT" ||
+          msgData.fromPhoneNumber === userData?.phoneNumber;
+
+        const status =
+          msgData.status === "FAILED"
+            ? "Failed"
+            : msgData.status === "SUCCESS"
+            ? isSender ? "Paid" : "Received"
+            : "Pending";
+
+        const safeDate = new Date(
+          msgData.chatDateTime || msgData.dateTime
+        );
+
+        const time = safeDate
+          ? `${safeDate.getHours() % 12 || 12}:${safeDate.getMinutes().toString().padStart(2, "0")} ${safeDate.getHours() >= 12 ? "pm" : "am"}`
+          : "";
+
+        message = {
+          id: msgData.transactionId || `tx_${Math.random()}`,
+          type: isSender ? "senderAmount" : "receiverAmount",
+          status,
+          success: status !== "FAILED",
+          time,
+          amount: msgData.amount?.toString() || "0",
+          transactionId: msgData.transactionId,
+          transactionType: msgData.transactionType,
+          paymentMethod: msgData.paymentMethod,
+          fromWallet: msgData.fromWallet,
+          toWallet: msgData.toWallet,
+          fromWalletIcon: msgData.fromWalletIcon || "mainWallet",
+          toWalletIcon: msgData.toWalletIcon || "external",
+          raw: msgData,
+          category: "TRANSACTION",
+          paymentTag: msgData.paymentTag,
+        };
+      }
+
+      if (!message) return;
+
+      if (!grouped[dateLabel]) grouped[dateLabel] = [];
+      grouped[dateLabel].push(message);
+    });
+
+    /* ======================================================
+       🧩 FINAL FLAT LIST DATA
+    ====================================================== */
+
+    const finalList = [];
+
+    Object.keys(grouped).forEach(label => {
+      finalList.push({
+        type: "date",
+        id: `date_${label}`,
+        text: label,
+      });
+      grouped[label].forEach(m => finalList.push(m));
+    });
+
+    setChatData(finalList);
+    setLoading(false);
+
+    console.log("✅ Chat history updated:", finalList.length);
+  } catch (error) {
+    console.error("❌ fetchChatHistory error:", error);
+    setLoading(false);
+  }
+};
+
 
   // const handleUpiSendAmount = async ()=>{
   //   try{

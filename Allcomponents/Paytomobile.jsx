@@ -94,8 +94,8 @@ const HistoryScreen = () => {
   const [hasPermission, setHasPermission] = useState(false);
   const [permissionChecked, setPermissionChecked] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [keyboardMode, setKeyboardMode] = useState("numeric");
-  const [toggleText, setToggleText] = useState("ABC");
+  const [keyboardMode, setKeyboardMode] = useState("default");
+  const [toggleText, setToggleText] = useState("123");
   const [backendUser, setBackendUser] = useState(null);
   const [mutedUser, setMutedUser] = useState(false)
 
@@ -1215,6 +1215,14 @@ useEffect(() => {
     );
   }
 
+  //  this is for top last paid
+const listData = searchQuery
+  ? filteredContacts                
+  : sortedContacts.length > 0
+    ? sortedContacts                 
+    : filteredContacts;     
+
+
   // ⭐ PERMISSION GRANTED LAYOUT (FIXED HEADER & SEARCH, SCROLLABLE REST)
   return (
     <SafeAreaView style={styles.container}>
@@ -1281,7 +1289,7 @@ useEffect(() => {
             </ScrollView>
           ) : (
             <FlatList
-              data={filteredContacts}
+              data={listData}
               keyExtractor={(item) => item.recordID}
               renderItem={renderContactCard}
               // THIS MAKES THE RECENT TRANSACTIONS SCROLL WITH THE CONTACTS
