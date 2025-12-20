@@ -29,7 +29,7 @@ const cardHorizontalPadding = scale(12) * 2; // performanceCard padding * 2 (lef
 const outerPadding = scale(16) * 2; // performanceContainer horizontal padding * 2 (if needed)
 const chartWidth = Math.min(screenWidth - cardHorizontalPadding - scale(16), screenWidth * 0.95);
 
-import { useFocusEffect, useIsFocused } from "@react-navigation/native";
+import { useFocusEffect, useNavigation ,useIsFocused} from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppContext } from "../ContextApi";
 
@@ -50,14 +50,13 @@ import WalletImg from "../../assets/addpotimages/Wallet.png";
 import PotsImg from "../../assets/addpotimages/potimg.png";
 
 
-
 export default function InvestmentScreen() {
 
   const { BACKEND_URL } = useContext(AppContext);
   const [transactions, setTransactions] = useState([]);
   const [Allpotdata, setAllpotdata] = useState([]);
   const [Pots, setPots] = useState([]);
-
+ const Navigation = useNavigation();
 
 
   const fetchWallets = async () => {
@@ -240,7 +239,9 @@ export default function InvestmentScreen() {
                 <Text style={styles.insightSubtext}> Way</Text>
               </View>
             </View>
-            <TouchableOpacity>
+            <TouchableOpacity
+            onPress={()=> Navigation.navigate('TechnologyPvt')} 
+            >
               <Text style={[styles.viewAllText, { color: "#C19945" }]}>View All</Text>
             </TouchableOpacity>
           </View>
@@ -258,7 +259,9 @@ export default function InvestmentScreen() {
                 <Text style={styles.insightSubtext}> Grow.</Text>
               </View>
             </View>
-            <TouchableOpacity>
+            <TouchableOpacity
+            onPress={()=> Navigation.navigate('ShariaFunds')} 
+            >
               <Text style={[styles.viewAllText, { color: "#C19945" }]}>View All</Text>
             </TouchableOpacity>
           </View>

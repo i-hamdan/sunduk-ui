@@ -58,9 +58,9 @@ const GlobalPotsDetailScreen = ({ route }) => {
   );
 
   const [descExpanded, setDescExpanded] = useState(false);
-  const [checksOpen, setChecksOpen] = useState(true);
+  const [checksOpen, setChecksOpen] = useState(false);
   const imgScrollRef = useRef(null);
-
+const [heroW, setHeroW] = useState(width);
   const progress = Number(data?.progress ?? 0);
   const goal = Number(data?.goal ?? 0);
   const raised = Number(data?.raised ?? 0);
@@ -74,7 +74,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
   };
 
   const onMomentumEnd = (e) => {
-    const idx = Math.round(e.nativeEvent.contentOffset.x / width);
+    const idx = Math.round(e.nativeEvent.contentOffset.x / heroW  );
     setActiveImage(idx);
   };
 
@@ -119,8 +119,9 @@ const GlobalPotsDetailScreen = ({ route }) => {
   return (
     <SafeAreaView style={styles.screen}>
       {/* Header */}
-      <CommonHeader
-        alignLeft={true}
+<CommonHeader
+        // alignLeft={true}
+        navigation={navigation}
         rightComponent={
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <TouchableOpacity>
@@ -180,24 +181,30 @@ const GlobalPotsDetailScreen = ({ route }) => {
       {/* Content */}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {/* Image area */}
-        <View style={styles.heroWrap}>
-          {images?.length > 0 ? (
-            <ScrollView
-              ref={imgScrollRef}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={onMomentumEnd}
-            >
-              {images.map((img, idx) => (
-                <Image key={idx} source={img} style={styles.heroImg} />
-              ))}
-            </ScrollView>
-          ) : (
-            <View style={[styles.heroImg, styles.heroImgPlaceholder]}>
-              <Text style={{ color: "#777" }}>No Image</Text>
-            </View>
-          )}
+       <View
+  style={styles.heroWrap}
+  onLayout={(e) => setHeroW(e.nativeEvent.layout.width)}
+>
+  {images?.length > 0 ? (
+ <ScrollView
+  ref={imgScrollRef}
+  horizontal
+  pagingEnabled
+  showsHorizontalScrollIndicator={false}
+  onMomentumScrollEnd={onMomentumEnd}
+  bounces={false}
+  overScrollMode="never"
+>
+  {images.map((img, idx) => (
+    <Image key={idx} source={img} style={[styles.heroImg, { width: heroW }]} />
+  ))}
+</ScrollView>
+  ) : (
+    <View style={[styles.heroImg, { width: heroW }, styles.heroImgPlaceholder]}>
+      <Text style={{ color: "#777" }}>No Image</Text>
+    </View>
+  )}
+
 
           {/* Category + Urgent badges */}
           {Platform.OS === "ios" ? (
@@ -318,7 +325,9 @@ const GlobalPotsDetailScreen = ({ route }) => {
             <Text style={styles.goalDateValue}>{goalDate}</Text>
           </View>
 
-          <TouchableOpacity style={styles.contributeBtn} activeOpacity={0.9}>
+          <TouchableOpacity style={styles.contributeBtn} activeOpacity={0.9}
+          onPress={()=> navigation.navigate('GlobalPotChatTransactionScreen')} 
+          >
             <Text style={styles.contributeText}>Contribute</Text>
           </TouchableOpacity>
         </View>
@@ -453,7 +462,7 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(8),
     position: "relative",
   },
-  heroImg: { width, height: IMG_H, resizeMode: "cover" },
+  heroImg: { height: IMG_H, resizeMode: "cover" },
   heroImgPlaceholder: { alignItems: "center", justifyContent: "center" },
   sideRail: {
     position: "absolute",
@@ -599,7 +608,7 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(14),
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#FFFDF7",
+    backgroundColor: "white",
     borderRadius: moderateScale(12),
     overflow: "hidden",
   },

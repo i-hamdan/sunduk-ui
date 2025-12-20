@@ -350,7 +350,7 @@ function MainTabs() {
         })}
       />
       <Tab.Screen name="Invest" component={InvestDashBoard} />
-      <Tab.Screen name="Community" component={CurrencyConverter} />
+      <Tab.Screen name="Community" component={Globalpotscreen} />
     </Tab.Navigator>
   );
 }
