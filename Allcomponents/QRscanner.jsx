@@ -11,7 +11,6 @@ import {
   StatusBar,
   AppState,
   Platform,
-  SafeAreaView,
 } from "react-native";
 import {
   Camera,
@@ -35,10 +34,11 @@ import {
   Settings01Icon,
 } from "@hugeicons/core-free-icons";
 import RNQRGenerator from "rn-qr-generator";
-
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 // Import gallery picker
 import { launchImageLibrary } from "react-native-image-picker";
 import { useFocusEffect } from "@react-navigation/native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const { width, height } = Dimensions.get("window");
 
@@ -110,7 +110,15 @@ export default function QRScannerScreen({ navigation }) {
     onCodeScanned: (codes) => {
       if (isScanning && codes && codes.length > 0 && codes[0]?.value) {
         setIsScanning(false);
-        setScannedData(codes[0].value);
+  navigation.goBack(); // Ensure the camera is re-initialized properly when going back
+
+  const rawName = codes[0].value.split("pn=")[1]?.split("&")[0] || "";
+  const rawUpi = codes[0].value.split("pa=")[1]?.split("&")[0] || "";
+
+  navigation.navigate("ChatTransactionScreen", {
+    name: decodeURIComponent(rawName),
+    recipientUpiId: decodeURIComponent(rawUpi),
+  });
         console.log(`Scanned code: ${codes[0].value}`);
       }
     },
@@ -212,44 +220,52 @@ export default function QRScannerScreen({ navigation }) {
 
 
   
-const handleUploadQR = async () => {
-  try {
-    const options = {
-      mediaType: "photo",
-      includeBase64: false,
-    };
+  const handleUploadQR = async () => {
+    try {
+      const options = {
+        mediaType: "photo",
+        includeBase64: false,
+      };
 
-    launchImageLibrary(options, response => {
-      if (response.didCancel) {
-        console.log('User cancelled photo picker');
-      } else if (response.errorCode) {
-        console.log('ImagePicker Error: ', response.errorMessage);
-      } else {
-        RNQRGenerator.detect({ uri: response.assets[0].uri })
-          .then(res => {
-            console.log('Detected value', res);
+      launchImageLibrary(options, response => {
+        if (response.didCancel) {
+          console.log('User cancelled photo picker');
+        } else if (response.errorCode) {
+          console.log('ImagePicker Error: ', response.errorMessage);
+        } else {
+          RNQRGenerator.detect({ uri: response.assets[0].uri })
+            .then(res => {
+              console.log('Detected value', res);
 
-            if (res.values.length === 0) {
-              Alert.alert("No QR Found", "Please upload a correct QR image.");
-            } else {
-              const qrValue = res.values[0];
-              console.log('QR Value: ', qrValue);
+              if (res.values.length === 0) {
+                Alert.alert("No QR Found", "Please upload a correct QR image.");
+              } else {
+                const qrValue = res.values[0];
+                console.log('QR Value: ', qrValue);
 
-              setScannedData(qrValue);
-              setIsScanning(false);
-            }
-          })
-          .catch(err => {
-            console.log('Cannot detect', err);
-            Alert.alert("Error", "Unable to detect QR from this image");
-          });
-      }
-    });
-  } catch (error) {
-    console.log("Upload QR error:", error);
-    Alert.alert("Error", "Unable to open image picker");
-  }
-};
+                setScannedData(qrValue);
+                setIsScanning(false);
+
+                const rawName = qrValue.split("pn=")[1]?.split("&")[0] || "";
+                const rawUpi = qrValue.split("pa=")[1]?.split("&")[0] || "";
+
+                navigation.navigate("ChatTransactionScreen", {
+                  name: decodeURIComponent(rawName),
+                  recipientUpiId: decodeURIComponent(rawUpi),
+                });
+              }
+            })
+            .catch(err => {
+              console.log('Cannot detect', err);
+              Alert.alert("Error", "Unable to detect QR from this image");
+            });
+        }
+      });
+    } catch (error) {
+      console.log("Upload QR error:", error);
+      Alert.alert("Error", "Unable to open image picker");
+    }
+  };
 
 
 
@@ -275,21 +291,11 @@ const handleUploadQR = async () => {
       <View style={StyleSheet.absoluteFill}>
         {/* Header */}
         <SafeAreaView style={styles.headerSafeArea}>
-          <View style={styles.header}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-              <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(28)} />
-            </TouchableOpacity>
-            <Text style={styles.title}>Scan Any QR</Text>
-            <View style={styles.headerRight}>
-              <TouchableOpacity>
-                <HugeiconsIcon
-                  icon={MessageQuestionIcon}
-                  size={moderateScale(22)}
-                  color="#C19945"
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
+         <CommonHeader
+      title="Scan QR"
+      navigation={navigation}
+      rightIconPress={() => navigation.navigate("FilterScreen")}
+    />
         </SafeAreaView>
 
         {/* Scanner Box */}
@@ -324,16 +330,16 @@ const handleUploadQR = async () => {
       </View>
 
       {/* Show the scanned result when a code is detected */}
-      {scannedData && typeof scannedData === 'string' && (
+      {/* {scannedData && typeof scannedData === 'string' && (
         <View style={styles.resultContainer}>
-          <Text style={styles.resultTitle}>Scanned Successfully!</Text>
+          <Text style={styles.resultTitle}>Scanned Successfully!</Text> */}
           {/* Extract and show Name */}
-          <Text style={styles.resultText}>
+          {/* <Text style={styles.resultText}>
             Name: {decodeURIComponent(scannedData.split("pn=")[1]?.split("&")[0] || "Not found")}
-          </Text>
+          </Text> */}
 
           {/* Extract and show UPI ID */}
-          <Text style={styles.resultText}>
+          {/* <Text style={styles.resultText}>
             UPI ID: {scannedData.split("pa=")[1]?.split("&")[0] || "Not found"}
           </Text>
           {scannedData.startsWith('http') && (
@@ -345,7 +351,7 @@ const handleUploadQR = async () => {
             <Text style={styles.actionButtonText}>Scan Again</Text>
           </TouchableOpacity>
         </View>
-      )}
+      )} */}
 
       {/* Custom Permission Screen */}
       {showPermissionScreen && (

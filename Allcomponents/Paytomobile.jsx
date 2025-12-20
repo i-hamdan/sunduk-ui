@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
-  SafeAreaView,
   TextInput,
   Platform,
   AppState,
@@ -15,7 +14,6 @@ import {
   ScrollView,
   StatusBar
 } from "react-native";
-
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -28,7 +26,8 @@ import {
   ArrowDown02Icon,
   MoreVerticalIcon,
   Settings01Icon,
-  VolumeOffIcon
+  VolumeOffIcon,
+  CancelCircleIcon
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -62,7 +61,8 @@ import walletimg from "../assets/addpotimages/Wallet.png";
 import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
 import { AppContext } from "./ContextApi";  
-
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 // ================== Pot Mapping ==================
 const potIcons = {
@@ -85,16 +85,19 @@ const HistoryScreen = () => {
   const { BACKEND_URL } = useContext(AppContext);
 
   const [transactions, setTransactions] = useState([]);
+  const [allTransactions, setAllTransactions] = useState([]);
   const [contacts, setContacts] = useState([]);
   const [filteredContacts, setFilteredContacts] = useState([]);
+  const [filteredTransactions, setFilteredTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [hasPermission, setHasPermission] = useState(false);
   const [permissionChecked, setPermissionChecked] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [keyboardMode, setKeyboardMode] = useState("numeric");
-  const [toggleText, setToggleText] = useState("ABC");
+  const [keyboardMode, setKeyboardMode] = useState("default");
+  const [toggleText, setToggleText] = useState("123");
   const [backendUser, setBackendUser] = useState(null);
+  const [mutedUser, setMutedUser] = useState(false)
 
   const [lastPaidMap, setLastPaidMap] = useState({}); // { "+911234567890": { amount, dateTime, ... } | null }
   const [sortedContacts, setSortedContacts] = useState([]);
@@ -186,6 +189,37 @@ const HistoryScreen = () => {
 
 
   // --- Data & Hooks ---
+  const fetchAllTransactions = async () => {
+    try {
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = userData?.uuid;
+      if (!uuid) return;
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          uuid,
+          paymentMethod: "PHONE_NUMBER",
+          page: "0",
+          size: "100",
+          sortBy: "dateTime",
+          sortDirection: "desc",
+          requestType: "FETCH_TRANSACTIONS",
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data) {
+        const allTrans = data.transactionHistory || [];
+        setAllTransactions(allTrans);
+      }
+    } catch (err) {
+      console.error("Error fetching all transactions:", err);
+    }
+  };
+
   const fetchTransactions = async () => {
     try {
       setLoading(true);
@@ -210,7 +244,9 @@ const HistoryScreen = () => {
 
       const data = await res.json();
       if (res.ok && data) {
-        setTransactions(data.transactionHistory || []);
+        const transactionHistory = data.transactionHistory || [];
+        setTransactions(transactionHistory);
+        setFilteredTransactions(transactionHistory);
       }
     } catch (err) {
       console.error("Error fetching transactions:", err);
@@ -491,16 +527,23 @@ useEffect(() => {
 );
 
 
-  const handleSearch = (text) => {
+  const handleSearch = async (text) => {
   setSearchQuery(text);
   const normalizedText = text.toLowerCase().trim();
 
   if (!normalizedText) {
     setFilteredContacts(contacts);
+    setFilteredTransactions(transactions);
     setBackendUser(null);
     return;
   }
 
+  // Fetch all transactions for search if not already loaded
+  if (allTransactions.length === 0) {
+    await fetchAllTransactions();
+  }
+
+  // Filter contacts
   const filtered = contacts.filter((item) => {
     const name = item?.displayName?.toLowerCase() || "";
     const numbers = (item?.phoneNumbers || []).map((num) =>
@@ -513,9 +556,22 @@ useEffect(() => {
     );
   });
 
-  setFilteredContacts(filtered);
+  // Filter transactions based on name or phone number from ALL transactions
+  const filteredTrans = allTransactions.filter((item) => {
+    const isCredit = item.transactionType === "CREDIT";
+    const externalLabel = isCredit ? item.fromWallet : item.toWallet;
+    const phoneNumber = isCredit ? item.fromPhoneNumber : item.toPhoneNumber;
+    
+    const nameMatch = externalLabel?.toLowerCase().includes(normalizedText);
+    const phoneMatch = phoneNumber?.toLowerCase().includes(normalizedText);
+    
+    return nameMatch || phoneMatch;
+  });
 
-  // Only backend if 10-digit exact number
+  setFilteredContacts(filtered);
+  setFilteredTransactions(filteredTrans);
+
+  // Only backend if 10-digit exact number and no contacts found
   if (/^\d{10}$/.test(normalizedText) && filtered.length === 0) {
     fetchUserFromBackend(normalizedText);
   } else {
@@ -537,19 +593,23 @@ useEffect(() => {
 
   // Component for the fixed header
   const HeaderComponent = (
-    <View style={[styles.header]}>
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(28)} />
-      </TouchableOpacity>
-      <Text style={styles.title}>Pay to mobile</Text>
-      <View style={{ flexDirection: "row", gap: scale(12) }}>
-        <HugeiconsIcon icon={Settings01Icon} size={24} color="black" />
-        <TouchableOpacity onPress={() => setMenuVisible(true)}>
-          <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
-        </TouchableOpacity>
-      </View>
+    <CommonHeader
+  title="Pay to mobile"
+  navigation={navigation}
+  hideBack={false}     // back icon visible
+  hideRight={true}     // default right icon hide
 
+  rightComponent={
+    <View style={{ flexDirection: "row", gap: scale(12) }}>
+      <HugeiconsIcon icon={Settings01Icon} size={24} color="black" />
+
+      <TouchableOpacity onPress={() => setMenuVisible(true)}>
+        <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C7A348" />
+      </TouchableOpacity>
     </View>
+  }
+/>
+
   );
 
   const handleToggleKeyboard = () => {
@@ -576,7 +636,6 @@ useEffect(() => {
             value={searchQuery}
             onChangeText={handleSearch}
             keyboardType={keyboardMode}
-            autoFocus={true}
           />
           <View style={styles.searchBarRight}>
             <Text style={styles.separator}>|</Text>
@@ -607,15 +666,15 @@ useEffect(() => {
         <Text style={styles.sectionTitle}>Recent</Text>
         <Text style={styles.viewAll} onPress={() => { navigation.navigate("PhoneTransactionHistory") }}>View All</Text>
       </View>
-      {transactions.length === 0 ? (
+      {(searchQuery ? filteredTransactions : transactions).length === 0 ? (
         <View style={styles.noTransaction}>
           <Image source={notyetimg} style={styles.noTransImg} />
           <Text style={styles.noTransactionText}>
-            You don’t have Recent transaction yet
+            {searchQuery ? `No transactions found for "${searchQuery}"` : "You don't have Recent transaction yet"}
           </Text>
         </View>
       ) : (
-        transactions.map((item, index) => {
+        (searchQuery ? filteredTransactions : transactions).map((item, index) => {
 
           const isCredit = item.transactionType === "CREDIT";
           const topLine = isCredit ? "Received From" : "Paid To";
@@ -744,11 +803,11 @@ useEffect(() => {
                   </View>
                 ) : null}
 
-                {/* {isMute && ( */}
+                {mutedUser && (
                 <View style={{marginRight:scale(4)}}>
                   <HugeiconsIcon icon={VolumeOffIcon} color='#C19945' size={moderateScale(16)} strokeWidth={2} />
                   </View>
-                {/* )} */}
+                )} 
 
 
                 {/* Show Failed tag if transaction failed */}
@@ -830,10 +889,10 @@ useEffect(() => {
           const normalizedPhone = phone.replace(/\s+/g, ""); // remove spaces
           const contactToSend = {
             ...item,
-            recipientUpiId: item.recipientUpiId ?? normalizedPhone ?? "",
+            recipientUpiId: item.recipientUpiId ?? "",
           };
 
-          navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact: false });
+          navigation.navigate("ChatTransactionScreen", { contact: contactToSend, isNewContact: false, setMutedUser });
         }}
 
       >
@@ -921,7 +980,7 @@ useEffect(() => {
             {backendUser ? (
               <TouchableOpacity key="backend-user" style={{ marginBottom: verticalScale(10) }}
                 onPress={() =>
-                  navigation.navigate("ChatTransactionScreen", { contact: backendUser, isNewContact: true })
+                  navigation.navigate("ChatTransactionScreen", { contact: backendUser, isNewContact: true, setMutedUser })
                 }
               >
                 <View style={styles.contactCard}>
@@ -954,15 +1013,15 @@ useEffect(() => {
                 </View>
               </TouchableOpacity>
             ) : (
-              transactions.length === 0 ? (
+              (searchQuery ? filteredTransactions : transactions).length === 0 ? (
                 <View style={styles.noTransaction}>
                   <Image source={notyetimg} style={styles.noTransImg} />
                   <Text style={styles.noTransactionText}>
-                    You don’t have Recent transaction yet
+                    {searchQuery ? `No transactions found for "${searchQuery}"` : "You don't have Recent transaction yet"}
                   </Text>
                 </View>
               ) : (
-                transactions.map((item, index) => {
+                (searchQuery ? filteredTransactions : transactions).map((item, index) => {
 
                   const isCredit = item.transactionType === "CREDIT";
                   const topLine = isCredit ? "Received From" : "Paid To";
@@ -1156,6 +1215,14 @@ useEffect(() => {
     );
   }
 
+  //  this is for top last paid
+const listData = searchQuery
+  ? filteredContacts                
+  : sortedContacts.length > 0
+    ? sortedContacts                 
+    : filteredContacts;     
+
+
   // ⭐ PERMISSION GRANTED LAYOUT (FIXED HEADER & SEARCH, SCROLLABLE REST)
   return (
     <SafeAreaView style={styles.container}>
@@ -1222,7 +1289,7 @@ useEffect(() => {
             </ScrollView>
           ) : (
             <FlatList
-              data={filteredContacts}
+              data={listData}
               keyExtractor={(item) => item.recordID}
               renderItem={renderContactCard}
               // THIS MAKES THE RECENT TRANSACTIONS SCROLL WITH THE CONTACTS

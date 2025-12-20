@@ -17,6 +17,9 @@ import Pot from './Allcomponents/Potsection/Pot';
 import HomeScreen from './Allcomponents/Dashboardmodal/HomeScreen';
 import Login from './Allcomponents/Logininterface/Login';
 import TransactionsHistory from './Allcomponents/TransactionsHistory';
+
+
+
 import CurrencyConverter from './Allcomponents/CurrencyConvertor';
 import Paytomobile from './Allcomponents/Paytomobile';
 import ContactList from './Allcomponents/ContactList';
@@ -38,6 +41,7 @@ import home from "./assets/NavigationBar/Home.png";
 import Invest from "./assets/NavigationBar/Invest.png";
 import payment from "./assets/NavigationBar/Payment.png";
 import pots from "./assets/NavigationBar/Pots.png";
+import Community from "./assets/NavigationBar/Community.png";
 
 
 import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
@@ -56,6 +60,10 @@ import VerifyOtpScreen from './Allcomponents/Mpinscreens/VerifyOtpScreen';
 import ChangeMPINScreen from './Allcomponents/Mpinscreens/ChangeMPINScreen';
 import ResetMpinScreen from './Allcomponents/Mpinscreens/ResetMpinScreen';
 import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
+import Testimonial from './Allcomponents/Testimonials/Testimonial';
+import AllTestimonial from './Allcomponents/Testimonials/AllTestimonials';
+import FAQs from './Allcomponents/FAQs/FAQs';
+import Documents from './Allcomponents/Documents';
 
 import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
 import TermsAndConditions from './Allcomponents/TermsAndConditions';
@@ -65,6 +73,14 @@ import Firsttimeinvtcreen from './Allcomponents/Investmentsscreen/Firsttimeinvts
 import TechnologyPvt from './Allcomponents/TechnologyPvt';
 import ShariaFunds from './Allcomponents/ShariaFunds';
 import PotInvestmentTransactionHistory from './Allcomponents/Investmentsscreen/PotInvestmentTransactionHistory';
+import GlobalPotChatTransactionScreen from './Allcomponents/GlobalPotChatTransactionScreen';
+
+import Globalpotscreen from "./Allcomponents/GlobalPots/Globalpotsscreen";
+import CommonHeader from "./Allcomponents/Reuseble componenets/CommonHeader"
+import GlobalPotDetailScreen from './Allcomponents/GlobalPots/GlobalPotDetailScreen'
+
+
+
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -73,6 +89,7 @@ const PotsStackNav = createNativeStackNavigator();
 
 
 import { TextEncoder, TextDecoder } from "text-encoding";
+import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/GlobalTransactionDetailsScreen';
 
 if (typeof global.TextEncoder === "undefined") {
   global.TextEncoder = TextEncoder;
@@ -221,10 +238,24 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           <PotsStackNav.Screen name="FilterScreen" component={FilterScreen} />
           <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
           <PotsStackNav.Screen name="PotTransactionHistory" component={PotTransactionHistory} />
+          <PotsStackNav.Screen name="Currency" component={CurrencyConverter} />
         </PotsStackNav.Navigator>
       </>
     );
   }
+
+  function PaymentStack() {
+    return (
+      <>
+        <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+        <PotsStackNav.Navigator screenOptions={{ headerShown: false }}>
+          <PotsStackNav.Screen name="Payment" component={Home} />
+          <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
+        </PotsStackNav.Navigator>
+      </>
+    );
+  }
+
 
 //  import React, { useRef } from 'react';
 // import { View, Text, Image, Dimensions, Platform } from 'react-native';
@@ -255,9 +286,9 @@ function MainTabs() {
           let Logo;
           if (route.name === 'Home') Logo = home;
           else if (route.name === 'Pots') Logo = pots;
-          else if (route.name === 'Currency') Logo = currency;
           else if (route.name === 'Payment') Logo = payment;
           else if (route.name === 'Invest') Logo = Invest;
+          else if (route.name === 'Community') Logo = Community;
 
           return (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
@@ -306,7 +337,7 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomescreenStack} />
-      <Tab.Screen name="Currency" component={CurrencyConverter} />
+      <Tab.Screen name="Payment" component={PaymentStack} />
       <Tab.Screen
         name="Pots"
         component={PotsStack}
@@ -319,7 +350,7 @@ function MainTabs() {
         })}
       />
       <Tab.Screen name="Invest" component={InvestDashBoard} />
-      <Tab.Screen name="Payment" component={Home} />
+      <Tab.Screen name="Community" component={Globalpotscreen} />
     </Tab.Navigator>
   );
 }
@@ -346,6 +377,7 @@ function MainTabs() {
             <Stack.Screen name="TransactionDetailsScreen" component={TransactionDetailsScreen} />
             <Stack.Screen name="InvestmentTransactionDetails" component={InvestmentTransactionDetails} />
             <Stack.Screen name="ChatTransactionScreen" component={ChatTransactionScreen} />
+            <Stack.Screen name="GlobalTransactionDetailsScreen" component={GlobalTransactionDetailsScreen} />
             <Stack.Screen name="TransactionDetailsScreenUser" component={TransactionDetailsScreenUser} />
             <Stack.Screen name="ChatTransactionHistory" component={ChatTransactionHistory} />
             <Stack.Screen name="ManageReminderScreen" component={ManageReminderScreen} />
@@ -366,6 +398,17 @@ function MainTabs() {
             <Stack.Screen  name="FAQ"  component={FAQ}/>
             <Stack.Screen  name="TechnologyPvt"  component={TechnologyPvt}/>
             <Stack.Screen  name="ShariaFunds"  component={ShariaFunds}/>
+            <Stack.Screen  name="Globalpotscreen"  component={Globalpotscreen}/>
+            <Stack.Screen  name="CommonHeader"  component={CommonHeader}/>
+            <Stack.Screen  name="GlobalPotChatTransactionScreen"  component={GlobalPotChatTransactionScreen}/>
+            <Stack.Screen  name="GlobalPotDetailScreen"  component={GlobalPotDetailScreen}/>
+
+
+            <Stack.Screen name="Testimonial" component={Testimonial} />
+            <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
+            <Stack.Screen  name="FAQs"  component={FAQs}/>
+            <Stack.Screen name='Documents' component={Documents}/>
+
 
           </Stack.Navigator>
         </NavigationContainer>

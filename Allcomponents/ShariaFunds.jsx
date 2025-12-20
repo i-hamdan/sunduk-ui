@@ -12,7 +12,7 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from '@react-navigation/native';
 import PieChart from 'react-native-pie-chart'
-
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 // Icons
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
@@ -82,13 +82,10 @@ const ShariaFunds = () => {
             >
 
                 {/* Header 1 */}
-                <View style={styles.header1}>
-                    <TouchableOpacity onPress={() => { navigation.goBack() }}>
-                        <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(26)} color="#000" />
-                    </TouchableOpacity>
-                    <TouchableOpacity>
-                    </TouchableOpacity>
-                </View>
+                    <CommonHeader
+      navigation={navigation}
+      hideRight
+    />
 
 
                 {/* Header 2 */}
@@ -1072,22 +1069,7 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#fff',
     },
-    header1: {
-        width: "100%",
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        // marginBottom: verticalScale(2),
-        marginTop: verticalScale(3),
-        paddingHorizontal: scale(10),
-        paddingVertical: verticalScale(13),
-        shadowColor: "gray",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 3,
-        elevation: 8,
-        backgroundColor: "#fff",
-    },
+   
     header: {
         width: "100%",
         justifyContent: "center",

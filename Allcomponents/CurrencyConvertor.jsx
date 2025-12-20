@@ -15,6 +15,7 @@ import {
 import { LineChart } from "react-native-chart-kit";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
+
 import {
   ArrowDown01Icon,
   MessageQuestionIcon,
@@ -37,7 +38,7 @@ import KWD from "../assets/CurrencyConverter/Kuwait.png";
 import OMR from "../assets/CurrencyConverter/oman.png";
 import JPY from "../assets/CurrencyConverter/Japan.png";
 import { RFValue } from "react-native-responsive-fontsize";
-
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 const { height: screenHeight, width: screenWidth } = Dimensions.get("window");
 
 const currencies = [
@@ -204,24 +205,24 @@ export default function CurrencyConverter() {
 
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+    <SafeAreaView showsVerticalScrollIndicator={false} style={{backgroundColor:"white"}}>
+      <ScrollView  style={styles.container}>
         {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Currency Converter</Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: scale(15) }}>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} color="black" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon
-                icon={MessageQuestionIcon}
-                size={moderateScale(20)}
-                color="#C19945"
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
+    <CommonHeader
+  title="Currency Converter"
+  hideBack={true}
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center", gap: scale(15) }}>
+      <TouchableOpacity>
+        <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} color="black" />
+      </TouchableOpacity>
+      <TouchableOpacity>
+        <HugeiconsIcon icon={MessageQuestionIcon} size={moderateScale(20)} color="#C19945" />
+      </TouchableOpacity>
+    </View>
+  }
+/>
+
 
         {/* Amount Card */}
         <View style={{ paddingHorizontal: moderateScale(12) }}>
@@ -563,33 +564,9 @@ export default function CurrencyConverter() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(15),
-    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(10),
-    backgroundColor: "#fff",
-
-    ...Platform.select({
-      ios: {
-        shadowColor: "gray",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 3,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
-  },
-  title: {
-    fontSize: moderateScale(24),
-    fontWeight: "500",
-    color: "#C19945",
+  container: {
+    // flex: 1,
+    // backgroundColor: "white",
   },
   tabs: {
     flexDirection: "row",

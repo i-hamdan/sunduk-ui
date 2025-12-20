@@ -10,7 +10,8 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   ArrowUp02Icon, ArrowDown02Icon, DeleteThrowIcon, Pen01Icon,
   ArrowLeft02Icon, MessageQuestionIcon, CancelCircleIcon,
-  InformationCircleIcon
+  InformationCircleIcon ,
+  MoreVerticalCircle01Icon,
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
@@ -18,7 +19,6 @@ import { AppContext } from "../ContextApi";
 import axios from "axios";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { navigationRef } from "../RootNavigation";
-
 
 // Images
 import notyetimg from "../../assets/notyet.png";
@@ -36,6 +36,10 @@ import QR from '../../assets/addpotimages/QR.png';
 import card from '../../assets/addpotimages/Card.png';
 import defaultimg from "../../assets/addpotimages/user.png"; // fallback
 import investIcon from '../../assets/investimg.png';
+
+import WalletImg from "../../assets/addpotimages/Wallet.png";
+import PotsImg from "../../assets/addpotimages/potimg.png";
+
 
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
@@ -62,17 +66,20 @@ import DepositInternalpot from "../DepositModal/DepositInternalpot";
 import DepositExternalwallet from "../DepositModal/DepositExternalwallet";
 import AddMoneyModal from "../DepositModal/Extcardaddmoney";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
-import { FooterComponent } from "react-native-screens/lib/typescript/components/ScreenFooter";
 // import MPINConfirmationModal from './MPINConfirmationModal'; 
 // import { useNavigation } from "@react-navigation/native";
+      import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 
 function PotsDetails({ route }) {
 
   const { setWithdrawalDepositCheck, showDelete, showDeleteSuccess, showDeleteFailed, BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh } = useContext(AppContext);
-  const { pot, pots = [] } = route.params || {};
-console.log("YE wala Potttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",pot);
-console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
+  const { pot1, pots = [], potId } = route.params || {};
+
+  const [pot, setPot] = useState(pot1);
+
+  console.log("YE wala Pot", pot1);
+  console.log("YE heeeeeeee Potsssssssssssssssssss", pots);
 
   if (!pot) {
     return (
@@ -208,6 +215,83 @@ console.log("YE heeeeeeee Potsssssssssssssssssss",pots);
       transactionId: 'T25008211347004627897628'
     }
   ];
+
+
+
+
+const fetchPotById = async () => {
+  try {
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+    if (!uuid) return;
+
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        requestType: "FETCH_WALLET",
+        uuid,
+      }),
+    });
+
+    const data = await res.json();
+
+        const potIcons = {
+          car: carimg,
+          home: Homeimg,
+          aeroplane: aeroplaneimg,
+          vacation: aeroplaneimg,
+          emergency: emergencyimg,
+          hajj: hajjimg,
+          education: eduactionimg,
+          wallet: WalletImg,
+          mainwallet: WalletImg,
+          default: PotsImg,
+        };
+
+      const getIcon = (keyOrName) => {
+        if (!keyOrName) return potIcons.default;
+        const key = String(keyOrName).toLowerCase().replace(/\s/g, "");
+        return potIcons[key] || potIcons.default;
+      };
+
+
+    if (res.ok && data?.subWallets) {
+      const updatedPot = data.subWallets.find(
+        (w) => w.subWalletId === pot1.id
+      );
+
+      if (updatedPot) {
+
+  setPot({
+          ...updatedPot,
+          id: updatedPot.subWalletId,
+          name: updatedPot.subWalletName,
+          saved: Math.floor(Number(String(updatedPot.balance).replace(/,/g, ""))),
+          goal: updatedPot.targetBalance,
+          goalDate: updatedPot.targetDate,
+          progress: updatedPot.targetBalance > 0 ? Math.floor(Number(String(updatedPot.balance).replace(/,/g, ""))) / updatedPot.targetBalance : 0,
+          created: updatedPot.createdAt,
+          img: getIcon(updatedPot.subWalletIcon || updatedPot.icon || updatedPot.walletIcon || updatedPot.subWalletName),
+          icon: updatedPot.subWalletName,
+          mainWalletId: data.mainWalletId,
+ });
+
+      }
+    }
+  } catch (err) {
+    console.error("Failed to refresh pot:", err);
+  }
+};
+
+useFocusEffect(
+  useCallback(() => {
+    fetchPotById();
+    fetchTransactions();
+  }, [])
+);
 
 
   // Auto-dismiss tooltips after 2 seconds
@@ -545,14 +629,31 @@ const progressPct =
 
 
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => Navigation.goBack()}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="rgba(193,153,69,0.8)" />
-          </TouchableOpacity>
-        </View>
+<CommonHeader
+  title=""
+  alignLeft={true}   // title left aligned
+  navigation={Navigation}   // no back button (same as your code)
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <TouchableOpacity>
+        <HugeiconsIcon
+          icon={MessageQuestionIcon}
+          size={24}
+          color="#C19945"
+        />
+      </TouchableOpacity>
+
+      <TouchableOpacity style={{ marginLeft: scale(14) }}>
+        <HugeiconsIcon
+          icon={MoreVerticalCircle01Icon}
+          size={24}
+          color="#000"
+        
+        />
+      </TouchableOpacity>
+    </View>
+  }
+/>
 
         {/* Cards */}
         <ScrollView
@@ -568,7 +669,9 @@ const progressPct =
                 <Text style={styles.cardSubtitle}>Grow The Halal Way</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }}>
+              <TouchableOpacity style={{ marginTop: scale(8) }}
+              onPress={()=>Navigation.navigate('TechnologyPvt')} 
+              >
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -582,7 +685,9 @@ const progressPct =
                 <Text style={styles.cardSubtitle}>Know. Invest. Grow.</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }}>
+              <TouchableOpacity style={{ marginTop: scale(8) }}
+              onPress={()=>Navigation.navigate('ShariaFunds')}
+              >
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -752,7 +857,7 @@ const progressPct =
                       AED
                     </Text>
                     <Text style={[styles.balanceAmount, { fontSize: width < 400 ? 20 : 24 }]}>
-                      {pot.saved}
+                      {Math.floor(pot.saved)}
                     </Text>
                   </View>
                 </View>
@@ -804,7 +909,7 @@ const progressPct =
                   <TouchableOpacity
                     style={styles.investButton}
                     activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: false, potsList })}
+                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, potsList })}
                   >
                     <View style={styles.investTextContainer}>
                       <View style={styles.underlineWrapper}>
@@ -1392,12 +1497,12 @@ const progressPct =
             pot={pot}
           />
 
-      <Internalpot
-        visible={showInternalPotsModal}
-        onClose={() => setShowInternalPotsModal(false)}
-        pot={pot}
-        potsList={pots}
-      />
+          <Internalpot
+            visible={showInternalPotsModal}
+            onClose={() => setShowInternalPotsModal(false)}
+            pot={pot}
+            potsList={pots}
+          />
 
           <Externalwallet
             visible={showExternalWalletModal}
@@ -1406,13 +1511,13 @@ const progressPct =
           />
 
 
- 
-<PayMoneyModal
-    visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
-    onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
-    pot={pot}
-    cameFromHome={false}
-/>
+
+          <PayMoneyModal
+            visible={showExternalCardModal} // This controls the visibility of the *main* transfer screen
+            onClose={() => setShowExternalCardModal(false)} // This closes the *main* transfer screen
+            pot={pot}
+            cameFromHome={false}
+          />
 
           <DepositInternalwallet
             visible={showDepositInternalWalletModal}
@@ -1420,12 +1525,12 @@ const progressPct =
             pot={pot}
           />
 
-      <DepositInternalpot
-        visible={showDepositInternalPotsModal}
-        onClose={() => setShowDepositInternalPotsModal(false)}
-        pot={pot}
-        potsList={pots}
-      />
+          <DepositInternalpot
+            visible={showDepositInternalPotsModal}
+            onClose={() => setShowDepositInternalPotsModal(false)}
+            pot={pot}
+            potsList={pots}
+          />
 
           <DepositExternalwallet
             visible={showDepositExternalWalletModal}

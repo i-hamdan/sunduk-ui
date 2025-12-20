@@ -39,6 +39,7 @@ import {
   MessageQuestionIcon,
 } from "@hugeicons/core-free-icons";
 import { AppContext } from '../ContextApi';
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 const { width } = Dimensions.get('window');
 
@@ -54,6 +55,7 @@ function AddPot({ route }) {
   const [targetAmount, setTargetAmount] = useState('');
   const [amountError, setAmountError] = useState('');
   const [currentPage, setCurrentPage] = useState(0);
+  const [potData, setPotData] = useState([])
 
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
@@ -80,7 +82,7 @@ function AddPot({ route }) {
   );
 
 
-
+const Navigation = useNavigation();
 
   // Handle Pot Name Validation
   const handlePotNameChange = (text) => {
@@ -174,12 +176,57 @@ function AddPot({ route }) {
 
       const data = await res.json();
 
+      console.log("Data:",data);
+
       if (res.ok) {
-        Alert.alert("Pot Created", "Your saving pot has been created successfully!", [
+        // Fetch mainWalletId first
+        let mainWalletId = data.mainWalletId;
+        console.log(data)
+        if (!mainWalletId) {
+          try {
+            const walletRes = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({
+                requestType: "FETCH_WALLET",
+                uuid,
+              }),
+            });
+            const walletData = await walletRes.json();
+            console.log("Wallet Data:",walletData);
+            setPotData(walletData);
+            mainWalletId = walletData.mainWalletId;
+          } catch (error) {
+            console.error("Error fetching main wallet ID:", error);
+          }
+        }
+
+        // Create complete pot object
+        const newPot = {
+          id: data.createdSubWalletId,
+          name: potName,
+          goal: parseFloat(targetAmount),
+          saved: 0,
+          created: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+          goalDate: date.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,/g, '').replace(/  /g, ' '),
+          img: icons[selectedIcon],
+          mainWalletId: mainWalletId,
+          balance: "0"
+        };
+
+        console.log("Created pot object:", newPot);
+
+        Alert.alert("Pot Created", data.message, [
           {
             text: "OK",
             onPress: () => {
-              navigation.goBack();
+              navigation.navigate("PotsDetails", {
+                pot1: newPot,
+                potId: data.createdSubWalletId,
+                fromAddPot: true,
+                from: route.params?.from || 'default' // Pass the from parameter
+              });
             },
           },
         ]);
@@ -226,15 +273,23 @@ function AddPot({ route }) {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 30 }}>
           {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity onPress={handleBack}>
-              <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="rgba(193,153,69,0.8)" />
-            </TouchableOpacity>
-          </View>
+<CommonHeader
+  title=""
+  alignLeft={true}   // title left aligned
+  navigation={Navigation}   // no back button (same as your code)
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <TouchableOpacity>
+        <HugeiconsIcon
+          icon={MessageQuestionIcon}
+          size={24}
+          color="#C19945"
+        />
+      </TouchableOpacity>
 
+    </View>
+  }
+/>
           <View style={styles.scrollContent}>
             <Text style={styles.heading}>Create Your Saving Pot</Text>
             <Text style={styles.subHeading}>Enter pot name, duration, amount, and icon to start saving.</Text>

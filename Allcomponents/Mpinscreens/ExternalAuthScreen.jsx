@@ -25,7 +25,7 @@ import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import { SafeAreaView } from "react-native-safe-area-context";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
-
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 const { width } = Dimensions.get("window");
 
 const keypadKeys = [
@@ -246,17 +246,11 @@ const ExternalAuthMPIN = () => {
       <StatusBar barStyle="dark-content" backgroundColor="#f8f6f2" />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>Authorize MPIN</Text>
-
-        <TouchableOpacity style={{ marginRight: scale(10) }}>
-          <HugeiconsIcon icon={MessageQuestionIcon} size={scale(20)} color="rgba(193,153,69,0.8)" />
-        </TouchableOpacity>
-      </View>
+    <CommonHeader
+  title="Authorize MPIN"
+  navigation={navigation}
+  rightIcon={MessageQuestionIcon}
+/>
 
       {/* Body */}
       <View style={styles.container}>
@@ -420,19 +414,7 @@ const GOLD = "#c79b4b";
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
   container: { flex: 1, marginTop: scale(20) },
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(15),
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(10),
-    backgroundColor: "#fff",
-    elevation: 5,
-  },
-  backBtn: { width: scale(36), height: scale(36), justifyContent: "center", alignItems: "center" },
-  headerTitle: { fontSize: RFValue(19), fontWeight: "500", color: "rgba(193,153,69,1)", marginLeft: scale(36) },
+ 
   content: { paddingHorizontal: scale(24), alignItems: "center" },
   lockImage: { width: scale(64), height: scale(64), marginVertical: verticalScale(12) },
   title: { fontSize: RFValue(18), fontWeight: "700", color: "#222" },

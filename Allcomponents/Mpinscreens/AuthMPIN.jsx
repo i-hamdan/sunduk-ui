@@ -24,6 +24,7 @@ import eventBus from "../../src/utils/eventBus"; // adjust path if needed
 import axios from "axios";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 import {
   ArrowLeft02Icon,
@@ -76,6 +77,7 @@ export default function AuthMPINScreen() {
     transactionGroupId,
     moneytransfertype,
     paymentMethod,
+    recipientUpiId,
     // target
     leftsideLabel,
     leftsideImage,
@@ -93,8 +95,8 @@ export default function AuthMPINScreen() {
     sourcePotName,  // optional if you passed it
     paymentTag,
     // for chat reminder
-    selectedReminderId,
-    setSelectedReminderId
+    // selectedReminderId,
+    // setSelectedReminderId
   } = route.params || {};
 
   const [pin, setPin] = useState("");
@@ -149,7 +151,22 @@ export default function AuthMPINScreen() {
 
       // ---------------- Chat-initiated transfer ----------------
       if (fromChat && senderId && receiverId && tempId) {
-        const payload = {
+
+        let payload = null
+
+        if(recipientUpiId){
+           payload={
+            uuid: senderId,
+            amount: String(amount),
+            paymentMethod: "UPI",
+            requestType: "TRANSFER_MONEY",
+            mpin: pin,
+            recipientUpiId: recipientUpiId,
+            paymentTag,
+            // reminderId:selectedReminderId || null 
+          }
+        }else{
+         payload = {
           senderId,
           receiverId,
           amount: String(amount),
@@ -161,7 +178,10 @@ export default function AuthMPINScreen() {
           paymentTag,
           // reminderId:selectedReminderId || null 
         };
+      }
         console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
+
+        console.log("payload Mpin:",payload);
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -174,7 +194,7 @@ export default function AuthMPINScreen() {
 
         const txData =
           result?.transactionHistory?.[0] ||
-          result?.data ||
+          result?.data || 
           result ||
           {};
 
@@ -193,7 +213,7 @@ export default function AuthMPINScreen() {
           paymentText = "Internal"
         }
 
-setSelectedReminderId(null)
+// setSelectedReminderId(null)
 
 
         const enrichedData = {
@@ -435,21 +455,11 @@ setSelectedReminderId(null)
       <StatusBar barStyle="dark-content" backgroundColor="#f8f6f2" />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>Authorize MPIN</Text>
-
-        <TouchableOpacity style={{ marginRight: scale(10) }}>
-          <HugeiconsIcon
-            icon={MessageQuestionIcon}
-            size={scale(20)}
-            color="rgba(193, 153, 69, 0.8)"
-          />
-        </TouchableOpacity>
-      </View>
+         <CommonHeader
+      title="Authorize MPIN"
+      navigation={navigation}
+      rightIconPress={() => navigation.navigate("FilterScreen")}
+    />
 
       {/* Body */}
       <View style={styles.container}>
@@ -599,38 +609,7 @@ const GOLD = "#c79b4b";
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
   container: { flex: 1, marginTop: scale(20) },
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(15),
-    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(10),
-    backgroundColor: "#fff",
-    ...Platform.select({
-      ios: {
-        shadowColor: "gray",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 3,
-      },
-      android: { elevation: 6 },
-    }),
-  },
-  backBtn: {
-    width: scale(36),
-    height: scale(36),
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  headerTitle: {
-    fontSize: RFValue(19),
-    fontWeight: "500",
-    color: "rgba(193, 153, 69, 1)",
-    marginLeft: scale(36),
-  },
+ 
   content: {
     paddingHorizontal: scale(24),
     paddingTop: verticalScale(14),

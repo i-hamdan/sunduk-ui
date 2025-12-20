@@ -21,6 +21,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 import { AppContext } from "./ContextApi";
 
 
@@ -163,13 +164,10 @@ console.log("contactName",contactName);
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(25)} color="#888" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Add Reminder</Text>
-        <HugeiconsIcon icon={MessageQuestionIcon} size={moderateScale(20)} color="#C19945" />
-      </View>
+      <CommonHeader
+      title="Add Reminder"
+      navigation={navigation}
+    />
 
       {/* Body */}
       <KeyboardAwareScrollView
@@ -291,20 +289,7 @@ export default Reminderpage;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#fff",
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(13),
-    ...Platform.select({
-      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
-      android: { elevation: 3 },
-    }),
-  },
-  headerTitle: { fontSize: RFValue(18), fontWeight: "700", color: "#C19945" },
+ 
   scrollContent: { padding: scale(15) },
   card: {
     backgroundColor: "#fff",

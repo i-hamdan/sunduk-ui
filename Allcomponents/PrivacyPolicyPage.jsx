@@ -12,6 +12,8 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from '@react-navigation/native';
 
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
+
 // Icons
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
@@ -289,13 +291,10 @@ const navigation = useNavigation();
       >
 
         {/* Header 1 */}
-        <View style={styles.header1}>
-          <TouchableOpacity onPress={() => { navigation.goBack() }}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={moderateScale(26)} color="#000" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-          </TouchableOpacity>
-        </View>
+         <CommonHeader
+      navigation={navigation}
+      hideRight
+    />
 
         {/* Header 2 */}
         <View style={styles.header}>

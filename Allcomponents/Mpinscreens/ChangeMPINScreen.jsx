@@ -23,6 +23,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import { AppContext } from "../ContextApi";
 import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 const { width } = Dimensions.get("window");
 
@@ -226,34 +227,28 @@ export default function ChangeMPINScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="#f8f6f2" />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => {
-            if (phase === "confirm") {
-              setPhase("new");
-              setPin("");
-              setErrorText("");
-              return;
-            }
-            if (phase === "new") {
-              setPhase("old");
-              setPin("");
-              setErrorText("");
-              return;
-            }
-            navigation.goBack?.();
-          }}
-          style={styles.backBtn}
-        >
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(30)} color="black" />
-        </TouchableOpacity>
+   <CommonHeader
+  title="Change MPIN"
+  navigation={navigation}
+  onBackPress={() => {
+    if (phase === "confirm") {
+      setPhase("new");
+      setPin("");
+      setErrorText("");
+      return;
+    }
+    if (phase === "new") {
+      setPhase("old");
+      setPin("");
+      setErrorText("");
+      return;
+    }
+    navigation.goBack?.();
+  }}
+  rightIcon={MessageQuestionIcon}
+  rightIconPress={() => console.log("Right icon pressed")}
+/>
 
-        <Text style={styles.headerTitle}>Change MPIN</Text>
-
-        <TouchableOpacity style={{ marginRight: scale(10) }}>
-          <HugeiconsIcon icon={MessageQuestionIcon} size={scale(20)} color="rgba(193, 153, 69, 0.8)" />
-        </TouchableOpacity>
-      </View>
 
       {/* Body */}
       <View style={styles.container}>

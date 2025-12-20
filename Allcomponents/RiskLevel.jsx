@@ -29,6 +29,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import PieChart from 'react-native-pie-chart'
 import { SafeAreaView } from "react-native-safe-area-context";
+import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppContext } from "./ContextApi";
 
@@ -37,7 +38,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 export default function RiskLevelScreen({ navigation, route }) {
 
     // pot data (fallback example)
-    const { pot, potsList, fromPotDetails = true } = route.params || {};
+    const { pot, potsList, fromPotDetails = true, fromPotInvest } = route.params || {};
     const potAmount = Number(pot?.saved?.toString().replace(/,/g, "")) || 8000;
 
     const [sliderValue, setSliderValue] = useState(0);
@@ -176,21 +177,70 @@ const { BACKEND_URL } = useContext(AppContext);
         }
     };
 
+    const handleUpdateRiskLevel = async () => {
+        try{
+            const storedUser = await AsyncStorage.getItem('userData');
+            const userData = storedUser ? JSON.parse(storedUser) : null;
+            const uuid = userData?.uuid;
+
+            if(!uuid){
+                Alert.alert("Error", "User UUID not found. Please login again.");
+                return;
+            }
+
+            console.log('Updating risk level body payload:',{
+                uuid: uuid,
+                    subWalletId: pot.id,
+                    riskLevel: potential.level,
+                    requestType: "CHANGE_RISK_LEVEL"
+            });
+
+            const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`,{
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                    uuid: uuid,
+                    subWalletId: pot.id,
+                    riskLevel: potential.level,
+                    requestType: "CHANGE_RISK_LEVEL"
+                }),
+            })
+
+            if (res.ok) {
+                setShowConfirmModal(false);
+                navigation.navigate("PotInvestScreen", {
+                    pot,
+                    selectedRisk: LEVELS[selectedLevel]?.label,
+                    riskId: selectedLevel,
+                    expectedReturn: potential?.expectedReturn,
+                    range: potential?.rangeText,
+                });
+
+                console.log('Risk level updated successfully:',{
+                    pot,
+                    selectedRisk: LEVELS[selectedLevel]?.label,
+                    riskId: selectedLevel,
+                    expectedReturn: potential?.expectedReturn,
+                    range: potential?.rangeText,
+                });
+            } else {
+                Alert.alert("Error", data?.message || "Failed to create pot");
+            }
+
+        }catch(error){
+            Alert.alert("Error", "Something went wrong. Please try again.");
+        }
+    }
+
 
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
-            <View style={styles.header}>
-                <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack?.()}>
-                    <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="#000" />
-                </TouchableOpacity>
-
-                <Text style={styles.headerTitle}>Select Risk Level</Text>
-
-                <TouchableOpacity style={styles.helpButton}>
-                    <HugeiconsIcon icon={MessageQuestionIcon} size={scale(20)} color="rgba(193,153,69,0.95)" />
-                </TouchableOpacity>
-            </View>
+               <CommonHeader
+      title="Select Risk Level"
+      navigation={navigation}
+    />
 
             {/* Main content */}
             <View style={styles.mainContent}>
@@ -472,7 +522,11 @@ const { BACKEND_URL } = useContext(AppContext);
                             <TouchableOpacity
                                 style={styles.confirmBtn}
                                 onPress={() => {
+                                    if(fromPotInvest){
+                                        handleUpdateRiskLevel();
+                                    }else{
                                       handlePot()
+                                    }
                                 }}
                                 activeOpacity={0.8}
                             >
