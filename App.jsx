@@ -243,6 +243,19 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
     );
   }
 
+  function PaymentStack() {
+    return (
+      <>
+        <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+        <PotsStackNav.Navigator screenOptions={{ headerShown: false }}>
+          <PotsStackNav.Screen name="Payment" component={Home} />
+          <PotsStackNav.Screen name="TransactionsHistory" component={TransactionsHistory} />
+        </PotsStackNav.Navigator>
+      </>
+    );
+  }
+
+
 //  import React, { useRef } from 'react';
 // import { View, Text, Image, Dimensions, Platform } from 'react-native';
 // import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -323,7 +336,7 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomescreenStack} />
-      <Tab.Screen name="Payment" component={Home} />
+      <Tab.Screen name="Payment" component={PaymentStack} />
       <Tab.Screen
         name="Pots"
         component={PotsStack}

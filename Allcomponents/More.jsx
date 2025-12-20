@@ -72,14 +72,14 @@ const PaymentsScreen = () => {
   const [loading, setLoading] = useState(true);
 
 
- const navigation = useNavigation();
+  const navigation = useNavigation();
 
- // this statusbar works in all screens except potstack
- useAppStatusBar("#ffffff", "dark-content");
-let pr=PixelRatio.get()
-let figma=24;
-let finalvalue=figma/pr
-console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
+  // this statusbar works in all screens except potstack
+  useAppStatusBar("#ffffff", "dark-content");
+  let pr = PixelRatio.get()
+  let figma = 24;
+  let finalvalue = figma / pr
+  console.log(finalvalue, "hbcikebhcvobgvidgodbkgsuca");
 
 
   // ================== Fetch Transactions ==================
@@ -131,278 +131,282 @@ console.log( finalvalue,"hbcikebhcvobgvidgodbkgsuca");
   };
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} style={{backgroundColor:"white"}}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: "white" }}>
 
-    
 
-    <SafeAreaView style={styles.container}>
 
-    {/* Header */}
-            <CommonHeader
-  title="Payments"
-  hideBack={true}
-  alignLeft={true}
-  rightComponent={
-    <View style={{ flexDirection: "row", alignItems: "center", gap: scale(18) }}>
-      <TouchableOpacity>
-        <HugeiconsIcon icon={Settings01Icon} size={20} />
-      </TouchableOpacity>
-      <TouchableOpacity>
-        <HugeiconsIcon icon={MessageQuestionIcon} size={20} color="rgba(193,153,69,0.8)" />
-      </TouchableOpacity>
-    </View>
-  }
-/>
+      <SafeAreaView style={styles.container}>
+
+        {/* Header */}
+        <CommonHeader
+          title="Payments"
+          hideBack={true}
+          alignLeft={true}
+          rightComponent={
+            <View style={{ flexDirection: "row", alignItems: "center", gap: scale(18) }}>
+              <TouchableOpacity>
+                <HugeiconsIcon icon={Settings01Icon} size={20} />
+              </TouchableOpacity>
+              <TouchableOpacity>
+                <HugeiconsIcon icon={MessageQuestionIcon} size={20} color="rgba(193,153,69,0.8)" />
+              </TouchableOpacity>
+            </View>
+          }
+        />
 
 
         {/* Search */}
-        <View style={{paddingHorizontal:moderateScale(14)}}>
-        <View style={styles.searchBar}>
-          <HugeiconsIcon icon={Search01Icon} size={24} color="#C7A348" />
-          <TextInput
-            placeholder="Pay to Phone"
-            placeholderTextColor="#C7A348"
-            style={{ flex: 1, color: "#C7A348", marginLeft: 6 }}
-          />
-        </View>
+        <View style={{ paddingHorizontal: moderateScale(14) }}>
+          <View style={styles.searchBar}>
+            <HugeiconsIcon icon={Search01Icon} size={24} color="#C7A348" />
+            <TextInput
+              placeholder="Pay to Phone"
+              placeholderTextColor="#C7A348"
+              style={{ flex: 1, color: "#C7A348", marginLeft: 6 }}
+            />
+          </View>
 
-        {/* Quick Actions */}
-        <View
-          style={{
-            gap: scale(13),
-            borderColor: "rgba(193, 153, 69, 0.4)",
-            borderWidth: 1,
-            paddingHorizontal: moderateScale(7),
-          }}
-        >
-          <View style={styles.section}>
-            <View style={styles.quickRow}>
-              <TouchableOpacity onPress={()=>navigation.navigate("Paytomobile")} style={styles.quickBox}>
-                 
-                <View style={styles.circleWrap}>
-                  <Image source={paytomobileimg} style={styles.quickImage} />
-                </View>
-                <Text style={styles.quickLabel}>Pay to mobile</Text>
-              </TouchableOpacity>
+          {/* Quick Actions */}
+          <View
+            style={{
+              gap: scale(13),
+              borderColor: "rgba(193, 153, 69, 0.4)",
+              borderWidth: 1,
+              paddingHorizontal: moderateScale(7),
+            }}
+          >
+            <View style={styles.section}>
+              <View style={styles.quickRow}>
+                <TouchableOpacity onPress={() => navigation.navigate("Paytomobile")} style={styles.quickBox}>
 
-              <TouchableOpacity style={styles.quickBox}
-              onPress={()=>navigation.navigate('QRscreen')}
-              >
-                <View style={styles.circleWrap}>
-                  <Image source={ScanQRImg} style={styles.quickImage} />
-                </View>
-                <Text style={styles.quickLabel}>Scan{"\n"}QR</Text>
-              </TouchableOpacity>
+                  <View style={styles.circleWrap}>
+                    <Image source={paytomobileimg} style={styles.quickImage} />
+                  </View>
+                  <Text style={styles.quickLabel}>Pay to mobile</Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity  style={styles.quickBox}
-              onPress={()=>navigation.navigate('Testimonial')}
-              >
-                <View style={styles.circleWrap}>
-                  <Image source={BanktransferImg} style={styles.quickImage} />
-                </View>
-                <Text style={styles.quickLabel}>Bank{"\n"}transfer</Text>
-              </TouchableOpacity>
+                <TouchableOpacity style={styles.quickBox}
+                  onPress={() => navigation.navigate('QRscreen')}
+                >
+                  <View style={styles.circleWrap}>
+                    <Image source={ScanQRImg} style={styles.quickImage} />
+                  </View>
+                  <Text style={styles.quickLabel}>Scan{"\n"}QR</Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity  style={styles.quickBox}  onPress={()=>navigation.navigate("ChangeMPINScreen")} >
-                <View style={styles.circleWrap}>
-                  <Image source={selftranferimg} style={styles.quickImage} />
-                </View>
-                <Text style={styles.quickLabel}>Self{"\n"}transfer</Text>
-              </TouchableOpacity>
+                <TouchableOpacity style={styles.quickBox}
+                  onPress={() => navigation.navigate('Testimonial')}
+                >
+                  <View style={styles.circleWrap}>
+                    <Image source={BanktransferImg} style={styles.quickImage} />
+                  </View>
+                  <Text style={styles.quickLabel}>Bank{"\n"}transfer</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.quickBox} onPress={() => navigation.navigate("ChangeMPINScreen")} >
+                  <View style={styles.circleWrap}>
+                    <Image source={selftranferimg} style={styles.quickImage} />
+                  </View>
+                  <Text style={styles.quickLabel}>Self{"\n"}transfer</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Bills & Recharges */}
+            <View style={styles.section}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.sectionTitle}>Bills & recharges</Text>
+                <TouchableOpacity onPress={() => {
+                  navigation.navigate("TransactionsHistory")
+                }}>
+                  <Text style={styles.viewAllbill}>View All</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.billsRow}>
+                <TouchableOpacity onPress={() => navigation.navigate("Firsttimeinvtcreen")} style={styles.billBox}>
+                  <View style={styles.circleWrap}>
+                    <Image source={rechargeimg} style={styles.billImage} />
+                  </View>
+                  <Text style={styles.billLabel}>Recharge</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate("PotInvestScreen")} style={styles.billBox}>
+                  <View style={styles.circleWrap}>
+                    <Image source={Electricityimg} style={styles.billImage} />
+                  </View>
+                  <Text style={styles.billLabel}>Electricity</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.billBox}
+                  onPress={() => navigation.navigate('GlobalPotChatTransactionScreen')}
+                >
+                  <View style={styles.circleWrap}>
+                    <Image source={Broadbandimg} style={styles.billImage} />
+                  </View>
+                  <Text style={styles.billLabel}>Broadband</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('Globalpotscreen')}
+                  style={styles.billBox}>
+                  <View style={styles.circleWrap}>
+                    <Image source={Cardimg} style={styles.billImage} />
+                  </View>
+                  <Text style={styles.billLabel}>Card</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
 
-          {/* Bills & Recharges */}
-          <View style={styles.section}>
+
+
+          {/* Recent Transactions */}
+          <View style={styles.recenttrz}>
             <View style={styles.rowBetween}>
-              <Text style={styles.sectionTitle}>Bills & recharges</Text>
-              <Text style={styles.viewAllbill}>View All</Text>
-            </View>
-            <View style={styles.billsRow}>
-              <TouchableOpacity onPress={()=>navigation.navigate("Firsttimeinvtcreen")} style={styles.billBox}>
-                <View style={styles.circleWrap}>
-                  <Image source={rechargeimg} style={styles.billImage} />
-                </View>
-                <Text style={styles.billLabel}>Recharge</Text>
-              </TouchableOpacity>
-              <TouchableOpacity  onPress={()=>navigation.navigate("PotInvestScreen")} style={styles.billBox}>
-                <View style={styles.circleWrap}>
-                  <Image source={Electricityimg}  style={styles.billImage} />
-                </View>
-                <Text style={styles.billLabel}>Electricity</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.billBox} 
-              onPress={()=>navigation.navigate('GlobalPotChatTransactionScreen')}
-              >
-                <View style={styles.circleWrap}>
-                  <Image source={Broadbandimg} style={styles.billImage} />
-                </View>
-                <Text style={styles.billLabel}>Broadband</Text>
-              </TouchableOpacity>
-              <TouchableOpacity 
-              onPress={()=>navigation.navigate('Globalpotscreen')} 
-              style={styles.billBox}>
-                <View style={styles.circleWrap}>
-                  <Image source={Cardimg} style={styles.billImage} />
-                </View>
-                <Text style={styles.billLabel}>Card</Text>
+              <Text style={styles.sectionTitle}>Recent Transactions</Text>
+              <TouchableOpacity onPress={() => navigation.navigate("TransactionsHistory")}>
+                <Text style={styles.viewAll}>View All</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
+
+            {loading ? (
+              <ActivityIndicator size="small" style={{ marginTop: 20 }} />
+            ) : transactions.length === 0 ? (
+              <Text style={{ textAlign: "center", marginTop: 20 }}>
+                No transactions found
+              </Text>
+            ) : (
+              <FlatList
+                scrollEnabled={false}
+                data={transactions.slice(0, 2)}
+                keyExtractor={(item, index) =>
+                  item.transactionId?.toString() || index.toString()
+                }
+                renderItem={({ item }) => {
+                  const isCredit = item.transactionType === "CREDIT";
+                  const topLine = isCredit ? "Received From" : "Payment To";
 
 
+                  console.log("hellllllll0000", item.toWallet, item.fromWallet);
 
-        {/* Recent Transactions */}
-        <View style={styles.recenttrz}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.sectionTitle}>Recent Transactions</Text>
-           <TouchableOpacity onPress={() => navigation.navigate("TransactionsHistory")}>
-               <Text style={styles.viewAll}>View All</Text>
-             </TouchableOpacity>
-          </View>
+                  const externalLabel = isCredit ? item.fromWallet : item.toWallet;
+                  const selfLabel = isCredit ? item.toWallet : item.fromWallet;
 
-          {loading ? (
-            <ActivityIndicator size="small" style={{ marginTop: 20 }} />
-          ) : transactions.length === 0 ? (
-            <Text style={{ textAlign: "center", marginTop: 20 }}>
-              No transactions found
-            </Text>
-          ) : (
-            <FlatList
-              scrollEnabled={false}
-              data={transactions.slice(0, 2)}
-              keyExtractor={(item, index) =>
-                item.transactionId?.toString() || index.toString()
-              }
-              renderItem={({ item }) => {
-                const isCredit = item.transactionType === "CREDIT";
-                const topLine = isCredit ? "Received From" : "Payment To";
+                  const externalIcon = getIcon(
+                    isCredit
+                      ? item.fromWalletIcon || item.fromWallet
+                      : item.toWalletIcon || item.toWallet
+                  );
+                  const selfIcon = getIcon(
+                    isCredit
+                      ? item.toWalletIcon || item.toWallet
+                      : item.fromWalletIcon || item.fromWallet
+                  );
 
+                  const isFailed = item.status === "FAILED";
 
-console.log("hellllllll0000",item.toWallet , item.fromWallet);
-
-                const externalLabel = isCredit ? item.fromWallet : item.toWallet;
-                const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-
-                const externalIcon = getIcon(
-                  isCredit
-                    ? item.fromWalletIcon || item.fromWallet
-                    : item.toWalletIcon || item.toWallet
-                );
-                const selfIcon = getIcon(
-                  isCredit
-                    ? item.toWalletIcon || item.toWallet
-                    : item.fromWalletIcon || item.fromWallet
-                );
-
-                const isFailed = item.status === "FAILED";
-
-                return (
-                  <View style={styles.txnCard}>
-                    {/* Left Icon */}
-                    <View style={styles.txnLeftIconWrapper}>
-                      <Image source={externalIcon} style={styles.txnIconBig} />
-                    </View>
-
-                    {/* Middle */}
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.txnDescription}>{topLine}</Text>
-                      <Text
-                        style={{
-                          fontWeight: "700",
-                          fontSize: RFValue(12),
-                          color: "#333",
-                        }}
-                      >
-                        {externalLabel || "Unknown"}
-                      </Text>
-                      <Text style={styles.txnDate}>
-                        {item.date || item.dateTime || ""}
-                      </Text>
-                    </View>
-
-                    {/* Right */}
-                    <View style={{ alignItems: "flex-end" }}>
-                      <View
-                        style={{ flexDirection: "row", alignItems: "center" }}
-                      >
-                        <Text style={styles.txnAmount}>
-                          <Text style={{ fontWeight: "500", fontSize: 12 }}>
-                            AED
-                          </Text>{" "}
-                          {Number(item.amount || 0).toLocaleString()}
-                        </Text>
-                        {!isFailed && (
-                          <HugeiconsIcon
-                            icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
-                            size={scale(16)}
-                            color={isCredit ? "green" : "red"}
-                          />
-                        )}
+                  return (
+                    <View style={styles.txnCard}>
+                      {/* Left Icon */}
+                      <View style={styles.txnLeftIconWrapper}>
+                        <Image source={externalIcon} style={styles.txnIconBig} />
                       </View>
 
-                      {selfLabel ? (
-                        <View
+                      {/* Middle */}
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.txnDescription}>{topLine}</Text>
+                        <Text
                           style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                            marginTop: 4,
+                            fontWeight: "700",
+                            fontSize: RFValue(12),
+                            color: "#333",
                           }}
                         >
-                          <Text
-                            style={{
-                              fontSize: RFValue(10),
-                              color: "rgba(0, 0, 0, 0.46)",
-                              fontWeight: "600",
-                              marginRight: 4,
-                            }}
-                          >
-                            {selfLabel}
-                          </Text>
-                          <Image
-                            source={selfIcon}
-                            style={{ width: scale(24), height: scale(24) }}
-                          />
-                        </View>
-                      ) : null}
+                          {externalLabel || "Unknown"}
+                        </Text>
+                        <Text style={styles.txnDate}>
+                          {item.date || item.dateTime || ""}
+                        </Text>
+                      </View>
 
-                      {isFailed && (
+                      {/* Right */}
+                      <View style={{ alignItems: "flex-end" }}>
                         <View
-                          style={{
-                            flexDirection: "row",
-                            gap: scale(4),
-                            marginTop: 4,
-                          }}
+                          style={{ flexDirection: "row", alignItems: "center" }}
                         >
-                          <Text
+                          <Text style={styles.txnAmount}>
+                            <Text style={{ fontWeight: "500", fontSize: 12 }}>
+                              AED
+                            </Text>{" "}
+                            {Number(item.amount || 0).toLocaleString()}
+                          </Text>
+                          {!isFailed && (
+                            <HugeiconsIcon
+                              icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
+                              size={scale(16)}
+                              color={isCredit ? "green" : "red"}
+                            />
+                          )}
+                        </View>
+
+                        {selfLabel ? (
+                          <View
                             style={{
-                              color: "red",
-                              fontSize: RFValue(10),
-                              fontWeight: "700",
+                              flexDirection: "row",
+                              alignItems: "center",
+                              marginTop: 4,
                             }}
                           >
-                            Failed
-                          </Text>
-                          <HugeiconsIcon
-                            icon={CancelCircleIcon}
-                            size={scale(16)}
-                            color="red"
-                          />
-                        </View>
-                      )}
+                            <Text
+                              style={{
+                                fontSize: RFValue(10),
+                                color: "rgba(0, 0, 0, 0.46)",
+                                fontWeight: "600",
+                                marginRight: 4,
+                              }}
+                            >
+                              {selfLabel}
+                            </Text>
+                            <Image
+                              source={selfIcon}
+                              style={{ width: scale(24), height: scale(24) }}
+                            />
+                          </View>
+                        ) : null}
+
+                        {isFailed && (
+                          <View
+                            style={{
+                              flexDirection: "row",
+                              gap: scale(4),
+                              marginTop: 4,
+                            }}
+                          >
+                            <Text
+                              style={{
+                                color: "red",
+                                fontSize: RFValue(10),
+                                fontWeight: "700",
+                              }}
+                            >
+                              Failed
+                            </Text>
+                            <HugeiconsIcon
+                              icon={CancelCircleIcon}
+                              size={scale(16)}
+                              color="red"
+                            />
+                          </View>
+                        )}
+                      </View>
                     </View>
-                  </View>
-                );
-              }}
-            />
-          )}
+                  );
+                }}
+              />
+            )}
+          </View>
         </View>
-        </View>
-        </SafeAreaView>
-        </ScrollView>
+      </SafeAreaView>
+    </ScrollView>
 
-    
+
   );
 };
 
@@ -414,7 +418,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "white",
   },
- 
+
   searchBar: {
     width: "100%",
     alignSelf: "center",

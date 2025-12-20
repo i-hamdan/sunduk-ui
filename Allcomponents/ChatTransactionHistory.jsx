@@ -86,7 +86,7 @@ const ChatTransactionHistory = () => {
       const storedUser = await AsyncStorage.getItem("userData");
       const userData = storedUser ? JSON.parse(storedUser) : null;
       const uuid = userData?.uuid;
-      if (!uuid || !contact?.recipientUpiId) return;
+      if (!uuid) return;
 console.log(receiverId,"receiverriddddddddddddddddddddd");
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
