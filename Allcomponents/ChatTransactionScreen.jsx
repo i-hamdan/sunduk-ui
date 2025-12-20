@@ -969,7 +969,7 @@ const markReminderPaid = async (reminderId) => {
 
       const senderId = userData?.uuid; // ✅ use UUID from login response
       const senderPhone = userData?.uuid;
-      const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number);
+      const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number) || recipientUpiId
       const sourceWalletId = selectedPot?.id; // ✅ pot or wallet selected in your UI
 
       if (input === "MUTE_UPDATED") {
