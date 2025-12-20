@@ -222,7 +222,7 @@ const Navigation = useNavigation();
             text: "OK",
             onPress: () => {
               navigation.navigate("PotsDetails", {
-                pot: newPot,
+                pot1: newPot,
                 potId: data.createdSubWalletId,
                 fromAddPot: true,
                 from: route.params?.from || 'default' // Pass the from parameter

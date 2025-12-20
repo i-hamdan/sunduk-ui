@@ -447,7 +447,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                           style={styles.potCard}
                           onPress={() =>{ 
                             setCameFromHome(false)
-                            navigation.navigate("PotsDetails", { pot:item,pots })
+                            navigation.navigate("PotsDetails", { pot1:item,pots })
                             console.log(item,"item in Pot")
                           }}
                         >

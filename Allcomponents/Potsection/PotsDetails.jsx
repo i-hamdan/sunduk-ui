@@ -37,6 +37,10 @@ import card from '../../assets/addpotimages/Card.png';
 import defaultimg from "../../assets/addpotimages/user.png"; // fallback
 import investIcon from '../../assets/investimg.png';
 
+import WalletImg from "../../assets/addpotimages/Wallet.png";
+import PotsImg from "../../assets/addpotimages/potimg.png";
+
+
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 // Pot name → icon mapping
@@ -70,8 +74,11 @@ import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 function PotsDetails({ route }) {
 
   const { setWithdrawalDepositCheck, showDelete, showDeleteSuccess, showDeleteFailed, BACKEND_URL, cameFromHome, setCameFromHome, potsDetailRefresh, setpotsDetailRefresh } = useContext(AppContext);
-  const { pot, pots = [], potId } = route.params || {};
-  console.log("YE wala Pot", pot);
+  const { pot1, pots = [], potId } = route.params || {};
+
+  const [pot, setPot] = useState(pot1);
+
+  console.log("YE wala Pot", pot1);
   console.log("YE heeeeeeee Potsssssssssssssssssss", pots);
 
   if (!pot) {
@@ -208,6 +215,83 @@ function PotsDetails({ route }) {
       transactionId: 'T25008211347004627897628'
     }
   ];
+
+
+
+
+const fetchPotById = async () => {
+  try {
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+    if (!uuid) return;
+
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        requestType: "FETCH_WALLET",
+        uuid,
+      }),
+    });
+
+    const data = await res.json();
+
+        const potIcons = {
+          car: carimg,
+          home: Homeimg,
+          aeroplane: aeroplaneimg,
+          vacation: aeroplaneimg,
+          emergency: emergencyimg,
+          hajj: hajjimg,
+          education: eduactionimg,
+          wallet: WalletImg,
+          mainwallet: WalletImg,
+          default: PotsImg,
+        };
+
+      const getIcon = (keyOrName) => {
+        if (!keyOrName) return potIcons.default;
+        const key = String(keyOrName).toLowerCase().replace(/\s/g, "");
+        return potIcons[key] || potIcons.default;
+      };
+
+
+    if (res.ok && data?.subWallets) {
+      const updatedPot = data.subWallets.find(
+        (w) => w.subWalletId === pot1.id
+      );
+
+      if (updatedPot) {
+
+  setPot({
+          ...updatedPot,
+          id: updatedPot.subWalletId,
+          name: updatedPot.subWalletName,
+          saved: Math.floor(Number(String(updatedPot.balance).replace(/,/g, ""))),
+          goal: updatedPot.targetBalance,
+          goalDate: updatedPot.targetDate,
+          progress: updatedPot.targetBalance > 0 ? Math.floor(Number(String(updatedPot.balance).replace(/,/g, ""))) / updatedPot.targetBalance : 0,
+          created: updatedPot.createdAt,
+          img: getIcon(updatedPot.subWalletIcon || updatedPot.icon || updatedPot.walletIcon || updatedPot.subWalletName),
+          icon: updatedPot.subWalletName,
+          mainWalletId: data.mainWalletId,
+ });
+
+      }
+    }
+  } catch (err) {
+    console.error("Failed to refresh pot:", err);
+  }
+};
+
+useFocusEffect(
+  useCallback(() => {
+    fetchPotById();
+    fetchTransactions();
+  }, [])
+);
 
 
   // Auto-dismiss tooltips after 2 seconds

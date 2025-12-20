@@ -647,7 +647,7 @@ export default function HomeScreen() {
                                   activeOpacity={0.8}
                                   style={[styles.cardTopContent, { width: potCarouselWidth }]}
                                   onPress={() => {
-                                    navigation.navigate('PotsDetails', { pot: { ...item, mainWalletId }, pots });
+                                    navigation.navigate('PotsDetails', { pot1: { ...item, mainWalletId }, pots });
                                   }}
                                 >
                                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
