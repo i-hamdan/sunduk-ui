@@ -102,9 +102,9 @@ signingConfigs {
         // Use environment variables so CI (and local dev) can provide signing info securely
         def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?: file("my-upload-key.keystore").path
         storeFile file(keystorePath)
-        storePassword System.getenv("KEYSTORE_PASSWORD") ?: "sundukpay"
+        storePassword System.getenv("KEYSTORE_PASSWORD") ?: "sunduk"
         keyAlias System.getenv("KEY_ALIAS") ?: "my-key-alias"
-        keyPassword System.getenv("KEY_PASSWORD") ?: "sundukpay"
+        keyPassword System.getenv("KEY_PASSWORD") ?: "sunduk"
     }
 }
     buildTypes {

@@ -22,17 +22,17 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   ArrowLeft02Icon,
-  MessageQuestionIcon,
-  CancelCircleIcon,
-  CheckmarkCircle02Icon,
+  ArrowUpRight01Icon,
+  ArrowUp01Icon,
+  ArrowDown01Icon,
+  ArrowRight01Icon,
   Image01Icon,
   PlusSignCircleIcon,
   MoreVerticalIcon,
-  ArrowUpRight01Icon,
-  ArrowRight01Icon,
-  ArrowUp01Icon,
-  ArrowDown01Icon,
   CheckmarkCircle01Icon,
+  CheckmarkCircle02Icon,
+  HeartIcon,
+  CharityIcon,
 } from "@hugeicons/core-free-icons";
 import { AppContext } from "./ContextApi";
 import axios from "axios";
@@ -42,6 +42,20 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import LinearGradient from "react-native-linear-gradient";
 import HealthCareImage from "../assets/GlobalScreenimages/healthimg.png"
+
+// Payment tag images (same as ChatTransactionScreen)
+import fuel from "../assets/chatImages/fuel.png";
+import groceries from "../assets/chatImages/grocery.png";
+import scholarship from "../assets/chatImages/scholarship.png";
+import carimg from "../assets/addpotimages/carimg.png";
+import Homeimg from "../assets/addpotimages/Homeimg.png";
+import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
+import emergencyimg from "../assets/addpotimages/emergencyimg.png";
+import hajjimg from "../assets/addpotimages/hajjimg.png";
+import eduactionimg from "../assets/addpotimages/eduactionimg.png";
+import Walletimg from "../assets/addpotimages/Wallet.png";
+import userimg from "../assets/addpotimages/user.png";
+import potimg from "../assets/addpotimages/potimg.png";
 
 // Images
 import Muneeb from "../assets/globalchatscreen/Muneeb.jpg"
@@ -76,6 +90,19 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const inputRef = useRef(null);
 
   const [inputText, setInputText] = useState("");
+  const [isNumericInput, setIsNumericInput] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [showPotDropdown, setShowPotDropdown] = useState(false);
+  const [selectedPot, setSelectedPot] = useState(null);
+  const [selectedTag, setSelectedTag] = useState(null);
+  const [tagText, setTagText] = useState("");
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const [makeAnonymous, setMakeAnonymous] = useState(false);
+  const [tipPercentage, setTipPercentage] = useState(0);
+  const [currentTime, setCurrentTime] = useState("3:15 pm");
+  const [originalAmount, setOriginalAmount] = useState(null);
 
   //  GROUP CONFIG (NEW – REQUIRED)
   // In a group chat, every message usually comes like this from backend:
@@ -84,19 +111,140 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   // "content": "I paid",
   // "dateTime": "2025-12-14T10:30:00Z"
   // }
-  // But UI needs = senderName: "Bilal"
+  // But UI needs = senderName: "Mustafa"
   const GROUP_USERS = [
     { id: "u1", name: "Rehan" },
     { id: "u2", name: "Abdul" },
-    { id: "u3", name: "Bilal" },
+    { id: "u3", name: "Mustafa" },
     { id: "u4", name: "Faizan" },
     { id: "u5", name: "Ayaan" },
   ];
 
   const MY_USER_ID = "u1"; // later replace with userData.uuid
 
-  //  CHAT DATA (GROUP PAYLOAD)
-  //   Backend compatible
+  // Icon mapping for pots (same as ChatTransactionScreen)
+  const iconMap = {
+    car: carimg,
+    home: Homeimg,
+    aeroplane: aeroplaneimg,
+    emergency: emergencyimg,
+    hajj: hajjimg,
+    house: Homeimg,
+    education: eduactionimg,
+    vacation: aeroplaneimg,
+    mainwallet: Walletimg,
+    external: userimg,
+    pot: potimg,
+    // Default fallback
+    default: potimg,
+  };
+
+  // Payment tags data (same as ChatTransactionScreen)
+  const Tags = [
+    { id: '1', label: '#Fuel', img: fuel },
+    { id: '2', label: '#Scholarship', img: scholarship },
+    { id: '3', label: '#Groceries', img: groceries },
+    { id: '4', label: '#Rent', img: Homeimg },
+    { id: '5', label: '#Travel', img: aeroplaneimg },
+    { id: '6', label: '#Car', img: carimg },
+    { id: '7', label: '#Emergency', img: emergencyimg },
+  ];
+
+  // Mock pots data (same as ChatTransactionScreen structure)
+  const [pots, setPots] = useState([
+    {
+      id: 'pot-medical',
+      name: 'Medical Fund', 
+      balance: '45000',
+      img: iconMap.emergency,
+    },
+  ]);
+
+  // Mock wallet data for formatted pots (same as ChatTransactionScreen structure)
+  const [walletData] = useState({
+    mainWalletId: 'wallet-main',
+    balance: '5000',
+  });
+
+  // Format pots for display (same as ChatTransactionScreen)
+  const formattedPots = useMemo(() => {
+    if (!walletData) return [];
+
+    return [
+      {
+        id: walletData.mainWalletId,
+        img: iconMap.mainwallet,
+        name: "Wallet",
+        balance: `${Number(walletData.balance || 0).toLocaleString("en-US")}`,
+      },
+      ...(
+        pots?.map(pot => ({
+          id: pot.id,
+          img: pot.img || iconMap.default,
+          name: pot.name?.trim(),
+          balance: `${Number(pot.balance || 0).toLocaleString("en-US")}`,
+        })) || []
+      ),
+    ];
+  }, [walletData, pots]);
+
+  // Set default selected pot
+  useEffect(() => {
+    if (formattedPots.length > 0 && !selectedPot) {
+      setSelectedPot(formattedPots[0]);
+    }
+  }, [formattedPots, selectedPot]);
+
+  // Update input text when tip percentage changes
+  useEffect(() => {
+    if (isNumericInput && originalAmount) {
+      const tipAmount = (originalAmount * tipPercentage) / 100;
+      const totalAmount = originalAmount + tipAmount;
+      setInputText(String(totalAmount));
+    }
+  }, [tipPercentage, isNumericInput, originalAmount]);
+
+  // Handle input change with numeric detection (same as ChatTransactionScreen)
+  const handleInputChange = (text) => {
+    // Early return if text hasn't changed
+    if (text === inputText) return;
+
+    // Check if input is numeric (including decimal numbers)
+    const numericRegex = /^\d*\.?\d*$/;
+    const newIsNumericInput = numericRegex.test(text.trim()) && text.trim() !== "";
+
+    // Only update state if isNumericInput actually changed to prevent unnecessary re-renders
+    if (newIsNumericInput !== isNumericInput) {
+      setIsNumericInput(newIsNumericInput);
+    }
+
+    // Store original amount and update input with total if numeric input
+    if (newIsNumericInput) {
+      const amount = parseFloat(text) || 0;
+      setOriginalAmount(amount);
+      const tipAmount = (amount * tipPercentage) / 100;
+      const totalAmount = amount + tipAmount;
+      setInputText(String(totalAmount));
+    } else {
+      setOriginalAmount(null);
+      setInputText(text);
+    }
+
+    // Clear error message first
+    setErrorMessage("");
+
+    // Check if character limit reached
+    if (text.length >= 230) {
+      setErrorMessage("Character limit reached (230 characters maximum)");
+    }
+
+    // Validate amount limits using the original value
+    if (newIsNumericInput && originalAmount) {
+      if (originalAmount > 200000) {
+        setErrorMessage(" Amount cannot exceed AED 2,00,000");
+      }
+    }
+  };
 
   const [chatData, setChatData] = useState([
     {
@@ -899,15 +1047,16 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     }
   };
 
+
   /* =====================================================
      MAIN RETURN (FIXED STRUCTURE)
   ===================================================== */
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView
+      {/* <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      > */}
         {/* ================= SIMPLE GLOBAL HEADER ================= */}
         <View style={styles.simpleHeader}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -962,6 +1111,12 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
           </TouchableOpacity>
         </View>
 
+
+        <KeyboardAvoidingView
+          behavior="padding"
+          style={{ flex:1 }}
+          keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
+        >
         <FlatList
           ref={flatListRef}
           data={[...chatDataWithDates].reverse()}
@@ -978,37 +1133,237 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         />
 
         {/* ================= INPUT BAR ================= */}
+        
         <View style={styles.bottomInputWrapper}>
+          <ScrollView>
+          {/* Show "Send money to" box only when numeric input */}
+          {isNumericInput && (
+            <View>
+              
+              {/* Main white card */}
+              <View style={styles.sendMoneyBox}>
+                <Text style={styles.sendMoneyTitle}>Send money to</Text>
+                
+                <Text style={styles.sendMoneyBank}>
+                Banking name:{" "}
+                <Text style={styles.sendMoneyBankName}> {groupMeta.name?.toUpperCase()}</Text>
+                  <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505' />
+                </Text>
+                
+                <View style={styles.tagYourPaymentSection}>
+                                    <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
+                                    <FlatList
+                                      data={Tags}
+                                      keyExtractor={(item) => item.id}
+                                      showsHorizontalScrollIndicator={false}
+                                      horizontal
+                                      keyboardShouldPersistTaps="always"
+                                      contentContainerStyle={{ gap: scale(10), marginTop: scale(8), paddingLeft: scale(2) }}
+                                      renderItem={({ item }) => (
+                                        <TouchableOpacity
+                                          activeOpacity={0.7}
+                                          style={[
+                                            styles.tagItem,
+                                            selectedTag?.id === item.id && styles.tagItemSelected
+                                          ]}
+                                          onPress={() => {
+                                            setSelectedTag(item);
+                                            setTagText(item.label);
+                                          }}
+                                        >
+                                          <Image source={item.img} style={styles.tagImage} />
+                                        </TouchableOpacity>
+                                      )}
+                                    />
+                                  </View>
+                
+                {selectedTag && (
+                  <View style={styles.selectedTagDisplay}>
+                    <TextInput
+                      value={tagText}
+                      onChangeText={setTagText}
+                      style={styles.selectedTagText}
+                    />
+                  </View>
+                )}
+
+                {/* Help Keep Sunduk Fee-Free Section */}
+                <View style={styles.feeFreeRow}>
+
+                  {/* Text section */}
+                  <View style={styles.feeFreeTextWrapper}>
+                    <Text style={styles.feeFreeTitle}>
+                      Help Keep Sunduk Fee-Free
+                    </Text>
+
+                    <Text style={styles.feeFreeDescription}>
+                      Sunduq charges 0% platform fee and survives only through generous tips from supporters like you.
+                    </Text>
+                  </View>
+
+                  {/* Icon */}
+                  <HugeiconsIcon
+                    icon={CharityIcon}
+                    size={moderateScale(50)}
+                    color="#00000070"
+                  />
+                </View>
+
+
+                {/* Tip Percentage Section */}
+                <View style={styles.tipSection}>
+                  <Text style={styles.tipTitle}>Support Sunduk With a Small Tip (%)</Text>
+                  {/* <View style={styles.tipControls}>
+                    <Text style={styles.tipPercentage}>{tipPercentage}%</Text>
+                    <TouchableOpacity 
+                      style={styles.tipButton}
+                      onPress={() => setTipPercentage(0)}
+                    >
+                      <Text style={styles.tipButtonText}>-</Text>
+                    </TouchableOpacity>
+                  </View> */}
+                  <View style={styles.tipControls}>
+                    <View style={styles.tipInputContainer}>
+                      <TextInput
+                        value={String(tipPercentage)}
+                        onChangeText={(text) => {
+                          const value = text.replace(/[^0-9]/g, '');
+                          const numValue = parseInt(value) || 0;
+                          setTipPercentage(Math.min(100, numValue));
+                        }}
+                        keyboardType="numeric"
+                        maxLength={3}
+                        style={styles.tipInput}
+                        placeholder="0"
+                        placeholderTextColor="#999"
+                      />
+                      <Text style={styles.percentText}>%</Text>
+                    </View>
+                    <TouchableOpacity 
+                      style={styles.tipButton}
+                      onPress={() => setTipPercentage(0)}
+                    >
+                      <Text style={styles.tipButtonText}>-</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            </View>
+          )}
+
+          {/* Error message only */}
+          {errorMessage ? (
+            <Text style={styles.errorText}>{errorMessage}</Text>
+          ) : null}
 
           <View style={[
             styles.inputContainer,
-            styles.inputContainerUnfocused,
+            isInputFocused ? styles.inputContainerFocused : styles.inputContainerUnfocused,
+            errorMessage ? styles.errorBorder : null
           ]}>
             <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
 
+              {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
+
               <TextInput
                 value={inputText}
-                onChangeText={setInputText}
-                // editable={!disableInput}
-                placeholder="Enter amount or chat"
+                onChangeText={handleInputChange}
+                placeholder={isNumericInput ? "Amount + message (optional)" : "Enter amount or chat"}
                 placeholderTextColor="#C7A348"
                 keyboardType="default"
                 maxLength={230}
+                onFocus={() => setIsInputFocused(true)}
+                onBlur={() => setIsInputFocused(false)}
                 style={[
                   styles.input,
                 ]}
               />
-              <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
-                <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
-                <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
-                <TouchableOpacity
-                  style={styles.sendButton}
-                >
-                  <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
-                </TouchableOpacity>
-              </View>
+              {/* Show pot selection for numeric input, media icons for text input */}
+                                {isNumericInput ? (
+                                  <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                                    <TouchableOpacity
+                                      style={styles.dropUpButton}
+                                      onPress={() => setShowPotDropdown(!showPotDropdown)}
+                                    >
+                                      {selectedPot ? (
+                                        <View style={styles.selectedPotContainer}>
+                                          <Image source={selectedPot.img} style={styles.selectedPotIcon} />
+                                          <View style={styles.selectedPotTextContainer}>
+                                            <Text style={styles.selectedPotName} numberOfLines={1} ellipsizeMode="tail">
+                                              {selectedPot.name}
+                                            </Text>
+                                            <Text style={styles.selectedPotAmount} numberOfLines={1} ellipsizeMode="tail">
+                                              <Text style={styles.selectedPotAED}>AED</Text> {selectedPot.balance}
+                                            </Text>
+                                          </View>
+                                        </View>
+                                      ) : (
+                                        <Text style={styles.dropUpText}>Select</Text>
+                                      )}
+                                      <HugeiconsIcon icon={ArrowDown01Icon} size={16} color="#666" />
+                                    </TouchableOpacity>
+              
+                                    {/* Pot Selection Dropdown */}
+                                    {showPotDropdown && (
+                                      <View style={styles.dropUpContainer}>
+                                        {formattedPots.length > 0 ? (
+                                          <FlatList
+                                            data={formattedPots}
+                                            keyExtractor={(item) => item.id}
+                                            renderItem={({ item }) => {
+                                              const isSelected = selectedPot?.id === item.id;
+                                              return (
+                                                <TouchableOpacity
+                                                  style={[
+                                                    styles.dropdownItem,
+                                                    isSelected && styles.selectedDropdownItem
+                                                  ]}
+                                                  onPress={() => {
+                                                    setSelectedPot(item);
+                                                    setShowPotDropdown(false);
+                                                  }}
+                                                >
+                                                  <View style={styles.itemLeft}>
+                                                    <Image source={item.img} style={styles.dropdownIcon} />
+                                                    <View>
+                                                      <Text style={styles.dropdownLabel} ellipsizeMode="tail" numberOfLines={1}>{item.name}</Text>
+                                                      <Text style={styles.dropdownAmount} ellipsizeMode="tail" numberOfLines={1}>
+                                                        <Text style={styles.AEDstyle}>AED</Text> {item.balance}
+                                                      </Text>
+                                                    </View>
+                                                  </View>
+                                                </TouchableOpacity>
+                                              );
+                                            }}
+                                            showsVerticalScrollIndicator={false}
+                                          />
+                                        ) : (
+                                          <View style={styles.emptyPotsContainer}>
+                                            <Text style={styles.emptyPotsText}>No pots available</Text>
+                                          </View>
+                                        )}
+                                      </View>
+                                    )}
+              
+                  {/* Green Send Button */}
+                  <TouchableOpacity style={styles.sendButtonGreen}>
+                    <Text style={{ color: "white", fontWeight: "500" }}>Send</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                  <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
+                  <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
+                  <TouchableOpacity
+                    style={styles.sendButton}
+                  >
+                    <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           </View>
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -1101,7 +1456,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#C19945",
     borderRadius: 2,
   },
-
 
   // New contact (user that is not saved in contact)
   saveContact: {
@@ -1405,7 +1759,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     fontSize: moderateScale(14),
     color: "#000",
-    marginBottom: scale(2),
+    marginBottom: scale(8),
   },
   sendMoneyBank: {
     fontSize: moderateScale(12),
@@ -1418,7 +1772,7 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(12),
   },
   tagYourPayment: {
-    marginTop: scale(6),
+    marginTop: scale(4),
     fontSize: moderateScale(14),
     color: "black",
     fontWeight: "500",
@@ -1737,6 +2091,477 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
+  // Send money box styling (same as ChatTransactionScreen)
+  sendMoneyBox: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#EBD79B",
+    borderRadius: scale(14),
+    paddingHorizontal: scale(6),
+    paddingVertical: scale(6),
+    marginHorizontal: scale(6),
+    marginBottom: scale(6),
+  },
+  sendMoneyTitle: {
+    fontWeight: "500",
+    fontSize: moderateScale(14),
+    color: "#000",
+    marginBottom: scale(2),
+  },
+  sendMoneyBank: {
+    fontSize: moderateScale(12),
+    color: "#555",
+    fontWeight: "400",
+  },
+  sendMoneyBankName: {
+    color: "#C19945",
+    fontWeight: "500",
+    fontSize: moderateScale(12),
+  },
+  tagYourPayment: {
+    marginTop: scale(6),
+    fontSize: moderateScale(14),
+    color: "black",
+    fontWeight: "500",
+  },
+  tagYourPaymentSection: {
+    marginTop: scale(8),
+  },
+  tagItem: {
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(8),
+    alignItems: "center",
+    justifyContent: "center",
+    width: scale(54),
+    height: scale(54),
+    borderRadius: scale(34),
+  },
+  tagItemSelected: {
+    backgroundColor: "#C1994533",
+    borderColor: "#C199454D",
+    borderWidth: 1,
+  },
+  tagImage: {
+    width: scale(40),
+    height: scale(40),
+    resizeMode: "contain",
+  },
+  tagLabel: {
+    fontSize: moderateScale(11),
+    fontWeight: "600",
+    color: "#C7A348",
+  },
+  selectedTagDisplay: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#C19945",
+    borderRadius: scale(12),
+    paddingHorizontal: scale(14),
+    marginBottom: scale(8),
+    marginTop: scale(10),
+  },
+  selectedTagText: {
+    fontSize: moderateScale(15),
+    fontWeight: "400",
+    color: "#C19945",
+    fontFamily: 'Poppins-Regular',
+    marginTop: scale(2)
+  },
+  errorText: {
+    color: "red",
+    fontSize: moderateScale(12),
+    marginTop: scale(4),
+    marginHorizontal: scale(10),
+  },
+
+  // Pot dropdown styling (same as ChatTransactionScreen)
+  dropUpButton: {
+    backgroundColor: "#fff",
+    borderRadius: scale(12),
+    borderWidth: 1,
+    borderColor: "#C199454D",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: scale(8),
+    paddingVertical: scale(8),
+    marginRight: scale(2),
+    maxHeight: scale(35),
+  },
+
+  dropUpText: {
+    color: "#C7A348",
+    fontWeight: "600",
+    fontSize: moderateScale(11),
+  },
+
+  selectedPotContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    maxWidth: scale(120),
+    gap: scale(6),
+    marginTop: scale(2),
+  },
+
+  selectedPotIcon: {
+    width: scale(28),
+    height: scale(28),
+    resizeMode: "contain",
+  },
+
+  selectedPotTextContainer: {
+    flexShrink: 1,
+    justifyContent: "center",
+    marginLeft: scale(2),
+  },
+
+  selectedPotName: {
+    fontSize: moderateScale(12),
+    fontWeight: "500",
+    color: "black",
+  },
+
+  selectedPotAmount: {
+    fontSize: moderateScale(10),
+    color: "#C19945",
+    fontWeight: "500",
+  },
+
+  selectedPotAED: {
+    color: "#00000075",
+    fontWeight: "500",
+    fontSize: moderateScale(7),
+  },
+
+  dropUpContainer: {
+    position: "absolute",
+    backgroundColor: "white",
+    borderWidth: 1,
+    borderColor: "#C199454D",
+    borderTopLeftRadius: moderateScale(12),
+    borderTopRightRadius: moderateScale(12),
+    padding: scale(4),
+    bottom: verticalScale(0),  // Position directly below the button
+    right: scale(65),  // Better alignment with the Select Pot button
+    width: scale(135),  // Wider to accommodate content
+    maxHeight: 'auto', // Limit height
+    zIndex: 9999,
+    elevation: 12,
+    shadowColor: "#C199454D",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+
+  dropdownItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: verticalScale(8),
+    paddingHorizontal: scale(12),
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+
+  selectedDropdownItem: {
+    backgroundColor: "#C1994510",
+  },
+
+  itemLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(10),
+  },
+
+  dropdownIcon: {
+    width: scale(32),
+    height: scale(32),
+    resizeMode: "contain",
+  },
+
+  dropdownLabel: {
+    fontSize: moderateScale(12),
+    fontWeight: "500",
+    color: "#000",
+  },
+
+  dropdownAmount: {
+    fontSize: moderateScale(10),
+    color: "#C19945",
+    fontWeight: "500",
+  },
+
+  AEDstyle: {
+    color: "#00000075",
+    fontWeight: "500",
+    fontSize: moderateScale(7),
+  },
+
+  emptyPotsContainer: {
+    paddingVertical: verticalScale(20),
+    alignItems: "center",
+  },
+
+  emptyPotsText: {
+    fontSize: moderateScale(12),
+    color: "#999",
+  },
+
+  greenSend: {
+    backgroundColor: "#0A800EC2",
+    paddingVertical: scale(6),
+    paddingHorizontal: scale(10),
+    borderRadius: moderateScale(8),
+    minHeight: scale(32),
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  greenSendText: {
+    color: "#FFF",
+    fontSize: moderateScale(12),
+    fontWeight: "600",
+  },
+
+  // New Figma Design Styles
+  paidAtBar: {
+    backgroundColor: "#8B7355", // Golden-brown color
+    paddingVertical: verticalScale(8),
+    paddingHorizontal: scale(16),
+    alignItems: "center",
+  },
+  paidAtText: {
+    color: "#FFFFFF",
+    fontSize: moderateScale(14),
+    fontWeight: "500",
+  },
+  anonymousContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: scale(8),
+    marginBottom: scale(4),
+  },
+  checkbox: {
+    width: scale(20),
+    height: scale(20),
+    borderWidth: 2,
+    borderColor: "#C7A348",
+    borderRadius: scale(4),
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(8),
+  },
+  checkboxChecked: {
+    width: scale(12),
+    height: scale(12),
+    backgroundColor: "#C7A348",
+    borderRadius: scale(2),
+  },
+  anonymousText: {
+    fontSize: moderateScale(14),
+    color: "#333",
+    fontWeight: "400",
+  },
+  feeFreeRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+  marginTop: scale(14),
+},
+
+feeFreeTextWrapper: {
+  flex: 1,
+  paddingHorizontal: scale(10),
+  marginLeft: scale(0)
+},
+
+feeFreeTitle: {
+  fontSize: moderateScale(14),
+  fontWeight: "500",
+  color: "#000",
+  marginBottom: scale(4),
+},
+
+feeFreeDescription: {
+  fontSize: moderateScale(12),
+  color: "#00000075",
+  lineHeight: moderateScale(16),
+},
+
+  tipSection: {
+    marginTop: scale(12),
+    paddingTop: scale(8),
+    // borderTopWidth: 1,
+    // borderTopColor: "#E0E0E0",
+  },
+  tipTitle: {
+    fontSize: moderateScale(14),
+    fontWeight: "500",
+    color: "#333",
+    marginBottom: scale(8),
+  },
+  tipControls: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#C199454D",
+    borderRadius: scale(12),
+    paddingVertical: scale(4),
+    paddingHorizontal: scale(20),
+  },
+  tipButton: {
+    width: scale(30),
+    height: scale(30),
+    borderRadius: scale(20),
+    backgroundColor: "#C7A348",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#C7A348",
+  },
+  tipButtonText: {
+    color: "#FFFFFF",
+    fontSize: moderateScale(18),
+    fontWeight: "600",
+  },
+  tipPercentage: {
+    fontSize: RFValue(16),
+    fontWeight: "500",
+    color: "#C19945",
+  },
+  tipPercentageDisplay: {
+    fontSize: moderateScale(16),
+    fontWeight: "500",
+    color: "#C19945",
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    borderRadius: scale(8),
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(2),
+  },
+  tipInputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    // borderWidth: 1,
+    // borderColor: "#E0E0E0",
+    borderRadius: scale(8),
+    paddingHorizontal: scale(12),
+    // paddingVertical: scale(4),
+    flex: 1,
+    // marginRight: scale(40),
+  },
+  tipInput: {
+    fontSize: moderateScale(18),
+    fontWeight: "500",
+    color: "#C19945",
+  },
+  percentText: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#C7A348",
+    marginLeft: scale(4),
+  },
+  amountDisplay: {
+    flex: 1,
+    alignItems: "flex-start",
+  },
+  amountText: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#333",
+  },
+  potDropdownButton: {
+    flexDirection: "column",
+    alignItems: "flex-start",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#C7A348",
+    borderRadius: scale(8),
+    paddingVertical: scale(8),
+    paddingHorizontal: scale(12),
+    minWidth: scale(80),
+  },
+  potName: {
+    fontSize: moderateScale(14),
+    fontWeight: "500",
+    color: "#333",
+  },
+  potBalance: {
+    fontSize: moderateScale(12),
+    color: "#666",
+    marginTop: verticalScale(2),
+  },
+  sendButtonGreen: {
+    backgroundColor: "#4CAF50",
+    paddingVertical: scale(8),
+    paddingHorizontal: scale(16),
+    borderRadius: scale(8),
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  sendButtonTextWhite: {
+    color: "#FFFFFF",
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+  },
+  dropUpItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: verticalScale(8),
+    paddingHorizontal: scale(8),
+    borderRadius: moderateScale(8),
+    marginVertical: verticalScale(2),
+    borderWidth: 1.5,
+    borderColor: "transparent",
+  },
+  dropUpItemSelected: {
+    borderColor: "#C19945",
+    backgroundColor: "#C1994510",
+  },
+  dropUpItemIcon: {
+    width: scale(32),
+    height: scale(32),
+    resizeMode: "contain",
+    marginRight: scale(8),
+  },
+  dropUpItemTextContainer: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  dropUpItemName: {
+    fontSize: moderateScale(12),
+    fontWeight: "500",
+    color: "#000",
+  },
+  dropUpItemBalance: {
+    fontSize: moderateScale(10),
+    color: "#C19945",
+    fontWeight: "500",
+  },
+  dropUpItemAED: {
+    color: "#00000075",
+    fontWeight: "500",
+    fontSize: moderateScale(7),
+  },
+  noPotsText: {
+    fontSize: moderateScale(12),
+    color: "#999",
+    textAlign: "center",
+    paddingVertical: verticalScale(8),
+  },
+  inputContainerFocused: {
+    borderColor: "#C7A348",
+    borderWidth: 1.5,
+  },
+  errorBorder: {
+    borderColor: "red",
+    borderWidth: 1.5,
+  },
+
 
 });
-
