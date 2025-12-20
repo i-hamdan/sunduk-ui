@@ -689,7 +689,9 @@ const PotInvestScreen = ({ navigation, route }) => {
                 <Text style={styles.cardSubtitle}>Grow The Halal Way</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }}>
+              <TouchableOpacity style={{ marginTop: scale(8) }}
+              onPress={()=>navigation.navigate('TechnologyPvt')} 
+              >
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -702,7 +704,9 @@ const PotInvestScreen = ({ navigation, route }) => {
                 <Text style={styles.cardSubtitle}>Know. Invest. Grow.</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }}>
+              <TouchableOpacity style={{ marginTop: scale(8) }}
+              onPress={()=>navigation.navigate('ShariaFunds')}
+              >
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
