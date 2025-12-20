@@ -238,6 +238,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           <PotsStackNav.Screen name="FilterScreen" component={FilterScreen} />
           <PotsStackNav.Screen name="PotsDetails" component={PotsDetails} />
           <PotsStackNav.Screen name="PotTransactionHistory" component={PotTransactionHistory} />
+          <PotsStackNav.Screen name="Currency" component={CurrencyConverter} />
         </PotsStackNav.Navigator>
       </>
     );
