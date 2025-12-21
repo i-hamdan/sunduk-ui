@@ -173,7 +173,7 @@ const { BACKEND_URL } = useContext(AppContext);
                 Alert.alert("Error", data?.message || "Failed to create pot");
             }
         } catch (error) {
-            Alert.alert("Error", "Something went wrong. Please try again.");
+            Alert.alert("Error", JSON.stringify(error.message));
         }
     };
 
@@ -229,7 +229,7 @@ const { BACKEND_URL } = useContext(AppContext);
             }
 
         }catch(error){
-            Alert.alert("Error", "Something went wrong. Please try again.");
+           Alert.alert("Error", JSON.stringify(error.message));
         }
     }
 
