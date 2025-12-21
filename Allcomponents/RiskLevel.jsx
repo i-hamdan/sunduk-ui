@@ -160,14 +160,13 @@ const { BACKEND_URL } = useContext(AppContext);
 
             if (res.ok) {
                 setShowConfirmModal(false);
-                navigation.navigate("PotInvestScreen", {
+                  navigation.replace("PotInvestScreen", {
                     pot,
                     selectedRisk: LEVELS[selectedLevel]?.label,
                     riskId: selectedLevel,
                     expectedReturn: potential?.expectedReturn,
                     range: potential?.rangeText,
-                });
-
+                  });
 
             } else {
                 Alert.alert("Error", data?.message || "Failed to create pot");
@@ -209,7 +208,7 @@ const { BACKEND_URL } = useContext(AppContext);
 
             if (res.ok) {
                 setShowConfirmModal(false);
-                navigation.navigate("PotInvestScreen", {
+                navigation.replace("PotInvestScreen", {
                     pot,
                     selectedRisk: LEVELS[selectedLevel]?.label,
                     riskId: selectedLevel,
