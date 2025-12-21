@@ -804,6 +804,7 @@ const PotInvestScreen = ({ navigation, route }) => {
                     portfolioScrollRef.current.scrollTo({ x: nextIndex * screenWidth, animated: true });
                     setShowProjectedReturn(!showProjectedReturn);
                   }
+                  navigation.navigate("RiskLevel", { pot:pot1, fromPotInvest: true});
                 }}
                 style={{ borderWidth: 1, borderColor: "#C7A348", paddingHorizontal: scale(12), paddingVertical: scale(7), borderRadius: scale(10) }}
               >
