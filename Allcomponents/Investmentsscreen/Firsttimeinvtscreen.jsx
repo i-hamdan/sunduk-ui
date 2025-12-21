@@ -163,7 +163,7 @@ const navigation = useNavigation();
             </Text>
             <Text style={{ fontSize: RFValue(17), fontWeight: "500", color: "#000" }}>
               <Text style={{ color: "#00000075", fontSize: RFValue(8) }}>AED </Text>
-              {item.saved}
+              {Math.floor(item.saved)}
             </Text>
           </View>
         </View>
