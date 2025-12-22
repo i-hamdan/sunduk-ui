@@ -195,7 +195,6 @@ const PaymentsScreen = () => {
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.quickBox}
-                  onPress={() => navigation.navigate('Testimonial')}
                 >
                   <View style={styles.circleWrap}>
                     <Image source={BanktransferImg} style={styles.quickImage} />
@@ -203,7 +202,7 @@ const PaymentsScreen = () => {
                   <Text style={styles.quickLabel}>Bank{"\n"}transfer</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.quickBox} onPress={() => navigation.navigate("ChangeMPINScreen")} >
+                <TouchableOpacity style={styles.quickBox}>
                   <View style={styles.circleWrap}>
                     <Image source={selftranferimg} style={styles.quickImage} />
                   </View>
@@ -216,9 +215,7 @@ const PaymentsScreen = () => {
             <View style={styles.section}>
               <View style={styles.rowBetween}>
                 <Text style={styles.sectionTitle}>Bills & recharges</Text>
-                <TouchableOpacity onPress={() => {
-                  navigation.navigate("TransactionsHistory")
-                }}>
+                <TouchableOpacity>
                   <Text style={styles.viewAllbill}>View All</Text>
                 </TouchableOpacity>
               </View>
@@ -229,14 +226,13 @@ const PaymentsScreen = () => {
                   </View>
                   <Text style={styles.billLabel}>Recharge</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate("PotInvestScreen")} style={styles.billBox}>
+                <TouchableOpacity style={styles.billBox}>
                   <View style={styles.circleWrap}>
                     <Image source={Electricityimg} style={styles.billImage} />
                   </View>
                   <Text style={styles.billLabel}>Electricity</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.billBox}
-                  onPress={() => navigation.navigate('GlobalPotChatTransactionScreen')}
                 >
                   <View style={styles.circleWrap}>
                     <Image source={Broadbandimg} style={styles.billImage} />
@@ -244,7 +240,6 @@ const PaymentsScreen = () => {
                   <Text style={styles.billLabel}>Broadband</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('Globalpotscreen')}
                   style={styles.billBox}>
                   <View style={styles.circleWrap}>
                     <Image source={Cardimg} style={styles.billImage} />
