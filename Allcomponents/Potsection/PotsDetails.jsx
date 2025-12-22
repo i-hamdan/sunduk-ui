@@ -877,8 +877,8 @@ const progressPct =
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
                           style={styles.investReturnText}>
-                          {pot.profitLossPercent >= 0 ? "Gaining" : "Lossing"}
-                          <Text style={[styles.investReturnText, { color: pot.profitLossPercent >= 0 ? '#10B981' : '#EF4444' }]}>{pot.profitLossPercent >= 0 ? '+' : '-'} {pot.profitLossPercent}% </Text>
+                          {pot.gainOrLossPercentage >= 0 ? "Gaining" : "Lossing"}
+                          <Text style={[styles.investReturnText, { color: pot.gainOrLossPercentage >= 0 ? '#10B981' : '#EF4444' }]}>{pot.gainOrLossPercentage >= 0 ? '+' : '-'} {pot.gainOrLossPercentage}% </Text>
                           Return
                         </Text>
                         <TouchableOpacity
@@ -1104,6 +1104,9 @@ const progressPct =
                 const selfLabel = isCredit ? item.toWallet : item.fromWallet;
                 const isFailed = item.status === "FAILED";
                    if(item.transactionLevel === "INVESTED") return
+
+                  console.log(item,"YE HE TRNASACTIONSSSSSSSSSSSSSSSSS IN POTSDETAILSSSSSSSSSSS");
+                  
 
                 const potIcons = {
                   car: carimg,
