@@ -1749,6 +1749,11 @@ const styles = StyleSheet.create({
     fontSize: RFValue(10),
     color: "gray",
   },
+  txnName:{
+    fontSize: RFValue(10),
+    color: "#000",
+     fontWeight: "600",
+  },
   txnAmount: {
     fontSize: RFValue(14),
     fontWeight: "500",
