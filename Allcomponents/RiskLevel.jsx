@@ -274,17 +274,15 @@ console.log(res,"ye he resssssssssssssssssssssdataaaaaaaaaaaaaaaaaaaaaaa");
                             onPress={() => setDropdownOpen(!dropdownOpen)}
                         >
                             <View style={styles.potLeft}>
-                                {selectedPot?.img ? (
+                                {selectedPot?.img && (
                                     <Image
                                         source={typeof selectedPot.img === "string" ? { uri: selectedPot.img } : selectedPot.img}
                                         style={styles.potIcon}
                                         resizeMode="contain"
                                     />
-                                ) : (
-                                    <View style={styles.potPlaceholder} />
                                 )}
-
-                                <View style={styles.potInfo}>
+                               {selectedPot &&
+                                   <View style={styles.potInfo}>
                                     <Text style={styles.potTitle} numberOfLines={1}>
                                         {selectedPot?.name ?? "Emergency"}
                                     </Text>
@@ -292,6 +290,7 @@ console.log(res,"ye he resssssssssssssssssssssdataaaaaaaaaaaaaaaaaaaaaaa");
                                         AED <Text style={styles.potAmount}>{potAmount.toLocaleString()}</Text>
                                     </Text>
                                 </View>
+                                }
                             </View>
                             <HugeiconsIcon icon={dropdownOpen ? ArrowUp01Icon : ArrowDown01Icon} color='#C19945' size={24} />
                         </TouchableOpacity>

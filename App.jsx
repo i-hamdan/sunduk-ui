@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, Keyboard, StatusBar, Dimensions, Image, StyleSheet, Alert } from 'react-native';
+import React, { useEffect,useState, useRef } from 'react';
+import { View, Text, Keyboard, StatusBar, Dimensions, Image, StyleSheet, Alert,ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -244,6 +244,51 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
     );
   }
 
+function Investscreen() {
+  const [loading, setLoading] = useState(true);
+  const [isInvested, setIsInvested] = useState(false);
+
+ useEffect(() => {
+    const checkInvestment = async () => {
+      try {
+        const storedUser = await AsyncStorage.getItem("userData");
+        const userData = storedUser ? JSON.parse(storedUser) : null;
+        const uuid = userData?.uuid;
+        if (!uuid) return;
+
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            requestType: "FETCH_WALLET",
+            uuid,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data?.subWallets) {
+          const invested = data.subWallets.some(w => w.isInvested);
+          setIsInvested(invested);
+        }
+      } catch (e) {
+        console.log(e);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkInvestment();
+  }, []);
+
+  if (loading) {
+    return <ActivityIndicator style={{ flex: 1 }} />;
+  }
+
+  return isInvested ? <InvestDashBoard /> : <Firsttimeinvtcreen />;
+}
+
+
   function PaymentStack() {
     return (
       <>
@@ -349,7 +394,7 @@ function MainTabs() {
           },
         })}
       />
-      <Tab.Screen name="Invest" component={InvestDashBoard} />
+      <Tab.Screen name="Invest" component={Investscreen} />
       <Tab.Screen name="Community" component={Globalpotscreen} />
     </Tab.Navigator>
   );
@@ -369,6 +414,7 @@ function MainTabs() {
             <Stack.Screen name="UserProfile" component={UserProfile} />
             <Stack.Screen name="PersonalInfo" component={PersonalInfo} />
             <Stack.Screen name="RiskLevel" component={RiskLevel} />
+            <Stack.Screen name="Addpot" component={Addpot} />
 
             <Stack.Screen name="QRscreen" component={QRScannerScreen} />
             <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
