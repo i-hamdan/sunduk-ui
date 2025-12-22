@@ -39,7 +39,7 @@ export default function RiskLevelScreen({ navigation, route }) {
 
     // pot data (fallback example)
     const { pot, potsList, fromPotDetails = true, fromPotInvest } = route.params || {};
-    const potAmount = Number(pot?.saved?.toString().replace(/,/g, "")) || 8000;
+    const potAmount = Number(pot?.saved?.toString().replace(/,/g, "")) || 0;
 
     const [sliderValue, setSliderValue] = useState(0);
     const [selectedLevel, setSelectedLevel] = useState(null);
@@ -205,6 +205,7 @@ const { BACKEND_URL } = useContext(AppContext);
                     requestType: "CHANGE_RISK_LEVEL"
                 }),
             })
+console.log(res,"ye he resssssssssssssssssssssdataaaaaaaaaaaaaaaaaaaaaaa");
 
             if (res.ok) {
                 setShowConfirmModal(false);

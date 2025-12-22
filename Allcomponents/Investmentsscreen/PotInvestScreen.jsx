@@ -40,10 +40,10 @@ import InvestmentLineChart from "./InvestmentLineChart";
 import InvestmentLineChartWithdrawalTrends from "./InvestmentLineChartWithdrawalTrends";
 
 
+import INVESTED from "../../assets/investimg.png";
 import cancleimg from "../../assets/cancelinvest.png"; // your cancel image
 import notyetimg from "../../assets/notyet.png";
 
-import Investment from "../../assets/investimg.png";
 import potimg from "../../assets/addpotimages/potimg.png";
 import carimg from "../../assets/addpotimages/carimg.png";
 import Homeimg from "../../assets/addpotimages/Homeimg.png";
@@ -64,9 +64,9 @@ import investIcon from '../../assets/investimg.png';
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppContext } from "../ContextApi";
+
+
 import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
-
-
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -76,8 +76,8 @@ const SECTIONS = ["summary", "pie", "annual", "trends"];
 const PotInvestScreen = ({ navigation, route }) => {
   const { pot: pot1, selectedRisk, riskId, expectedReturn, range } = route?.params ?? {};
   const { BACKEND_URL } = useContext(AppContext);
-  const [transactions, setTransactions] = useState([]);
   const [pot, setpot] = useState({});
+  const [transactions, setTransactions] = useState([]);
 
 
   console.log(pot.riskLevel, "ye ye riskLevellllllllllllllllllllllllllllll");
@@ -635,7 +635,8 @@ const PotInvestScreen = ({ navigation, route }) => {
         />
       </TouchableOpacity>
 
-      <TouchableOpacity style={{ marginLeft: scale(14) }}>
+      <TouchableOpacity style={{ marginLeft: scale(14) }}
+      onPress={()=> setMenuVisible(true)}>
         <HugeiconsIcon
           icon={MoreVerticalCircle01Icon}
           size={24}
@@ -689,9 +690,7 @@ const PotInvestScreen = ({ navigation, route }) => {
                 <Text style={styles.cardSubtitle}>Grow The Halal Way</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }}
-              onPress={()=>navigation.navigate('TechnologyPvt')} 
-              >
+              <TouchableOpacity style={{ marginTop: scale(8) }}>
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -704,9 +703,7 @@ const PotInvestScreen = ({ navigation, route }) => {
                 <Text style={styles.cardSubtitle}>Know. Invest. Grow.</Text>
               </View>
 
-              <TouchableOpacity style={{ marginTop: scale(8) }}
-              onPress={()=>navigation.navigate('ShariaFunds')}
-              >
+              <TouchableOpacity style={{ marginTop: scale(8) }}>
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -1020,62 +1017,63 @@ const PotInvestScreen = ({ navigation, route }) => {
                 }}
               >
                 <View style={{ width: "100%", height: verticalScale(150) }}>
-                  {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={pot.withdrawalTrendsGraph}
-                  //   {
-                  //   Nov: [
-                  //     {
-                  //       rawDateTime: "2025-11-02T10:40:18.662000",
-                  //       rawDate: "2025-11-02",
-                  //       date: "02 November 2025 10:40:18",
-                  //       balance: 8100.42
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-11-15T14:27:09.345000",
-                  //       rawDate: "2025-11-15",
-                  //       date: "15 November 2025 14:27:09",
-                  //       balance: 8200.10
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-11-28T19:03:31.905000",
-                  //       rawDate: "2025-11-28",
-                  //       date: "28 November 2025 19:03:31",
-                  //       balance: 8300.66
-                  //     }
-                  //   ],
+                  {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={{
 
-                  //   Dec: [
-                  //     {
-                  //       rawDateTime: "2025-12-08T11:58:28.642346",
-                  //       rawDate: "2025-12-08",
-                  //       date: "08 December 2025 11:58:28",
-                  //       balance: 5000
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-12-09T14:57:14.596557",
-                  //       rawDate: "2025-12-09",
-                  //       date: "09 December 2025 14:57:14",
-                  //       balance: 1833.9050521963316
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-12-09T14:57:30.046912",
-                  //       rawDate: "2025-12-09",
-                  //       date: "09 December 2025 14:57:30",
-                  //       balance: 1863.9050521963316
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-12-09T15:00:38.233968",
-                  //       rawDate: "2025-12-09",
-                  //       date: "09 December 2025 15:00:38",
-                  //       balance: 2863.905052196332
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-12-09T15:32:00.254646",
-                  //       rawDate: "2025-12-09",
-                  //       date: "09 December 2025 15:32:00",
-                  //       balance: 2853.905052196332
-                  //     }
-                  //   ],
-                  // }
+                    Nov: [
+                      {
+                        rawDateTime: "2025-11-02T10:40:18.662000",
+                        rawDate: "2025-11-02",
+                        date: "02 November 2025 10:40:18",
+                        balance: 8100.42
+                      },
+                      {
+                        rawDateTime: "2025-11-15T14:27:09.345000",
+                        rawDate: "2025-11-15",
+                        date: "15 November 2025 14:27:09",
+                        balance: 8200.10
+                      },
+                      {
+                        rawDateTime: "2025-11-28T19:03:31.905000",
+                        rawDate: "2025-11-28",
+                        date: "28 November 2025 19:03:31",
+                        balance: 8300.66
+                      }
+                    ],
+
+                    Dec: [
+                      {
+                        rawDateTime: "2025-12-08T11:58:28.642346",
+                        rawDate: "2025-12-08",
+                        date: "08 December 2025 11:58:28",
+                        balance: 5000
+                      },
+                      {
+                        rawDateTime: "2025-12-09T14:57:14.596557",
+                        rawDate: "2025-12-09",
+                        date: "09 December 2025 14:57:14",
+                        balance: 1833.9050521963316
+                      },
+                      {
+                        rawDateTime: "2025-12-09T14:57:30.046912",
+                        rawDate: "2025-12-09",
+                        date: "09 December 2025 14:57:30",
+                        balance: 1863.9050521963316
+                      },
+                      {
+                        rawDateTime: "2025-12-09T15:00:38.233968",
+                        rawDate: "2025-12-09",
+                        date: "09 December 2025 15:00:38",
+                        balance: 2863.905052196332
+                      },
+                      {
+                        rawDateTime: "2025-12-09T15:32:00.254646",
+                        rawDate: "2025-12-09",
+                        date: "09 December 2025 15:32:00",
+                        balance: 2853.905052196332
+                      }
+                    ],
+                  }
+                  }
                   /> : <InvestmentLineChart data={pot.dailyInvestmentGraph} />}
                 </View>
               </View>
@@ -1129,62 +1127,63 @@ const PotInvestScreen = ({ navigation, route }) => {
 
                 <View style={styles.performanceRightCard}>
                   <View style={styles.chartWrapperRight}>
-                    {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={pot.withdrawalTrendsGraph}
-                    //   {
-                    //   Nov: [
-                    //     {
-                    //       rawDateTime: "2025-11-02T10:40:18.662000",
-                    //       rawDate: "2025-11-02",
-                    //       date: "02 November 2025 10:40:18",
-                    //       balance: 8100.42
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-11-15T14:27:09.345000",
-                    //       rawDate: "2025-11-15",
-                    //       date: "15 November 2025 14:27:09",
-                    //       balance: 8200.10
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-11-28T19:03:31.905000",
-                    //       rawDate: "2025-11-28",
-                    //       date: "28 November 2025 19:03:31",
-                    //       balance: 8300.66
-                    //     }
-                    //   ],
+                    {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={{
 
-                    //   Dec: [
-                    //     {
-                    //       rawDateTime: "2025-12-08T11:58:28.642346",
-                    //       rawDate: "2025-12-08",
-                    //       date: "08 December 2025 11:58:28",
-                    //       balance: 5000
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-12-09T14:57:14.596557",
-                    //       rawDate: "2025-12-09",
-                    //       date: "09 December 2025 14:57:14",
-                    //       balance: 1833.9050521963316
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-12-09T14:57:30.046912",
-                    //       rawDate: "2025-12-09",
-                    //       date: "09 December 2025 14:57:30",
-                    //       balance: 1863.9050521963316
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-12-09T15:00:38.233968",
-                    //       rawDate: "2025-12-09",
-                    //       date: "09 December 2025 15:00:38",
-                    //       balance: 2863.905052196332
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-12-09T15:32:00.254646",
-                    //       rawDate: "2025-12-09",
-                    //       date: "09 December 2025 15:32:00",
-                    //       balance: 2853.905052196332
-                    //     }
-                    //   ],
-                    // } 
+                      Nov: [
+                        {
+                          rawDateTime: "2025-11-02T10:40:18.662000",
+                          rawDate: "2025-11-02",
+                          date: "02 November 2025 10:40:18",
+                          balance: 8100.42
+                        },
+                        {
+                          rawDateTime: "2025-11-15T14:27:09.345000",
+                          rawDate: "2025-11-15",
+                          date: "15 November 2025 14:27:09",
+                          balance: 8200.10
+                        },
+                        {
+                          rawDateTime: "2025-11-28T19:03:31.905000",
+                          rawDate: "2025-11-28",
+                          date: "28 November 2025 19:03:31",
+                          balance: 8300.66
+                        }
+                      ],
+
+                      Dec: [
+                        {
+                          rawDateTime: "2025-12-08T11:58:28.642346",
+                          rawDate: "2025-12-08",
+                          date: "08 December 2025 11:58:28",
+                          balance: 5000
+                        },
+                        {
+                          rawDateTime: "2025-12-09T14:57:14.596557",
+                          rawDate: "2025-12-09",
+                          date: "09 December 2025 14:57:14",
+                          balance: 1833.9050521963316
+                        },
+                        {
+                          rawDateTime: "2025-12-09T14:57:30.046912",
+                          rawDate: "2025-12-09",
+                          date: "09 December 2025 14:57:30",
+                          balance: 1863.9050521963316
+                        },
+                        {
+                          rawDateTime: "2025-12-09T15:00:38.233968",
+                          rawDate: "2025-12-09",
+                          date: "09 December 2025 15:00:38",
+                          balance: 2863.905052196332
+                        },
+                        {
+                          rawDateTime: "2025-12-09T15:32:00.254646",
+                          rawDate: "2025-12-09",
+                          date: "09 December 2025 15:32:00",
+                          balance: 2853.905052196332
+                        }
+                      ],
+                    }
+                    }
                     /> : <InvestmentLineChart data={pot.dailyInvestmentGraph} />}
                   </View>
                 </View>
@@ -1253,7 +1252,7 @@ const PotInvestScreen = ({ navigation, route }) => {
                 education: eduactionimg,
                 mainwallet: wallet,
                 external: defaultimg,
-                investment:Investment,
+                INVESTED:INVESTED,
                 default: potimg,
               };
 
