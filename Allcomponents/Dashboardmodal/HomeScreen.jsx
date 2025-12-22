@@ -633,7 +633,7 @@ export default function HomeScreen() {
                                 <Text style={styles.aedTextDark}>AED</Text>
                                 <Text style={styles.balance}>{showPotBalance ? totalPotBalance.toLocaleString("en-US") : "*****"}</Text>
                                 <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
-                                  <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
+                                  <HugeiconsIcon icon={showPotBalance ? ViewIcon : ViewOffSlashIcon} size={moderateScale(20)} color="#000" />
                                 </TouchableOpacity>
                               </View>
                             </View>
@@ -671,7 +671,7 @@ export default function HomeScreen() {
                                     <Text style={styles.aedTextDark}>AED</Text>
                                     <Text style={styles.balance}>{showPotBalance ? (item.saved || 0).toLocaleString("en-US") : "*****"}</Text>
                                     <TouchableOpacity style={{ marginLeft: 10 }} onPress={() => setShowPotBalance(!showPotBalance)}>
-                                      <HugeiconsIcon icon={showPotBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#000" />
+                                      <HugeiconsIcon icon={showPotBalance ? ViewIcon : ViewOffSlashIcon} size={moderateScale(20)} color="#000" />
                                     </TouchableOpacity>
                                   </View>
                                 </TouchableOpacity>

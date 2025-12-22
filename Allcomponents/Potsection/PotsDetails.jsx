@@ -878,7 +878,7 @@ const progressPct =
                         <Text
                           style={styles.investReturnText}>
                           {pot.gainOrLossPercentage >= 0 ? "Gaining" : "Lossing"}
-                          <Text style={[styles.investReturnText, { color: pot.gainOrLossPercentage >= 0 ? '#10B981' : '#EF4444' }]}>{pot.gainOrLossPercentage >= 0 ? '+' : '-'} {pot.gainOrLossPercentage}% </Text>
+                          <Text style={[styles.investReturnText, { color: pot.gainOrLossPercentage >= 0 ? '#10B981' : '#EF4444' }]}>{pot.gainOrLossPercentage >= 0 ? '+' : '-'} {Number(Math.abs(pot.gainOrLossPercentage)).toFixed(2)}% </Text>
                           Return
                         </Text>
                         <TouchableOpacity
