@@ -10,6 +10,7 @@ import {
   Dimensions,
   ActivityIndicator,
   Modal,
+  Alert
 } from "react-native";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -156,8 +157,15 @@ export default function InvestmentScreen() {
         if (pots.length === 0) {
           setShowNoPotModal(true);
         } else {
+      const checkpotamount = pots.filter(
+        (w) => Math.floor(w.saved) !== 0
+      );
+          if(checkpotamount.length === 0){
+Alert.alert('First add amount in pot');
+          }else{
           console.log("Navigate to investment flow");
           navigation.navigate('RiskLevel', { fromPotDetails: false, potsList: pots })
+          }
         }
       };
 
@@ -230,10 +238,11 @@ export default function InvestmentScreen() {
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: scale(4) }}>
               <Text style={{ fontSize: RFValue(9), color: "#00000075" }}>AED</Text>
-              <Text style={{ fontSize: RFValue(14), fontWeight: "500", color: "#0A800E" }}>+{item.goal}</Text>
+              <Text style={{ fontSize: RFValue(14), fontWeight: "500", color: "#0A800E" }}>+{(
+  Math.floor(item.saved) + Math.floor(item.saved) * 0.14).toFixed(2)}</Text>
               <HugeiconsIcon icon={AutoConversationsIcon} size={moderateScale(18)} color="#0A800E" />
             </View>
-            <View style={{ position: "absolute", top: scale(39) }}>
+            <View style={{ position: "absolute", top: scale(35) }}>
               <Text style={{ fontSize: RFValue(11), color: "gray", fontWeight: "500" }}>in year</Text>
             </View>
 
@@ -245,7 +254,13 @@ export default function InvestmentScreen() {
                 borderRadius: moderateScale(6),
                 marginTop: verticalScale(16),
               }}
-              onPress={() => { navigation.navigate('RiskLevel', { pot: item, fromPotDetails: true, potsList: pots }) }}
+              onPress={() => { 
+              if(Math.floor(item.saved) == 0 ){
+                  Alert.alert('First add amount in pot');
+              }else{
+                navigation.navigate('RiskLevel', { pot: item, fromPotDetails: true, potsList: pots }) 
+              }  
+              }}
             >
               <Text style={{ color: "#fff", fontSize: RFValue(10), fontWeight: "500" }}>Invest Now</Text>
             </TouchableOpacity>
@@ -301,10 +316,11 @@ export default function InvestmentScreen() {
             </View>
 
             {/* POT HEADING */}
+            {pots[0] && 
             <View style={{ marginLeft: scale(15), marginTop: scale(12) }}>
               <Text style={{ color: "black", fontSize: RFValue(16), fontWeight: "500" }}>Pots</Text>
             </View>
-
+}
             {/* LOADING */}
             {loading && <ActivityIndicator size="small" color="#C19945" style={{ marginTop: scale(20) }} />}
 

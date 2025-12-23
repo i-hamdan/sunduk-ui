@@ -784,7 +784,7 @@ export default function HomeScreen() {
               ) : (
                 <FlatList
                   scrollEnabled={false}
-                  data={transactions.slice(0, 2)}
+                  data={transactions}
                   keyExtractor={(item, index) => item.transactionId?.toString() || index.toString()}
                   renderItem={({ item }) => {
                     const isCredit = item.transactionType === "CREDIT";

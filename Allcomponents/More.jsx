@@ -270,7 +270,7 @@ const PaymentsScreen = () => {
             ) : (
               <FlatList
                 scrollEnabled={false}
-                data={transactions.slice(0, 2)}
+                data={transactions}
                 keyExtractor={(item, index) =>
                   item.transactionId?.toString() || index.toString()
                 }
