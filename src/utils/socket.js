@@ -26,7 +26,7 @@ export const connectWebSocket = (
   socket.binaryType = "arraybuffer";
 
   socket.onopen = () => {
-    console.log("✅ WebSocket opened — sending STOMP CONNECT...");
+    console.log("  WebSocket opened — sending STOMP CONNECT...");
 
     const connectFrame =
       "CONNECT\naccept-version:1.2\nhost:" +
@@ -64,7 +64,7 @@ export const connectWebSocket = (
   //   } else if (data.startsWith("MESSAGE")) {
   //     console.log("💌 STOMP MESSAGE received:", data);
   //     const bodyStart = data.indexOf("\n\n") + 2;
-  //      let body = data.substring(bodyStart).replace(/\u0000/g, "").trim(); // ✅ Clean STOMP null terminator
+  //      let body = data.substring(bodyStart).replace(/\u0000/g, "").trim(); //   Clean STOMP null terminator
   //     try {
   //       const parsed = JSON.parse(body);
   //       messageCallback && messageCallback(parsed);
@@ -101,7 +101,7 @@ export const connectWebSocket = (
 //   } else if (data.startsWith("MESSAGE")) {
 //     console.log("💌 STOMP MESSAGE received:", data);
 //     const bodyStart = data.indexOf("\n\n") + 2;
-//     let body = data.substring(bodyStart).replace(/\u0000/g, "").trim(); // ✅ Clean STOMP null terminator
+//     let body = data.substring(bodyStart).replace(/\u0000/g, "").trim(); //   Clean STOMP null terminator
 
 //     try {
 //       const parsed = JSON.parse(body);
@@ -117,7 +117,7 @@ export const connectWebSocket = (
 //             parsed.senderPhoneNumber === receiverIdGlobal)
 //         )
 //       ) {
-//         // ✅ Belongs to the active chat
+//         //   Belongs to the active chat
 //         messageCallback && messageCallback(parsed);
 //       } else {
 //         console.log("⚠ Message ignored — belongs to another chat");
@@ -181,7 +181,7 @@ socket.onmessage = (msg) => {
         return;
       }
 
-      // ✅ Chat message validation
+      //   Chat message validation
       if (
         parsed.senderPhoneNumber &&
         parsed.receiverPhoneNumber &&
@@ -220,7 +220,7 @@ socket.onmessage = (msg) => {
   };
 };
 
-// ✅ Send message
+//   Send message
 export const sendMessageWS = (messageObj) => {
   if (!socket || socket.readyState !== 1) {
     console.warn("⚠️ Cannot send message — socket not open");
@@ -239,7 +239,7 @@ export const sendMessageWS = (messageObj) => {
 
 
 
-// ✅ Disconnect cleanly
+//   Disconnect cleanly
 export const disconnectWebSocket = () => {
   if (socket && socket.readyState === 1) {
     console.log("🔌 Disconnecting WebSocket...");

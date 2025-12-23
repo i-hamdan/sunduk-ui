@@ -456,7 +456,7 @@ useFocusEffect(
           uuid,
           walletId: pot.id,
           page: "0",
-          size: "3",
+          size: "200",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -521,7 +521,7 @@ useFocusEffect(
           uuid,
           mainWalletId: pot.mainWalletId,
           subWalletId: pot.id,
-          targetDate: backendDate, // ✅ yyyy-MM-dd
+          targetDate: backendDate, //   yyyy-MM-dd
         },
         { withCredentials: true }
       );
@@ -614,7 +614,7 @@ const progressPct =
   };
 
 
-  // ✅ Run only when potsDetailRefresh becomes true
+  //   Run only when potsDetailRefresh becomes true
   useEffect(() => {
     if (potsDetailRefresh === true) {
       onRefresh();
@@ -1003,7 +1003,7 @@ const progressPct =
               <TouchableOpacity
                 onPress={() =>
                   Navigation.navigate("PotTransactionHistory", {
-                    // ✅ FIX: 'transactions.id' aur 'transactions.name' ki jagah 
+                    //   FIX: 'transactions.id' aur 'transactions.name' ki jagah 
                     // 'pot.id' aur 'pot.name' ka istemaal karein
                     potId: pot.id,
                     potName: pot.name,
@@ -1130,7 +1130,7 @@ const progressPct =
                 const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
                 const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
 
-                // ✅ Decide payment method text
+                //   Decide payment method text
                 let paymentText = null
 
                 if (item.transactionLevel === "EXTERNAL") {

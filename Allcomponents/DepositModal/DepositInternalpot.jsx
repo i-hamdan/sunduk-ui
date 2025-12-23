@@ -24,7 +24,7 @@ import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import { useFocusEffect, useNavigation } from "@react-navigation/native"; // ✅ ADDED useNavigation
+import { useFocusEffect, useNavigation } from "@react-navigation/native"; //   ADDED useNavigation
 
 const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
   const { BACKEND_URL,setcheckgoalamountexceed } = useContext(AppContext);
@@ -117,7 +117,7 @@ setcheckgoalamountexceed({
 
       const depositRemark = remark || `Deposit from ${selectedFromPot.name} to ${pot.name}`;
 
-      // ✅ Navigate to AuthMPIN screen for authorization
+      //   Navigate to AuthMPIN screen for authorization
       onClose(); // Close the modal before navigating
       navigation.navigate("AuthMPIN", {
 

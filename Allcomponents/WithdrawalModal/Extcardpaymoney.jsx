@@ -62,7 +62,7 @@ const paymentMethod="CARD"
     setRemark("");
   };
 
-  // ✅ Modified handleTransfer — now navigates to ExternalAuthMPIN
+  //   Modified handleTransfer — now navigates to ExternalAuthMPIN
   const handleTransfer = async () => {
     if (!amount) {
       Alert.alert("Error", "Please enter an amount");

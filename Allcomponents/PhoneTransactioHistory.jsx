@@ -73,7 +73,7 @@ useFocusEffect(
   }, [])
 );
 
-// ✅ Fetch transactions when screen is focused
+//   Fetch transactions when screen is focused
 useFocusEffect(
   useCallback(() => {
     fetchTransactions();
@@ -162,7 +162,7 @@ useFocusEffect(
   // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
   const isFailed = item.status === "FAILED";
 
-  // ✅ Decide payment method text
+  //   Decide payment method text
   let paymentText = null
 
 if(item.transactionLevel === "EXTERNAL"){

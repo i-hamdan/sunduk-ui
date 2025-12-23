@@ -50,7 +50,7 @@ const potIcons = {
 const PotTransactionHistory = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  // ✅ potId aur potName ko params se receive karein
+  //   potId aur potName ko params se receive karein
   const { potId, potName } = route.params || {}; 
 
   const { BACKEND_URL, cameFromHome, setCameFromHome } = useContext(AppContext);
@@ -87,7 +87,7 @@ const PotTransactionHistory = () => {
         body: JSON.stringify({
           requestType: "FETCH_TRANSACTIONS",
           uuid,
-          // ✅ FIX: potId ko use kiya gaya hai jo navigation params se mila hai
+          //   FIX: potId ko use kiya gaya hai jo navigation params se mila hai
           walletId: potId, 
           page: "0",
           size: "50",
@@ -112,7 +112,7 @@ const PotTransactionHistory = () => {
   };
 
   useEffect(() => {
-    // ✅ useEffect mein potId dependency add karein
+    //   useEffect mein potId dependency add karein
     if(potId) {
         fetchPotTransactions();
     } else {
@@ -134,7 +134,7 @@ const PotTransactionHistory = () => {
     // Icon logic refined for safety
     const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
     const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
-  // ✅ Decide payment method text
+  //   Decide payment method text
   let paymentText = null
 
 if(item.transactionLevel === "EXTERNAL"){

@@ -64,7 +64,7 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
             ? null
             : "Note : No money has left your account for this payment.";
 
-    // ✅ Download Receipt Function
+    //   Download Receipt Function
     const downloadReceipt = async () => {
         if (!data) {
             Alert.alert(" Failed", "No transaction data found.");
@@ -382,7 +382,7 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
                         <TouchableOpacity
                             key={i}
                             style={styles.iconActionBtn}
-                            onPress={item.action} // ✅ wired actions here
+                            onPress={item.action} //   wired actions here
                         >
                             <View style={styles.iconcontainer}>
                                 <Image source={item.img} style={styles.Image} />

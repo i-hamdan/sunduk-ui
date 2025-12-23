@@ -11,7 +11,7 @@ import 'text-encoding-polyfill';
 import './GlobalTextOverride.jsx';
 import messaging from '@react-native-firebase/messaging'; // Import FCM
 
-// ✅ Add polyfill here
+//   Add polyfill here
 if (!Array.prototype.findLastIndex) {
   Array.prototype.findLastIndex = function (predicate, thisArg) {
     for (let i = this.length - 1; i >= 0; i--) {
@@ -23,12 +23,12 @@ if (!Array.prototype.findLastIndex) {
   };
 }
 
-// ✅ Handle background messages
+//   Handle background messages
 messaging().setBackgroundMessageHandler(async remoteMessage => {
   console.log('📨 Message handled in the background!', remoteMessage);
 });
 
-// ✅ Handle notification that opened the app (from quit)
+//   Handle notification that opened the app (from quit)
 messaging()
   .getInitialNotification()
   .then(remoteMessage => {
@@ -37,7 +37,7 @@ messaging()
     }
   });
 
-// ✅ Foreground listener
+//   Foreground listener
 messaging().onMessage(async remoteMessage => {
   console.log('📩 Foreground message received:', remoteMessage);
   Alert.alert(
@@ -46,7 +46,7 @@ messaging().onMessage(async remoteMessage => {
   );
 });
 
-// ✅ Wrap app in context provider
+//   Wrap app in context provider
 const RootApp = () => (
   <AppProvider>
     <App />

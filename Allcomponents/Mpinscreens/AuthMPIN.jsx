@@ -198,7 +198,7 @@ export default function AuthMPINScreen() {
           result ||
           {};
 
-        // ✅ Decide payment method text
+        //   Decide payment method text
         let paymentText = null
 
         if (txData.transactionLevel === "EXTERNAL") {
@@ -398,7 +398,7 @@ export default function AuthMPINScreen() {
       }
       console.log(data, 'auth ke andar succes ka dataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
 
-      // ✅ success
+      //   success
       const transactionDetails = {
         amount,
         remark,

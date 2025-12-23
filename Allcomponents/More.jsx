@@ -100,7 +100,7 @@ const PaymentsScreen = () => {
           requestType: "FETCH_TRANSACTIONS",
           uuid,
           page: "0",
-          size: "2", // sirf 2 recent txn
+          size: "200", // sirf 2 recent txn
           sortBy: "dateTime",
           sortDirection: "desc",
         }),

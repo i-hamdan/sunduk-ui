@@ -91,7 +91,7 @@ export default function CreateMPINScreen() {
     }
   }, [pin, phase, firstPin]);
 
-  // ✅ MPIN Success + Backend Integration
+  //   MPIN Success + Backend Integration
   const handleSuccess = async (finalPin) => {
     try {
       setLoading(true);
@@ -122,7 +122,7 @@ export default function CreateMPINScreen() {
       }
 
       const data = await res.json();
-      console.log("✅ MPIN Set Response:", data);
+      console.log("  MPIN Set Response:", data);
 
       // Show success popup
      

@@ -185,7 +185,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
           requestType: "FETCH_TRANSACTIONS",
           uuid,
           page: "0",
-          size: "2",
+          size: "200",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
