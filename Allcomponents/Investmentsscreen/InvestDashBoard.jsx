@@ -117,8 +117,6 @@ export default function InvestmentScreen() {
       }
     } catch (error) {
       console.error("Error fetching wallets:", error);
-    } finally {
-      if (!refreshing) setLoading(false);
     }
   };
 

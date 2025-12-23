@@ -37,8 +37,8 @@ const NewPayToMobile = () => {
   const [contacts, setContacts] = useState([]);
   const [filteredContacts, setFilteredContacts] = useState([]);
   const [search, setSearch] = useState("");
-  const [keyboardMode, setKeyboardMode] = useState("numeric");
-  const [toggleText, setToggleText] = useState("ABC");
+  const [keyboardMode, setKeyboardMode] = useState("default");
+  const [toggleText, setToggleText] = useState("123");
   const [backendUser, setBackendUser] = useState(null);
   const [isSearching, setIsSearching] = useState(false);
   const { BACKEND_URL } = useContext(AppContext);

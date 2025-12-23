@@ -1221,7 +1221,7 @@ const PotInvestScreen = ({ navigation, route }) => {
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate("PotInvestmentTransactionHistory", {
-                  //   FIX: 'transactions.id' aur 'transactions.name' ki jagah 
+                  // ✅ FIX: 'transactions.id' aur 'transactions.name' ki jagah 
                   // 'pot.id' aur 'pot.name' ka istemaal karein
                   potId: pot1.id,
                   potName: pot1.name,
@@ -1265,7 +1265,7 @@ const PotInvestScreen = ({ navigation, route }) => {
               const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
               const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
 
-              //   Decide payment method text
+              // ✅ Decide payment method text
               let paymentText = null
 
               if (item.transactionLevel === "EXTERNAL") {

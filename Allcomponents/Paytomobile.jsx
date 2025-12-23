@@ -689,7 +689,7 @@ useEffect(() => {
           // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
           const isFailed = item.status === "FAILED";
 
-          //   Decide payment method text
+          // ✅ Decide payment method text
           let paymentText = null
 
           if (item.transactionLevel === "EXTERNAL") {
@@ -901,9 +901,9 @@ useEffect(() => {
         </View>
         <View style={{ flex: 1 }}>
           {lastPaid && (<Text style={styles.contactPhone}>Last Paid <Text style={styles.lastPaidText}><Text style={styles.AED}>AED</Text>{lastPaid.amount ? lastPaid.amount : "—"}</Text> on {formatShortDate(lastPaid?.dateTime)}</Text>)}
-          <Text style={styles.contactName}>{item.displayName}</Text>
+          <Text style={styles.contactName}>{highlightText(item.displayName, searchQuery)}</Text>
           {item.phoneNumbers[0] && (
-            <Text style={styles.contactPhone}>{item.phoneNumbers[0].number}</Text>
+            <Text style={styles.contactPhone}>{highlightText(item.phoneNumbers[0].number, searchQuery)}</Text>
           )}
         </View>
 
@@ -1036,7 +1036,7 @@ useEffect(() => {
                   // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
                   const isFailed = item.status === "FAILED";
 
-                  //   Decide payment method text
+                  // ✅ Decide payment method text
                   let paymentText = null
 
                   if (item.transactionLevel === "EXTERNAL") {

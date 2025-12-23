@@ -58,7 +58,7 @@ export default function UserProfile({ navigation }) {
       <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity style={{width:scale(30)}} onPress={() => navigation.goBack()}>
             <HugeiconsIcon icon={ArrowLeft02Icon} color="#fff" size={28} />
           </TouchableOpacity>
 
