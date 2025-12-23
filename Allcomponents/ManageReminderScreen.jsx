@@ -42,7 +42,7 @@ const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
 
 
 
-  //   Load reminders from backend
+  // ✅ Load reminders from backend
   const loadReminders = useCallback(async () => {
     setLoading(true);
     try {
@@ -79,7 +79,7 @@ const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
   }, [contactNumber]);
 
 console.log(reminders, "ye managereminderscreen ka heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
-+
+
 
 
   // 🔁 Fetch on screen focus

@@ -118,7 +118,7 @@ const AppProvider = (props) => {
   const [modalNotificationData, setmodalNotificationData] = useState(null);
 
   // wallet.sundukpay.com
-  const Domain_URL = `wallet.sundukpay.com`
+  const Domain_URL = `dc2a0b5af701.ngrok-free.app`
   const BACKEND_URL = `https://${Domain_URL}`
 
 

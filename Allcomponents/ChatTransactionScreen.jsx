@@ -119,6 +119,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   const [remindersList, setRemindersList] = useState([]);
   const [remindersLoading, setRemindersLoading] = useState(false);
   const [selectedReminderId, setSelectedReminderId] = useState(null); // tracks which reminder pay was pressed
+  const [rawMessages, setRawMessages] = useState([]);
 
 const inputRef = useRef(null)
 
@@ -378,8 +379,7 @@ const disableInput = isNewContact && chatData.length === 0;
     return masked;
   };
 
-
-  function formatPhoneNumber(number) {
+ function formatPhoneNumber(number) {
     if (!number) return "";
 
     // 1️⃣ Remove all spaces and non-digit characters (except +)
@@ -400,6 +400,104 @@ const disableInput = isNewContact && chatData.length === 0;
 
   // --- reminders logic  ----
   // get next due date based on startDate + duration
+
+  const safeDate = (str) => {
+    if (!str) return null;
+    // Remove fractional seconds (microseconds) that break Date parsing
+    const cleaned = String(str).replace(/\.\d+$/, "");
+    const d = new Date(cleaned);
+    return isNaN(d) ? null : d;
+  };
+
+
+  const computeLabelFromNextDue = (rem, showAt) => {
+    // normalize nextDue (may be string)
+    const nd = typeof rem.nextDue === "number" ? rem.nextDue : parseInt(rem.nextDue, 10);
+    const nextDue = Number.isFinite(nd) ? nd : null;
+
+    const now = new Date();
+
+    // NEXT DUE > 0 => "N days due"
+    if (nextDue > 0) {
+      return {
+        label: nextDue === 1 ? "1 day due" : `${nextDue} days due`,
+        overdue: false,
+      };
+    }
+
+
+    // ----- nextDue === 0 → compute hours left using TODAY + time-of-day from dateTime
+    if (nextDue === 0) {
+      let parsed = null;
+
+      if (rem.dateTime) {
+        parsed = safeDate(rem.dateTime);
+        if (isNaN(parsed.getTime())) parsed = null;
+      }
+
+      // if dateTime is available → use only the TIME part
+      if (parsed) {
+        const targetToday = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+          parsed.getHours(),
+          parsed.getMinutes(),
+          parsed.getSeconds(),
+          parsed.getMilliseconds()
+        );
+
+        // still pending today → show hours left
+        if (targetToday > now) {
+          const diffMs = targetToday - now;
+          const hoursLeft = Math.ceil(diffMs / (1000 * 60 * 60));
+          return { label: `${hoursLeft} hrs left`, overdue: false };
+        }
+
+        // already passed today
+        return { label: "Overdue", overdue: true };
+      }
+
+      // fallback → end of day
+      const endOfToday = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        23, 59, 59, 999
+      );
+      const diffMs = endOfToday - now;
+      if (diffMs <= 0) return { label: "Overdue", overdue: true };
+      return {
+        label: `${Math.ceil(diffMs / (1000 * 60 * 60))} hrs left`,
+        overdue: false,
+      };
+    }
+
+    // NEXT DUE < 0 => overdue
+    if (nextDue < 0) {
+      const daysOverdue = Math.abs(nextDue);
+
+      // For -1 we may want to show "Overdue" (or "1 day overdue" if you prefer)
+      if (daysOverdue === 1) {
+        // check if within last 24h relative to showAt → show "Overdue" else "1 day overdue"
+        const ref = showAt instanceof Date ? showAt : safeDate(rem.dateTime) || getNextDueDate(rem.startDate, rem.duration);
+        if (!ref) return { label: "Overdue", overdue: true };
+
+        const now = new Date();
+        const diffMs = now.getTime() - ref.getTime();
+        const diffHours = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60));
+        if (diffHours < 24) return { label: "Overdue", overdue: true };
+        return { label: "1 day overdue", overdue: true };
+      }
+
+      // -2, -3, ... show "N days overdue"
+      return { label: `${daysOverdue} days overdue`, overdue: true };
+    }
+
+  };
+
+
+
   const getNextDueDate = (startDateStr, duration) => {
     if (!startDateStr) return null;
 
@@ -439,47 +537,6 @@ const disableInput = isNewContact && chatData.length === 0;
   };
 
 
-  // produce human readable left/overdue text
-  const computeTimeLeftLabel = (item) => {
-    const now = new Date();
-    const nextDue = getNextDueDate(item.startDate, item.duration);
-    if (!nextDue) return { label: "N/A", overdue: false };
-
-    const diffMs = nextDue.getTime() - now.getTime();
-    const overdue = diffMs < 0;
-
-    const diffHours = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60));
-    const diffDays = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
-
-    // ⭐ If due date is TODAY → show "Overdue"
-    if (!overdue && nextDue.toDateString() === now.toDateString()) {
-      return { label: "Overdue", overdue: true };
-    }
-
-    let label = "";
-
-    if (!overdue) {
-      if (diffHours < 24) {
-        label = `${Math.max(1, diffHours)} hrs left`;
-      } else {
-        label = `${Math.max(1, diffDays)} days left`;
-      }
-
-      return { label, overdue: false };
-    }
-
-    // OVERDUE
-    if (diffHours < 24) {
-      label = "Overdue";
-      return { label, overdue: true };
-    }
-
-    if (diffDays === 1) label = "1 day overdue";
-    else label = `${diffDays} days overdue`;
-
-    return { label, overdue: true };
-  };
-
 
   // fetch reminders for this contact
   const loadChatReminders = async () => {
@@ -496,7 +553,7 @@ const disableInput = isNewContact && chatData.length === 0;
         uuid,
         contactNumber,
         page: "0",
-        size: "10",
+        size: "50", // larger so we don't miss scheduled showAt items
         sortBy: "startDate",
         sortDirection: "desc",
       };
@@ -511,157 +568,166 @@ const disableInput = isNewContact && chatData.length === 0;
       if (!res.ok) {
         console.error("Failed to load reminders:", res.status, text);
         setRemindersList([]);
-        return;
+        return [];
       }
+
       const data = JSON.parse(text);
       const list = data?.reminders || data || [];
-      const normalized = list.map(r => ({ ...r, id: r.id ?? r.reminderId }));
+
+      const now = new Date();
+
+      // Normalize: add id and showAt (parsed dateTime)
+      const normalized = list
+        .map(r => {
+          const id = r.id ?? r.reminderId;
+          const showAt = r.dateTime ? safeDate(r.dateTime) : null; // parsed backend datetime (when item should show)
+          return { ...r, id, showAt };
+        })
+        // Keep only reminders that have a valid showAt and showAt <= now (it's time to display)
+        .filter(r => r.showAt instanceof Date);
+
       setRemindersList(normalized);
+      return normalized;
     } catch (err) {
       console.error("loadChatReminders error:", err);
       setRemindersList([]);
+      return [];
     } finally {
       setRemindersLoading(false);
     }
   };
 
   // load reminders when screen mounts or contact changes
-  useEffect(() => {
-    loadChatReminders();
-  }, [contact?.phoneNumbers?.[0]?.number, BACKEND_URL]);
+  useFocusEffect(
+    useCallback(() => {
+      loadChatReminders();
+    }, [contact?.phoneNumbers?.[0]?.number, BACKEND_URL])
+  );
 
-console.log(remindersList,"ye he remindersListttttttttttttttttttttttttttttttttttt")
+  console.log(remindersList, "ye he remindersListttttttttttttttttttttttttttttttttttt")
+  console.log(selectedReminderId, "ye he selectedReminderId");
 
 
-  const ReminderList = () => {
-    if (remindersLoading) {
-      return (
-        <View style={{ padding: 12 }}>
-          <ActivityIndicator color="#C19945" />
-        </View>
-      );
-    }
-    if (!remindersList?.length) return null;
 
-    return (
-      <View style={{ paddingHorizontal: scale(8), paddingBottom: verticalScale(8) }}>
 
-        {remindersList.map((item) => {
-          const { label: leftLabel, overdue } = computeTimeLeftLabel(item);
+  const formatReminderAsChatItem = (rem) => {
+    // prefer backend-provided showAt (parsed) if available
+    const showAt = rem.showAt instanceof Date ? rem.showAt : (rem.dateTime ? safeDate(rem.dateTime) : null);
+    // fallback to computed next due if needed (but we filtered out reminders without showAt)
+    const usedDate = showAt || getNextDueDate(rem.startDate, rem.duration) || new Date();
 
-          if (!leftLabel) return null;
+    // compute time-left label from showAt
+    const { label, overdue } = computeLabelFromNextDue(rem, showAt);
 
-          // ⭐ Hide if more than 2 days left
-          const num = parseInt(leftLabel);
-          if (!overdue && leftLabel.includes("days left") && num > 2) {
-            return null;
-          }
+    // format date header like "7 Nov 2025" or "Today"
+    const monthNamesShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const today = new Date();
+    const todayFormatted = `${today.getDate()} ${monthNamesShort[today.getMonth()]} ${today.getFullYear()}`;
 
-          const freqLabel = item.duration
-            ? item.duration.charAt(0).toUpperCase() + item.duration.slice(1).toLowerCase()
-            : "One time";
-          const amount = item.amount ? String(item.amount) : null;
-          const title = item.remark || item.contactName || "Reminder";
+    const candidateLabel = `${usedDate.getDate()} ${monthNamesShort[usedDate.getMonth()]} ${usedDate.getFullYear()}`;
+    const dateLabel = candidateLabel === todayFormatted ? "Today" : candidateLabel;
 
-          return (
-            <View
-              key={item.id}
-              style={[
-                styles.reminderCard,
-                overdue && { borderColor: "red", borderWidth: 1 }
-              ]}
-            >
-              {/* LEFT */}
-              <View style={styles.LeftSideReminder}>
-                <View
-                  style={[
-                    styles.daysLeftBadge,
-                    overdue && { backgroundColor: "#ffe5e5", borderColor: "red", borderWidth: 1 }
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.daysLeftText,
-                      overdue && { color: "red" }
-                    ]}
-                  >
-                    {leftLabel}
-                  </Text>
-                </View>
+    // time ISO for ordering
+    const timeIso = usedDate.toISOString();
 
-                <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1), marginTop: scale(8) }}>
-                  {amount ? (
-                    <>
-                      <Text style={styles.AED}>AED</Text>
-                      <Text style={[styles.amountText, { color: "#C7A348" }]}>{amount}</Text>
-                    </>
-                  ) : (
-                    <Text style={styles.AED}>No Amount</Text>
-                  )}
-                </View>
-              </View>
+    // UI-friendly displayed time (e.g., "4:42 am")
+    const displayTime = (() => {
+      const d = usedDate;
+      let hours = d.getHours();
+      const minutes = d.getMinutes().toString().padStart(2, "0");
+      const ampm = hours >= 12 ? "pm" : "am";
+      hours = hours % 12 || 12;
+      return `${hours}:${minutes} ${ampm}`;
+    })();
 
-              {/* RIGHT */}
-              <View style={styles.RightSideReminder}>
-                <Text style={styles.frequencyText}>{freqLabel}</Text>
+    return {
+      id: rem.reminderId,
+      type: "reminder",
+      raw: rem,
+      title: rem.remark || rem.title || "Reminder",
+      amount: rem.amount ? String(rem.amount) : null,
+      nextDue: usedDate,
+      showAt: usedDate,
+      timeLeft: label,
+      overdue,
+      dateLabel,
+      time: timeIso,   // used for ordering
+      displayTime,     // used for UI (shows time)
+      displayDate: dateLabel, // for UI header or small text
+    };
+  };
 
-                <Text style={[styles.reminderTitle,title === "you haven't added a remark" && {color: "#00000075"}]} numberOfLines={2}>
-                  {title}
-                </Text>
+  const mergeChatAndReminders = (messagesWithDateHeaders, reminderItems) => {
+    // messagesWithDateHeaders: array already containing date headers and items in groups:
+    //  [{ type: "date", text: "7 Nov 2025" }, {..message..}, ...]
+    // We'll convert to buckets keyed by date label, merge, sort and rebuild.
 
-                <TouchableOpacity style={styles.payButton}
-                  onPress={() => {
-                    if (item.amount) {
-                      setInputText(String(item.amount)); // place amount into input
-                      setIsNumericInput(true);           // ensure numeric mode
-                      setIsInputActive(true);            // show input area (if hidden)
-                      setSelectedReminderId(item.id);    // remember which reminder we acted on
-                      // focus input
-                      setTimeout(() => {
-                        inputRef?.current?.focus?.();
-                      }, 80);
-                    } else {
-                      // no amount — open pay flow or open reminder details
-                    }
-                  }}>
-                  <Text style={styles.payButtonText}>Pay</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        })}
-      </View>
-    );
+    const monthNamesShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    // Build map from messagesWithDateHeaders
+    const buckets = {}; // { "7 Nov 2025": [items...] }
+
+    let currentDate = null;
+    messagesWithDateHeaders.forEach((entry) => {
+      if (entry.type === "date") {
+        currentDate = entry.text;
+        if (!buckets[currentDate]) buckets[currentDate] = [];
+      } else {
+        const label = entry.dateLabel || currentDate || "Unknown";
+        if (!buckets[label]) buckets[label] = [];
+        buckets[label].push(entry);
+      }
+    });
+
+    // Insert reminders into buckets using reminder.dateLabel
+    reminderItems.forEach(r => {
+      const d = r.dateLabel || "Unknown";
+      if (!buckets[d]) buckets[d] = [];
+      buckets[d].push(r);
+    });
+
+    // Sort bucket keys (dates) chronologically
+    const parseLabelToDate = (label) => {
+      if (label === "Today") return new Date(); // treat Today as now
+      const parts = label.split(" ");
+      if (parts.length === 3) {
+        const [d, m, y] = parts;
+        const mIndex = monthNamesShort.indexOf(m);
+        if (mIndex >= 0) return new Date(parseInt(y, 10), mIndex, parseInt(d, 10));
+      }
+      const parsed = new Date(label);
+      return isNaN(parsed) ? new Date(0) : parsed;
+    };
+
+    const sortedLabels = Object.keys(buckets).sort((a, b) => parseLabelToDate(a) - parseLabelToDate(b));
+
+    // For each bucket, sort items by time (oldest -> newest)
+    sortedLabels.forEach(lbl => {
+      buckets[lbl].sort((A, B) => {
+        const ta = safeDate(A.time || A.dateTime || A.raw?.dateTime || 0)
+        const tb = safeDate(B.time || B.dateTime || B.raw?.dateTime || 0)
+        return ta - tb;
+      });
+    });
+
+    // Build final array with date headers and items
+    const out = [];
+    sortedLabels.forEach(lbl => {
+      out.push({ type: "date", id: `date_${lbl}`, text: lbl });
+      buckets[lbl].forEach(item => out.push(item));
+    });
+
+    return out;
   };
 
 
-
-const markReminderPaid = async (reminderId) => {
-  try {
-    const reminder = remindersList.find(r => r.id === reminderId);
-    if (!reminder) return;
-
-    // compute next cycle date
-    const nextDue = getNextDueDate(reminder.startDate, reminder.duration);
-
-    // update reminder start date to next cycle
-    await axios.put(`${API_URL}/reminders/update/${reminderId}`, {
-      startDate: nextDue.toISOString(),
-    });
-
-    // refresh reminders
-    loadChatReminders();
-
-    // reset UI
-    setSelectedReminderId(null);
-    setIsInputActive(false);
-    setInputText("");
-
-  } catch (e) {
-    console.log("Error updating reminder:", e);
-  }
-};
-
+  useEffect(() => {
+    if (!rawMessages) return; // wait until messages loaded
+    // format reminders (may be empty)
+    const reminderItems = (remindersList || []).map(formatReminderAsChatItem);
+    const finalList = mergeChatAndReminders(rawMessages, reminderItems);
+    setChatData(finalList);
+  }, [rawMessages, remindersList]);
 
 
   // Block Modal
@@ -890,21 +956,22 @@ const markReminderPaid = async (reminderId) => {
        🧩 FINAL FLAT LIST DATA
     ====================================================== */
 
-    const finalList = [];
+      const dateLabels = Object.keys(grouped);
+      const mergedWithDates = [];
 
-    Object.keys(grouped).forEach(label => {
-      finalList.push({
-        type: "date",
-        id: `date_${label}`,
-        text: label,
+      dateLabels.forEach((label) => {
+        mergedWithDates.push({
+          type: "date",
+          id: `date_${label}`,
+          text: label,
+        });
+        grouped[label].forEach((m) => mergedWithDates.push(m));
       });
-      grouped[label].forEach(m => finalList.push(m));
-    });
 
-    setChatData(finalList);
-    setLoading(false);
+      // ✅ Update state
+      setRawMessages(mergedWithDates);
+      setLoading(false);
 
-    console.log("  Chat history updated:", finalList.length);
   } catch (error) {
     console.error("❌ fetchChatHistory error:", error);
     setLoading(false);
@@ -1089,7 +1156,6 @@ const markReminderPaid = async (reminderId) => {
           remark: `Chat transfer of ${amount}`,
           paymentTag: paymentTag,
           selectedReminderId,
-          markReminderPaid
         });
 
         }else{
@@ -1110,7 +1176,7 @@ const markReminderPaid = async (reminderId) => {
           remark: `Chat transfer of ${amount}`,
           paymentTag: paymentTag,
           selectedReminderId,
-          markReminderPaid
+          setSelectedReminderId
         });
       }
         return;
@@ -1502,6 +1568,66 @@ const markReminderPaid = async (reminderId) => {
           </TouchableOpacity>
         );
       }
+      case "reminder": {
+
+        const rem = item.raw || item;
+        // If merged item passed, use item fields (displayTime, timeLeft, etc.)
+        const leftLabel = item.timeLeft || computeLabelFromNextDue(rem, item.showAt).label;
+        const overdue = item.overdue ?? computeLabelFromNextDue(rem, item.showAt).overdue;
+
+        // hide rule (same as before)
+        if (!leftLabel) return null;
+
+        const freqLabel = rem.duration ? rem.duration.charAt(0).toUpperCase() + rem.duration.slice(1).toLowerCase() : "One time";
+        const amount = rem.amount ? String(rem.amount) : null;
+        const title = rem.remark || rem.contactName || "Reminder";
+
+
+        return (
+          <View style={[styles.reminderCard, overdue && { borderColor: "red", borderWidth: 1 }]}>
+            <View style={styles.LeftSideReminder}>
+              <View style={[styles.daysLeftBadge, overdue && { backgroundColor: "#ffe5e5", borderColor: "red", borderWidth: 1 }]}>
+                <Text style={[styles.daysLeftText, overdue && { color: "red" }]}>{leftLabel}</Text>
+              </View>
+
+              <View style={{ flexDirection: "row", alignItems: "baseline", gap: scale(1), marginTop: scale(8) }}>
+                {amount ? (
+                  <>
+                    <Text style={styles.AED}>AED</Text>
+                    <Text style={[styles.amountText, { color: "#C7A348" }]}>{amount}</Text>
+                  </>
+                ) : (
+                  <Text style={styles.AED}>No Amount</Text>
+                )}
+              </View>
+            </View>
+
+            <View style={styles.RightSideReminder}>
+              <Text style={styles.frequencyText}>{freqLabel}</Text>
+              <Text style={[styles.reminderTitle, title === "you haven't added a remark" && { color: "#00000075" }]} numberOfLines={2}>
+                {title}
+              </Text>
+
+              <TouchableOpacity
+                style={styles.payButton}
+                onPress={() => {
+     
+                  setInputText(String(rem.amount));
+                    setIsNumericInput(true);
+                    setIsInputActive(true);
+                    setSelectedReminderId(rem.id);
+                    setTimeout(() => inputRef?.current?.focus?.(), 80);
+
+                }}
+              >
+                <Text style={styles.payButtonText}>Pay</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        );
+      }
+
+
       default:
         return null;
     }
@@ -1861,8 +1987,6 @@ const markReminderPaid = async (reminderId) => {
                   </Text>
                 </View>
               }
-
-              ListHeaderComponent={<ReminderList />}
 
               contentContainerStyle={{
                 flexGrow: 1,
