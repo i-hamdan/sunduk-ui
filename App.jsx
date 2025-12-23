@@ -436,6 +436,7 @@ function MainTabs() {
             <Stack.Screen name="ForgotMpinScreen" component={ForgotMpinScreen} />
             <Stack.Screen name="VerifyOtpScreen" component={VerifyOtpScreen} />
             <Stack.Screen name="ResetMpinScreen" component={ResetMpinScreen} />
+            <Stack.Screen name="PotsDetails" component={PotsDetails} />
             <Stack.Screen name="PotInvestScreen" component={PotInvestScreen} />
             <Stack.Screen name="PotInvestmentTransactionHistory" component={PotInvestmentTransactionHistory} />
             <Stack.Screen name="TermsAndConditions" component={TermsAndConditions} />

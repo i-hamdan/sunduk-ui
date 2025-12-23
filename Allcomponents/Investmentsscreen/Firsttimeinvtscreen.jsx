@@ -226,14 +226,14 @@ Alert.alert('First add amount in pot');
             <View style={{ flexDirection: "row", alignItems: "center", gap: scale(4), marginTop: verticalScale(12) }}>
               <HugeiconsIcon icon={InformationCircleIcon} size={moderateScale(20)} color="#00000075" />
               <Text style={{ fontSize: RFValue(8), color: "#00000075", width: "85%", fontWeight: "500" }}>
-                {item.info}
+                Returns are not Guarantee.Based on moderate risk portfolio
               </Text>
             </View>
           </View>
 
           {/* RIGHT */}
           <View style={{ width: scale(110), alignItems: "flex-end", justifyContent: "center" }}>
-            <Text style={{ fontSize: RFValue(9), color: "gray", fontWeight: "500", width: scale(113) }}>
+            <Text style={{ fontSize: RFValue(9), color: "gray",textAlign:"right", fontWeight: "500", width: scale(113) }}>
               Grow your fund faster
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: scale(4) }}>
