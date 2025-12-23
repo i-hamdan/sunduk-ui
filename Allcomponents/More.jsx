@@ -283,7 +283,8 @@ const PaymentsScreen = () => {
 
                   const externalLabel = isCredit ? item.fromWallet : item.toWallet;
                   const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-
+                 if(item.transactionLevel === "INVESTED") return
+                 
                   const externalIcon = getIcon(
                     isCredit
                       ? item.fromWalletIcon || item.fromWallet

@@ -32,11 +32,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppContext } from "./ContextApi";
+import { useNavigation } from "@react-navigation/native";
+
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function RiskLevelScreen({ navigation, route }) {
-
+const Navigation = useNavigation();
     // pot data (fallback example)
     const { pot, potsList, fromPotDetails = true, fromPotInvest } = route.params || {};
     const potAmount = Number(pot?.saved?.toString().replace(/,/g, "")) || 0;
@@ -209,13 +211,14 @@ console.log(res,"ye he resssssssssssssssssssssdataaaaaaaaaaaaaaaaaaaaaaa");
 
             if (res.ok) {
                 setShowConfirmModal(false);
-                navigation.replace("PotInvestScreen", {
-                    pot,
-                    selectedRisk: LEVELS[selectedLevel]?.label,
-                    riskId: selectedLevel,
-                    expectedReturn: potential?.expectedReturn,
-                    range: potential?.rangeText,
-                });
+                // navigation.replace("PotInvestScreen", {
+                //     pot,
+                //     selectedRisk: LEVELS[selectedLevel]?.label,
+                //     riskId: selectedLevel,
+                //     expectedReturn: potential?.expectedReturn,
+                //     range: potential?.rangeText,
+                // });
+                Navigation.goBack()
 
                 console.log('Risk level updated successfully:',{
                     pot,
@@ -281,13 +284,19 @@ console.log(res,"ye he resssssssssssssssssssssdataaaaaaaaaaaaaaaaaaaaaaa");
                                         resizeMode="contain"
                                     />
                                 )}
-                               {selectedPot &&
+                               {selectedPot ? 
                                    <View style={styles.potInfo}>
                                     <Text style={styles.potTitle} numberOfLines={1}>
                                         {selectedPot?.name ?? "Emergency"}
                                     </Text>
                                     <Text style={styles.potAedText}>
                                         AED <Text style={styles.potAmount}>{potAmount.toLocaleString()}</Text>
+                                    </Text>
+                                </View>
+                                :
+                                <View style={styles.potInfo}>
+                                    <Text style={styles.potTitle} numberOfLines={1}>
+                                        Select a pot
                                     </Text>
                                 </View>
                                 }
