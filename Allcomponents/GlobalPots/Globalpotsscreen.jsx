@@ -671,7 +671,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.4)",
     paddingVertical: verticalScale(4),
     paddingHorizontal: scale(12),
-    borderRadius: moderateScale(20),
+    borderRadius: moderateScale(20 ),
   },
 
   urgentBadge: {
