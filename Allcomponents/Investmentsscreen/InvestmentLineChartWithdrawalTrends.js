@@ -10,177 +10,114 @@ import Svg, {
   Line,
   Text as SvgText,
   Circle,
+  Rect,
   G,
   TSpan
 } from "react-native-svg";
 import * as d3 from "d3-shape";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 
-/**
- * Props:
- *  - data: the raw server object you showed, e.g.
- *    { Dec: [ { rawDateTime: '2025-12-08T11:58:28.642346', ... }, ... ] }
- */
-export default function InvestmentLineChartWithdrawalTrends({ data: dataObj }) {
+export default function InvestmentLineChartWithdrawalTrends() {
+  // Full-Year Data (12 months)
+  const data = [
+    2000, 450, 80, 6000, 7000, 9000,
+    6500, 700, 8000, 9300, 800, 100
+  ];
+
+  const labels = [
+    "Jan","Feb","Mar","Apr","May","Jun",
+    "Jul","Aug","Sep","Oct","Nov","Dec"
+  ];
+
   const { width: screenWidth } = useWindowDimensions();
 
-  // --- layout ---
-  const height = verticalScale(160);
-  const svgWidth = screenWidth - scale(50);
+  // layout
+  const height = verticalScale(170);
+  const svgWidth = (screenWidth - scale(42)) * 2; // full scrollable width
   const paddingLeft = scale(25);
   const paddingRight = scale(25);
 
   const topLimit = verticalScale(30);
-  const bottomLimit = height - verticalScale(35); // leave space for labels
+  const bottomLimit = height - verticalScale(35); // don't cover label area
   const numLines = 4;
   const step = (bottomLimit - topLimit) / (numLines - 1);
 
-  // --- month utilities ---
-  const monthNamesShort = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const monthNameToIndex = (m) => monthNamesShort.indexOf(m);
-
-  // --- parse incoming server data into a flat array of entries with timestamps ---
-  // dataObj is expected to be like: { Dec: [ { rawDateTime, rawDate, date, balance }, ... ] }
-  // Build an array of entries [{ ts, monthIndex, year, balance }]
-  const allEntries = [];
-  if (dataObj && typeof dataObj === "object") {
-    Object.keys(dataObj).forEach((monthKey) => {
-      const arr = dataObj[monthKey];
-      if (!Array.isArray(arr)) return;
-      arr.forEach((it) => {
-        if (!it?.rawDateTime) return;
-        const d = new Date(it.rawDateTime);
-        if (isNaN(d.getTime())) return;
-        allEntries.push({
-          ts: d.getTime(),
-          monthIndex: d.getMonth(),
-          year: d.getFullYear(),
-          balance: typeof it.balance === "number" ? it.balance : Number(it.balance) || null,
-        });
-      });
-    });
-  }
-
-  // if no server entries, fall back to current date as "recent"
-  const mostRecentTs = allEntries.length ? Math.max(...allEntries.map(e => e.ts)) : Date.now();
-  const mostRecentDate = new Date(mostRecentTs);
-  const recentMonthIndex = mostRecentDate.getMonth();
-  const recentYear = mostRecentDate.getFullYear();
-
-  // Build labels for last 6 months ending at recentMonthIndex
-  const monthsBack = 6;
-  const labels = [];
-  const monthsMeta = []; // will store { monthIndex, year }
-  for (let i = monthsBack - 1; i >= 0; i--) {
-    // compute month/year for (recent - i)
-    const m = new Date(recentYear, recentMonthIndex - i, 1);
-    labels.push(monthNamesShort[m.getMonth()]);
-    monthsMeta.push({ monthIndex: m.getMonth(), year: m.getFullYear() });
-  }
-
-  // For each month, pick the most recent entry belonging to that month (if any).
-  // If none, set null (not 0)
-  const values = monthsMeta.map(({ monthIndex, year }) => {
-    const entriesForMonth = allEntries.filter(e => e.monthIndex === monthIndex && e.year === year);
-    if (entriesForMonth.length === 0) return null;
-    // pick the one with maximum ts (most recent)
-    entriesForMonth.sort((a,b) => b.ts - a.ts);
-    return entriesForMonth[0].balance;
-  });
-
-  // Determine numeric max/min for y-scale using only non-null values
-  const numericValues = values.filter(v => v !== null && !isNaN(v));
-  const hasAnyValue = numericValues.length > 0;
-  const max = hasAnyValue ? Math.max(...numericValues) : 1;
-  let min = hasAnyValue ? Math.min(...numericValues) : 0;
-  if (min === max) {
-    // avoid division by zero when single point: expand range a bit
-    min = Math.min(0, min - 1);
-  }
-
-  // xScale maps index (0..labels.length-1) to X inside svgWidth
+  // maps an index to x coordinate across svgWidth
   const xScale = (i) =>
-    paddingLeft + (i / (labels.length - 1)) * (svgWidth - paddingLeft - paddingRight);
+    paddingLeft +
+    (i / (labels.length - 1)) * (svgWidth - paddingLeft - paddingRight);
 
-  // yScale maps numeric value to SVG Y
+  const max = Math.max(...data);
+  const min = Math.min(...data);
+
   const yScale = (value) => {
-    if (value == null || isNaN(value)) return bottomLimit; // fallback
     const chartHeight = bottomLimit - topLimit;
     return topLimit + ((max - value) / (max - min)) * chartHeight;
   };
 
-  // Build line path; tell d3 to skip null values so path breaks where data is missing
+  // path for the visual curve
   const linePath = d3
     .line()
-    .defined((d) => d != null) // important: skip nulls
     .x((d, i) => xScale(i))
     .y((d) => yScale(d))
-    .curve(d3.curveMonotoneX)(values);
+    .curve(d3.curveMonotoneX)(data);
 
-  // anchorDates for label positions (middle of each month)
-  const anchorDates = monthsMeta.map(({ monthIndex, year }) => new Date(year, monthIndex, 15));
+  // ---------- DATE SETUP ----------
+  // anchor dates for each data point (mid-month). adjust year if you want.
+  const baseYear = 2025;
+  const anchorDates = labels.map((_, i) => new Date(baseYear, i, 15)); // 15th of each month
+  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-  // --- interaction state ---
+  // ---------- INTERACTION STATE ----------
+  // selectedXGlobal = X coordinate in SVG-space (0..svgWidth)
   const [selectedXGlobal, setSelectedXGlobal] = useState(null);
   const [selectedValue, setSelectedValue] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
 
-  // scroll state
-  const [scrollX, setScrollX] = useState(0);
-  const scrollRef = useRef(null);
-
-  // convert a globalX (same coordinate used while rendering) to fractional t in [0..labels.length-1]
+  // map a globalTouchX to fractional index (0..labels.length-1)
   const globalXToT = (globalX) => {
     const usableWidth = svgWidth - paddingLeft - paddingRight;
-    let t = ((globalX - paddingLeft) / usableWidth) * (labels.length - 1);
+    let t = (globalX - paddingLeft) / usableWidth * (labels.length - 1);
+    // clamp
     if (t < 0) t = 0;
     if (t > labels.length - 1) t = labels.length - 1;
     return t;
   };
 
-  // evaluate at fractional t, but only interpolate if both neighbors exist.
-  // If neighbors are null, return nearest non-null (if any). If none, return {value: null}
+  // given fractional t, compute interpolated value and date
   const evaluateAtT = (t) => {
     const leftIndex = Math.floor(t);
     const rightIndex = Math.ceil(t);
     const alpha = t - leftIndex;
 
-    const vLeft = values[leftIndex];
-    const vRight = values[rightIndex];
+    // linear interpolate value
+    const vLeft = data[leftIndex];
+    const vRight = data[rightIndex] ?? vLeft;
+    const interpValue = vLeft * (1 - alpha) + vRight * alpha;
 
+    // interpolate date (by timestamp)
     const dLeft = anchorDates[leftIndex];
-    const dRight = anchorDates[rightIndex];
+    const dRight = anchorDates[rightIndex] ?? dLeft;
+    const ts = dLeft.getTime() * (1 - alpha) + dRight.getTime() * alpha;
+    const interpDate = new Date(ts);
 
-    // if both null => nothing to show
-    if ((vLeft == null || isNaN(vLeft)) && (vRight == null || isNaN(vRight))) {
-      return { value: null, date: null };
-    }
-
-    // if both present -> linear interpolate
-    if (vLeft != null && vRight != null) {
-      const interpValue = vLeft * (1 - alpha) + vRight * alpha;
-      const ts = dLeft.getTime() * (1 - alpha) + dRight.getTime() * alpha;
-      return { value: interpValue, date: new Date(ts) };
-    }
-
-    // if only one side present, choose nearest side
-    if (vLeft != null) {
-      return { value: vLeft, date: dLeft };
-    }
-    // else right exists
-    return { value: vRight, date: dRight };
+    return { value: interpValue, date: interpDate };
   };
 
+  // friendly formatting for date: "16 Mar 2025"
   const fmtDate = (dateObj) => {
-    if (!dateObj) return "";
     const d = dateObj.getDate();
-    const m = monthNamesShort[dateObj.getMonth()];
+    const m = monthNames[dateObj.getMonth()];
     const y = dateObj.getFullYear();
     return `${d} ${m} ${y}`;
   };
 
-  // pan responder for touches
+  // ---------- PANRESPONDER (handles press + long drag) ----------
+  const [scrollX, setScrollX] = useState(0);
+  const scrollRef = useRef(null);
+
   const findNearestFromGlobal = (globalX) => {
+    // compute fractional t and evaluate
     const t = globalXToT(globalX);
     return evaluateAtT(t);
   };
@@ -191,33 +128,21 @@ export default function InvestmentLineChartWithdrawalTrends({ data: dataObj }) {
       onMoveShouldSetPanResponder: () => true,
 
       onPanResponderGrant: (evt) => {
-        const localX = evt.nativeEvent.locationX;
+        const localX = evt.nativeEvent.locationX; // relative to overlay
         const globalX = localX + scrollX;
-        const { value, date } = findNearestFromGlobal(globalX);
-
-        if (value == null) {
-          setSelectedXGlobal(null);
-          setSelectedValue(null);
-          setSelectedDate(null);
-          return;
-        }
+        const t = globalXToT(globalX);
+        const { value, date } = evaluateAtT(t);
 
         setSelectedXGlobal(globalX);
-        setSelectedValue(Math.round(value));
+        setSelectedValue(Math.round(value)); // round for display (AED)
         setSelectedDate(date);
       },
 
       onPanResponderMove: (evt) => {
         const localX = evt.nativeEvent.locationX;
         const globalX = localX + scrollX;
-        const { value, date } = findNearestFromGlobal(globalX);
-
-        if (value == null) {
-          setSelectedXGlobal(null);
-          setSelectedValue(null);
-          setSelectedDate(null);
-          return;
-        }
+        const t = globalXToT(globalX);
+        const { value, date } = evaluateAtT(t);
 
         setSelectedXGlobal(globalX);
         setSelectedValue(Math.round(value));
@@ -225,15 +150,19 @@ export default function InvestmentLineChartWithdrawalTrends({ data: dataObj }) {
       },
 
       onPanResponderRelease: () => {
-        // keep tooltip visible - or clear if you prefer
+        // keep tooltip visible; you could clear it here if desired
       },
     })
   ).current;
 
+  // tooltip box geometry helper: compute tooltip X inside visible viewport (clamped)
   const computeTooltipX = () => {
     if (selectedXGlobal == null) return null;
+    // convert globalX to local displayed X inside ScrollView viewport:
     const visibleX = selectedXGlobal - scrollX;
+    // clamp so tooltip doesn't overflow viewport edges
     const leftPad = 8;
+    const rightPad = 8;
     const tooltipW = moderateScale(110);
     let tx = visibleX - tooltipW / 2;
     if (tx < leftPad) tx = leftPad;
@@ -241,9 +170,9 @@ export default function InvestmentLineChartWithdrawalTrends({ data: dataObj }) {
     return tx;
   };
 
-  // --- render ---
+  // render
   return (
-    <View style={{ height: verticalScale(165), alignItems: "center", backgroundColor: "#fff" }}>
+    <View style={{ height: verticalScale(165), alignItems: "center",backgroundColor:"#fff" }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -267,7 +196,7 @@ export default function InvestmentLineChartWithdrawalTrends({ data: dataObj }) {
               />
             ))}
 
-            {/* curve (d3 will skip nulls) */}
+            {/* curve */}
             <Path
               d={linePath}
               stroke="#C19945"
@@ -275,8 +204,8 @@ export default function InvestmentLineChartWithdrawalTrends({ data: dataObj }) {
               fill="none"
             />
 
-            {/* vertical dashed selector + dot */}
-            {selectedXGlobal !== null && selectedValue !== null && (
+            {/* vertical dashed selector (global X -> convert to same SVG coords) */}
+            {selectedXGlobal !== null && (
               <>
                 <Line
                   x1={selectedXGlobal}
@@ -287,6 +216,8 @@ export default function InvestmentLineChartWithdrawalTrends({ data: dataObj }) {
                   strokeWidth={1}
                   strokeDasharray="6 4"
                 />
+
+                {/* dot at interpolated value */}
                 <Circle
                   cx={selectedXGlobal}
                   cy={yScale(selectedValue)}
@@ -307,64 +238,63 @@ export default function InvestmentLineChartWithdrawalTrends({ data: dataObj }) {
                 textAnchor="middle"
                 fontWeight={"500"}
                 onPress={() => {
-                  // snap to that month's x; if value is null, clear selection
+                  // if user taps a label, snap to that month's exact x
                   const globalX = xScale(i);
-                  const v = values[i];
-                  const date = anchorDates[i];
-                  if (v == null) {
-                    setSelectedXGlobal(null);
-                    setSelectedValue(null);
-                    setSelectedDate(null);
-                    return;
-                  }
+                  const { value, date } = evaluateAtT(i);
                   setSelectedXGlobal(globalX);
-                  setSelectedValue(Math.round(v));
+                  setSelectedValue(Math.round(value));
                   setSelectedDate(date);
+
+                  // optionally center that month in scrollView:
+                  // scrollRef.current?.scrollTo({ x: Math.max(globalX - screenWidth/2 + 40, 0), animated: true });
                 }}
               >
                 {label}
               </SvgText>
             ))}
 
-            {/* value + date display above (inside SVG) */}
-            {selectedXGlobal !== null && selectedValue !== null && selectedDate && (
-              <G>
-                <SvgText
-                  x={selectedXGlobal - moderateScale(40)}
-                  y={verticalScale(10)}
-                  textAnchor="end"
-                >
-                  <TSpan fill="gray" fontSize={moderateScale(8)} dx={moderateScale(8)}>AED </TSpan>
-                  <TSpan fill="#C19945" fontSize={moderateScale(13)} dx={moderateScale(11)} fontWeight="700">
-                    {selectedValue}
-                  </TSpan>
-                </SvgText>
+            {/* value text (inside SVG, above dot). We could render tooltip outside SVG for easier styling, but rendering inside is fine */}
+{selectedXGlobal !== null && selectedValue !== null && selectedDate && (
+  <G>
+  {/* Left side: AED + Amount */}
+  <SvgText
+    x={selectedXGlobal - moderateScale(40)} // move left
+    y={verticalScale(10)}
+    textAnchor="end"
+  >
+    <TSpan fill="gray" fontSize={moderateScale(8)} dx={moderateScale(8)}>AED </TSpan>
+    <TSpan fill="#C19945" fontSize={moderateScale(13)} dx={moderateScale(11)} fontWeight="700">
+      {selectedValue}
+    </TSpan>
+  </SvgText>
 
-                <SvgText
-                  x={selectedXGlobal}
-                  y={verticalScale(10)}
-                  textAnchor="middle"
-                  fontSize={moderateScale(13)}
-                  fill="#000"
-                >
-                  |
-                </SvgText>
+  {/* Center separator */}
+  <SvgText
+    x={selectedXGlobal}
+    y={verticalScale(10)}
+    textAnchor="middle"
+    fontSize={moderateScale(13)}
+    fill="#000"
+  >
+    |
+  </SvgText>
 
-                <SvgText
-                  x={selectedXGlobal + moderateScale(5)}
-                  y={verticalScale(10)}
-                  textAnchor="start"
-                  fontSize={moderateScale(13)}
-                  fill="#000"
-                  fontWeight="700"
-                >
-                  {fmtDate(selectedDate)}
-                </SvgText>
-              </G>
-            )}
+  {/* Right side: Date */}
+  <SvgText
+    x={selectedXGlobal + moderateScale(5)} // move right
+    y={verticalScale(10)}
+    textAnchor="start"
+    fontSize={moderateScale(13)}
+    fill="#000"
+    fontWeight="700"
+  >
+    {fmtDate(selectedDate)}
+  </SvgText>
+</G>
+)}
           </Svg>
 
-          {/* transparent overlay for pan gestures (only over plotting area) */}
+          {/* transparent overlay covering chart plotting area (NOT labels) */}
           <View
             {...panResponder.panHandlers}
             style={{

@@ -68,7 +68,7 @@ import AddMoneyModal from "../DepositModal/Extcardaddmoney";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 // import MPINConfirmationModal from './MPINConfirmationModal'; 
 // import { useNavigation } from "@react-navigation/native";
-import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
+      import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 
 function PotsDetails({ route }) {
@@ -456,7 +456,7 @@ useFocusEffect(
           uuid,
           walletId: pot.id,
           page: "0",
-          size: "3",
+          size: "200",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -877,8 +877,8 @@ const progressPct =
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
                           style={styles.investReturnText}>
-                          {pot.profitLossPercent >= 0 ? "Gaining" : "Lossing"}
-                          <Text style={[styles.investReturnText, { color: pot.profitLossPercent >= 0 ? '#10B981' : '#EF4444' }]}>{pot.profitLossPercent >= 0 ? '+' : '-'} {pot.profitLossPercent}% </Text>
+                          {pot.gainOrLossPercentage >= 0 ? "Gaining" : "Lossing"}
+                          <Text style={[styles.investReturnText, { color: pot.gainOrLossPercentage >= 0 ? '#10B981' : '#EF4444' }]}>{pot.gainOrLossPercentage >= 0 ? '+' : '-'} {Number(Math.abs(pot.gainOrLossPercentage)).toFixed(2)}% </Text>
                           Return
                         </Text>
                         <TouchableOpacity
@@ -1104,6 +1104,9 @@ const progressPct =
                 const selfLabel = isCredit ? item.toWallet : item.fromWallet;
                 const isFailed = item.status === "FAILED";
                    if(item.transactionLevel === "INVESTED") return
+
+                  console.log(item,"YE HE TRNASACTIONSSSSSSSSSSSSSSSSS IN POTSDETAILSSSSSSSSSSS");
+                  
 
                 const potIcons = {
                   car: carimg,

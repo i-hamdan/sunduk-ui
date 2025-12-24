@@ -31,13 +31,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppContext } from "./ContextApi";
+import { useNavigation } from "@react-navigation/native";
+
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function RiskLevelScreen({ navigation, route }) {
-
+const Navigation = useNavigation();
     // pot data (fallback example)
     const { pot, potsList, fromPotDetails = true, fromPotInvest } = route.params || {};
+    // const potAmount = Number(pot?.saved?.toString().replace(/,/g, "")) || 0;
 
     const [sliderValue, setSliderValue] = useState(0);
     const [selectedLevel, setSelectedLevel] = useState(null);
@@ -158,26 +161,69 @@ export default function RiskLevelScreen({ navigation, route }) {
             return;
         }
 
-        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({
+            if (res.ok) {
+                setShowConfirmModal(false);
+                  navigation.replace("PotInvestScreen", {
+                    pot,
+                    selectedRisk: LEVELS[selectedLevel]?.label,
+                    riskId: selectedLevel,
+                    expectedReturn: potential?.expectedReturn,
+                    range: potential?.rangeText,
+                  });
+
+            } else {
+                Alert.alert("Error", data?.message || "Failed to create pot");
+            }
+        } catch (error) {
+            Alert.alert("Error", JSON.stringify(error.message));
+        }
+    };
+
+    const handleUpdateRiskLevel = async () => {
+        try{
+            const storedUser = await AsyncStorage.getItem('userData');
+            const userData = storedUser ? JSON.parse(storedUser) : null;
+            const uuid = userData?.uuid;
+
+            if(!uuid){
+                Alert.alert("Error", "User UUID not found. Please login again.");
+                return;
+            }
+
+            console.log('Updating risk level body payload:',{
                 uuid: uuid,
-                subWalletId: activePot.id,
-                riskLevel: potential.level,
-                requestType: "CREATE_INVESTMENT"
-            }),
-        });
+                    subWalletId: pot.id,
+                    riskLevel: potential.level,
+                    requestType: "CHANGE_RISK_LEVEL"
+            });
 
-        if (res.ok) {
-            setShowConfirmModal(false);
+            const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`,{
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                    uuid: uuid,
+                    subWalletId: pot.id,
+                    riskLevel: potential.level,
+                    requestType: "CHANGE_RISK_LEVEL"
+                }),
+            })
+console.log(res,"ye he resssssssssssssssssssssdataaaaaaaaaaaaaaaaaaaaaaa");
 
-            if (fromPotDetails) {
-                // Coming from pot details - go to PotInvestScreen
-                navigation.navigate("PotInvestScreen", {
-                    pot: activePot,
-                    selectedRisk: LEVELS[selectedLevel - 1]?.label,
+            if (res.ok) {
+                setShowConfirmModal(false);
+                // navigation.replace("PotInvestScreen", {
+                //     pot,
+                //     selectedRisk: LEVELS[selectedLevel]?.label,
+                //     riskId: selectedLevel,
+                //     expectedReturn: potential?.expectedReturn,
+                //     range: potential?.rangeText,
+                // });
+                Navigation.goBack()
+
+                console.log('Risk level updated successfully:',{
+                    pot,
+                    selectedRisk: LEVELS[selectedLevel]?.label,
                     riskId: selectedLevel,
                     expectedReturn: potential?.expectedReturn,
                     range: potential?.rangeText,
@@ -198,78 +244,21 @@ export default function RiskLevelScreen({ navigation, route }) {
                 // Option 3: Just go back to previous screens
                 // navigation.popToTop();
             }
-        } else {
-            const data = await res.json();
-            Alert.alert("Error", data?.message || "Failed to create investment");
+
+        }catch(error){
+           Alert.alert("Error", JSON.stringify(error.message));
         }
-    } catch (error) {
-        console.log("Investment error:", error);
-        Alert.alert("Error", "Something went wrong. Please try again.");
     }
-};
 
-   const handleUpdateRiskLevel = async () => {
-    try {
-        const storedUser = await AsyncStorage.getItem('userData');
-        const userData = storedUser ? JSON.parse(storedUser) : null;
-        const uuid = userData?.uuid;
 
-        if (!uuid) {
-            Alert.alert("Error", "User UUID not found. Please login again.");
-            return;
-        }
-
-        const activePot = fromPotDetails ? pot : selectedPot;
-
-        if (!activePot?.id) {
-            Alert.alert("Error", "Please select a pot first.");
-            return;
-        }
-
-        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({
-                uuid: uuid,
-                subWalletId: activePot.id,
-                riskLevel: potential.level,
-                requestType: "CHANGE_RISK_LEVEL"
-            }),
-        });
-
-        if (res.ok) {
-            setShowConfirmModal(false);
-
-            if (fromPotDetails) {
-                navigation.navigate("PotInvestScreen", {
-                    pot: activePot,
-                    selectedRisk: LEVELS[selectedLevel - 1]?.label,
-                    riskId: selectedLevel,
-                    expectedReturn: potential?.expectedReturn,
-                    range: potential?.rangeText,
-                });
-            } else {
-                // Go to Investment Dashboard
-                navigation.navigate("InvestmentDashboard");
-            }
-        } else {
-            const data = await res.json();
-            Alert.alert("Error", data?.message || "Failed to update risk level");
-        }
-    } catch (error) {
-        console.log("Update risk level error:", error);
-        Alert.alert("Error", "Something went wrong. Please try again.");
-    }
-};
 
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
-            <CommonHeader
-                title="Select Risk Level"
-                navigation={navigation}
-            />
+               <CommonHeader
+      title="Select Risk Level"
+      navigation={navigation}
+    />
 
             {/* Main content */}
             <View style={styles.mainContent}>
@@ -304,17 +293,15 @@ export default function RiskLevelScreen({ navigation, route }) {
                             onPress={() => setDropdownOpen(!dropdownOpen)}
                         >
                             <View style={styles.potLeft}>
-                                {selectedPot?.img ? (
+                                {selectedPot?.img && (
                                     <Image
                                         source={typeof selectedPot.img === "string" ? { uri: selectedPot.img } : selectedPot.img}
                                         style={styles.potIcon}
                                         resizeMode="contain"
                                     />
-                                ) : (
-                                    <View style={styles.potPlaceholder} />
                                 )}
-
-                                <View style={styles.potInfo}>
+                               {selectedPot ? 
+                                   <View style={styles.potInfo}>
                                     <Text style={styles.potTitle} numberOfLines={1}>
                                         {selectedPot?.name ?? "Select a Pot"}
                                     </Text>
@@ -322,6 +309,13 @@ export default function RiskLevelScreen({ navigation, route }) {
                                         AED <Text style={styles.potAmount}>{potAmount.toLocaleString()}</Text>
                                     </Text>
                                 </View>
+                                :
+                                <View style={styles.potInfo}>
+                                    <Text style={styles.potTitle} numberOfLines={1}>
+                                        Select a pot
+                                    </Text>
+                                </View>
+                                }
                             </View>
                             <HugeiconsIcon icon={dropdownOpen ? ArrowUp01Icon : ArrowDown01Icon} color='#C19945' size={24} />
                         </TouchableOpacity>
@@ -551,10 +545,10 @@ export default function RiskLevelScreen({ navigation, route }) {
                             <TouchableOpacity
                                 style={styles.confirmBtn}
                                 onPress={() => {
-                                    if (fromPotInvest) {
+                                    if(fromPotInvest){
                                         handleUpdateRiskLevel();
-                                    } else {
-                                        handlePot();
+                                    }else{
+                                      handlePot()
                                     }
                                 }}
                                 activeOpacity={0.8}
@@ -832,8 +826,5 @@ const styles = StyleSheet.create({
     dropdownItem: {
         paddingVertical: scale(10),
         paddingHorizontal: scale(12),
-    },
-    dropdownItemSelected: {
-        backgroundColor: "#C199451A",
     },
 });

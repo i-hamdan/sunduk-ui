@@ -116,7 +116,7 @@ const Reminderpage = () => {
         contactName,
 
       };
-console.log(contactNumber,"numbersssss");
+      console.log(contactNumber, "numbersssss");
 
       const fullUrl = `${BACKEND_URL}/api/sunduk-service/wallet`;
       console.log("Sending request to:", fullUrl);
@@ -131,17 +131,17 @@ console.log(contactNumber,"numbersssss");
       const data = await res.json();
       console.log("Reminder Add response:", data);
 
-if (res.ok && data && (data.success || data.status === "SUCCESS")) {
-  console.log(" Reminder saved successfully. Redirecting...");
+      if (res.ok && data && (data.success || data.status === "SUCCESS")) {
+        console.log(" Reminder saved successfully. Redirecting...");
 
-// replace Reminderpage with ManageReminderScreen and pass only simple params (no ROUTE)
-navigation.goBack()
+        // replace Reminderpage with ManageReminderScreen and pass only simple params (no ROUTE)
+        navigation.goBack()
 
-}
- else {
-  console.warn("Reminder not saved properly:", data);
-  Alert.alert("Error", data.message || "Failed to save reminder.");
-}
+      }
+      else {
+        console.warn("Reminder not saved properly:", data);
+        Alert.alert("Error", data.message || "Failed to save reminder.");
+      }
 
     } catch (err) {
       console.error("Error saving reminder:", err);
@@ -150,7 +150,7 @@ navigation.goBack()
       setLoading(false);
     }
   };
-console.log("contactName",contactName);
+  console.log("contactName", contactName);
 
   const getInitials = (name) => {
     if (!name) return "?";
@@ -158,16 +158,18 @@ console.log("contactName",contactName);
       .split(" ")
       .map((n) => n[0])
       .join("")
-      .toUpperCase();
+      .slice(0, 2)
+      .toUpperCase()
   };
+
 
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <CommonHeader
-      title="Add Reminder"
-      navigation={navigation}
-    />
+        title="Add Reminder"
+        navigation={navigation}
+      />
 
       {/* Body */}
       <KeyboardAwareScrollView
@@ -289,7 +291,6 @@ export default Reminderpage;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
- 
   scrollContent: { padding: scale(15) },
   card: {
     backgroundColor: "#fff",

@@ -201,10 +201,12 @@ console.log(reminders, "ye managereminderscreen ka heeeeeeeeeeeeeeeeeeeeeeeeeeee
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>
               {contactName
-                .split(" ")
-                .map((w) => w[0])
-                .join("")
-                .toUpperCase()} 
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase()
+                } 
             </Text>
           </View>
           <View style={{ flex: 1 }}>

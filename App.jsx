@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, Keyboard, StatusBar, Dimensions, Image, StyleSheet, Alert } from 'react-native';
+import React, { useEffect,useState, useRef } from 'react';
+import { View, Text, Keyboard, StatusBar, Dimensions, Image, StyleSheet, Alert,ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -113,7 +113,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
 
     const setupFCM = async () => {
       try {
-        //   Step 1 — Ask for notification permission (iOS + Android 13+)
+        // ✅ Step 1 — Ask for notification permission (iOS + Android 13+)
         const authStatus = await messaging().requestPermission();
         const enabled =
           authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
@@ -124,7 +124,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           return;
         }
 
-        //   Step 2 — Get FCM token
+        // ✅ Step 2 — Get FCM token
         const token = await messaging().getToken();
         console.log("🔥 FCM TOKEN:", token);
         if (!token) {
@@ -132,10 +132,10 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           return;
         }
 
-        //   Step 3 — Save token locally
+        // ✅ Step 3 — Save token locally
         await AsyncStorage.setItem("fcmToken", token);
 
-        //   Step 4 — Send token to backend
+        // ✅ Step 4 — Send token to backend
         const userDataRaw = await AsyncStorage.getItem("userData");
         const userData = userDataRaw ? JSON.parse(userDataRaw) : null;
         if (!userData?.uuid) {
@@ -154,11 +154,11 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           }),
         });
 
-        console.log("  Token sent to backend:", response.status);
+        console.log("✅ Token sent to backend:", response.status);
         const text = await response.text();
         console.log("📦 Backend response:", text);
 
-        //   Step 5 — Foreground notifications
+        // ✅ Step 5 — Foreground notifications
         unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
           console.log("📩 Foreground notification:", remoteMessage);
           Alert.alert(
@@ -167,12 +167,12 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           );
         });
 
-        //   Step 6 — When user taps a notification (background → foreground)
+        // ✅ Step 6 — When user taps a notification (background → foreground)
         unsubscribeOnOpen = messaging().onNotificationOpenedApp((remoteMessage) => {
           console.log("🔔 Notification opened:", remoteMessage);
         });
 
-        //   Step 7 — When app is launched by tapping a notification (quit state)
+        // ✅ Step 7 — When app is launched by tapping a notification (quit state)
         const initialMessage = await messaging().getInitialNotification();
         if (initialMessage) {
           console.log("🚀 App opened by notification:", initialMessage);
@@ -186,7 +186,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
 
     setupFCM();
 
-    //   Clean up listeners on unmount
+    // ✅ Clean up listeners on unmount
     return () => {
       if (unsubscribeOnMessage) unsubscribeOnMessage();
       if (unsubscribeOnOpen) unsubscribeOnOpen();
@@ -243,6 +243,51 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
       </>
     );
   }
+
+function Investscreen() {
+  const [loading, setLoading] = useState(true);
+  const [isInvested, setIsInvested] = useState(false);
+
+ useEffect(() => {
+    const checkInvestment = async () => {
+      try {
+        const storedUser = await AsyncStorage.getItem("userData");
+        const userData = storedUser ? JSON.parse(storedUser) : null;
+        const uuid = userData?.uuid;
+        if (!uuid) return;
+
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            requestType: "FETCH_WALLET",
+            uuid,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data?.subWallets) {
+          const invested = data.subWallets.some(w => w.isInvested);
+          setIsInvested(invested);
+        }
+      } catch (e) {
+        console.log(e);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkInvestment();
+  }, []);
+
+  if (loading) {
+    return <ActivityIndicator style={{ flex: 1 }} />;
+  }
+
+  return isInvested ? <InvestDashBoard /> : <Firsttimeinvtcreen />;
+}
+
 
   function PaymentStack() {
     return (
@@ -349,7 +394,7 @@ function MainTabs() {
           },
         })}
       />
-      <Tab.Screen name="Invest" component={Firsttimeinvtcreen} />
+      <Tab.Screen name="Invest" component={Investscreen} />
       <Tab.Screen name="Community" component={Globalpotscreen} />
     </Tab.Navigator>
   );
@@ -369,6 +414,7 @@ function MainTabs() {
             <Stack.Screen name="UserProfile" component={UserProfile} />
             <Stack.Screen name="PersonalInfo" component={PersonalInfo} />
             <Stack.Screen name="RiskLevel" component={RiskLevel} />
+            <Stack.Screen name="Addpot" component={Addpot} />
 
             <Stack.Screen name="QRscreen" component={QRScannerScreen} />
             <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
@@ -390,6 +436,7 @@ function MainTabs() {
             <Stack.Screen name="ForgotMpinScreen" component={ForgotMpinScreen} />
             <Stack.Screen name="VerifyOtpScreen" component={VerifyOtpScreen} />
             <Stack.Screen name="ResetMpinScreen" component={ResetMpinScreen} />
+            <Stack.Screen name="PotsDetails" component={PotsDetails} />
             <Stack.Screen name="PotInvestScreen" component={PotInvestScreen} />
             <Stack.Screen name="PotInvestmentTransactionHistory" component={PotInvestmentTransactionHistory} />
             <Stack.Screen name="TermsAndConditions" component={TermsAndConditions} />
@@ -408,7 +455,6 @@ function MainTabs() {
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
             <Stack.Screen  name="FAQs"  component={FAQs}/>
             <Stack.Screen name='Documents' component={Documents}/>
-            <Stack.Screen  name="InvestDashBoard"  component={InvestDashBoard}/>
 
 
           </Stack.Navigator>

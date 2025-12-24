@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useContext, useMemo, useCallback } from 'react';
 import {
   View,
@@ -78,7 +79,7 @@ function AddPot({ route }) {
       }, 50);
   
       return () => clearTimeout(timeout);
-    }, [])
+    }, [])
   );
 
 
@@ -221,12 +222,7 @@ const Navigation = useNavigation();
           {
             text: "OK",
             onPress: () => {
-              navigation.navigate("PotsDetails", {
-                pot1: newPot,
-                potId: data.createdSubWalletId,
-                fromAddPot: true,
-                from: route.params?.from || 'default' // Pass the from parameter
-              });
+              navigation.goBack();
             },
           },
         ]);

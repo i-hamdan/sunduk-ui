@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Image, FlatList, TouchableOpacity } from 'react
 import React from 'react';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { moderateScale, verticalScale, scale } from 'react-native-size-matters';
+import { useNavigation } from "@react-navigation/native";
 
 // Image
 import quote from '../../assets/quote.png';
@@ -29,6 +30,8 @@ const DATA = [
 
 const Testimonial = ({navigation}) => {
 
+const Navigation = useNavigation()
+
     const getInitials = (name) => {
         if (!name) return "";
         const parts = name.trim().split(" ");
@@ -49,7 +52,7 @@ const Testimonial = ({navigation}) => {
         <View style={styles.sectionHeader}>
                             <Text style={styles.sectionTitle}>Testimonials</Text>
                             <TouchableOpacity onPress={() => {
-                                navigation.navigate("AllTestimonials")
+                                Navigation.navigate("AllTestimonials")
                             }}>
                                 <Text style={styles.viewAll}>View All</Text>
                             </TouchableOpacity>

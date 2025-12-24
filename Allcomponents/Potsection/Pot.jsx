@@ -185,7 +185,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
           requestType: "FETCH_TRANSACTIONS",
           uuid,
           page: "0",
-          size: "2",
+          size: "200",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
@@ -537,7 +537,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
           ) : (
             <FlatList
               scrollEnabled={false}
-              data={transactions.slice(0, 2)}
+              data={transactions}
               keyExtractor={(item, index) => item.transactionId?.toString() || index.toString()}
               renderItem={({ item }) => {
                 const isCredit = item.transactionType === "CREDIT";

@@ -198,7 +198,7 @@ const PotInvestScreen = ({ navigation, route }) => {
   }, [blurEnabled]);
 
   // fallback pot values
-  const potSaved = parseFloat(pot1?.saved) || 0;
+  const potSaved = Math.floor(pot1?.saved) || 0;
   const potGoal = parseFloat(pot1?.goal) || 1;  // avoid divide-by-zero
   const potProgress =
     potGoal > 0 && !isNaN(potSaved / potGoal) ? potSaved / potGoal : 0;
@@ -1749,6 +1749,11 @@ const styles = StyleSheet.create({
   txnDate: {
     fontSize: RFValue(10),
     color: "gray",
+  },
+  txnName:{
+    fontSize: RFValue(10),
+    color: "#000",
+     fontWeight: "600",
   },
   txnAmount: {
     fontSize: RFValue(14),
