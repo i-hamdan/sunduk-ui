@@ -36,7 +36,7 @@ const generatePdfReceipt = async (data, logoBase64) => {
     return file.filePath; // return path if you need to share later
   } catch (err) {
     console.error("PDF Error:", err);
-    Alert.alert("❌ Failed", "Could not generate PDF receipt.");
+    Alert.alert("   Failed", "Could not generate PDF receipt.");
     return null;
   }
 };

@@ -124,7 +124,7 @@ export const connectWebSocket = (
 //       }
 
 //     } catch (err) {
-//       console.error("❌ Error parsing STOMP message:", err);
+//       console.error("   Error parsing STOMP message:", err);
 //       messageCallback && messageCallback(body);
 //     }
 //   } else if (data.startsWith("ERROR")) {
@@ -197,7 +197,7 @@ socket.onmessage = (msg) => {
         console.log("⚠ Message ignored — belongs to another chat");
       }
     } catch (err) {
-      console.error("❌ Error parsing STOMP message:", err);
+      console.error("   Error parsing STOMP message:", err);
     }
   }
 

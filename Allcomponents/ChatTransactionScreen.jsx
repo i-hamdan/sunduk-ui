@@ -422,92 +422,81 @@ const safeDate = (str) => {
 };
 
 
-  const computeLabelFromNextDue = (rem, showAt) => {
-    // normalize nextDue (may be string)
-    const nd = typeof rem.nextDue === "number" ? rem.nextDue : parseInt(rem.nextDue, 10);
-    const nextDue = Number.isFinite(nd) ? nd : null;
+const computeLabelFromNextDue = (rem, showAt) => {
+  const nd = typeof rem.nextDue === "number" ? rem.nextDue : parseInt(rem.nextDue, 10);
+  const nextDue = Number.isFinite(nd) ? nd : null;
 
+  const now = new Date();
+
+  // ----------------------------------------
+  // ⭐ NEW RULE — nextDue === 1 → hours left
+  // ----------------------------------------
+if (nextDue === 1) {
+  let parsed = null;
+
+  if (rem.dateTime) {
+    parsed = safeDate(rem.dateTime);
+    if (isNaN(parsed.getTime())) parsed = null;
+  }
+
+  if (parsed) {
     const now = new Date();
 
-    // NEXT DUE > 0 => "N days due"
-    if (nextDue > 0) {
-      return {
-        label: nextDue === 1 ? "1 day due" : `${nextDue} days due`,
-        overdue: false,
-      };
+    // ⏰ take ONLY THE TIME (ignore date)
+    const target = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      parsed.getHours(),
+      parsed.getMinutes(),
+      parsed.getSeconds(),
+      parsed.getMilliseconds()
+    );
+
+    // ⏭️ if time already passed today → move to tomorrow
+    if (target <= now) {
+      target.setDate(target.getDate() + 1);
     }
 
+    const diffMs = target - now;
+    const hoursLeft = Math.ceil(diffMs / (1000 * 60 * 60));
 
-    // ----- nextDue === 0 → compute hours left using TODAY + time-of-day from dateTime
-    if (nextDue === 0) {
-      let parsed = null;
+    return { label: `${hoursLeft} hrs left`, overdue: false };
+  }
 
-      if (rem.dateTime) {
-        parsed = safeDate(rem.dateTime);
-        if (isNaN(parsed.getTime())) parsed = null;
-      }
+  // fallback
+  return { label: "Due", overdue: false };
+}
 
-      // if dateTime is available → use only the TIME part
-      if (parsed) {
-        const targetToday = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate(),
-          parsed.getHours(),
-          parsed.getMinutes(),
-          parsed.getSeconds(),
-          parsed.getMilliseconds()
-        );
 
-        // still pending today → show hours left
-        if (targetToday > now) {
-          const diffMs = targetToday - now;
-          const hoursLeft = Math.ceil(diffMs / (1000 * 60 * 60));
-          return { label: `${hoursLeft} hrs left`, overdue: false };
-        }
+  // ----------------------------------------
+  // NEW RULE — nextDue === 0 → show "Due"
+  // ----------------------------------------
+  if (nextDue === 0) {
+    return { label: "Due", overdue: false };
+  }
 
-        // already passed today
-        return { label: "Overdue", overdue: true };
-      }
+  // ----------------------------------------
+  // nextDue > 1 → N days due (future)
+  // ----------------------------------------
+  if (nextDue > 1) {
+    return {
+      label: `${nextDue} days due`,
+      overdue: false,
+    };
+  }
 
-      // fallback → end of day
-      const endOfToday = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate(),
-        23, 59, 59, 999
-      );
-      const diffMs = endOfToday - now;
-      if (diffMs <= 0) return { label: "Overdue", overdue: true };
-      return {
-        label: `${Math.ceil(diffMs / (1000 * 60 * 60))} hrs left`,
-        overdue: false,
-      };
-    }
+  // ----------------------------------------
+  // nextDue < 0 → overdue
+  // ----------------------------------------
+  if (nextDue < 0) {
+    const daysOverdue = Math.abs(nextDue);
+    if (daysOverdue === 1) return { label: "1 day overdue", overdue: true };
+    return { label: `${daysOverdue} days overdue`, overdue: true };
+  }
 
-    // NEXT DUE < 0 => overdue
-    if (nextDue < 0) {
-      const daysOverdue = Math.abs(nextDue);
-
-      // For -1 we may want to show "Overdue" (or "1 day overdue" if you prefer)
-      if (daysOverdue === 1) {
-        // check if within last 24h relative to showAt → show "Overdue" else "1 day overdue"
-        const ref = showAt instanceof Date ? showAt : safeDate(rem.dateTime) || getNextDueDate(rem.startDate, rem.duration);
-        if (!ref) return { label: "Overdue", overdue: true };
-
-        const now = new Date();
-        const diffMs = now.getTime() - ref.getTime();
-        const diffHours = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60));
-        if (diffHours < 24) return { label: "Overdue", overdue: true };
-        return { label: "1 day overdue", overdue: true };
-      }
-
-      // -2, -3, ... show "N days overdue"
-      return { label: `${daysOverdue} days overdue`, overdue: true };
-    }
-
-  };
-
+  return { label: "", overdue: false };
+};
 
 
   const getNextDueDate = (startDateStr, duration) => {
@@ -547,7 +536,6 @@ const safeDate = (str) => {
 
     return next;
   };
-
 
 
   // fetch reminders for this contact
@@ -965,7 +953,7 @@ const safeDate = (str) => {
     });
 
     /* ======================================================
-       🧩 FINAL FLAT LIST DATA
+       FINAL FLAT LIST DATA
     ====================================================== */
 
       const dateLabels = Object.keys(grouped);
@@ -980,12 +968,12 @@ const safeDate = (str) => {
         grouped[label].forEach((m) => mergedWithDates.push(m));
       });
 
-      // ✅ Update state
+      //   Update state
       setRawMessages(mergedWithDates);
       setLoading(false);
 
   } catch (error) {
-    console.error("❌ fetchChatHistory error:", error);
+    console.error("   fetchChatHistory error:", error);
     setLoading(false);
   }
 };
@@ -1194,7 +1182,7 @@ const safeDate = (str) => {
         return;
       }
     } catch (err) {
-      console.error("❌ handleSend error:", err);
+      console.error("   handleSend error:", err);
       Alert.alert("Error", err.message || "Something went wrong.");
     }
   };
@@ -1339,7 +1327,7 @@ const safeDate = (str) => {
         return updated;
       });
     } catch (err) {
-      console.error("❌ Error processing incoming message:", err);
+      console.error("   Error processing incoming message:", err);
     }
   };
 
@@ -1837,7 +1825,7 @@ const safeDate = (str) => {
                             const text = await response.text(); // raw response
 
                             if (!response.ok) {
-                              console.error("❌ Server Error:", response.status, text);
+                              console.error("   Server Error:", response.status, text);
                               throw new Error(`HTTP Error ${response.status}`);
                             }
 
@@ -1846,7 +1834,7 @@ const safeDate = (str) => {
                               data = JSON.parse(text); // safe parse
                               console.log(data, "YE REMINDER KA DATAAAAAAAAAAAA HEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
                             } catch (err) {
-                              console.error("❌ Backend returned NON-JSON response:", text);
+                              console.error("   Backend returned NON-JSON response:", text);
                               data = null;
                             }
 

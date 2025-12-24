@@ -480,7 +480,7 @@ const GlobalPotsScreen = () => {
             </ScrollView>
           </>
         }
-        // ✅ Always use PotCard for same UI across all filters
+        //   Always use PotCard for same UI across all filters
         renderItem={({ item }) => (
           <PotCard
             card={item}
