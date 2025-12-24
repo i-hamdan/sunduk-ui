@@ -42,7 +42,7 @@ const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
 
 
 
-  // ✅ Load reminders from backend
+  // Load reminders from backend
   const loadReminders = useCallback(async () => {
     setLoading(true);
     try {
@@ -65,11 +65,14 @@ const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
       });
 
       const list = response.data?.reminders || response.data || [];
-      const normalized = list.map((r) => ({
-        ...r,
-        id: r.id ?? r.reminderId,
-      }));
+const normalized = list
+  .map((r) => ({
+    ...r,
+    id: r.id ?? r.reminderId,
+  }))
+  .filter((r) => r.isAvailable === true);
 
+setReminders(normalized);
       setReminders(normalized);
     } catch (err) {
       console.error("⚠️ Error fetching reminders:", err?.message);
@@ -82,7 +85,7 @@ console.log(reminders, "ye managereminderscreen ka heeeeeeeeeeeeeeeeeeeeeeeeeeee
 
 
 
-  // 🔁 Fetch on screen focus
+  //  Fetch on screen focus
   useFocusEffect(
     useCallback(() => {
       const timer = setTimeout(() => {

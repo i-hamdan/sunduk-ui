@@ -401,13 +401,25 @@ const disableInput = isNewContact && chatData.length === 0;
   // --- reminders logic  ----
   // get next due date based on startDate + duration
 
-  const safeDate = (str) => {
-    if (!str) return null;
-    // Remove fractional seconds (microseconds) that break Date parsing
-    const cleaned = String(str).replace(/\.\d+$/, "");
-    const d = new Date(cleaned);
-    return isNaN(d) ? null : d;
-  };
+const safeDate = (str) => {
+  if (!str) return null;
+
+  const cleaned = String(str).replace(/\.\d+$/, "");
+
+  // Manual parse to avoid UTC auto-shift
+  const [datePart, timePart] = cleaned.split("T");
+  const [y, m, d] = datePart.split("-").map(Number);
+
+  let hh = 0, mm = 0, ss = 0;
+  if (timePart) {
+    const [h, min, sec="0"] = timePart.split(":");
+    hh = Number(h);
+    mm = Number(min);
+    ss = Number(sec);
+  }
+
+  return new Date(y, m - 1, d, hh, mm, ss); // <-- LOCAL time
+};
 
 
   const computeLabelFromNextDue = (rem, showAt) => {
