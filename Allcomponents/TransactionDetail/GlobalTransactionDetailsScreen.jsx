@@ -62,7 +62,7 @@ export default function GlobalTransactionDetailsScreen({ route, navigation }) {
             ? null
             : "Note : No money has left your account for this payment.";
 
-    // ✅ Download Receipt Function
+    //   Download Receipt Function
     const downloadReceipt = async () => {
         if (!data) {
             Alert.alert("❌ Failed", "No transaction data found.");
@@ -83,7 +83,7 @@ export default function GlobalTransactionDetailsScreen({ route, navigation }) {
 
             const fileName = `receipt_${data?.transactionGroupId || Date.now()}.txt`;
 
-            // ✅ Save in /Download (Android) or DocumentDir (iOS)
+            //   Save in /Download (Android) or DocumentDir (iOS)
             const path =
                 Platform.OS === "android"
                     ? `/storage/emulated/0/Download/${fileName}`
@@ -91,14 +91,14 @@ export default function GlobalTransactionDetailsScreen({ route, navigation }) {
 
             await RNBlobUtil.fs.writeFile(path, receiptContent, "utf8");
 
-            Alert.alert("✅ Receipt Downloaded", `Saved to: ${path}`);
+            Alert.alert("  Receipt Downloaded", `Saved to: ${path}`);
         } catch (err) {
             console.error("Download Error:", err);
             Alert.alert("❌ Failed", "Could not download receipt.");
         }
     };
 
-    // ✅ Share Receipt Function
+    //   Share Receipt Function
     const shareReceiptFn = async () => {
         if (!data) {
             Alert.alert("❌ Failed", "No transaction data found.");
@@ -392,7 +392,7 @@ export default function GlobalTransactionDetailsScreen({ route, navigation }) {
                         <TouchableOpacity
                             key={i}
                             style={styles.iconActionBtn}
-                            onPress={item.action} // ✅ wired actions here
+                            onPress={item.action} //   wired actions here
                         >
                             <View style={styles.iconcontainer}>
                                 <Image source={item.img} style={styles.Image} />

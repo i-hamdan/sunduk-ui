@@ -17,6 +17,7 @@ const CommonHeader = ({
   rightIconPress = () => {},
 
   rightComponent = null,
+  centerComponent = null,  //  New prop for custom center content
 
   backgroundColor = "#fff",
   transparent = false,
@@ -33,28 +34,37 @@ const CommonHeader = ({
         },
       ]}
     >
-
       {/* Back Button */}
       {hideBack ? (
-        <View style={{ width: 0 ,backgroundColor:"red"}} />   // 👈 Title starts fully left
+        <View style={{ width: 0 }} />
       ) : (
         <TouchableOpacity
           onPress={onBackPress || (() => navigation?.goBack())}
           style={styles.sideButton}
-        > 
+        >
           <HugeiconsIcon icon={ArrowLeft02Icon} size={scale(26)} color="black" />
         </TouchableOpacity>
       )}
 
-      {/* Title */}
+      {/* Center Content - Custom Component OR Default Title */}
       <View
         style={{
           flex: 1,
-          alignItems: hideBack ? "flex-start" : "center",   // 👈 Auto Left / Center
+          alignItems: hideBack ? "flex-start" : "center",
         }}
       >
-        <Text style={styles.titleText}>{title}</Text>
-        {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+        {centerComponent ? (
+          //  If centerComponent is provided, render it (custom styling)
+          centerComponent
+        ) : (
+          //  Otherwise render default title/subtitle (ORIGINAL STYLES)
+          <>
+            <Text style={styles.titleText} numberOfLines={1}>
+              {title}
+            </Text>
+            {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+          </>
+        )}
       </View>
 
       {/* Right Side */}
@@ -73,7 +83,6 @@ const CommonHeader = ({
           />
         </TouchableOpacity>
       )}
-
     </View>
   );
 };
@@ -95,7 +104,7 @@ const styles = StyleSheet.create({
       },
       android: { elevation: 3 },
     }),
-    marginTop:scale(1)
+    marginTop: scale(1),
   },
 
   sideButton: {
@@ -105,6 +114,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  //  ORIGINAL STYLES - Not changed
   titleText: {
     fontSize: moderateScale(24),
     fontWeight: "500",

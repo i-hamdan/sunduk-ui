@@ -570,7 +570,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
                   </View>
                 </View>
 
-                {/* ✅ Amount */}
+                {/*   Amount */}
                 <View>
                   <Text style={styles.amountLabel}>Amount</Text>
                   <View style={styles.amountRow}>
@@ -604,7 +604,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
                 </View>
               </View>
 
-              {/* ✅ Actions */}
+              {/*   Actions */}
               <View style={styles.actionRow}>
                 <TouchableOpacity style={styles.actionBtn}
                   onPress={() => {
@@ -665,7 +665,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
               </View>
             </View>
 
-            {/* ✅ Done Button */}
+            {/*   Done Button */}
             <TouchableOpacity style={styles.doneBtn} onPress={hideFailed}>
               <Text style={styles.doneBtnText}>Done</Text>
             </TouchableOpacity>

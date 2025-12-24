@@ -81,7 +81,7 @@ export default function AddMoneyModal({ visible, onClose, walletBalance, walletI
     if (!walletId) return Alert.alert("Error", "No target wallet");
     if (amount <= 0) return Alert.alert("Error", "Amount must be greater than 0");
 
-  // ✅ Prevent adding more than goal
+  //   Prevent adding more than goal
   if (pot && amount > remainingAmount) {
 const exceedingAmount=(amount + pot.saved) - pot.goal
 setcheckgoalamountexceed({

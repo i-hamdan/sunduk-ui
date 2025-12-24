@@ -113,7 +113,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
 
     const setupFCM = async () => {
       try {
-        // ✅ Step 1 — Ask for notification permission (iOS + Android 13+)
+        //   Step 1 — Ask for notification permission (iOS + Android 13+)
         const authStatus = await messaging().requestPermission();
         const enabled =
           authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
@@ -124,7 +124,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           return;
         }
 
-        // ✅ Step 2 — Get FCM token
+        //   Step 2 — Get FCM token
         const token = await messaging().getToken();
         console.log("🔥 FCM TOKEN:", token);
         if (!token) {
@@ -132,10 +132,10 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           return;
         }
 
-        // ✅ Step 3 — Save token locally
+        //   Step 3 — Save token locally
         await AsyncStorage.setItem("fcmToken", token);
 
-        // ✅ Step 4 — Send token to backend
+        //   Step 4 — Send token to backend
         const userDataRaw = await AsyncStorage.getItem("userData");
         const userData = userDataRaw ? JSON.parse(userDataRaw) : null;
         if (!userData?.uuid) {
@@ -154,11 +154,11 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           }),
         });
 
-        console.log("✅ Token sent to backend:", response.status);
+        console.log("  Token sent to backend:", response.status);
         const text = await response.text();
         console.log("📦 Backend response:", text);
 
-        // ✅ Step 5 — Foreground notifications
+        //   Step 5 — Foreground notifications
         unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
           console.log("📩 Foreground notification:", remoteMessage);
           Alert.alert(
@@ -167,12 +167,12 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           );
         });
 
-        // ✅ Step 6 — When user taps a notification (background → foreground)
+        //   Step 6 — When user taps a notification (background → foreground)
         unsubscribeOnOpen = messaging().onNotificationOpenedApp((remoteMessage) => {
           console.log("🔔 Notification opened:", remoteMessage);
         });
 
-        // ✅ Step 7 — When app is launched by tapping a notification (quit state)
+        //   Step 7 — When app is launched by tapping a notification (quit state)
         const initialMessage = await messaging().getInitialNotification();
         if (initialMessage) {
           console.log("🚀 App opened by notification:", initialMessage);
@@ -186,7 +186,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
 
     setupFCM();
 
-    // ✅ Clean up listeners on unmount
+    //   Clean up listeners on unmount
     return () => {
       if (unsubscribeOnMessage) unsubscribeOnMessage();
       if (unsubscribeOnOpen) unsubscribeOnOpen();
@@ -349,7 +349,7 @@ function MainTabs() {
           },
         })}
       />
-      <Tab.Screen name="Invest" component={InvestDashBoard} />
+      <Tab.Screen name="Invest" component={Firsttimeinvtcreen} />
       <Tab.Screen name="Community" component={Globalpotscreen} />
     </Tab.Navigator>
   );
@@ -408,6 +408,7 @@ function MainTabs() {
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
             <Stack.Screen  name="FAQs"  component={FAQs}/>
             <Stack.Screen name='Documents' component={Documents}/>
+            <Stack.Screen  name="InvestDashBoard"  component={InvestDashBoard}/>
 
 
           </Stack.Navigator>

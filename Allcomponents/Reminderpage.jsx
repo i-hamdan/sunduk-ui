@@ -30,7 +30,7 @@ const Reminderpage = () => {
   const navigation = useNavigation();
   const route = useRoute();
 
-  // ✅ Receive contact data safely from ChatTransactionScreen
+  //   Receive contact data safely from ChatTransactionScreen
   const { contactName: passedName, contactNumber: passedNumber } = route.params || {};
 
   const { BACKEND_URL } = useContext(AppContext);
@@ -45,7 +45,7 @@ const Reminderpage = () => {
 
   const durationOptions = ["Daily", "Weekly", "Monthly", "Yearly"];
 
-  // ✅ Load saved contact only if not received from chat
+  //   Load saved contact only if not received from chat
   useEffect(() => {
     (async () => {
       if (!passedName && !passedNumber) {
@@ -59,7 +59,7 @@ const Reminderpage = () => {
     })();
   }, []);
 
-  // ✅ Persist contact info only when available
+  //   Persist contact info only when available
   useEffect(() => {
     if (contactName && contactNumber) {
       AsyncStorage.setItem(

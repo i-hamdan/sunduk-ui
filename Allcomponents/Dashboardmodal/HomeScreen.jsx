@@ -116,7 +116,7 @@ export default function HomeScreen() {
     if (route.params?.refetch) {
       (async () => {
         await refreshUser({ fetchFromServer: true });
-        navigation.setParams({ refetch: false }); // ✅ correct way
+        navigation.setParams({ refetch: false }); //   correct way
       })();
     }
   }, [route.params?.refetch]);
@@ -817,7 +817,7 @@ export default function HomeScreen() {
                     const isFailed = item.status === "FAILED";
                      if(item.transactionLevel === "INVESTED") return
                      
-                    // ✅ Decide payment method text
+                    //   Decide payment method text
                     let paymentText = null
 
                     if (item.transactionLevel === "EXTERNAL") {

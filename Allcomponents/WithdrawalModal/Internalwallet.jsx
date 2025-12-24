@@ -67,7 +67,7 @@ const Internalwallet = ({ visible, onClose, pot }) => {
       return;
     }
 
-    // ✅ FIX: Navigate to AuthMPIN with ALL required transaction details
+    //   FIX: Navigate to AuthMPIN with ALL required transaction details
     onClose(); // close modal first
     navigation.navigate("AuthMPIN", {  
       uuid,

@@ -53,10 +53,10 @@ export default function InvestmentLineChartGlobalScreen({ data: dataObj }) {
 
     if (arr.length === 0) return [];
 
-    // ✅ sort first
+    //   sort first
     arr.sort((a, b) => a.ts - b.ts);
 
-    // ✅ last 6 months filter
+    //   last 6 months filter
     const latestDate = arr[arr.length - 1].date;
     const cutoff = new Date(latestDate);
     cutoff.setMonth(cutoff.getMonth() - 5); // last 6 months incl. current
@@ -108,7 +108,7 @@ export default function InvestmentLineChartGlobalScreen({ data: dataObj }) {
 
     return Array.from(map.entries()).map(([month, { start, end }]) => ({
       label: monthNamesShort[month],
-      index: (start + end) / 2, // ✅ CENTER of the month
+      index: (start + end) / 2, //   CENTER of the month
     }));
   }, [dailyPoints]);
 

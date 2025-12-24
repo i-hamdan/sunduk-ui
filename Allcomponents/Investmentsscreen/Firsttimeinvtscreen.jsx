@@ -106,16 +106,20 @@ export default function InvestmentScreen() {
     fetchWallets();
   }, []);
 
-  // -------------------- INVEST NOW HANDLER --------------------
-  const handleInvestNow = () => {
-    if (pots.length === 0) {
-      setShowNoPotModal(true);
-    } else {
-      console.log("Navigate to investment flow");
-    }
-  };
-
 const navigation = useNavigation();
+
+  // -------------------- INVEST NOW HANDLER --------------------
+// -------------------- INVEST NOW HANDLER --------------------
+const handleInvestNow = () => {
+  if (pots.length === 0) {
+    setShowNoPotModal(true);
+  } else {
+    navigation.navigate('RiskLevel', { 
+      fromPotDetails: false, 
+      potsList: pots  // Changed from 'potsList' to 'pots' (your state variable)
+    });
+  }
+};
 
 
   // -------------------- POT CARD --------------------

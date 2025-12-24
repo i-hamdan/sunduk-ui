@@ -13,7 +13,6 @@ import {
     Alert
 } from "react-native";
 import Slider from "@react-native-community/slider";
-// import { PieChart } from "react-native-chart-kit";
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -27,7 +26,7 @@ import {
     ArrowDown01Icon,
     ArrowUp01Icon,
 } from "@hugeicons/core-free-icons";
-import PieChart from 'react-native-pie-chart'
+import PieChart from 'react-native-pie-chart';
 import { SafeAreaView } from "react-native-safe-area-context";
 import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -39,7 +38,6 @@ export default function RiskLevelScreen({ navigation, route }) {
 
     // pot data (fallback example)
     const { pot, potsList, fromPotDetails = true, fromPotInvest } = route.params || {};
-    const potAmount = Number(pot?.saved?.toString().replace(/,/g, "")) || 8000;
 
     const [sliderValue, setSliderValue] = useState(0);
     const [selectedLevel, setSelectedLevel] = useState(null);
@@ -47,11 +45,14 @@ export default function RiskLevelScreen({ navigation, route }) {
     const [isSliding, setIsSliding] = useState(false);
 
     // Dropdown
-    const [selectedPot, setSelectedPot] = useState(pot);
+    const [selectedPot, setSelectedPot] = useState(pot || potsList?.[0]);
     const [dropdownOpen, setDropdownOpen] = useState(false);
 
+    const { BACKEND_URL } = useContext(AppContext);
 
-const { BACKEND_URL } = useContext(AppContext);
+    // Calculate potAmount based on current selection (uses selectedPot when fromPotDetails is false)
+    const currentPot = fromPotDetails ? pot : selectedPot;
+    const potAmount = Number(currentPot?.saved?.toString().replace(/,/g, "")) || 0;
 
     // Levels config
     const LEVELS = [
@@ -77,7 +78,6 @@ const { BACKEND_URL } = useContext(AppContext);
             ]
         },
     ];
-
 
     // Update selected level when slider value changes
     useEffect(() => {
@@ -108,7 +108,7 @@ const { BACKEND_URL } = useContext(AppContext);
         if (!level) return null;
         const midPercent = (level.minPercent + level.maxPercent) / 2;
         const expectedReturn = Math.round((potAmount * midPercent) / 100);
-        const chartData = level.chartData
+        const chartData = level.chartData;
         return {
             expectedReturn,
             rangeText: `${level.minPercent}–${level.maxPercent}%`,
@@ -122,125 +122,154 @@ const { BACKEND_URL } = useContext(AppContext);
 
     const handleInvestPress = () => {
         if (selectedLevel === null) return;
+        
+        // Validate pot selection when fromPotDetails is false
+        if (!fromPotDetails && !selectedPot?.id) {
+            Alert.alert("Error", "Please select a pot first.");
+            return;
+        }
+        
         setShowConfirmModal(true);
         console.log('Investing with risk level:', selectedLevel);
     };
 
     // UI helpers
     const levelHeight = (id) => {
-        // matching the Figma heights: low 20, med 50, high 80 (scaled)
         if (id === 1) return scale(20);
         if (id === 2) return scale(50);
         return scale(80);
     };
 
+   const handlePot = async () => {
+    try {
+        const storedUser = await AsyncStorage.getItem('userData');
+        const userData = storedUser ? JSON.parse(storedUser) : null;
+        const uuid = userData?.uuid;
 
-    const handlePot = async () => {
-        try {
-            const storedUser = await AsyncStorage.getItem('userData');
-            const userData = storedUser ? JSON.parse(storedUser) : null;
-            const uuid = userData?.uuid;
-
-            if (!uuid) {
-                Alert.alert("Error", "User UUID not found. Please login again.");
-                return;
-            }
-
-            const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
-                    uuid: uuid,
-                    subWalletId: pot.id,
-                    riskLevel: potential.level,
-                    requestType: "CREATE_INVESTMENT"
-                }),
-            });
-
-            if (res.ok) {
-                setShowConfirmModal(false);
-                navigation.navigate("PotInvestScreen", {
-                    pot,
-                    selectedRisk: LEVELS[selectedLevel]?.label,
-                    riskId: selectedLevel,
-                    expectedReturn: potential?.expectedReturn,
-                    range: potential?.rangeText,
-                });
-
-
-            } else {
-                Alert.alert("Error", data?.message || "Failed to create pot");
-            }
-        } catch (error) {
-            Alert.alert("Error", "Something went wrong. Please try again.");
+        if (!uuid) {
+            Alert.alert("Error", "User UUID not found. Please login again.");
+            return;
         }
-    };
 
-    const handleUpdateRiskLevel = async () => {
-        try{
-            const storedUser = await AsyncStorage.getItem('userData');
-            const userData = storedUser ? JSON.parse(storedUser) : null;
-            const uuid = userData?.uuid;
+        const activePot = fromPotDetails ? pot : selectedPot;
 
-            if(!uuid){
-                Alert.alert("Error", "User UUID not found. Please login again.");
-                return;
-            }
+        if (!activePot?.id) {
+            Alert.alert("Error", "Please select a pot first.");
+            return;
+        }
 
-            console.log('Updating risk level body payload:',{
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
                 uuid: uuid,
-                    subWalletId: pot.id,
-                    riskLevel: potential.level,
-                    requestType: "CHANGE_RISK_LEVEL"
-            });
+                subWalletId: activePot.id,
+                riskLevel: potential.level,
+                requestType: "CREATE_INVESTMENT"
+            }),
+        });
 
-            const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`,{
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
-                    uuid: uuid,
-                    subWalletId: pot.id,
-                    riskLevel: potential.level,
-                    requestType: "CHANGE_RISK_LEVEL"
-                }),
-            })
+        if (res.ok) {
+            setShowConfirmModal(false);
 
-            if (res.ok) {
-                setShowConfirmModal(false);
+            if (fromPotDetails) {
+                // Coming from pot details - go to PotInvestScreen
                 navigation.navigate("PotInvestScreen", {
-                    pot,
-                    selectedRisk: LEVELS[selectedLevel]?.label,
-                    riskId: selectedLevel,
-                    expectedReturn: potential?.expectedReturn,
-                    range: potential?.rangeText,
-                });
-
-                console.log('Risk level updated successfully:',{
-                    pot,
-                    selectedRisk: LEVELS[selectedLevel]?.label,
+                    pot: activePot,
+                    selectedRisk: LEVELS[selectedLevel - 1]?.label,
                     riskId: selectedLevel,
                     expectedReturn: potential?.expectedReturn,
                     range: potential?.rangeText,
                 });
             } else {
-                Alert.alert("Error", data?.message || "Failed to create pot");
+                // Coming from Investment screen - go back to Investment Dashboard
+                // Option 1: If InvestmentDashboard is in the same stack
+                navigation.navigate("InvestDashBoard");
+                
+                // Option 2: If it's in a nested tab navigator
+                // navigation.navigate('MainTabs', {
+                //     screen: 'Investment',
+                //     params: {
+                //         screen: 'InvestmentDashboard',
+                //     },
+                // });
+                
+                // Option 3: Just go back to previous screens
+                // navigation.popToTop();
             }
-
-        }catch(error){
-            Alert.alert("Error", "Something went wrong. Please try again.");
+        } else {
+            const data = await res.json();
+            Alert.alert("Error", data?.message || "Failed to create investment");
         }
+    } catch (error) {
+        console.log("Investment error:", error);
+        Alert.alert("Error", "Something went wrong. Please try again.");
     }
+};
 
+   const handleUpdateRiskLevel = async () => {
+    try {
+        const storedUser = await AsyncStorage.getItem('userData');
+        const userData = storedUser ? JSON.parse(storedUser) : null;
+        const uuid = userData?.uuid;
+
+        if (!uuid) {
+            Alert.alert("Error", "User UUID not found. Please login again.");
+            return;
+        }
+
+        const activePot = fromPotDetails ? pot : selectedPot;
+
+        if (!activePot?.id) {
+            Alert.alert("Error", "Please select a pot first.");
+            return;
+        }
+
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                uuid: uuid,
+                subWalletId: activePot.id,
+                riskLevel: potential.level,
+                requestType: "CHANGE_RISK_LEVEL"
+            }),
+        });
+
+        if (res.ok) {
+            setShowConfirmModal(false);
+
+            if (fromPotDetails) {
+                navigation.navigate("PotInvestScreen", {
+                    pot: activePot,
+                    selectedRisk: LEVELS[selectedLevel - 1]?.label,
+                    riskId: selectedLevel,
+                    expectedReturn: potential?.expectedReturn,
+                    range: potential?.rangeText,
+                });
+            } else {
+                // Go to Investment Dashboard
+                navigation.navigate("InvestmentDashboard");
+            }
+        } else {
+            const data = await res.json();
+            Alert.alert("Error", data?.message || "Failed to update risk level");
+        }
+    } catch (error) {
+        console.log("Update risk level error:", error);
+        Alert.alert("Error", "Something went wrong. Please try again.");
+    }
+};
 
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
-               <CommonHeader
-      title="Select Risk Level"
-      navigation={navigation}
-    />
+            <CommonHeader
+                title="Select Risk Level"
+                navigation={navigation}
+            />
 
             {/* Main content */}
             <View style={styles.mainContent}>
@@ -270,7 +299,8 @@ const { BACKEND_URL } = useContext(AppContext);
                     </View>
                 ) : (
                     <>
-                        <TouchableOpacity style={styles.potCard}
+                        <TouchableOpacity 
+                            style={styles.potCard}
                             onPress={() => setDropdownOpen(!dropdownOpen)}
                         >
                             <View style={styles.potLeft}>
@@ -286,7 +316,7 @@ const { BACKEND_URL } = useContext(AppContext);
 
                                 <View style={styles.potInfo}>
                                     <Text style={styles.potTitle} numberOfLines={1}>
-                                        {selectedPot?.name ?? "Emergency"}
+                                        {selectedPot?.name ?? "Select a Pot"}
                                     </Text>
                                     <Text style={styles.potAedText}>
                                         AED <Text style={styles.potAmount}>{potAmount.toLocaleString()}</Text>
@@ -301,8 +331,11 @@ const { BACKEND_URL } = useContext(AppContext);
                                 <ScrollView style={{ maxHeight: verticalScale(180) }}>
                                     {potsList?.map((item, index) => (
                                         <TouchableOpacity
-                                            key={index}
-                                            style={styles.dropdownItem}
+                                            key={item.id || index}
+                                            style={[
+                                                styles.dropdownItem,
+                                                selectedPot?.id === item.id && styles.dropdownItemSelected
+                                            ]}
                                             onPress={() => {
                                                 setSelectedPot(item);
                                                 setDropdownOpen(false);
@@ -331,7 +364,6 @@ const { BACKEND_URL } = useContext(AppContext);
                                 </ScrollView>
                             </View>
                         )}
-
                     </>
                 )}
 
@@ -408,11 +440,8 @@ const { BACKEND_URL } = useContext(AppContext);
                             </View>
                         </View>
 
-
-
                         {/* Potential return section */}
                         <View style={styles.potentialContainer}>
-
                             {potential && (
                                 <>
                                     <Text style={styles.potentialLabel}>Potential Return</Text>
@@ -460,13 +489,15 @@ const { BACKEND_URL } = useContext(AppContext);
                                 </>
                             )}
                         </View>
+
                         {/* Info Icon at bottom right */}
-                        <TouchableOpacity style={styles.infoIconWrapper} activeOpacity={0.8}
+                        <TouchableOpacity 
+                            style={styles.infoIconWrapper} 
+                            activeOpacity={0.8}
                             onPress={() => navigation.navigate("TermsAndConditions")}
                         >
                             <HugeiconsIcon icon={InformationCircleIcon} size={22} color="#000" />
                         </TouchableOpacity>
-
                     </View>
                 </View>
             </View>
@@ -500,14 +531,12 @@ const { BACKEND_URL } = useContext(AppContext);
                         <Text style={styles.modalTitle}>Confirm Your Investment</Text>
 
                         <Text style={styles.modalSubtitle}>
-                            You’re investing{" "}
-                            <Text style={{ fontSize: RFValue(9) }}>AED </Text> {potAmount} {" "}
-                            in {LEVELS[selectedLevel]?.label} Risk {" "}
+                            You're investing{" "}
+                            <Text style={{ fontSize: RFValue(9) }}>AED </Text>{potAmount.toLocaleString()}{" "}
+                            in {LEVELS[selectedLevel - 1]?.label} Risk{" "}
                             with potential returns of{" "}
-                            <Text style={{ fontSize: RFValue(9) }}>
-                                AED
-                            </Text>
-                            {potential?.expectedReturn} ({potential?.rangeText}).
+                            <Text style={{ fontSize: RFValue(9) }}>AED </Text>
+                            {potential?.expectedReturn?.toLocaleString()} ({potential?.rangeText}).
                         </Text>
 
                         <View style={styles.modalButtonRow}>
@@ -522,24 +551,20 @@ const { BACKEND_URL } = useContext(AppContext);
                             <TouchableOpacity
                                 style={styles.confirmBtn}
                                 onPress={() => {
-                                    if(fromPotInvest){
+                                    if (fromPotInvest) {
                                         handleUpdateRiskLevel();
-                                    }else{
-                                      handlePot()
+                                    } else {
+                                        handlePot();
                                     }
                                 }}
                                 activeOpacity={0.8}
                             >
                                 <Text style={styles.confirmText}>Confirm</Text>
                             </TouchableOpacity>
-
                         </View>
                     </View>
                 </View>
             </Modal>
-
-
-
         </SafeAreaView>
     );
 }
@@ -625,13 +650,11 @@ const styles = StyleSheet.create({
     // Slider styles
     sliderOuterContainer: {
         width: '100%',
-        // paddingHorizontal: scale(),
         marginTop: verticalScale(4),
         marginBottom: verticalScale(12),
     },
     sliderInnerContainer: {
         position: 'relative',
-        // paddingHorizontal: scale(22),
         height: verticalScale(40),
         justifyContent: 'center',
     },
@@ -648,7 +671,7 @@ const styles = StyleSheet.create({
     slider: {
         width: '100%',
         height: verticalScale(40),
-        opacity: 0, // Hide the default slider, we'll use our custom thumb
+        opacity: 0,
     },
 
     thumb: {
@@ -669,7 +692,6 @@ const styles = StyleSheet.create({
 
     levelBar: { width: scale(6), borderTopRightRadius: scale(9), borderTopLeftRadius: scale(9) },
 
-
     potentialContainer: { marginTop: verticalScale(8), alignItems: "center" },
     potentialLabel: { fontSize: RFValue(16), color: "#333", fontWeight: '400' },
     potentialEmptyText: { color: "#777", fontSize: RFValue(12) },
@@ -682,8 +704,6 @@ const styles = StyleSheet.create({
     investButton: { backgroundColor: "#C19A45", paddingVertical: verticalScale(10), borderRadius: scale(10), alignItems: "center" },
     investText: { color: "#fff", fontSize: RFValue(16), fontWeight: "600" },
 
-
-
     pieSection: {
         marginTop: verticalScale(18),
         alignItems: "center",
@@ -692,12 +712,6 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         justifyContent: "center",
         alignItems: "center",
-    },
-    pieWrapper: {
-        position: "relative",
-        justifyContent: "center",
-        alignItems: "center",
-        marginRight: scale(20),
     },
     centerLabel: {
         position: "absolute",
@@ -741,7 +755,6 @@ const styles = StyleSheet.create({
         bottom: scale(10),
         right: scale(10),
     },
-
 
     // Confirm Modal Styles
     modalOverlay: {
@@ -820,5 +833,7 @@ const styles = StyleSheet.create({
         paddingVertical: scale(10),
         paddingHorizontal: scale(12),
     },
-
+    dropdownItemSelected: {
+        backgroundColor: "#C199451A",
+    },
 });

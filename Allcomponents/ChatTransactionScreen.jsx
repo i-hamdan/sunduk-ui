@@ -904,7 +904,7 @@ const markReminderPaid = async (reminderId) => {
     setChatData(finalList);
     setLoading(false);
 
-    console.log("✅ Chat history updated:", finalList.length);
+    console.log("  Chat history updated:", finalList.length);
   } catch (error) {
     console.error("❌ fetchChatHistory error:", error);
     setLoading(false);
@@ -967,10 +967,10 @@ const markReminderPaid = async (reminderId) => {
       const storedUser = await AsyncStorage.getItem("userData");
       const userData = storedUser ? JSON.parse(storedUser) : null;
 
-      const senderId = userData?.uuid; // ✅ use UUID from login response
+      const senderId = userData?.uuid; //   use UUID from login response
       const senderPhone = userData?.uuid;
       const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number) || recipientUpiId
-      const sourceWalletId = selectedPot?.id; // ✅ pot or wallet selected in your UI
+      const sourceWalletId = selectedPot?.id; //   pot or wallet selected in your UI
 
       if (input === "MUTE_UPDATED") {
 
@@ -1067,7 +1067,7 @@ const markReminderPaid = async (reminderId) => {
       else {
         const amount = parseFloat(input);
         const tempId = Date.now().toString();
-        const paymentTag = tagText ? tagText : ""; // ✅ new field
+        const paymentTag = tagText ? tagText : ""; //   new field
         // navigate to AuthMPIN to authorize the transfer
         if (contact.recipientUpiId || recipientUpiId) {
         
@@ -1156,7 +1156,7 @@ const markReminderPaid = async (reminderId) => {
   const BACKEND_SOCKET_URL = `wss://${Domain_URL}/api/sunduk-service/ws`;
 
 
-  // ✅ Fetch current user from AsyncStorage
+  //   Fetch current user from AsyncStorage
   useEffect(() => {
     AsyncStorage.getItem("userData").then((data) => {
       const parsed = data ? JSON.parse(data) : null;
@@ -1164,8 +1164,8 @@ const markReminderPaid = async (reminderId) => {
     });
   }, []);
 
-  // ✅ Handle WebSocket connection on focus
-  // ✅ Unified useFocusEffect for chat history, transactions & WebSocket
+  //   Handle WebSocket connection on focus
+  //   Unified useFocusEffect for chat history, transactions & WebSocket
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -1211,7 +1211,7 @@ const markReminderPaid = async (reminderId) => {
     }, [contact?.phoneNumbers])
   );
 
-  // ✅ Handle message received from socket
+  //   Handle message received from socket
   const onMessageReceived = (message) => {
     try {
       console.log("💬 Incoming WebSocket message:", message.content);
@@ -1300,7 +1300,7 @@ const markReminderPaid = async (reminderId) => {
   }, []);
 
 
-  // ✅ Scroll to bottom when a new message arrives
+  //   Scroll to bottom when a new message arrives
   // useEffect(() => {
   //   if (flatListRef.current && chatData.length > 0) {
   //     flatListRef.current.scrollToOffset({ offset: 0, animated: true });

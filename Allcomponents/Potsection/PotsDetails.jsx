@@ -68,7 +68,7 @@ import AddMoneyModal from "../DepositModal/Extcardaddmoney";
 import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 // import MPINConfirmationModal from './MPINConfirmationModal'; 
 // import { useNavigation } from "@react-navigation/native";
-      import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
+import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
 
 function PotsDetails({ route }) {
@@ -521,7 +521,7 @@ useFocusEffect(
           uuid,
           mainWalletId: pot.mainWalletId,
           subWalletId: pot.id,
-          targetDate: backendDate, // ✅ yyyy-MM-dd
+          targetDate: backendDate, //   yyyy-MM-dd
         },
         { withCredentials: true }
       );
@@ -614,7 +614,7 @@ const progressPct =
   };
 
 
-  // ✅ Run only when potsDetailRefresh becomes true
+  //   Run only when potsDetailRefresh becomes true
   useEffect(() => {
     if (potsDetailRefresh === true) {
       onRefresh();
@@ -1003,7 +1003,7 @@ const progressPct =
               <TouchableOpacity
                 onPress={() =>
                   Navigation.navigate("PotTransactionHistory", {
-                    // ✅ FIX: 'transactions.id' aur 'transactions.name' ki jagah 
+                    //   FIX: 'transactions.id' aur 'transactions.name' ki jagah 
                     // 'pot.id' aur 'pot.name' ka istemaal karein
                     potId: pot.id,
                     potName: pot.name,
@@ -1127,7 +1127,7 @@ const progressPct =
                 const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
                 const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
 
-                // ✅ Decide payment method text
+                //   Decide payment method text
                 let paymentText = null
 
                 if (item.transactionLevel === "EXTERNAL") {

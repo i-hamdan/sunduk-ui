@@ -8,7 +8,7 @@ import wallet from "../../assets/addpotimages/Wallet.png";
 import { AppContext } from "../ContextApi.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
-import { useFocusEffect, useNavigation } from "@react-navigation/native"; // ✅ ADDED useNavigation
+import { useFocusEffect, useNavigation } from "@react-navigation/native"; //   ADDED useNavigation
 
 const DepositInternalwallet = ({ visible, onClose, pot }) => {
   const { showSuccess, showFailed, BACKEND_URL, setcheckgoalamountexceed, } = useContext(AppContext);
@@ -17,7 +17,7 @@ const DepositInternalwallet = ({ visible, onClose, pot }) => {
   const [isDepositing, setIsDepositing] = useState(false);
   const [mainWalletBalance, setMainWalletBalance] = useState(0);
 
-  const navigation = useNavigation(); // ✅ INITIALIZED useNavigation
+  const navigation = useNavigation(); //   INITIALIZED useNavigation
 
   // for status bar
   useFocusEffect(
@@ -77,7 +77,7 @@ setcheckgoalamountexceed({
     // Set a placeholder remark if none is provided
     const depositRemark = remark || `Deposit to ${pot.name} from My Wallet`;
 
-    // ✅ FIX: Navigate to AuthMPIN instead of direct API call
+    //   FIX: Navigate to AuthMPIN instead of direct API call
     onClose(); // close modal first
     navigation.navigate("AuthMPIN", {
 

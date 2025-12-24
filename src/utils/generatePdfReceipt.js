@@ -16,7 +16,7 @@ const generatePdfReceipt = async (data, logoBase64) => {
         <p><b>Transaction ID:</b> ${data?.transactionGroupId}</p>
         <p><b>Amount:</b> AED ${data?.amount}</p>
         <p><b>Date:</b> ${data?.date}</p>
-        <p><b>Status:</b> ✅ SUCCESS</p>
+        <p><b>Status:</b>   SUCCESS</p>
 
         <hr style="margin:20px 0;"/>
 
@@ -32,7 +32,7 @@ const generatePdfReceipt = async (data, logoBase64) => {
       directory: "Download", // Android: Downloads | iOS: Documents
     });
 
-    Alert.alert("✅ PDF Receipt Saved", `Saved to: ${file.filePath}`);
+    Alert.alert("  PDF Receipt Saved", `Saved to: ${file.filePath}`);
     return file.filePath; // return path if you need to share later
   } catch (err) {
     console.error("PDF Error:", err);
