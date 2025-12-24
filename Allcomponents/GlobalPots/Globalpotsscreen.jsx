@@ -88,7 +88,7 @@ const CAROUSEL_CARDS = [
     urgent: true,
     verified: true,
     people: 10,
-    hasContributed: true, // User has contributed to this pot
+    hasContributed: true,
     title: "BXB Office Colleagues Jamiyah Cycle 4",
     location: "Bhopal, India",
     raised: 10000,
@@ -106,7 +106,7 @@ const CAROUSEL_CARDS = [
     urgent: false,
     verified: false,
     people: 5,
-    hasContributed: true, //   User has contributed
+    hasContributed: true,
     title: "The Khan Family - Turkey Summer Trip 2026",
     location: "Delhi, India",
     raised: 12500,
@@ -124,7 +124,7 @@ const CAROUSEL_CARDS = [
     urgent: true,
     verified: false,
     people: 3,
-    hasContributed: false, // User has NOT contributed
+    hasContributed: false,
     title: "Apt 2402 Marina - Rent & Bills",
     location: "Mumbai, India",
     raised: 2400,
@@ -148,7 +148,7 @@ const CAROUSEL_CARDS = [
     urgent: false,
     verified: false,
     people: 2,
-    hasContributed: false, //  User has NOT contributed
+    hasContributed: false,
     title: "Mariam's University Allowance",
     location: "Ahmedabad, India",
     raised: 3000,
@@ -166,7 +166,7 @@ const CAROUSEL_CARDS = [
     urgent: false,
     verified: true,
     people: 1240,
-    hasContributed: true, // S User has contributed
+    hasContributed: true,
     title: "Masjid Al-Salam - New Library Annex.",
     location: "Pune, India",
     raised: 120000,
@@ -184,7 +184,7 @@ const CAROUSEL_CARDS = [
     urgent: true,
     verified: true,
     people: 5600,
-    hasContributed: false, //  User has NOT contributed
+    hasContributed: false,
     title: "Project Iftar 2026: Al Quoz Labor Camp",
     location: "Indore, India",
     raised: 10000,
@@ -202,12 +202,12 @@ const CAROUSEL_CARDS = [
     urgent: true,
     verified: true,
     people: 55,
-    hasContributed: false, //  User has NOT contributed
+    hasContributed: false,
     title: "Emergency Appeal: Turkey/Syria Earthquake",
     location: "Jaipur, India",
     raised: 2500,
     goal: 10000,
-    contributedBalance:  3200000 ,
+    contributedBalance: 3200000,
     progress: 25,
     description:
       "This is a savings pot for BXB office colleagues. Join us to save together and help each other financially.",
@@ -223,11 +223,11 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
   // Dynamic image height based on card width
   const imageHeight = cardWidth * 0.45;
 
-  //   Check if there are multiple images for carousel
+  // Check if there are multiple images for carousel
   const hasMultipleImages = card.images.length > 1;
 
   useEffect(() => {
-    //   Only run auto-scroll if there are multiple images
+    // Only run auto-scroll if there are multiple images
     if (!hasMultipleImages) return;
 
     const timer = setInterval(() => {
@@ -256,7 +256,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
   };
 
   return (
-    //   Wrap entire card in TouchableOpacity for navigation
+    // Wrap entire card in TouchableOpacity for navigation
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={onOpenDetails}
@@ -271,7 +271,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={onMomentumScrollEnd}
           scrollEventThrottle={16}
-          scrollEnabled={hasMultipleImages} //   Disable scroll if only 1 image
+          scrollEnabled={hasMultipleImages}
         >
           {card.images.map((img, idx) => (
             <Image
@@ -320,7 +320,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
           </View>
         )}
 
-        {/*   DOTS - Only show if multiple images */}
+        {/* DOTS - Only show if multiple images */}
         {hasMultipleImages && (
           <View style={styles.dotsWrap} pointerEvents="none">
             {card.images.map((_, i) => (
@@ -334,48 +334,40 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
             ))}
           </View>
         )}
+
+        {/*  BADGES ROW - Inside imageWrap for proper responsive positioning */}
+        <View style={styles.badgesRow} pointerEvents="none">
+          {card.verified && (
+            <View style={styles.verifiedBadge}>
+              <Image source={verifiedimg} style={styles.verifyimg} />
+              <Text style={styles.vVerifiedText}>Verified</Text>
+            </View>
+          )}
+
+          <View
+            style={[
+              styles.peopleBadge,
+              card.hasContributed && styles.peopleBadgeContributed,
+            ]}
+          >
+            <HugeiconsIcon
+              icon={UserIcon}
+              size={moderateScale(16)}
+              color={card.hasContributed ? "#FFFFFF" : "#000000"}
+              strokeWidth={2}
+            />
+            <Text
+              style={[
+                styles.peopleCountText,
+                card.hasContributed && styles.peopleCountTextContributed,
+              ]}
+            >
+              {card.people}
+            </Text>
+            {card.hasContributed && <Text style={styles.youText}> + You</Text>}
+          </View>
+        </View>
       </View>
-
-      {/* BADGES ROW - Below Image */}
-  {/* BADGES ROW - Below Image */}
-<View style={styles.badgesRow} pointerEvents="none">
-  {card.verified && (
-    <View
-      style={[
-        styles.verifiedBadgeBase,
-        card.hasContributed ? styles.verifiedBadgeLeft : styles.verifiedBadgeRight,
-      ]}
-    >
-      <Image source={verifiedimg} style={styles.verifyimg} />
-      <Text style={styles.vVerifiedText}>Verified</Text>
-    </View>
-  )}
-
-  <View
-    style={[
-      styles.peopleBadge,
-      card.hasContributed && styles.peopleBadgeContributed,
-    ]}
-  >
-    <HugeiconsIcon
-      icon={UserIcon}
-      size={moderateScale(16)}
-      color={card.hasContributed ? "#FFFFFF" : "#000000"}
-      strokeWidth={2}
-    />
-
-    <Text
-      style={[
-        styles.peopleCountText,
-        card.hasContributed && styles.peopleCountTextContributed,
-      ]}
-    >
-      {card.people}
-    </Text>
-
-    {card.hasContributed && <Text style={styles.youText}> + You</Text>}
-  </View>
-</View>
 
       {/* BODY SECTION */}
       <View style={styles.cardBody}>
@@ -414,7 +406,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
               </Text>
             </View>
 
-            {/*   Contribute button - stops propagation to prevent card navigation */}
+            {/* Contribute button - stops propagation to prevent card navigation */}
             <TouchableOpacity
               style={styles.contributeBtn}
               onPress={handleContributePress}
@@ -435,22 +427,23 @@ const GlobalPotsScreen = () => {
   const cardWidth = width - scale(32);
   const navigation = useNavigation();
 
- const toDetailPayload = (raw) => ({
-  id: raw.id,
-  title: raw.title,
-  category: raw.category,
-  urgent: !!raw.urgent,
-  verified: !!raw.verified,
-  people: raw.people ?? 0,
-  hasContributed: raw.hasContributed ?? false,
-  location: raw.location ?? "",
-  raised: raw.raised ?? 0,               //  current balance
-  contributedBalance: raw.contributedBalance ?? raw.raised ?? 0, // send
-  goal: raw.goal ?? 0,
-  progress: raw.progress ?? 0,
-  images: raw.images ?? (raw.img ? [raw.img] : []),
-  description: raw.description ?? "",
-});
+  const toDetailPayload = (raw) => ({
+    id: raw.id,
+    title: raw.title,
+    category: raw.category,
+    urgent: !!raw.urgent,
+    verified: !!raw.verified,
+    people: raw.people ?? 0,
+    hasContributed: raw.hasContributed ?? false,
+    location: raw.location ?? "",
+    raised: raw.raised ?? 0,
+    contributedBalance: raw.contributedBalance ?? raw.raised ?? 0,
+    goal: raw.goal ?? 0,
+    progress: raw.progress ?? 0,
+    images: raw.images ?? (raw.img ? [raw.img] : []),
+    description: raw.description ?? "",
+  });
+
   const onOpenDetails = (raw) => {
     navigation.navigate("GlobalPotDetailScreen", {
       data: toDetailPayload(raw),
@@ -553,7 +546,7 @@ const GlobalPotsScreen = () => {
             </ScrollView>
           </>
         }
-        //   Always use PotCard for same UI across all filters
+        // Always use PotCard for same UI across all filters
         renderItem={({ item }) => (
           <PotCard
             card={item}
@@ -614,24 +607,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(193, 153, 69, 0.3)",
     marginRight: scale(8),
   },
-peopleCountText: {
-  marginLeft: scale(4),
-  fontSize: RFValue(10),
-  color: "#333",
-  fontWeight: "600",
-},
 
-peopleCountTextContributed: {
-  color: "#FFFFFF",
-
-},
-
-youText: {
-  marginLeft: scale(0),
-  fontSize: RFValue(12),
-  fontWeight: "600",
-  color: "#FFFFFF",
-},
   filterChipActive: {
     backgroundColor: "rgba(193, 153, 69, 1)",
     borderColor: "#C19845",
@@ -665,7 +641,7 @@ youText: {
   },
 
   imageWrap: {
-    overflow: "hidden",
+    overflow: "visible", //  Changed to visible so badges can overflow
     position: "relative",
     width: "100%",
   },
@@ -695,14 +671,14 @@ youText: {
     backgroundColor: "rgba(0, 0, 0, 0.4)",
     paddingVertical: verticalScale(4),
     paddingHorizontal: scale(12),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20),
   },
 
   urgentBadge: {
     backgroundColor: "rgba(213, 18, 18, 0.41)",
     paddingVertical: verticalScale(4),
     paddingHorizontal: scale(12),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20),
   },
 
   categoryBadgeText: {
@@ -731,55 +707,34 @@ youText: {
     borderRadius: moderateScale(3),
   },
 
-    dotActive: { backgroundColor: "rgba(193, 153, 69, 1)" },
-
+  dotActive: {
+    backgroundColor: "rgba(193, 153, 69, 1)",
+  },
 
   dotInactive: {
     backgroundColor: "black",
   },
 
-  // BADGES ROW
+  // ===================== BADGES ROW =====================
   badgesRow: {
     flexDirection: "row",
-    justifyContent: "flex-end",
     alignItems: "center",
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(8),
-    gap: scale(8),
+    justifyContent: "flex-end",
+    gap: scale(10), //  Consistent 10 gap between badges
+    position: "absolute",
+    bottom: verticalScale(-13), //  Slightly below image (overlapping)
+    right: scale(12), //  Always 12 from right edge - RESPONSIVE
+    zIndex: 20,
   },
-  verifiedBadgeBase: {
-  flexDirection: "row",
-  alignItems: "center",
-  backgroundColor: "white",
-  paddingHorizontal: scale(10),
-  paddingVertical: verticalScale(4),
-  borderRadius: moderateScale(12),
-  shadowColor: "rgba(193, 153, 69, 1)",
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.15,
-  shadowRadius: 4,
-  elevation: 2,
-  borderWidth: 1.5,
-  borderColor: "rgba(193, 153, 69, 0.3)",
-  position: "absolute",
-  bottom: scale(15),
-},
 
-verifiedBadgeRight: {
-  right: scale(90),
-},
-
-verifiedBadgeLeft: {
-  left: scale(105),
-},
-
+  //  Verified Badge
   verifiedBadge: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "white",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -787,20 +742,16 @@ verifiedBadgeLeft: {
     elevation: 2,
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
-    position: "absolute",
-    bottom: scale(15),
-    right: scale(75),
-    
   },
 
-  //   Default People Badge Style
+  //  People Badge
   peopleBadge: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "white",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -808,18 +759,14 @@ verifiedBadgeLeft: {
     elevation: 2,
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
-    position: "absolute",
-    bottom: scale(15),
-    right: scale(10),
   },
 
-  //   NEW: Golden People Badge when user has contributed
+  //  Golden People Badge when user has contributed
   peopleBadgeContributed: {
-    backgroundColor: "rgba(193, 153, 69, 1)", // Golden background
+    backgroundColor: "rgba(193, 153, 69, 1)",
     borderColor: "rgba(193, 153, 69, 1)",
     shadowColor: "rgba(193, 153, 69, 0.5)",
     shadowOpacity: 0.3,
-    borderRadius:20
   },
 
   verifyimg: {
@@ -835,24 +782,28 @@ verifiedBadgeLeft: {
     color: "black",
   },
 
-  //   Default People Text Style
-  vPeopleText: {
-    marginLeft: scale(0),
+  peopleCountText: {
+    marginLeft: scale(4),
     fontSize: RFValue(10),
     color: "#333",
-    fontWeight: "500",
-    alignItems:"center"
-  },
-
-  //   NEW: White text when user has contributed
-  vPeopleTextContributed: {
-    color: "#FFFFFF",
     fontWeight: "600",
   },
 
-  // BODY
+  peopleCountTextContributed: {
+    color: "#FFFFFF",
+  },
+
+  youText: {
+    marginLeft: scale(2),
+    fontSize: RFValue(10),
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+
+  // ===================== BODY =====================
   cardBody: {
     paddingHorizontal: scale(12),
+    paddingTop: verticalScale(20), //  Added extra top padding to accommodate overlapping badges
     paddingBottom: verticalScale(12),
     width: "100%",
   },

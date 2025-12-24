@@ -69,7 +69,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
   );
 
   const [descExpanded, setDescExpanded] = useState(false);
-  const [showViewMore, setShowViewMore] = useState(false); // NEW: Track if View More should show
+  const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
   const imgScrollRef = useRef(null);
   const [heroW, setHeroW] = useState(width);
@@ -105,11 +105,10 @@ const GlobalPotsDetailScreen = ({ route }) => {
     setActiveImage(safeIdx);
   };
 
-  // NEW: Handle text layout to check if truncation is needed
+  // Handle text layout to check if truncation is needed
   const handleDescriptionLayout = (e) => {
     if (!descExpanded) {
       const { lines } = e.nativeEvent;
-      // Show View More only if text exceeds max lines
       setShowViewMore(lines.length >= DESC_MAX_LINES);
     }
   };
@@ -325,17 +324,25 @@ const GlobalPotsDetailScreen = ({ route }) => {
             </View>
           )}
 
-          {/* Verified + People badges */}
-          <View style={styles.heroBadges} pointerEvents="none">
+          {/* Dots */}
+          {images?.length > 1 ? (
+            <View style={styles.dotsWrap} pointerEvents="none">
+              {images.map((_, i) => (
+                <View
+                  key={i}
+                  style={[
+                    styles.dot,
+                    activeImage === i ? styles.dotActive : styles.dotInactive,
+                  ]}
+                />
+              ))}
+            </View>
+          ) : null}
+
+          {/*  BADGES ROW - Inside heroWrap for proper responsive positioning */}
+          <View style={styles.badgesRow} pointerEvents="none">
             {data?.verified && (
-              <View
-                style={[
-                  styles.verifiedBadgeBase,
-                  hasContributed
-                    ? styles.verifiedBadgeLeft
-                    : styles.verifiedBadgeRight,
-                ]}
-              >
+              <View style={styles.verifiedBadge}>
                 <Image source={verifiedimg} style={styles.verifyimgBadge} />
                 <Text style={styles.vVerifiedText}>Verified</Text>
               </View>
@@ -353,7 +360,6 @@ const GlobalPotsDetailScreen = ({ route }) => {
                 color={hasContributed ? "#FFFFFF" : "#000000"}
                 strokeWidth={1.5}
               />
-
               <Text
                 style={[
                   styles.peopleCountText,
@@ -362,25 +368,9 @@ const GlobalPotsDetailScreen = ({ route }) => {
               >
                 {data?.people ?? 0}
               </Text>
-
               {hasContributed && <Text style={styles.youText}> + You</Text>}
             </View>
           </View>
-
-          {/* Dots */}
-          {images?.length > 1 ? (
-            <View style={styles.dotsWrap} pointerEvents="none">
-              {images.map((_, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.dot,
-                    activeImage === i ? styles.dotActive : styles.dotInactive,
-                  ]}
-                />
-              ))}
-            </View>
-          ) : null}
         </View>
 
         {/* Title */}
@@ -471,9 +461,17 @@ const GlobalPotsDetailScreen = ({ route }) => {
             <Text style={styles.accordionHeaderText}>
               Sunduk Team has done by the following checks
             </Text>
-            <Text style={styles.accordionCaret}>{checksOpen ? "▾" : "▸"}</Text>
+<View style={styles.viewMoreIconWrap}>
+              <HugeiconsIcon
+                icon={checksOpen ? ArrowUp01Icon : ArrowDown01Icon}
+                size={moderateScale(16)}
+                color={GOLD}
+                strokeWidth={3}
+              />
+            </View>
+          {/* </TouchableOpacity> */}
           </TouchableOpacity>
-
+ 
           {checksOpen ? (
             <View style={styles.accordionBody}>
               {checksData.map((group, gi) => (
@@ -504,7 +502,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
           ) : null}
         </View>
 
-        {/* Description Section - FIXED */}
+        {/* Description Section */}
         <Text style={styles.sectionTitle}>Description</Text>
 
         <Text
@@ -529,8 +527,8 @@ const GlobalPotsDetailScreen = ({ route }) => {
               <HugeiconsIcon
                 icon={descExpanded ? ArrowUp01Icon : ArrowDown01Icon}
                 size={moderateScale(16)}
-                color="#7A5E1F"
-                strokeWidth={2}
+                color={GOLD}
+                strokeWidth={3}
               />
             </View>
           </TouchableOpacity>
@@ -607,13 +605,17 @@ const styles = StyleSheet.create({
     width: "100%",
     height: IMG_H,
     borderRadius: moderateScale(12),
-    overflow: "hidden",
+    overflow: "visible", //  Changed to visible so badges can overflow
     backgroundColor: "#EEE",
     marginTop: verticalScale(10),
-    marginBottom: verticalScale(8),
+    marginBottom: verticalScale(20), //  Increased to accommodate overlapping badges
     position: "relative",
   },
-  heroImg: { height: IMG_H, resizeMode: "cover" },
+  heroImg: { 
+    height: IMG_H, 
+    resizeMode: "cover",
+    borderRadius: moderateScale(12), //  Added border radius to image
+  },
   heroImgPlaceholder: { alignItems: "center", justifyContent: "center" },
 
   heroTopRow: {
@@ -637,21 +639,26 @@ const styles = StyleSheet.create({
   badgeUrgent: { backgroundColor: "rgba(213,18,18,0.41)" },
   badgeText: { color: "#fff", fontWeight: "700", fontSize: RFValue(10) },
 
-  heroBadges: {
+  // ===================== BADGES ROW - RESPONSIVE =====================
+  badgesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: scale(10), //  Consistent 10 gap between badges
     position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: verticalScale(0),
-    height: 1,
+    bottom: verticalScale(-15), //  Slightly below image (overlapping)
+    right: scale(12), //  Always 12 from right edge - RESPONSIVE
+    zIndex: 20,
   },
 
-  verifiedBadgeBase: {
+  //  Verified Badge - No more absolute positioning
+  verifiedBadge: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "white",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(22),
     shadowColor: "rgba(193, 153, 69, 1)",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -659,16 +666,6 @@ const styles = StyleSheet.create({
     elevation: 2,
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
-    position: "absolute",
-    bottom: 0,
-  },
-
-  verifiedBadgeRight: {
-    right: scale(90),
-  },
-
-  verifiedBadgeLeft: {
-    left: scale(105),
   },
 
   verifyimgBadge: {
@@ -684,13 +681,14 @@ const styles = StyleSheet.create({
     color: "black",
   },
 
+  //  People Badge - No more absolute positioning
   peopleBadge: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "white",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -698,11 +696,9 @@ const styles = StyleSheet.create({
     elevation: 2,
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
-    position: "absolute",
-    bottom: 0,
-    right: scale(10),
   },
 
+  //  Golden People Badge when user has contributed
   peopleBadgeContributed: {
     backgroundColor: "rgba(193, 153, 69, 1)",
     borderColor: "rgba(193, 153, 69, 1)",
@@ -714,7 +710,7 @@ const styles = StyleSheet.create({
     marginLeft: scale(4),
     fontSize: RFValue(10),
     color: "#333",
-    fontWeight: "500",
+    fontWeight: "600",
   },
 
   peopleCountTextContributed: {
@@ -722,9 +718,9 @@ const styles = StyleSheet.create({
   },
 
   youText: {
-    marginLeft: scale(0),
+    marginLeft: scale(2),
     fontSize: RFValue(10),
-    fontWeight: "500",
+    fontWeight: "600",
     color: "#FFFFFF",
   },
 
@@ -743,7 +739,12 @@ const styles = StyleSheet.create({
   dotActive: { backgroundColor: "rgba(193, 153, 69, 1)" },
   dotInactive: { backgroundColor: "black" },
 
-  title: { fontSize: RFValue(14), fontWeight: "700", color: TEXT },
+  title: { 
+    fontSize: RFValue(14), 
+    fontWeight: "500", 
+    color: TEXT,
+    marginTop: verticalScale(5), //  Added margin to accommodate badges
+  },
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -900,26 +901,27 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
 
-  // View More Button - UPDATED with icon
+  // View More Button
   viewMoreBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     alignSelf: "center",
     marginTop: verticalScale(8),
-    paddingVertical: verticalScale(6),
-    paddingHorizontal: scale(16),
-    backgroundColor: "rgba(193, 153, 69, 0.1)",
-    borderRadius: moderateScale(20),
-    borderWidth: 1,
-    borderColor: "rgba(193, 153, 69, 0.3)",
+    // paddingVertical: verticalScale(6),
+    // paddingHorizontal: scale(16),
+    // backgroundColor: "rgba(193, 153, 69, 0.1)",
+    // borderRadius: moderateScale(20),
+    // borderWidth: 1,
+    // borderColor: "rgba(193, 153, 69, 0.3)",
   },
   viewMoreText: {
-    color: "#7A5E1F",
+    color: GOLD,
     fontWeight: "700",
     fontSize: RFValue(11),
   },
   viewMoreIconWrap: {
-    marginLeft: scale(6),
+    marginLeft: scale(2),
+    marginTop:scale(3)
   },
 });
