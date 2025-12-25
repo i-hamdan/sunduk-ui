@@ -159,7 +159,6 @@ export default function InvestmentScreen() {
     }
   };
 
-console.log(Allpotdata,"ye investdashboard ka data he heeeeeeeeeeeeeeeeeeeeeeeeeeeee");
 
   useFocusEffect(
     useCallback(() => {
