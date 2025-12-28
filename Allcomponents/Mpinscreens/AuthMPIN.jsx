@@ -382,7 +382,7 @@ setSelectedReminderId(null)
       const message = data?.message?.toLowerCase() || "";
 
       if (!response.ok || data?.status === "FAIL") {
-        // 🔥 check if backend error is MPIN related
+        //      check if backend error is MPIN related
         if (
           message.includes("blocked") ||
           message.includes("locked") ||

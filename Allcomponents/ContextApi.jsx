@@ -123,7 +123,7 @@ const AppProvider = (props) => {
 
 
 
-  // 🔹 Global modal states
+  //     Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
   const [successMPINVisible, setSuccessMPINVisible] = useState(false);
 
@@ -167,7 +167,7 @@ const prevFailedVisible = useRef(failedVisible);
   };
 
 
-  // 🔹 Global functions to trigger modals
+  //     Global functions to trigger modals
   const showSuccess = (data, pot) => {
     setModalData(data);
     setSelectedToPot(pot);
@@ -183,7 +183,7 @@ const prevFailedVisible = useRef(failedVisible);
 
   useEffect(() => {
     if (!successVisible && !failedVisible) {
-      // 🔹 Refresh only after modals are closed
+      //     Refresh only after modals are closed
       setpotsDetailRefresh(true);
     }
   }, [successVisible, failedVisible]);
@@ -227,7 +227,7 @@ useEffect(() => {
   const failedJustClosed =
     prevFailedVisible.current === true && failedVisible === false;
 
-  // 🔹 When either modal just closed, THEN show notification
+  //     When either modal just closed, THEN show notification
   if ((successJustClosed || failedJustClosed) && checkgoalamountexceed) {
     showNotificationForGoalExceed(checkgoalamountexceed);
     setcheckgoalamountexceed(null);
@@ -337,7 +337,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
   }
 };
 
-  // 🔹 Success Modal
+  //     Success Modal
   const Success = () => (
     <Modal transparent visible={successVisible} animationType="slide">
       <Pressable style={styles.overlay} onPress={hideSuccess}>
@@ -515,7 +515,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
 
 
 
-  // 🔹 Failed Modal
+  //     Failed Modal
   const Failed = () => (
     <Modal transparent visible={failedVisible} animationType="slide">
       <Pressable style={styles.overlay} onPress={hideFailed}>
@@ -675,7 +675,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
     </Modal>
   );
 
-  // 🔹 Delete Modal
+  //     Delete Modal
   const DeleteModal = () => (
     <Modal transparent visible={deleteVisible} animationType="slide">
       <Pressable style={deleteModalStyles.overlay} onPress={hideDelete}>
@@ -744,7 +744,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
     </Modal>
   );
 
-  // 🔹 Delete Success Modal
+  //     Delete Success Modal
   const DeleteSuccess = () => {
     // Function to truncate text if longer than 9 chars
     const truncateName = (name) => {
@@ -816,7 +816,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
   };
 
 
-  // 🔹 Delete Failed Modal
+  //     Delete Failed Modal
   const DeleteFailed = () => (
     <Modal transparent visible={deleteFailedVisible} animationType="slide">
       <Pressable style={deleteSuccessStyles.overlay} onPress={hideDeleteFailed}>

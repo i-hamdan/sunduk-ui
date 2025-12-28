@@ -7,7 +7,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { scale, moderateScale,verticalScale } from 'react-native-size-matters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import messaging from '@react-native-firebase/messaging';  // 🔥 Added FCM import
+import messaging from '@react-native-firebase/messaging';  //      Added FCM import
 
 // Import your screens
 import Home from './Allcomponents/More';
@@ -126,7 +126,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
 
         //   Step 2 — Get FCM token
         const token = await messaging().getToken();
-        console.log("🔥 FCM TOKEN:", token);
+        console.log("     FCM TOKEN:", token);
         if (!token) {
           console.warn("⚠️ No FCM token received");
           return;

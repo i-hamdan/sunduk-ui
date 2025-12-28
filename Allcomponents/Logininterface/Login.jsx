@@ -40,7 +40,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
 
-  // 🔹 Google Login Flow
+  //     Google Login Flow
   const googleLogin = async () => {
     const loginUrl = `${BACKEND_URL}/api/sunduk-service/oauth2/authorization/google`;
     const redirectUrl = 'islamicbank://login-success';
@@ -69,7 +69,7 @@ const Login = () => {
     }
   };
 
-  // 🔹 Deep Link Handler (Updated for isMpinCreated)
+  //     Deep Link Handler (Updated for isMpinCreated)
   const handleDeepLink = async ({ url }) => {
     try {
       const queryString = url.split('?')[1];
@@ -119,7 +119,7 @@ console.log(user,"details of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
     }
   };
 
-  // 🔹 Listen for deep links (login success)
+  //     Listen for deep links (login success)
   useEffect(() => {
     const listener = Linking.addEventListener('url', event => {
       if (
@@ -263,7 +263,7 @@ console.log(user,"details of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
   );
 };
 
-// 🔹 Styles (same as before)
+//     Styles (same as before)
 
 const styles = StyleSheet.create({
   loginContainer: {
@@ -471,7 +471,7 @@ export default Login;
 //   const [password, setPassword] = useState('');
 //   const [rememberMe, setRememberMe] = useState(false);
 
-//   // 🔹 Google Login Flow
+//   //     Google Login Flow
 //   const googleLogin = async () => {
 //     const loginUrl =`${BACKEND_URL}/api/sunduk-service/oauth2/authorization/google`;
 //     const redirectUrl = 'islamicbank://login-success';
@@ -502,7 +502,7 @@ export default Login;
 //     }
 //   };
 
-//   // 🔹 Deep Link Handler
+//   //     Deep Link Handler
 // const handleDeepLink = async ({ url }) => {
 //   try {
 //     console.log(' Deep Link Received:', url);
@@ -593,7 +593,7 @@ export default Login;
 
 
 
-//   // 🔹 Add Deep Link Listener - Only for Login URLs
+//   //     Add Deep Link Listener - Only for Login URLs
 //   useEffect(() => {
 //     const listener = Linking.addEventListener('url', (event) => {
 //       // Only handle login-related deep links

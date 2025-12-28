@@ -211,7 +211,7 @@ socket.onmessage = (msg) => {
 
 
   socket.onerror = (err) => {
-    console.error("🔥 WebSocket error:", err.message || err);
+    console.error("     WebSocket error:", err.message || err);
   };
 
   socket.onclose = (e) => {
