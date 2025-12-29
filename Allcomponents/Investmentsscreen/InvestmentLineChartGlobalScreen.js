@@ -13,10 +13,16 @@ import * as d3 from "d3-shape";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 
 export default function InvestmentLineChartGlobalScreen({ data: dataobj }) {
-
   const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-  /* ---------------- PROCESS DATA (DAILY + MONTH TICKS) ---------------- */
+  const getLastNMonths = (endMonth, n = 6) => {
+    const endIndex = monthNames.indexOf(endMonth);
+    return Array.from({ length: n }, (_, i) =>
+      monthNames[(endIndex - (n - 1 - i) + 12) % 12]
+    );
+  };
+
+  /* ---------------- PROCESS DATA ---------------- */
 
   const { points, monthTicks } = useMemo(() => {
     if (!dataobj) return { points: [], monthTicks: [] };
@@ -24,31 +30,50 @@ export default function InvestmentLineChartGlobalScreen({ data: dataobj }) {
     const points = [];
     const monthTicks = [];
 
-const sortedMonths = Object.keys(dataobj)
-  .sort((a, b) => monthNames.indexOf(a) - monthNames.indexOf(b));
+    const dataMonths = Object.keys(dataobj).sort(
+      (a, b) => monthNames.indexOf(a) - monthNames.indexOf(b)
+    );
 
-const lastSixMonths = sortedMonths.slice(-6);
+    if (!dataMonths.length) {
+      return { points, monthTicks };
+    }
 
-lastSixMonths.forEach((month) => {
-  const arr = dataobj[month];
-  if (!arr?.length) return;
+    const lastMonth = dataMonths[dataMonths.length - 1];
+    const displayMonths = getLastNMonths(lastMonth, 6);
 
-  const startIndex = points.length;
+    displayMonths.forEach((month) => {
+      const monthIndex = monthTicks.length;
+      const arr = dataobj[month];
 
-  arr.forEach(d => {
-    points.push({
-      date: new Date(d.rawDate),
-      value: d.balance,
-    });
+if (Array.isArray(arr) && arr.length > 0) {
+  arr.forEach((d) => {
+    const date = new Date(d.rawDate);
+    if (Number.isFinite(d.balance)) {
+      points.push({
+        date,
+        value: d.balance,
+        monthIndex,
+        day: date.getDate(),
+        daysInMonth: new Date(
+          date.getFullYear(),
+          date.getMonth() + 1,
+          0
+        ).getDate(),
+      });
+    }
   });
+}
 
-  monthTicks.push({ month, index: startIndex });
-});
+
+      monthTicks.push({
+        month,
+        monthIndex,
+      });
+    });
 
     return { points, monthTicks };
   }, [dataobj]);
 
-  const cleanData = points.map(p => Number.isFinite(p.value) ? p.value : 0);
   const isReady = points.length > 0;
 
   /* ---------------- LAYOUT ---------------- */
@@ -57,7 +82,7 @@ lastSixMonths.forEach((month) => {
   const height = verticalScale(170);
   const svgWidth = screenWidth - scale(42);
   const paddingLeft = scale(30);
-  const paddingRight = scale(1);
+  const paddingRight = scale(20);
 
   const topLimit = verticalScale(30);
   const bottomLimit = height - verticalScale(35);
@@ -66,17 +91,32 @@ lastSixMonths.forEach((month) => {
 
   /* ---------------- SCALES ---------------- */
 
-  const xScale = (i) => {
-    if (points.length <= 1) return paddingLeft;
+  const monthXScale = (monthIndex) => {
+    const usable = svgWidth - paddingLeft - paddingRight;
     return (
       paddingLeft +
-      (i / (points.length - 1)) *
-        (svgWidth - paddingLeft - paddingRight)
+      (monthIndex / (monthTicks.length - 1)) * usable
     );
   };
 
-  const max = Math.max(...cleanData);
-  const min = Math.min(...cleanData);
+const xScale = (point) => {
+  const usable = svgWidth - paddingLeft - paddingRight;
+  const monthWidth = usable / monthTicks.length;
+
+  const dayProgress =
+    (point.day - 1) / Math.max(point.daysInMonth - 1, 1);
+
+  return (
+    paddingLeft +
+    point.monthIndex * monthWidth +
+    dayProgress * monthWidth
+  );
+};
+
+
+  const values = points.map(p => p.value);
+  const max = Math.max(...values);
+  const min = Math.min(...values);
 
   const yScale = (value) => {
     const chartHeight = bottomLimit - topLimit;
@@ -88,29 +128,40 @@ lastSixMonths.forEach((month) => {
 
   const linePath = d3
     .line()
-    .x((_, i) => xScale(i))
-    .y(d => yScale(d))
-    .curve(d3.curveMonotoneX)(cleanData);
+    .defined(d => Number.isFinite(d.value)) // 🔥 skip empty months
+    .x(d => xScale(d))
+    .y(d => yScale(d.value))
+    .curve(d3.curveMonotoneX)(points);
 
-  /* ---------------- TOUCH HANDLING ---------------- */
+  /* ---------------- TOUCH ---------------- */
 
   const [selectedX, setSelectedX] = useState(null);
   const [selectedValue, setSelectedValue] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
 
-  const handleTouch = (x) => {
-    const usable = svgWidth - paddingLeft - paddingRight;
-    const ratio = (x - paddingLeft) / usable;
-    const index = Math.round(ratio * (points.length - 1));
-    const clamped = Math.max(0, Math.min(points.length - 1, index));
+const handleTouch = (x) => {
+  if (!points.length) return;
 
-    const p = points[clamped];
-    if (!p) return;
+  let nearestPoint = null;
+  let minDistance = Infinity;
 
-    setSelectedX(xScale(clamped));
-    setSelectedValue(p.value);
-    setSelectedDate(p.date);
-  };
+  points.forEach(p => {
+    const px = xScale(p);
+    const distance = Math.abs(px - x);
+
+    if (distance < minDistance) {
+      minDistance = distance;
+      nearestPoint = p;
+    }
+  });
+
+  if (!nearestPoint) return;
+
+  setSelectedX(xScale(nearestPoint));
+  setSelectedValue(nearestPoint.value);
+  setSelectedDate(nearestPoint.date);
+};
+
 
   const panResponder = useMemo(() => {
     if (!isReady) return null;
@@ -125,7 +176,7 @@ lastSixMonths.forEach((month) => {
         handleTouch(nativeEvent.locationX);
       },
     });
-  }, [isReady, points.length]);
+  }, [isReady, points]);
 
   useEffect(() => {
     setSelectedX(null);
@@ -160,7 +211,7 @@ lastSixMonths.forEach((month) => {
             ))}
 
             {/* LINE */}
-            <Path d={linePath} stroke="#C19945" strokeWidth={moderateScale(3.5)} fill="none" />
+            <Path d={linePath} stroke="#C19945" strokeWidth={moderateScale(2)} fill="none" />
 
             {/* SELECTION */}
             {selectedX !== null && (
@@ -183,10 +234,10 @@ lastSixMonths.forEach((month) => {
             )}
 
             {/* MONTH LABELS */}
-            {monthTicks.map(({ month, index }) => (
+            {monthTicks.map(({ month, monthIndex }) => (
               <SvgText
                 key={month}
-                x={xScale(index)}
+                x={monthXScale(monthIndex)}
                 y={height - verticalScale(5)}
                 fill="rgba(0,0,0,0.45)"
                 fontSize={moderateScale(12)}
@@ -228,9 +279,8 @@ lastSixMonths.forEach((month) => {
                   {fmtDate(selectedDate)}
                 </SvgText>
               </G>
-
-
             )}
+
           </Svg>
         </View>
       </View>
