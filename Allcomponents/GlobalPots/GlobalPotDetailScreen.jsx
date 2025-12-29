@@ -177,25 +177,21 @@ const [activeTab, setActiveTab] = useState("Overview");
   return (
     <SafeAreaView style={styles.screen}>
       {/* Header with Title */}
-      <CommonHeader
-        navigation={navigation}
-        centerComponent={
-          <Text style={styles.headerTitle} numberOfLines={1}>
-            {headerTitle}
-          </Text>
-        }
-        rightComponent={
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <TouchableOpacity style={{ marginLeft: scale(14) }}>
-              <HugeiconsIcon
-                icon={MoreVerticalCircle01Icon}
-                size={24}
-                color="#000"
-              />
-            </TouchableOpacity>
-          </View>
-        }
-      />
+  <CommonHeader
+  navigation={navigation}
+  title={headerTitle}   // ✅ yahan title pass hoga
+  rightComponent={
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <TouchableOpacity style={{ marginLeft: scale(14) }}>
+        <HugeiconsIcon
+          icon={MoreVerticalCircle01Icon}
+          size={24}
+          color="#000"
+        />
+      </TouchableOpacity>
+    </View>
+  }
+/>
 
       {/* Tabs with underline indicator */}
       <View style={styles.tabsWrap}>
