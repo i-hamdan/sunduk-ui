@@ -302,9 +302,9 @@ Alert.alert('First add amount in pot');
             <View style={styles.textbox}>
               <Image source={investimg} style={styles.emoji} />
               <Text style={styles.text}>
-                Start growing your money.{"\n"}
-                You haven’t made any Invests yet{"\n"}
-                Begin today and earn around{"\n"}
+                Start growing your money.you{"\n"}
+                haven’t made any Invests yet{"\n"}
+                Begin today and earn around {"\n"}
                 10% returns any pot Fund
               </Text>
 

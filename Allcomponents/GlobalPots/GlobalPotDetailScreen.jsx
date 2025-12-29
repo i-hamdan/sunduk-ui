@@ -45,7 +45,7 @@ const CATEGORY_BG = "rgba(0,0,0,0.38)";
 const VERIFIED_BLUE = "#20A4FF";
 const PENDING_ORANGE = "#F2994A";
 
-const TABS = ["Overview", "Document", "Transactions", "Members", "Ask"];
+const TABS = ["Overview", "Document","Members","Transactions", "Chats"];
 
 // Default description
 const DEFAULT_DESCRIPTION =
@@ -64,9 +64,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
   const [activeImage, setActiveImage] = useState(0);
 
   // default Ask when coming from global pot -> pass { fromAsk: true }
-  const [activeTab, setActiveTab] = useState(
-    route?.params?.fromAsk ? "Ask" : "Overview"
-  );
+const [activeTab, setActiveTab] = useState("Overview");
 
   const [descExpanded, setDescExpanded] = useState(false);
   const [showViewMore, setShowViewMore] = useState(false);
@@ -199,7 +197,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
         }
       />
 
-      {/* Tabs + gold progress line under it */}
+      {/* Tabs with underline indicator */}
       <View style={styles.tabsWrap}>
         <ScrollView
           horizontal
@@ -210,39 +208,36 @@ const GlobalPotsDetailScreen = ({ route }) => {
             const active = tab === activeTab;
 
             return (
-              <TouchableOpacity
-                key={tab}
-                onPress={() => setActiveTab(tab)}
-                activeOpacity={0.85}
-                style={[
-                  styles.tabPill,
-                  active ? styles.tabPillActive : styles.tabPillInactive,
-                ]}
-              >
+             <TouchableOpacity
+  key={tab}
+onPress={() => {
+  if (tab === "Transactions") {
+    setActiveTab("Overview"); //  Detail screen pe overview underline hi rahe
+    navigation.navigate("GlobalTransaction", { pot: data });
+    return;
+  }
+  setActiveTab(tab);
+}}
+  activeOpacity={0.85}
+  style={styles.tabItem}
+>
                 <Text
                   style={[
-                    styles.tabPillText,
-                    active
-                      ? styles.tabPillTextActive
-                      : styles.tabPillTextInactive,
+                    styles.tabText,
+                    active ? styles.tabTextActive : styles.tabTextInactive,
                   ]}
                 >
                   {tab}
                 </Text>
+                {/* Golden underline for active tab */}
+                {active && <View style={styles.tabUnderline} />}
               </TouchableOpacity>
             );
           })}
         </ScrollView>
-
-        {/* thin progress line */}
-        <View style={styles.tabsProgressTrack}>
-          <View
-            style={[
-              styles.tabsProgressFill,
-              { width: `${Math.min(Math.max(progress, 0), 100)}%` },
-            ]}
-          />
-        </View>
+        
+        {/* Bottom border line */}
+        <View style={styles.tabsBottomBorder} />
       </View>
 
       {/* Content */}
@@ -461,7 +456,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
             <Text style={styles.accordionHeaderText}>
               Sunduk Team has done by the following checks
             </Text>
-<View style={styles.viewMoreIconWrap}>
+            <View style={styles.viewMoreIconWrap}>
               <HugeiconsIcon
                 icon={checksOpen ? ArrowUp01Icon : ArrowDown01Icon}
                 size={moderateScale(16)}
@@ -469,9 +464,8 @@ const GlobalPotsDetailScreen = ({ route }) => {
                 strokeWidth={3}
               />
             </View>
-          {/* </TouchableOpacity> */}
           </TouchableOpacity>
- 
+
           {checksOpen ? (
             <View style={styles.accordionBody}>
               {checksData.map((group, gi) => (
@@ -565,39 +559,54 @@ const styles = StyleSheet.create({
     maxWidth: scale(300),
   },
 
-  // tabs
-  tabsWrap: { borderBottomWidth: 0 },
+  // ===================== NEW TAB STYLES =====================
+  tabsWrap: { 
+    position: "relative",
+  },
   tabsRow: {
-    paddingHorizontal: scale(12),
+    paddingHorizontal: scale(14),
     paddingTop: verticalScale(6),
-    paddingBottom: verticalScale(8),
     alignItems: "center",
   },
 
-  tabPill: {
-    marginRight: scale(10),
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(6),
-    borderRadius: moderateScale(16),
-    borderWidth: 1,
+  tabItem: {
+    marginRight: scale(12),
+    paddingBottom: verticalScale(10),
+    position: "relative",
   },
-  tabPillActive: { backgroundColor: GOLD, borderColor: GOLD },
-  tabPillInactive: {
-    backgroundColor: "transparent",
-    borderColor: "transparent",
-  },
-  tabPillText: { fontSize: RFValue(12), fontWeight: "700" },
-  tabPillTextActive: { color: "#fff" },
-  tabPillTextInactive: { color: TAB_INACTIVE },
 
-  tabsProgressTrack: {
+  tabText: {
+    fontSize: RFValue(10),
+    fontWeight: "500",
+  },
+
+  tabTextActive: {
+    color: GOLD,
+    fontWeight: "600",
+  },
+
+  tabTextInactive: {
+    color: "black",
+  },
+
+  // Golden underline for active tab
+  tabUnderline: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
     height: scale(3),
+    backgroundColor: GOLD,
+    borderRadius: scale(2),
+  },
+
+  // Bottom border line (light gray)
+  tabsBottomBorder: {
+    height: 1,
     backgroundColor: "rgba(193,153,69,0.25)",
     width: "100%",
-    borderRadius: 3,
-    overflow: "hidden",
   },
-  tabsProgressFill: { height: "100%", backgroundColor: GOLD },
+  // ===================== END NEW TAB STYLES =====================
 
   content: { paddingHorizontal: scale(14), paddingBottom: verticalScale(40) },
 
@@ -605,16 +614,16 @@ const styles = StyleSheet.create({
     width: "100%",
     height: IMG_H,
     borderRadius: moderateScale(12),
-    overflow: "visible", //  Changed to visible so badges can overflow
+    overflow: "visible",
     backgroundColor: "#EEE",
     marginTop: verticalScale(10),
-    marginBottom: verticalScale(20), //  Increased to accommodate overlapping badges
+    marginBottom: verticalScale(20),
     position: "relative",
   },
-  heroImg: { 
-    height: IMG_H, 
+  heroImg: {
+    height: IMG_H,
     resizeMode: "cover",
-    borderRadius: moderateScale(12), //  Added border radius to image
+    borderRadius: moderateScale(12),
   },
   heroImgPlaceholder: { alignItems: "center", justifyContent: "center" },
 
@@ -639,19 +648,17 @@ const styles = StyleSheet.create({
   badgeUrgent: { backgroundColor: "rgba(213,18,18,0.41)" },
   badgeText: { color: "#fff", fontWeight: "700", fontSize: RFValue(10) },
 
-  // ===================== BADGES ROW - RESPONSIVE =====================
   badgesRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "flex-end",
-    gap: scale(10), //  Consistent 10 gap between badges
+    gap: scale(10),
     position: "absolute",
-    bottom: verticalScale(-15), //  Slightly below image (overlapping)
-    right: scale(12), //  Always 12 from right edge - RESPONSIVE
+    bottom: verticalScale(-15),
+    right: scale(12),
     zIndex: 20,
   },
 
-  //  Verified Badge - No more absolute positioning
   verifiedBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -681,7 +688,6 @@ const styles = StyleSheet.create({
     color: "black",
   },
 
-  //  People Badge - No more absolute positioning
   peopleBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -698,7 +704,6 @@ const styles = StyleSheet.create({
     borderColor: "rgba(193, 153, 69, 0.3)",
   },
 
-  //  Golden People Badge when user has contributed
   peopleBadgeContributed: {
     backgroundColor: "rgba(193, 153, 69, 1)",
     borderColor: "rgba(193, 153, 69, 1)",
@@ -739,11 +744,11 @@ const styles = StyleSheet.create({
   dotActive: { backgroundColor: "rgba(193, 153, 69, 1)" },
   dotInactive: { backgroundColor: "black" },
 
-  title: { 
-    fontSize: RFValue(14), 
-    fontWeight: "500", 
+  title: {
+    fontSize: RFValue(14),
+    fontWeight: "500",
     color: TEXT,
-    marginTop: verticalScale(5), //  Added margin to accommodate badges
+    marginTop: verticalScale(5),
   },
   locationRow: {
     flexDirection: "row",
@@ -908,12 +913,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignSelf: "center",
     marginTop: verticalScale(8),
-    // paddingVertical: verticalScale(6),
-    // paddingHorizontal: scale(16),
-    // backgroundColor: "rgba(193, 153, 69, 0.1)",
-    // borderRadius: moderateScale(20),
-    // borderWidth: 1,
-    // borderColor: "rgba(193, 153, 69, 0.3)",
   },
   viewMoreText: {
     color: GOLD,
@@ -922,6 +921,6 @@ const styles = StyleSheet.create({
   },
   viewMoreIconWrap: {
     marginLeft: scale(2),
-    marginTop:scale(3)
+    marginTop: scale(3),
   },
 });

@@ -17,7 +17,7 @@ import { AppContext } from '../ContextApi';
 
 const { width, height } = Dimensions.get('window');
 
-// ❗ CHANGE THIS TO YOUR ENV URL
+//  CHANGE THIS TO YOUR ENV URL
 
 const SplashScreen = ({ navigation }) => {
   const { BACKEND_URL } = useContext(AppContext);

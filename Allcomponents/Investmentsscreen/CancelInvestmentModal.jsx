@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Image,
   TouchableWithoutFeedback,
+  ActivityIndicator,
 } from "react-native";
 
 import investimg from "../../assets/investimg.png";
@@ -19,7 +20,20 @@ import {
 
 import { RFValue } from "react-native-responsive-fontsize";
 
-const CancelInvestmentModal = ({ visible, onClose, onWithdraw }) => {
+const CancelInvestmentModal = ({ 
+  visible, 
+  onClose, 
+  onWithdraw, 
+  loading = false,
+  investmentData = null
+}) => {
+
+  // Helper function to format numbers
+  const formatAmount = (amount) => {
+    if (amount === null || amount === undefined) return "0";
+    return Number(amount).toLocaleString();
+  };
+
   return (
     <Modal visible={visible} transparent animationType="fade">
       <TouchableWithoutFeedback onPress={onClose}>
@@ -48,40 +62,60 @@ const CancelInvestmentModal = ({ visible, onClose, onWithdraw }) => {
 
             <View style={styles.row}>
               <Text style={styles.leftLabel}>Investment Amount</Text>
-              <Text style={styles.rightValue}><Text style={{fontSize:RFValue(8),color:"gray"}}>AED</Text> 850</Text>
+              <Text style={styles.rightValue}>
+                <Text style={styles.currencyText}>AED</Text>{" "}
+                {formatAmount(investmentData?.investmentAmount)}
+              </Text>
             </View>
 
             <View style={styles.row}>
               <Text style={styles.leftLabel}>Current Value</Text>
-              <Text style={styles.rightValue}><Text style={{fontSize:RFValue(8),color:"gray"}}>AED</Text> 950</Text>
+              <Text style={styles.rightValue}>
+                <Text style={styles.currencyText}>AED</Text>{" "}
+                {formatAmount(investmentData?.currentValue)}
+              </Text>
             </View>
 
             <View style={styles.row}>
               <Text style={styles.leftLabel}>Withdrawal fee</Text>
-              <Text style={styles.rightValue}><Text style={{fontSize:RFValue(8),color:"gray"}}>AED</Text> 50</Text>
+              <Text style={styles.rightValue}>
+                <Text style={styles.currencyText}>AED</Text>{" "}
+                {formatAmount(investmentData?.withdrawalFee)}
+              </Text>
             </View>
-  <View style={styles.divider} />
+
+            <View style={styles.divider} />
+
             <View style={styles.row}>
               <Text style={styles.penaltiestext}>Penalties</Text>
               <TouchableOpacity>
                 <Text style={styles.linkText}>as per the T&C mention</Text>
               </TouchableOpacity>
-
             </View>
-          {/* Buttons */}
 
-                  <View style={styles.buttonRow}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelText}>Back</Text>
-            </TouchableOpacity>
+            {/* Buttons */}
+            <View style={styles.buttonRow}>
+              <TouchableOpacity 
+                style={styles.cancelBtn} 
+                onPress={onClose}
+                disabled={loading}
+              >
+                <Text style={styles.cancelText}>Back</Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity style={styles.withdrawBtn} onPress={onWithdraw}>
-              <Text style={styles.withdrawText}>Withdrawal</Text>
-            </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.withdrawBtn, loading && styles.disabledBtn]} 
+                onPress={onWithdraw}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator size="small" color="white" />
+                ) : (
+                  <Text style={styles.withdrawText}>Withdrawal</Text>
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
-          </View>
-
-    
         </View>
       </View>
     </Modal>
@@ -171,12 +205,17 @@ const styles = StyleSheet.create({
   penaltiestext: {
     fontSize: RFValue(12),
     color: "#000",
-    fontWeight:"500"
+    fontWeight: "500"
   },
+
   rightValue: {
     fontSize: RFValue(12),
-    // fontWeight: "500",
     color: "#000",
+  },
+
+  currencyText: {
+    fontSize: RFValue(8), 
+    color: "gray"
   },
 
   linkText: {
@@ -214,6 +253,11 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(10),
     marginLeft: scale(10),
     alignItems: "center",
+    justifyContent: "center",
+  },
+
+  disabledBtn: {
+    opacity: 0.7,
   },
 
   withdrawText: {
@@ -221,10 +265,10 @@ const styles = StyleSheet.create({
     color: "white",
     fontWeight: "500",
   },
+
   divider: {
     backgroundColor: "rgba(193, 153, 69, 0.3)",
     height: scale(1),
     marginVertical: verticalScale(10),
-
   },
 });

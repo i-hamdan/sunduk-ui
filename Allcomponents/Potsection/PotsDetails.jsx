@@ -1,6 +1,6 @@
 import {
   View, Text, Image, ScrollView, TouchableOpacity, TextInput,
-  StyleSheet, Modal, Pressable, Alert, FlatList, StatusBar, RefreshControl
+  StyleSheet, Modal, Pressable, Alert, FlatList, StatusBar, RefreshControl, ActivityIndicator 
 } from "react-native";
 
 import { RFValue } from "react-native-responsive-fontsize";
@@ -142,7 +142,7 @@ function PotsDetails({ route }) {
   const [showNotInvestedTooltip, setShowNotInvestedTooltip] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-
+const [loading, setLoading] = useState(true);  //  ADD THIS
 
   const investTransactions = [
     {
@@ -221,11 +221,14 @@ function PotsDetails({ route }) {
 
 const fetchPotById = async () => {
   try {
+    setLoading(true);
+    
     const storedUser = await AsyncStorage.getItem("userData");
     const userData = storedUser ? JSON.parse(storedUser) : null;
     const uuid = userData?.uuid;
     if (!uuid) return;
 
+    //  SIRF WALLET API (Investment API ki zarurat nahi)
     const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -238,25 +241,24 @@ const fetchPotById = async () => {
 
     const data = await res.json();
 
-        const potIcons = {
-          car: carimg,
-          home: Homeimg,
-          aeroplane: aeroplaneimg,
-          vacation: aeroplaneimg,
-          emergency: emergencyimg,
-          hajj: hajjimg,
-          education: eduactionimg,
-          wallet: WalletImg,
-          mainwallet: WalletImg,
-          default: PotsImg,
-        };
+    const potIcons = {
+      car: carimg,
+      home: Homeimg,
+      aeroplane: aeroplaneimg,
+      vacation: aeroplaneimg,
+      emergency: emergencyimg,
+      hajj: hajjimg,
+      education: eduactionimg,
+      wallet: WalletImg,
+      mainwallet: WalletImg,
+      default: PotsImg,
+    };
 
-      const getIcon = (keyOrName) => {
-        if (!keyOrName) return potIcons.default;
-        const key = String(keyOrName).toLowerCase().replace(/\s/g, "");
-        return potIcons[key] || potIcons.default;
-      };
-
+    const getIcon = (keyOrName) => {
+      if (!keyOrName) return potIcons.default;
+      const key = String(keyOrName).toLowerCase().replace(/\s/g, "");
+      return potIcons[key] || potIcons.default;
+    };
 
     if (res.ok && data?.subWallets) {
       const updatedPot = data.subWallets.find(
@@ -264,32 +266,45 @@ const fetchPotById = async () => {
       );
 
       if (updatedPot) {
-
-  setPot({
+        setPot({
           ...updatedPot,
           id: updatedPot.subWalletId,
           name: updatedPot.subWalletName,
           saved: Math.floor(Number(String(updatedPot.balance).replace(/,/g, ""))),
           goal: updatedPot.targetBalance,
           goalDate: updatedPot.targetDate,
-          progress: updatedPot.targetBalance > 0 ? Math.floor(Number(String(updatedPot.balance).replace(/,/g, ""))) / updatedPot.targetBalance : 0,
+          progress: updatedPot.targetBalance > 0 
+            ? Math.floor(Number(String(updatedPot.balance).replace(/,/g, ""))) / updatedPot.targetBalance 
+            : 0,
           created: updatedPot.createdAt,
           img: getIcon(updatedPot.subWalletIcon || updatedPot.icon || updatedPot.walletIcon || updatedPot.subWalletName),
           icon: updatedPot.subWalletName,
           mainWalletId: data.mainWalletId,
- });
-
+          
+          //  WALLET API SE FLAGS
+          isInvested: updatedPot.isInvested ?? false,
+          isCancelInvestment: updatedPot.isCancelInvestment ?? false,
+          gainOrLossPercentage: updatedPot.gainOrLossPercentage ?? 0,
+        });
       }
     }
   } catch (err) {
     console.error("Failed to refresh pot:", err);
+  } finally {
+    setLoading(false);
   }
 };
-
 useFocusEffect(
   useCallback(() => {
     fetchPotById();
     fetchTransactions();
+        console.log("=== POT STATE DEBUG ===");
+    console.log("pot.isInvested:", pot.isInvested);
+    console.log("pot.isCancelInvestment:", pot.isCancelInvestment);
+    console.log("typeof isInvested:", typeof pot.isInvested);
+    console.log("typeof isCancelInvestment:", typeof pot.isCancelInvestment);
+    console.log("Full pot object:", JSON.stringify(pot, null, 2));
+    console.log("=======================");
   }, [])
 );
 
@@ -863,86 +878,85 @@ const progressPct =
                 </View>
 
                 {/* Investment Status */}
-                {investmentData.isInvested ? (
-                  <TouchableOpacity
-                    style={styles.investButton}
-                    activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('PotInvestScreen', { pot})}
-                  >
-                    <View style={styles.investTextContainer}>
-                      <View style={styles.underlineWrapper}>
-                        <Text style={styles.investAmountText}>View Investment</Text>
-                        <View style={styles.textUnderline} />
-                      </View>
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text
-                          style={styles.investReturnText}>
-                          {pot.gainOrLossPercentage >= 0 ? "Gaining" : "Lossing"}
-                          <Text style={[styles.investReturnText, { color: pot.gainOrLossPercentage >= 0 ? '#10B981' : '#EF4444' }]}>{pot.gainOrLossPercentage >= 0 ? '+' : '-'} {Number(Math.abs(pot.gainOrLossPercentage)).toFixed(2)}% </Text>
-                          Return
-                        </Text>
-                        <TouchableOpacity
-                          style={{ marginLeft: 4 }}
-                          onPress={() => setShowInvestedTooltip(!showInvestedTooltip)}
-                          activeOpacity={0.7}
-                        >
-                          <HugeiconsIcon
-                            icon={InformationCircleIcon}
-                            size={14}
-                            color='#00000075'
-                            strokeWidth={2}
-                          />
-                        </TouchableOpacity>
-                        {showInvestedTooltip && (
-                          <View style={styles.tooltipWrapper}>
-                            <View style={styles.tooltipBox}>
-                              <Text style={styles.tooltipText}>
-                                Displayed returns are based on your current investment and risk level. Values may change with market performance over time.
-                              </Text>
-                            </View>
-                          </View>
-                        )}
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity
-                    style={styles.investButton}
-                    activeOpacity={0.8}
-                    onPress={() => Navigation.navigate('RiskLevel', { pot, fromPotDetails: true, potsList })}
-                  >
-                    <View style={styles.investTextContainer}>
-                      <View style={styles.underlineWrapper}>
-                        <Text style={styles.investAmountText}>Invest Amount</Text>
-                        <View style={styles.textUnderline} />
-                      </View>
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text style={styles.investReturnText}>Get {"14"}% return</Text>
-                        <TouchableOpacity
-                          style={{ marginLeft: 4 }}
-                          onPress={() => setShowNotInvestedTooltip(!showNotInvestedTooltip)}
-                          activeOpacity={0.7}
-                        >
-                          <HugeiconsIcon
-                            icon={InformationCircleIcon}
-                            size={14}
-                            color='#00000075'
-                            strokeWidth={2}
-                          />
-                        </TouchableOpacity>
-                        {showNotInvestedTooltip && (
-                          <View style={styles.tooltipWrapper}>
-                            <View style={styles.tooltipBox}>
-                              <Text style={styles.tooltipText}>
-                                Returns shown are indicative and based on high-risk investment options. Actual returns may vary.
-                              </Text>
-                            </View>
-                          </View>
-                        )}
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                )}
+    {/*  NEW CODE - 3 States Logic */}
+{/*  FIXED 3 States Logic */}
+{/*  FIXED Logic - isCancelInvestment ko PEHLE check karo */}
+
+{/*  CLEAN Logic with null check */}
+
+{loading ? (
+  //  Loading state
+  <View style={styles.investButton}>
+    <View style={styles.investTextContainer}>
+      <ActivityIndicator size="small" color="#C19945" />
+    </View>
+  </View>
+
+) : pot.isCancelInvestment === true ? (
+  //  Cancelled → Blur Screen
+   <TouchableOpacity
+    style={styles.investButton}
+    activeOpacity={0.8}
+    onPress={() => {
+      console.log("Navigating with pot:", pot);  //  ADD THIS
+      Navigation.navigate('PotInvestScreen', { 
+        pot,
+        isCancelled: true
+      });
+    }}
+  >
+    <View style={styles.investTextContainer}>
+      <View style={styles.underlineWrapper}>
+        <Text style={styles.investAmountText}>View Investment</Text>
+        <View style={styles.textUnderline} />
+      </View>
+      <Text style={[styles.investReturnText, { color: '#EF4444' }]}>
+        Investment Cancelled
+      </Text>
+    </View>
+  </TouchableOpacity>
+
+) : pot.isInvested === true ? (
+  //  Active → Normal Screen
+  <TouchableOpacity
+    style={styles.investButton}
+    activeOpacity={0.8}
+    onPress={() => Navigation.navigate('PotInvestScreen', { 
+      pot,
+      isCancelled: false 
+    })}
+  >
+    <View style={styles.investTextContainer}>
+      <View style={styles.underlineWrapper}>
+        <Text style={styles.investAmountText}>View Investment</Text>
+        <View style={styles.textUnderline} />
+      </View>
+      <Text style={styles.investReturnText}>
+        Gaining <Text style={{ color: '#10B981' }}>+{Number(pot.gainOrLossPercentage || 0).toFixed(2)}%</Text> Return
+      </Text>
+    </View>
+  </TouchableOpacity>
+
+) : (
+  //  Never Invested → RiskLevel
+  <TouchableOpacity
+    style={styles.investButton}
+    activeOpacity={0.8}
+    onPress={() => Navigation.navigate('RiskLevel', { 
+      pot, 
+      fromPotDetails: true, 
+      potsList 
+    })}
+  >
+    <View style={styles.investTextContainer}>
+      <View style={styles.underlineWrapper}>
+        <Text style={styles.investAmountText}>Invest Amount</Text>
+        <View style={styles.textUnderline} />
+      </View>
+      <Text style={styles.investReturnText}>Get 14% return</Text>
+    </View>
+  </TouchableOpacity>
+)}
               </View>
 
 

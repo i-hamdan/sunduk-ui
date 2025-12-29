@@ -41,7 +41,6 @@ export default function InvestmentLineChart() {
   const bottomLimit = height - verticalScale(35); // don't cover label area
   const numLines = 4;
   const step = (bottomLimit - topLimit) / (numLines - 1);
-  const usableWidth = svgWidth - paddingLeft - paddingRight;
 
   // maps an index to x coordinate across svgWidth
   const xScale = (i) =>
@@ -177,12 +176,14 @@ export default function InvestmentLineChart() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        ref={scrollRef}
         onScroll={(e) => setScrollX(e.nativeEvent.contentOffset.x)}
         scrollEventThrottle={16}
+        contentContainerStyle={{ paddingHorizontal: 0 }}
       >
-        <View style={{ width: svgWidth, height }}>
+        <View style={{ width: svgWidth, height, position: "relative" }}>
           <Svg width={svgWidth} height={height}>
-            {/* GRID */}
+            {/* horizontal grid */}
             {Array.from({ length: numLines }).map((_, i) => (
               <Line
                 key={i}
@@ -207,11 +208,12 @@ export default function InvestmentLineChart() {
             {selectedXGlobal !== null && (
               <>
                 <Line
-                  x1={xScale(selectedIndex)}
-                  x2={xScale(selectedIndex)}
+                  x1={selectedXGlobal}
+                  x2={selectedXGlobal}
                   y1={topLimit}
                   y2={bottomLimit}
                   stroke="#C19945"
+                  strokeWidth={1}
                   strokeDasharray="6 4"
                 />
 
@@ -301,7 +303,9 @@ export default function InvestmentLineChart() {
               top: 0,
               width: svgWidth,
               height: bottomLimit,
+              backgroundColor: "transparent",
             }}
+            pointerEvents="auto"
           />
         </View>
       </ScrollView>

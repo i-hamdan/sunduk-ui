@@ -1,3 +1,4 @@
+
 import React, { useContext, useEffect, useState } from "react";
 import {
   View,
@@ -220,7 +221,7 @@ const PaymentsScreen = () => {
                 </TouchableOpacity>
               </View>
               <View style={styles.billsRow}>
-                <TouchableOpacity onPress={() => navigation.navigate("Firsttimeinvtcreen")} style={styles.billBox}>
+                <TouchableOpacity style={styles.billBox}>
                   <View style={styles.circleWrap}>
                     <Image source={rechargeimg} style={styles.billImage} />
                   </View>
@@ -555,4 +556,3 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
 });
-
