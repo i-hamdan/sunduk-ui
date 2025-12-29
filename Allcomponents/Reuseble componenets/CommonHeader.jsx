@@ -36,7 +36,7 @@ const CommonHeader = ({
 
       {/* Back Button */}
       {hideBack ? (
-        <View style={{ width: 0 ,backgroundColor:"red"}} />   // 👈 Title starts fully left
+        <View style={{ width: 0 ,backgroundColor:"red"}} />   //  Title starts fully left
       ) : (
         <TouchableOpacity
           onPress={onBackPress || (() => navigation?.goBack())}
@@ -50,7 +50,7 @@ const CommonHeader = ({
       <View
         style={{
           flex: 1,
-          alignItems: hideBack ? "flex-start" : "center",   // 👈 Auto Left / Center
+          alignItems: hideBack ? "flex-start" : "center",   //  Auto Left / Center
         }}
       >
         <Text style={styles.titleText}>{title}</Text>
@@ -73,7 +73,6 @@ const CommonHeader = ({
           />
         </TouchableOpacity>
       )}
-
     </View>
   );
 };

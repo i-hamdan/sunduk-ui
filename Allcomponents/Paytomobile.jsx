@@ -285,7 +285,7 @@ function formatShortDate(dateString) {
 }
 
 
-
+  
 
 
   // Replace your fetchLastPaid implementation with this

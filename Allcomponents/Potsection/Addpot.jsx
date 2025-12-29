@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useContext, useMemo, useCallback } from 'react';
 import {
   View,
@@ -78,7 +79,7 @@ function AddPot({ route }) {
       }, 50);
   
       return () => clearTimeout(timeout);
-    }, [])
+    }, [])
   );
 
 

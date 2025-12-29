@@ -291,7 +291,6 @@ export default Reminderpage;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
-
   scrollContent: { padding: scale(15) },
   card: {
     backgroundColor: "#fff",

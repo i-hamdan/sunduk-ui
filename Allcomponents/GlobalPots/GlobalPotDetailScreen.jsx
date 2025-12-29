@@ -16,6 +16,8 @@ import {
   Location01Icon,
   UserIcon,
   MoreVerticalCircle01Icon,
+  ArrowDown01Icon,
+  ArrowUp01Icon,
 } from "@hugeicons/core-free-icons";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -43,11 +45,14 @@ const CATEGORY_BG = "rgba(0,0,0,0.38)";
 const VERIFIED_BLUE = "#20A4FF";
 const PENDING_ORANGE = "#F2994A";
 
-const TABS = ["Overview", "Document", "Transactions", "Members", "Ask"];
+const TABS = ["Overview", "Document","Members","Transactions", "Chats"];
 
-//   Default description - agar data mein description nahi hai toh ye show hoga
+// Default description
 const DEFAULT_DESCRIPTION =
   "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals. Medical assistance can be offered in hospitals, clinics, online consultations, or at home, ensuring patients receive proper care, comfort, and recovery guidance for better health outcomes.\n\n• Supports families by giving clear guidance on medication, follow-ups, and necessary lifestyle adjustments.";
+
+// Max lines before truncation
+const DESC_MAX_LINES = 6;
 
 const GlobalPotsDetailScreen = ({ route }) => {
   const navigation = useNavigation();
@@ -59,11 +64,10 @@ const GlobalPotsDetailScreen = ({ route }) => {
   const [activeImage, setActiveImage] = useState(0);
 
   // default Ask when coming from global pot -> pass { fromAsk: true }
-  const [activeTab, setActiveTab] = useState(
-    route?.params?.fromAsk ? "Ask" : "Overview"
-  );
+const [activeTab, setActiveTab] = useState("Overview");
 
   const [descExpanded, setDescExpanded] = useState(false);
+  const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
   const imgScrollRef = useRef(null);
   const [heroW, setHeroW] = useState(width);
@@ -75,8 +79,17 @@ const GlobalPotsDetailScreen = ({ route }) => {
   const contributedBalance = data?.contributedBalance ?? raised;
   const goalDate = data?.goalDate || "25 July 2025";
 
-  //   Description - agar data mein hai toh use karo, warna default
+  // Description
   const description = data?.description || DEFAULT_DESCRIPTION;
+
+  // Function to truncate title to 13 characters
+  const truncateTitle = (text, maxLength = 30) => {
+    if (!text) return "";
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + "...";
+  };
+
+  const headerTitle = truncateTitle(data?.title);
 
   const formatAED = (n) => {
     if (n === null || n === undefined || isNaN(Number(n))) return "0";
@@ -88,6 +101,14 @@ const GlobalPotsDetailScreen = ({ route }) => {
     const idx = Math.round(e.nativeEvent.contentOffset.x / w);
     const safeIdx = Math.max(0, Math.min(idx, Math.max(images.length - 1, 0)));
     setActiveImage(safeIdx);
+  };
+
+  // Handle text layout to check if truncation is needed
+  const handleDescriptionLayout = (e) => {
+    if (!descExpanded) {
+      const { lines } = e.nativeEvent;
+      setShowViewMore(lines.length >= DESC_MAX_LINES);
+    }
   };
 
   // checks content
@@ -155,18 +176,16 @@ const GlobalPotsDetailScreen = ({ route }) => {
 
   return (
     <SafeAreaView style={styles.screen}>
-      {/* Header */}
+      {/* Header with Title */}
       <CommonHeader
         navigation={navigation}
+        centerComponent={
+          <Text style={styles.headerTitle} numberOfLines={1}>
+            {headerTitle}
+          </Text>
+        }
         rightComponent={
           <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <TouchableOpacity>
-              <HugeiconsIcon
-                icon={MessageQuestionIcon}
-                size={24}
-                color={GOLD}
-              />
-            </TouchableOpacity>
             <TouchableOpacity style={{ marginLeft: scale(14) }}>
               <HugeiconsIcon
                 icon={MoreVerticalCircle01Icon}
@@ -178,7 +197,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
         }
       />
 
-      {/* Tabs + gold progress line under it */}
+      {/* Tabs with underline indicator */}
       <View style={styles.tabsWrap}>
         <ScrollView
           horizontal
@@ -189,39 +208,36 @@ const GlobalPotsDetailScreen = ({ route }) => {
             const active = tab === activeTab;
 
             return (
-              <TouchableOpacity
-                key={tab}
-                onPress={() => setActiveTab(tab)}
-                activeOpacity={0.85}
-                style={[
-                  styles.tabPill,
-                  active ? styles.tabPillActive : styles.tabPillInactive,
-                ]}
-              >
+             <TouchableOpacity
+  key={tab}
+onPress={() => {
+  if (tab === "Transactions") {
+    setActiveTab("Overview"); //  Detail screen pe overview underline hi rahe
+    navigation.navigate("GlobalTransaction", { pot: data });
+    return;
+  }
+  setActiveTab(tab);
+}}
+  activeOpacity={0.85}
+  style={styles.tabItem}
+>
                 <Text
                   style={[
-                    styles.tabPillText,
-                    active
-                      ? styles.tabPillTextActive
-                      : styles.tabPillTextInactive,
+                    styles.tabText,
+                    active ? styles.tabTextActive : styles.tabTextInactive,
                   ]}
                 >
                   {tab}
                 </Text>
+                {/* Golden underline for active tab */}
+                {active && <View style={styles.tabUnderline} />}
               </TouchableOpacity>
             );
           })}
         </ScrollView>
-
-        {/* thin progress line */}
-        <View style={styles.tabsProgressTrack}>
-          <View
-            style={[
-              styles.tabsProgressFill,
-              { width: `${Math.min(Math.max(progress, 0), 100)}%` },
-            ]}
-          />
-        </View>
+        
+        {/* Bottom border line */}
+        <View style={styles.tabsBottomBorder} />
       </View>
 
       {/* Content */}
@@ -303,17 +319,25 @@ const GlobalPotsDetailScreen = ({ route }) => {
             </View>
           )}
 
-          {/*   Verified + People badges (same style behavior as Global screen) */}
-          <View style={styles.heroBadges} pointerEvents="none">
+          {/* Dots */}
+          {images?.length > 1 ? (
+            <View style={styles.dotsWrap} pointerEvents="none">
+              {images.map((_, i) => (
+                <View
+                  key={i}
+                  style={[
+                    styles.dot,
+                    activeImage === i ? styles.dotActive : styles.dotInactive,
+                  ]}
+                />
+              ))}
+            </View>
+          ) : null}
+
+          {/*  BADGES ROW - Inside heroWrap for proper responsive positioning */}
+          <View style={styles.badgesRow} pointerEvents="none">
             {data?.verified && (
-              <View
-                style={[
-                  styles.verifiedBadgeBase,
-                  hasContributed
-                    ? styles.verifiedBadgeLeft
-                    : styles.verifiedBadgeRight,
-                ]}
-              >
+              <View style={styles.verifiedBadge}>
                 <Image source={verifiedimg} style={styles.verifyimgBadge} />
                 <Text style={styles.vVerifiedText}>Verified</Text>
               </View>
@@ -331,7 +355,6 @@ const GlobalPotsDetailScreen = ({ route }) => {
                 color={hasContributed ? "#FFFFFF" : "#000000"}
                 strokeWidth={1.5}
               />
-
               <Text
                 style={[
                   styles.peopleCountText,
@@ -340,25 +363,9 @@ const GlobalPotsDetailScreen = ({ route }) => {
               >
                 {data?.people ?? 0}
               </Text>
-
               {hasContributed && <Text style={styles.youText}> + You</Text>}
             </View>
           </View>
-
-          {/*   Dots - Global screen jaisa (bottom-left) */}
-          {images?.length > 1 ? (
-            <View style={styles.dotsWrap} pointerEvents="none">
-              {images.map((_, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.dot,
-                    activeImage === i ? styles.dotActive : styles.dotInactive,
-                  ]}
-                />
-              ))}
-            </View>
-          ) : null}
         </View>
 
         {/* Title */}
@@ -379,7 +386,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
           </View>
         ) : null}
 
-        {/*   Balances row (fixed: no absolute; big numbers won't drop) */}
+        {/* Balances row */}
         <View style={styles.balanceRow}>
           <View style={styles.balanceBox}>
             <Text style={styles.balanceLabel}>Current Balance</Text>
@@ -449,7 +456,14 @@ const GlobalPotsDetailScreen = ({ route }) => {
             <Text style={styles.accordionHeaderText}>
               Sunduk Team has done by the following checks
             </Text>
-            <Text style={styles.accordionCaret}>{checksOpen ? "▾" : "▸"}</Text>
+            <View style={styles.viewMoreIconWrap}>
+              <HugeiconsIcon
+                icon={checksOpen ? ArrowUp01Icon : ArrowDown01Icon}
+                size={moderateScale(16)}
+                color={GOLD}
+                strokeWidth={3}
+              />
+            </View>
           </TouchableOpacity>
 
           {checksOpen ? (
@@ -482,25 +496,37 @@ const GlobalPotsDetailScreen = ({ route }) => {
           ) : null}
         </View>
 
-        {/* Description */}
+        {/* Description Section */}
         <Text style={styles.sectionTitle}>Description</Text>
 
         <Text
-          numberOfLines={descExpanded ? undefined : 6}
+          numberOfLines={descExpanded ? undefined : DESC_MAX_LINES}
           style={styles.description}
+          onTextLayout={handleDescriptionLayout}
         >
           {description}
         </Text>
 
-        <TouchableOpacity
-          onPress={() => setDescExpanded((v) => !v)}
-          style={styles.viewMoreBtn}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.viewMoreText}>
-            {descExpanded ? "View Less" : "View More"}
-          </Text>
-        </TouchableOpacity>
+        {/* View More Button - Only shows when text is truncated */}
+        {(showViewMore || descExpanded) && (
+          <TouchableOpacity
+            onPress={() => setDescExpanded((v) => !v)}
+            style={styles.viewMoreBtn}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.viewMoreText}>
+              {descExpanded ? "View Less" : "View More"}
+            </Text>
+            <View style={styles.viewMoreIconWrap}>
+              <HugeiconsIcon
+                icon={descExpanded ? ArrowUp01Icon : ArrowDown01Icon}
+                size={moderateScale(16)}
+                color={GOLD}
+                strokeWidth={3}
+              />
+            </View>
+          </TouchableOpacity>
+        )}
 
         {/* Testimonials */}
         <View style={{ paddingVertical: moderateScale(18) }}>
@@ -522,60 +548,83 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: SURFACE,
-    paddingHorizontal: moderateScale(5),
+    paddingHorizontal: moderateScale(0),
   },
 
-  // tabs
-  tabsWrap: { borderBottomWidth: 0 },
+  headerTitle: {
+    fontSize: RFValue(14),
+    fontWeight: "700",
+    color: GOLD,
+    textAlign: "center",
+    maxWidth: scale(300),
+  },
+
+  // ===================== NEW TAB STYLES =====================
+  tabsWrap: { 
+    position: "relative",
+  },
   tabsRow: {
-    paddingHorizontal: scale(12),
+    paddingHorizontal: scale(14),
     paddingTop: verticalScale(6),
-    paddingBottom: verticalScale(8),
     alignItems: "center",
   },
 
-  // unified tab style
-  tabPill: {
-    marginRight: scale(10),
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(6),
-    borderRadius: moderateScale(16),
-    borderWidth: 1,
+  tabItem: {
+    marginRight: scale(12),
+    paddingBottom: verticalScale(10),
+    position: "relative",
   },
-  tabPillActive: { backgroundColor: GOLD, borderColor: GOLD },
-  tabPillInactive: {
-    backgroundColor: "transparent",
-    borderColor: "transparent",
-  },
-  tabPillText: { fontSize: RFValue(12), fontWeight: "700" },
-  tabPillTextActive: { color: "#fff" },
-  tabPillTextInactive: { color: TAB_INACTIVE },
 
-  // tabs progress bar
-  tabsProgressTrack: {
+  tabText: {
+    fontSize: RFValue(10),
+    fontWeight: "500",
+  },
+
+  tabTextActive: {
+    color: GOLD,
+    fontWeight: "600",
+  },
+
+  tabTextInactive: {
+    color: "black",
+  },
+
+  // Golden underline for active tab
+  tabUnderline: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
     height: scale(3),
+    backgroundColor: GOLD,
+    borderRadius: scale(2),
+  },
+
+  // Bottom border line (light gray)
+  tabsBottomBorder: {
+    height: 1,
     backgroundColor: "rgba(193,153,69,0.25)",
     width: "100%",
-    borderRadius: 3,
-    overflow: "hidden",
   },
-  tabsProgressFill: { height: "100%", backgroundColor: GOLD },
+  // ===================== END NEW TAB STYLES =====================
 
-  // content
   content: { paddingHorizontal: scale(14), paddingBottom: verticalScale(40) },
 
-  // hero
   heroWrap: {
     width: "100%",
     height: IMG_H,
     borderRadius: moderateScale(12),
-    overflow: "hidden",
+    overflow: "visible",
     backgroundColor: "#EEE",
     marginTop: verticalScale(10),
-    marginBottom: verticalScale(8),
+    marginBottom: verticalScale(20),
     position: "relative",
   },
-  heroImg: { height: IMG_H, resizeMode: "cover" },
+  heroImg: {
+    height: IMG_H,
+    resizeMode: "cover",
+    borderRadius: moderateScale(12),
+  },
   heroImgPlaceholder: { alignItems: "center", justifyContent: "center" },
 
   heroTopRow: {
@@ -599,23 +648,24 @@ const styles = StyleSheet.create({
   badgeUrgent: { backgroundColor: "rgba(213,18,18,0.41)" },
   badgeText: { color: "#fff", fontWeight: "700", fontSize: RFValue(10) },
 
-  //   Verified + People badges (Global screen behavior)
-  heroBadges: {
+  badgesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: scale(10),
     position: "absolute",
-    left: 0,
-    right: 0,
-    // dots bottom: 12, so badges ko thoda upar rakha to avoid overlap
-    bottom: verticalScale(0),
-    height: 1,
+    bottom: verticalScale(-15),
+    right: scale(12),
+    zIndex: 20,
   },
 
-  verifiedBadgeBase: {
+  verifiedBadge: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "white",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(22),
     shadowColor: "rgba(193, 153, 69, 1)",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -623,17 +673,7 @@ const styles = StyleSheet.create({
     elevation: 2,
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
-    position: "absolute",
-    bottom: 0,
   },
-
-  verifiedBadgeRight: {
-  right: scale(90),
-},
-
-verifiedBadgeLeft: {
-  left: scale(105),
-},
 
   verifyimgBadge: {
     width: moderateScale(14),
@@ -654,7 +694,7 @@ verifiedBadgeLeft: {
     backgroundColor: "white",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -662,9 +702,6 @@ verifiedBadgeLeft: {
     elevation: 2,
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
-    position: "absolute",
-    bottom: 0,
-    right: scale(10),
   },
 
   peopleBadgeContributed: {
@@ -678,7 +715,7 @@ verifiedBadgeLeft: {
     marginLeft: scale(4),
     fontSize: RFValue(10),
     color: "#333",
-    fontWeight: "500",
+    fontWeight: "600",
   },
 
   peopleCountTextContributed: {
@@ -686,13 +723,12 @@ verifiedBadgeLeft: {
   },
 
   youText: {
-    marginLeft: scale(0),
+    marginLeft: scale(2),
     fontSize: RFValue(10),
-    fontWeight: "500",
+    fontWeight: "600",
     color: "#FFFFFF",
   },
 
-  //   dots (Global screen jaisa)
   dotsWrap: {
     position: "absolute",
     bottom: verticalScale(12),
@@ -708,8 +744,12 @@ verifiedBadgeLeft: {
   dotActive: { backgroundColor: "rgba(193, 153, 69, 1)" },
   dotInactive: { backgroundColor: "black" },
 
-  // title + location
-  title: { fontSize: RFValue(14), fontWeight: "700", color: TEXT },
+  title: {
+    fontSize: RFValue(14),
+    fontWeight: "500",
+    color: TEXT,
+    marginTop: verticalScale(5),
+  },
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -718,7 +758,6 @@ verifiedBadgeLeft: {
   },
   locationText: { color: TEXT_MUTED, fontSize: RFValue(12) },
 
-  //   balances (fixed)
   balanceRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -743,7 +782,6 @@ verifiedBadgeLeft: {
   },
   balanceAED: { color: "black", fontSize: RFValue(10) },
 
-  // progress + goal
   progressRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -768,7 +806,6 @@ verifiedBadgeLeft: {
     borderRadius: scale(6),
   },
 
-  // goal date + contribute
   goalRow: {
     marginTop: verticalScale(10),
     flexDirection: "row",
@@ -790,7 +827,6 @@ verifiedBadgeLeft: {
   },
   contributeText: { color: "#fff", fontWeight: "800", fontSize: RFValue(11) },
 
-  // accordion
   accordionWrap: {
     marginTop: verticalScale(14),
     borderWidth: 1,
@@ -813,7 +849,10 @@ verifiedBadgeLeft: {
     fontSize: RFValue(10),
   },
   accordionCaret: { fontSize: RFValue(16), color: "#E2CFA3" },
-  accordionBody: { paddingHorizontal: scale(12), paddingBottom: verticalScale(12) },
+  accordionBody: {
+    paddingHorizontal: scale(12),
+    paddingBottom: verticalScale(12),
+  },
 
   badgeimg: { width: scale(22), height: scale(20), resizeMode: "contain" },
 
@@ -853,7 +892,7 @@ verifiedBadgeLeft: {
     fontWeight: "500",
   },
 
-  // description
+  // Description section
   sectionTitle: {
     marginTop: verticalScale(14),
     fontSize: RFValue(12),
@@ -866,11 +905,22 @@ verifiedBadgeLeft: {
     fontSize: RFValue(11),
     lineHeight: 18,
   },
+
+  // View More Button
   viewMoreBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     alignSelf: "center",
-    marginTop: verticalScale(6),
-    paddingVertical: verticalScale(6),
-    paddingHorizontal: scale(12),
+    marginTop: verticalScale(8),
   },
-  viewMoreText: { color: "#7A5E1F", fontWeight: "700" },
+  viewMoreText: {
+    color: GOLD,
+    fontWeight: "700",
+    fontSize: RFValue(11),
+  },
+  viewMoreIconWrap: {
+    marginLeft: scale(2),
+    marginTop: scale(3),
+  },
 });

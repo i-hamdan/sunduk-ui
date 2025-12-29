@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, useContext } from "react";
 import {
     View,
@@ -40,7 +41,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 export default function RiskLevelScreen({ navigation, route }) {
 const Navigation = useNavigation();
     // pot data (fallback example)
-    const { pot, potsList, fromPotDetails = true, fromPotInvest } = route.params || {};
+    const { pot, potsList, fromPotDetails = true, fromPotInvest,isReInvest =false } = route.params || {};
     const potAmount = Number(pot?.saved?.toString().replace(/,/g, "")) || 0;
 
     const [sliderValue, setSliderValue] = useState(0);
@@ -137,46 +138,64 @@ const { BACKEND_URL } = useContext(AppContext);
     };
 
 
-    const handlePot = async () => {
-        try {
-            const storedUser = await AsyncStorage.getItem('userData');
-            const userData = storedUser ? JSON.parse(storedUser) : null;
-            const uuid = userData?.uuid;
+   // RiskLevel Screen - handlePot function
 
-            if (!uuid) {
-                Alert.alert("Error", "User UUID not found. Please login again.");
-                return;
-            }
+const handlePot = async () => {
+  try {
+    const storedUser = await AsyncStorage.getItem('userData');
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
 
-            const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
-                    uuid: uuid,
-                    subWalletId: pot.id,
-                    riskLevel: potential.level,
-                    requestType: "CREATE_INVESTMENT"
-                }),
-            });
+    if (!uuid) {
+      Alert.alert("Error", "User UUID not found. Please login again.");
+      return;
+    }
 
-            if (res.ok) {
-                setShowConfirmModal(false);
-                  navigation.replace("PotInvestScreen", {
-                    pot,
-                    selectedRisk: LEVELS[selectedLevel]?.label,
-                    riskId: selectedLevel,
-                    expectedReturn: potential?.expectedReturn,
-                    range: potential?.rangeText,
-                  });
+    // ✅ FIX - Use pot.id OR pot.subWalletId
+    const potId = pot?.id || pot?.subWalletId;
+    
+    console.log("Creating investment for pot:", potId);
+    
+    if (!potId) {
+      Alert.alert("Error", "Pot ID not found.");
+      return;
+    }
 
-            } else {
-                Alert.alert("Error", data?.message || "Failed to create pot");
-            }
-        } catch (error) {
-            Alert.alert("Error", JSON.stringify(error.message));
-        }
-    };
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/investments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        uuid: uuid,
+        subWalletId: potId,  // ✅ Use potId
+        riskLevel: potential.level,
+        requestType: "CREATE_INVESTMENT"
+      }),
+    });
+
+    const data = await res.json();
+    console.log("Create Investment Response:", data);
+
+    if (res.ok) {
+      setShowConfirmModal(false);
+      navigation.replace("PotInvestScreen", {
+        pot: {
+          ...pot,
+          id: potId,  // ✅ Ensure id is set
+        },
+        selectedRisk: LEVELS[selectedLevel]?.label,
+        riskId: selectedLevel,
+        expectedReturn: potential?.expectedReturn,
+        range: potential?.rangeText,
+      });
+    } else {
+      Alert.alert("Error", data?.message || "Failed to create investment");
+    }
+  } catch (error) {
+    console.error("Error:", error);
+    Alert.alert("Error", error.message || "Something went wrong");
+  }
+};
 
     const handleUpdateRiskLevel = async () => {
         try{
@@ -527,19 +546,21 @@ console.log(res,"ye he resssssssssssssssssssssdataaaaaaaaaaaaaaaaaaaaaaa");
                                 <Text style={styles.cancelText}>Cancel</Text>
                             </TouchableOpacity>
 
-                            <TouchableOpacity
-                                style={styles.confirmBtn}
-                                onPress={() => {
-                                    if(fromPotInvest){
-                                        handleUpdateRiskLevel();
-                                    }else{
-                                      handlePot()
-                                    }
-                                }}
-                                activeOpacity={0.8}
-                            >
-                                <Text style={styles.confirmText}>Confirm</Text>
-                            </TouchableOpacity>
+                               <TouchableOpacity
+        style={styles.confirmBtn}
+        onPress={() => {
+            if (fromPotInvest && !isReInvest) {
+                // ✅ Change Risk - UPDATE API
+                handleUpdateRiskLevel();
+            } else {
+                // ✅ Create Investment (First time OR Re-invest after cancel)
+                handlePot();
+            }
+        }}
+        activeOpacity={0.8}
+    >
+        <Text style={styles.confirmText}>Confirm</Text>
+    </TouchableOpacity>
 
                         </View>
                     </View>

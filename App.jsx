@@ -78,7 +78,9 @@ import GlobalPotChatTransactionScreen from './Allcomponents/GlobalPotChatTransac
 import Globalpotscreen from "./Allcomponents/GlobalPots/Globalpotsscreen";
 import CommonHeader from "./Allcomponents/Reuseble componenets/CommonHeader"
 import GlobalPotDetailScreen from './Allcomponents/GlobalPots/GlobalPotDetailScreen'
-
+import { TextEncoder, TextDecoder } from "text-encoding";
+import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/GlobalTransactionDetailsScreen';
+import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 
 
 
@@ -88,8 +90,6 @@ const PotsStackNav = createNativeStackNavigator();
 
 
 
-import { TextEncoder, TextDecoder } from "text-encoding";
-import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/GlobalTransactionDetailsScreen';
 
 if (typeof global.TextEncoder === "undefined") {
   global.TextEncoder = TextEncoder;
@@ -455,7 +455,11 @@ function MainTabs() {
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
             <Stack.Screen  name="FAQs"  component={FAQs}/>
             <Stack.Screen name='Documents' component={Documents}/>
-
+<Stack.Screen
+  name="GlobalTransaction"
+  component={GlobalTransaction}
+  options={{ headerShown: false }}
+/>
 
           </Stack.Navigator>
         </NavigationContainer>

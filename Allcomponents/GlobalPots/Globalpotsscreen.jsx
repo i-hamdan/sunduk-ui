@@ -13,14 +13,28 @@ import {
 
 import BXBimg from "../../assets/GlobalScreenimages/BXBimg.png";
 
-import Saving1img from "../../assets/GlobalCrouselImg/Savings1.png"
-import Travel1img from "../../assets/GlobalCrouselImg/Travel1.png"
-import Travel2img from "../../assets/GlobalCrouselImg/Travel2.png"
-import Travel3img from "../../assets/GlobalCrouselImg/Travel3.png"
-import Travel4img from "../../assets/GlobalCrouselImg/Travel4.png"
-import Travel5img from "../../assets/GlobalCrouselImg/Travel5.png"
-import Household1img from "../../assets/GlobalCrouselImg/Household1.png"
+import Saving1img from "../../assets/GlobalCrouselImg/Savings1.png";
+import Travel1img from "../../assets/GlobalCrouselImg/Travel1.png";
+import Travel2img from "../../assets/GlobalCrouselImg/Travel2.png";
+import Travel3img from "../../assets/GlobalCrouselImg/Travel3.png";
+import Travel4img from "../../assets/GlobalCrouselImg/Travel4.png";
+import Travel5img from "../../assets/GlobalCrouselImg/Travel5.png";
+import Household1img from "../../assets/GlobalCrouselImg/Household1.png";
+import Household2img from "../../assets/GlobalCrouselImg/Household2.png";
+import Household3img from "../../assets/GlobalCrouselImg/Household3.png";
+import Household4img from "../../assets/GlobalCrouselImg/Household4.png";
 
+import FamilyEducation1img from "../../assets/GlobalCrouselImg/FamilyEducation1.png";
+import FamilyEducation2img from "../../assets/GlobalCrouselImg/FamilyEducation2.png";
+import FamilyEducation3img from "../../assets/GlobalCrouselImg/FamilyEducation3.png";
+import FamilyEducation4img from "../../assets/GlobalCrouselImg/FamilyEducation4.png";
+import FamilyEducation5img from "../../assets/GlobalCrouselImg/FamilyEducation5.png";
+import Sadaqah1img from "../../assets/GlobalCrouselImg/Sadaqah1.png";
+import Sadaqah2img from "../../assets/GlobalCrouselImg/Sadaqah2.png";
+import Sadaqah3img from "../../assets/GlobalCrouselImg/Sadaqah3.png";
+import Sadaqah4img from "../../assets/GlobalCrouselImg/Sadaqah4.png";
+import Sadaqah5img from "../../assets/GlobalCrouselImg/Sadaqah5.png";
+import DisasterRelief1img from "../../assets/GlobalCrouselImg/Relief1.png";
 
 import mosqueimg from "../../assets/GlobalScreenimages/mosqueimg.jpg";
 import operationimg from "../../assets/GlobalScreenimages/operationimg.png";
@@ -69,15 +83,17 @@ const CAROUSEL_CARDS = [
   // ================= SAVINGS =================
   {
     id: "m1",
-    images: [BXBimg],
+    images: [Saving1img],
     category: "Savings",
-    urgent: false,
-    verified: false,
+    urgent: true,
+    verified: true,
     people: 10,
+    hasContributed: true,
     title: "BXB Office Colleagues Jamiyah Cycle 4",
     location: "Bhopal, India",
     raised: 10000,
     goal: 100000,
+    contributedBalance: 30000,
     progress: 10,
     description:
       "This is a savings pot for BXB office colleagues. Join us to save together and help each other financially.",
@@ -85,31 +101,35 @@ const CAROUSEL_CARDS = [
   // ================= TRAVEL =================
   {
     id: "t1",
-    images: [Travel1img,Travel2img,Travel3img,Travel4img,Travel5img],
+    images: [Travel1img, Travel2img, Travel3img, Travel4img, Travel5img],
     category: "Travel",
     urgent: false,
     verified: false,
     people: 5,
+    hasContributed: true,
     title: "The Khan Family - Turkey Summer Trip 2026",
     location: "Delhi, India",
     raised: 12500,
     goal: 45000,
     progress: 20,
+    contributedBalance: 20000,
     description:
       "We are planning a 10-day family trip to Istanbul and Cappadocia for the summer holidays. This pot allows all adult family members (Dad, Mom, and the two eldest brothers) to contribute monthly towards the fund so it doesn't burden one person. We have set a budget of 45k which includes Emirates flights, Airbnb in Sultanahmet, and a hot air balloon ride. We have already spent 7,500 AED from this pot to book the flight tickets early to get the discount (see history). The remaining balance will accumulate for hotels and shopping money. Let's make this trip memorable!",
   },
   // ================= HOUSEHOLD =================
   {
     id: "h1",
-    images: [BXBimg],
+    images: [Household1img, Household2img, Household3img, Household4img],
     category: "Household",
     urgent: true,
     verified: false,
     people: 3,
+    hasContributed: false,
     title: "Apt 2402 Marina - Rent & Bills",
     location: "Mumbai, India",
     raised: 2400,
     goal: 85000,
+    contributedBalance: 60000,
     progress: 18,
     description:
       "This shared pot is for Rahul, Ahmed, and Steve to manage our apartment expenses in Dubai Marina. We each contribute 2,500 AED monthly for DEWA, Internet, and groceries, plus our share of the quarterly rent cheques.Instead of splitting bills every dinner or arguing about who bought milk, we all use the Sunduk card linked to this pot for any house-related purchase. The current balance is low because we just cleared the Q3 rent cheque. Please top up before the 15th for the DEWA bill auto-pay!",
@@ -117,16 +137,24 @@ const CAROUSEL_CARDS = [
   // ================= FAMILY/EDUCATION =================
   {
     id: "fh1",
-    images: [BXBimg],
+    images: [
+      FamilyEducation1img,
+      FamilyEducation2img,
+      FamilyEducation3img,
+      FamilyEducation4img,
+      FamilyEducation5img,
+    ],
     category: "Family/Education",
     urgent: false,
     verified: false,
     people: 2,
+    hasContributed: false,
     title: "Mariam's University Allowance",
     location: "Ahmedabad, India",
     raised: 3000,
     goal: 2000,
     progress: 20,
+    contributedBalance: 18000,
     description:
       "This pot is created to manage Mariam's expenses for her first year at University. Dad and Mom will deposit money here at the start of the month. Mariam has a linked card to spend from this pot for transport, books, university cafeteria lunches, and stationary.This teaches financial responsibility while giving parents oversight to ensure spending is Shariah-compliant and within budget. If the balance hits zero before the month ends, no more top-ups until next month!",
   },
@@ -138,10 +166,12 @@ const CAROUSEL_CARDS = [
     urgent: false,
     verified: true,
     people: 1240,
+    hasContributed: true,
     title: "Masjid Al-Salam - New Library Annex.",
     location: "Pune, India",
     raised: 120000,
     goal: 500000,
+    contributedBalance: 350000,
     progress: 31,
     description:
       "Our neighborhood mosque serves over 2,000 worshippers, but we lack a dedicated space for Islamic studies and youth education. We are building a library annex and a reading room. The project involves structural work, AC installation, and purchasing 500+ books.We believe in total transparency. As you can see in the balance, we have raised 350k, but the current balance is 120k. This is because we have already paid 230k to BuildRight Contractors for the foundation and pillars. You can view the invoice and site photos in the updates tab. Please help us finish the roof!",
@@ -149,15 +179,17 @@ const CAROUSEL_CARDS = [
   // ================= SADAQAH =================
   {
     id: "s1",
-    images: [educationimg, educationimg, educationimg],
+    images: [Sadaqah1img, Sadaqah2img, Sadaqah3img, Sadaqah4img, Sadaqah5img],
     category: "Sadaqah",
     urgent: true,
     verified: true,
     people: 5600,
+    hasContributed: false,
     title: "Project Iftar 2026: Al Quoz Labor Camp",
     location: "Indore, India",
     raised: 10000,
     goal: 200000,
+    contributedBalance: 150000,
     progress: 20,
     description:
       "We are partnering with a certified kitchen. The low current balance is because we pay the catering company weekly in advance. Every dirham you contribute goes directly to the food invoice. Join us in earning the reward of feeding a fasting person.",
@@ -165,15 +197,17 @@ const CAROUSEL_CARDS = [
   // ================= DISASTER RELIEF =================
   {
     id: "ds1",
-    images: [educationimg, educationimg, educationimg],
+    images: [DisasterRelief1img],
     category: "Disaster Relief",
     urgent: true,
     verified: true,
     people: 55,
+    hasContributed: false,
     title: "Emergency Appeal: Turkey/Syria Earthquake",
     location: "Jaipur, India",
     raised: 2500,
     goal: 10000,
+    contributedBalance: 3200000,
     progress: 25,
     description:
       "This is a savings pot for BXB office colleagues. Join us to save together and help each other financially.",
@@ -189,7 +223,13 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
   // Dynamic image height based on card width
   const imageHeight = cardWidth * 0.45;
 
+  // Check if there are multiple images for carousel
+  const hasMultipleImages = card.images.length > 1;
+
   useEffect(() => {
+    // Only run auto-scroll if there are multiple images
+    if (!hasMultipleImages) return;
+
     const timer = setInterval(() => {
       const nextIndex =
         activeIndex === card.images.length - 1 ? 0 : activeIndex + 1;
@@ -203,15 +243,25 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
     }, 2800);
 
     return () => clearInterval(timer);
-  }, [activeIndex, card.images.length, cardWidth]);
+  }, [activeIndex, card.images.length, cardWidth, hasMultipleImages]);
 
   const onMomentumScrollEnd = (e) => {
     const index = Math.round(e.nativeEvent.contentOffset.x / cardWidth);
     setActiveIndex(index);
   };
 
+  // Handle contribute button press
+  const handleContributePress = () => {
+    navigation.navigate("GlobalPotChatTransactionScreen");
+  };
+
   return (
-    <View style={[styles.card, { width: cardWidth }]}>
+    // Wrap entire card in TouchableOpacity for navigation
+    <TouchableOpacity
+      activeOpacity={0.9}
+      onPress={onOpenDetails}
+      style={[styles.card, { width: cardWidth }]}
+    >
       {/* IMAGE SECTION */}
       <View style={[styles.imageWrap, { height: imageHeight }]}>
         <ScrollView
@@ -220,6 +270,8 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={onMomentumScrollEnd}
+          scrollEventThrottle={16}
+          scrollEnabled={hasMultipleImages}
         >
           {card.images.map((img, idx) => (
             <Image
@@ -235,7 +287,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
 
         {/* TOP TAGS - Category & Urgent */}
         {Platform.OS === "ios" ? (
-          <View style={styles.topTags}>
+          <View style={styles.topTags} pointerEvents="none">
             <BlurView blurType="light" blurAmount={20} style={styles.badgeBlur}>
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryBadgeText}>{card.category}</Text>
@@ -255,7 +307,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
             )}
           </View>
         ) : (
-          <View style={styles.topTags}>
+          <View style={styles.topTags} pointerEvents="none">
             <View style={styles.categoryBadge}>
               <Text style={styles.categoryBadgeText}>{card.category}</Text>
             </View>
@@ -268,45 +320,57 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
           </View>
         )}
 
-        {/* DOTS */}
-        <View style={styles.dotsWrap}>
-          {card.images.map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.dot,
-                activeIndex === i ? styles.dotActive : styles.dotInactive,
-              ]}
-            />
-          ))}
-        </View>
-      </View>
-
-      {/* BADGES ROW - Below Image */}
-      <View style={styles.badgesRow}>
-        {card.verified && (
-          <View style={styles.verifiedBadge}>
-            <Image source={verifiedimg} style={styles.verifyimg} />
-            <Text style={styles.vVerifiedText}>Verified</Text>
+        {/* DOTS - Only show if multiple images */}
+        {hasMultipleImages && (
+          <View style={styles.dotsWrap} pointerEvents="none">
+            {card.images.map((_, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.dot,
+                  activeIndex === i ? styles.dotActive : styles.dotInactive,
+                ]}
+              />
+            ))}
           </View>
         )}
-        <View style={styles.peopleBadge}>
-          <HugeiconsIcon
-            icon={UserIcon}
-            size={moderateScale(18)}
-            color="#000000"
-            strokeWidth={1.5}
-          />
-          <Text style={styles.vPeopleText}>{card.people}</Text>
+
+        {/*  BADGES ROW - Inside imageWrap for proper responsive positioning */}
+        <View style={styles.badgesRow} pointerEvents="none">
+          {card.verified && (
+            <View style={styles.verifiedBadge}>
+              <Image source={verifiedimg} style={styles.verifyimg} />
+              <Text style={styles.vVerifiedText}>Verified</Text>
+            </View>
+          )}
+
+          <View
+            style={[
+              styles.peopleBadge,
+              card.hasContributed && styles.peopleBadgeContributed,
+            ]}
+          >
+            <HugeiconsIcon
+              icon={UserIcon}
+              size={moderateScale(16)}
+              color={card.hasContributed ? "#FFFFFF" : "#000000"}
+              strokeWidth={2}
+            />
+            <Text
+              style={[
+                styles.peopleCountText,
+                card.hasContributed && styles.peopleCountTextContributed,
+              ]}
+            >
+              {card.people}
+            </Text>
+            {card.hasContributed && <Text style={styles.youText}> + You</Text>}
+          </View>
         </View>
       </View>
 
-      {/* BODY TAPPABLE */}
-      <TouchableOpacity
-        activeOpacity={0.9}
-        onPress={onOpenDetails}
-        style={styles.cardBody}
-      >
+      {/* BODY SECTION */}
+      <View style={styles.cardBody}>
         <Text numberOfLines={2} style={styles.title}>
           {card.title}
         </Text>
@@ -342,18 +406,18 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
               </Text>
             </View>
 
+            {/* Contribute button - stops propagation to prevent card navigation */}
             <TouchableOpacity
               style={styles.contributeBtn}
-              onPress={() =>
-                navigation.navigate("GlobalPotChatTransactionScreen")
-              }
+              onPress={handleContributePress}
+              onPressIn={(e) => e.stopPropagation()}
             >
               <Text style={styles.contributeText}>Contribute</Text>
             </TouchableOpacity>
           </View>
         </View>
-      </TouchableOpacity>
-    </View>
+      </View>
+    </TouchableOpacity>
   );
 };
 
@@ -370,8 +434,10 @@ const GlobalPotsScreen = () => {
     urgent: !!raw.urgent,
     verified: !!raw.verified,
     people: raw.people ?? 0,
+    hasContributed: raw.hasContributed ?? false,
     location: raw.location ?? "",
     raised: raw.raised ?? 0,
+    contributedBalance: raw.contributedBalance ?? raw.raised ?? 0,
     goal: raw.goal ?? 0,
     progress: raw.progress ?? 0,
     images: raw.images ?? (raw.img ? [raw.img] : []),
@@ -480,7 +546,7 @@ const GlobalPotsScreen = () => {
             </ScrollView>
           </>
         }
-        //   Always use PotCard for same UI across all filters
+        // Always use PotCard for same UI across all filters
         renderItem={({ item }) => (
           <PotCard
             card={item}
@@ -490,7 +556,9 @@ const GlobalPotsScreen = () => {
         )}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No pots found for this category</Text>
+            <Text style={styles.emptyText}>
+              No pots found for this category
+            </Text>
           </View>
         }
       />
@@ -573,7 +641,7 @@ const styles = StyleSheet.create({
   },
 
   imageWrap: {
-    overflow: "hidden",
+    overflow: "visible", //  Changed to visible so badges can overflow
     position: "relative",
     width: "100%",
   },
@@ -603,14 +671,14 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.4)",
     paddingVertical: verticalScale(4),
     paddingHorizontal: scale(12),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20 ),
   },
 
   urgentBadge: {
     backgroundColor: "rgba(213, 18, 18, 0.41)",
     paddingVertical: verticalScale(4),
     paddingHorizontal: scale(12),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20),
   },
 
   categoryBadgeText: {
@@ -640,30 +708,33 @@ const styles = StyleSheet.create({
   },
 
   dotActive: {
-    backgroundColor: "#111",
+    backgroundColor: "rgba(193, 153, 69, 1)",
   },
 
   dotInactive: {
-    backgroundColor: "rgba(0,0,0,0.25)",
+    backgroundColor: "black",
   },
 
-  // BADGES ROW
+  // ===================== BADGES ROW =====================
   badgesRow: {
     flexDirection: "row",
-    justifyContent: "flex-end",
     alignItems: "center",
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(8),
-    gap: scale(8),
+    justifyContent: "flex-end",
+    gap: scale(10), //  Consistent 10 gap between badges
+    position: "absolute",
+    bottom: verticalScale(-13), //  Slightly below image (overlapping)
+    right: scale(12), //  Always 12 from right edge - RESPONSIVE
+    zIndex: 20,
   },
 
+  //  Verified Badge
   verifiedBadge: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "white",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -671,18 +742,16 @@ const styles = StyleSheet.create({
     elevation: 2,
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
-    position: "absolute",
-    bottom: scale(15),
-    right: scale(75),
   },
 
+  //  People Badge
   peopleBadge: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "white",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -690,9 +759,14 @@ const styles = StyleSheet.create({
     elevation: 2,
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
-    position: "absolute",
-    bottom: scale(15),
-    right: scale(10),
+  },
+
+  //  Golden People Badge when user has contributed
+  peopleBadgeContributed: {
+    backgroundColor: "rgba(193, 153, 69, 1)",
+    borderColor: "rgba(193, 153, 69, 1)",
+    shadowColor: "rgba(193, 153, 69, 0.5)",
+    shadowOpacity: 0.3,
   },
 
   verifyimg: {
@@ -708,16 +782,28 @@ const styles = StyleSheet.create({
     color: "black",
   },
 
-  vPeopleText: {
+  peopleCountText: {
     marginLeft: scale(4),
     fontSize: RFValue(10),
     color: "#333",
-    fontWeight: "500",
+    fontWeight: "600",
   },
 
-  // BODY
+  peopleCountTextContributed: {
+    color: "#FFFFFF",
+  },
+
+  youText: {
+    marginLeft: scale(2),
+    fontSize: RFValue(10),
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+
+  // ===================== BODY =====================
   cardBody: {
     paddingHorizontal: scale(12),
+    paddingTop: verticalScale(20), //  Added extra top padding to accommodate overlapping badges
     paddingBottom: verticalScale(12),
     width: "100%",
   },

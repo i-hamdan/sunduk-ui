@@ -302,9 +302,9 @@ Alert.alert('First add amount in pot');
             <View style={styles.textbox}>
               <Image source={investimg} style={styles.emoji} />
               <Text style={styles.text}>
-                Start growing your money.{"\n"}
-                You haven’t made any Invests yet{"\n"}
-                Begin today and earn around{"\n"}
+                Start growing your money.you{"\n"}
+                haven’t made any Invests yet{"\n"}
+                Begin today and earn around {"\n"}
                 10% returns any pot Fund
               </Text>
 
@@ -417,4 +417,4 @@ const styles = StyleSheet.create({
       footer: { paddingHorizontal: scale(44), paddingVertical: verticalScale(6), marginTop: scale(65) },
       investButton: { backgroundColor: "#C19A45", paddingVertical: verticalScale(10), borderRadius: scale(10), alignItems: "center" },
       investText: { color: "#fff", fontSize: RFValue(14), fontWeight: "500" },
-    });
+    }); 
