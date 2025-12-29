@@ -1017,63 +1017,64 @@ const PotInvestScreen = ({ navigation, route }) => {
                 }}
               >
                 <View style={{ width: "100%", height: verticalScale(150) }}>
-                  {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={{
+                  {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={pot.withdrawalTrendsGraph}
+                  //   {
 
-                    Nov: [
-                      {
-                        rawDateTime: "2025-11-02T10:40:18.662000",
-                        rawDate: "2025-11-02",
-                        date: "02 November 2025 10:40:18",
-                        balance: 8100.42
-                      },
-                      {
-                        rawDateTime: "2025-11-15T14:27:09.345000",
-                        rawDate: "2025-11-15",
-                        date: "15 November 2025 14:27:09",
-                        balance: 8200.10
-                      },
-                      {
-                        rawDateTime: "2025-11-28T19:03:31.905000",
-                        rawDate: "2025-11-28",
-                        date: "28 November 2025 19:03:31",
-                        balance: 8300.66
-                      }
-                    ],
+                  //   Nov: [
+                  //     {
+                  //       rawDateTime: "2025-11-02T10:40:18.662000",
+                  //       rawDate: "2025-11-02",
+                  //       date: "02 November 2025 10:40:18",
+                  //       balance: 8100.42
+                  //     },
+                  //     {
+                  //       rawDateTime: "2025-11-15T14:27:09.345000",
+                  //       rawDate: "2025-11-15",
+                  //       date: "15 November 2025 14:27:09",
+                  //       balance: 8200.10
+                  //     },
+                  //     {
+                  //       rawDateTime: "2025-11-28T19:03:31.905000",
+                  //       rawDate: "2025-11-28",
+                  //       date: "28 November 2025 19:03:31",
+                  //       balance: 8300.66
+                  //     }
+                  //   ],
 
-                    Dec: [
-                      {
-                        rawDateTime: "2025-12-08T11:58:28.642346",
-                        rawDate: "2025-12-08",
-                        date: "08 December 2025 11:58:28",
-                        balance: 5000
-                      },
-                      {
-                        rawDateTime: "2025-12-09T14:57:14.596557",
-                        rawDate: "2025-12-09",
-                        date: "09 December 2025 14:57:14",
-                        balance: 1833.9050521963316
-                      },
-                      {
-                        rawDateTime: "2025-12-09T14:57:30.046912",
-                        rawDate: "2025-12-09",
-                        date: "09 December 2025 14:57:30",
-                        balance: 1863.9050521963316
-                      },
-                      {
-                        rawDateTime: "2025-12-09T15:00:38.233968",
-                        rawDate: "2025-12-09",
-                        date: "09 December 2025 15:00:38",
-                        balance: 2863.905052196332
-                      },
-                      {
-                        rawDateTime: "2025-12-09T15:32:00.254646",
-                        rawDate: "2025-12-09",
-                        date: "09 December 2025 15:32:00",
-                        balance: 2853.905052196332
-                      }
-                    ],
-                  }
-                  }
+                  //   Dec: [
+                  //     {
+                  //       rawDateTime: "2025-12-08T11:58:28.642346",
+                  //       rawDate: "2025-12-08",
+                  //       date: "08 December 2025 11:58:28",
+                  //       balance: 5000
+                  //     },
+                  //     {
+                  //       rawDateTime: "2025-12-09T14:57:14.596557",
+                  //       rawDate: "2025-12-09",
+                  //       date: "09 December 2025 14:57:14",
+                  //       balance: 1833.9050521963316
+                  //     },
+                  //     {
+                  //       rawDateTime: "2025-12-09T14:57:30.046912",
+                  //       rawDate: "2025-12-09",
+                  //       date: "09 December 2025 14:57:30",
+                  //       balance: 1863.9050521963316
+                  //     },
+                  //     {
+                  //       rawDateTime: "2025-12-09T15:00:38.233968",
+                  //       rawDate: "2025-12-09",
+                  //       date: "09 December 2025 15:00:38",
+                  //       balance: 2863.905052196332
+                  //     },
+                  //     {
+                  //       rawDateTime: "2025-12-09T15:32:00.254646",
+                  //       rawDate: "2025-12-09",
+                  //       date: "09 December 2025 15:32:00",
+                  //       balance: 2853.905052196332
+                  //     }
+                  //   ],
+                  // }
+                  
                   /> : <InvestmentLineChart data={pot.dailyInvestmentGraph} />}
                 </View>
               </View>
@@ -1127,63 +1128,64 @@ const PotInvestScreen = ({ navigation, route }) => {
 
                 <View style={styles.performanceRightCard}>
                   <View style={styles.chartWrapperRight}>
-                    {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={{
+                    {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={pot.withdrawalTrendsGraph}
+                    //   {
 
-                      Nov: [
-                        {
-                          rawDateTime: "2025-11-02T10:40:18.662000",
-                          rawDate: "2025-11-02",
-                          date: "02 November 2025 10:40:18",
-                          balance: 8100.42
-                        },
-                        {
-                          rawDateTime: "2025-11-15T14:27:09.345000",
-                          rawDate: "2025-11-15",
-                          date: "15 November 2025 14:27:09",
-                          balance: 8200.10
-                        },
-                        {
-                          rawDateTime: "2025-11-28T19:03:31.905000",
-                          rawDate: "2025-11-28",
-                          date: "28 November 2025 19:03:31",
-                          balance: 8300.66
-                        }
-                      ],
+                    //   Nov: [
+                    //     {
+                    //       rawDateTime: "2025-11-02T10:40:18.662000",
+                    //       rawDate: "2025-11-02",
+                    //       date: "02 November 2025 10:40:18",
+                    //       balance: 8100.42
+                    //     },
+                    //     {
+                    //       rawDateTime: "2025-11-15T14:27:09.345000",
+                    //       rawDate: "2025-11-15",
+                    //       date: "15 November 2025 14:27:09",
+                    //       balance: 8200.10
+                    //     },
+                    //     {
+                    //       rawDateTime: "2025-11-28T19:03:31.905000",
+                    //       rawDate: "2025-11-28",
+                    //       date: "28 November 2025 19:03:31",
+                    //       balance: 8300.66
+                    //     }
+                    //   ],
 
-                      Dec: [
-                        {
-                          rawDateTime: "2025-12-08T11:58:28.642346",
-                          rawDate: "2025-12-08",
-                          date: "08 December 2025 11:58:28",
-                          balance: 5000
-                        },
-                        {
-                          rawDateTime: "2025-12-09T14:57:14.596557",
-                          rawDate: "2025-12-09",
-                          date: "09 December 2025 14:57:14",
-                          balance: 1833.9050521963316
-                        },
-                        {
-                          rawDateTime: "2025-12-09T14:57:30.046912",
-                          rawDate: "2025-12-09",
-                          date: "09 December 2025 14:57:30",
-                          balance: 1863.9050521963316
-                        },
-                        {
-                          rawDateTime: "2025-12-09T15:00:38.233968",
-                          rawDate: "2025-12-09",
-                          date: "09 December 2025 15:00:38",
-                          balance: 2863.905052196332
-                        },
-                        {
-                          rawDateTime: "2025-12-09T15:32:00.254646",
-                          rawDate: "2025-12-09",
-                          date: "09 December 2025 15:32:00",
-                          balance: 2853.905052196332
-                        }
-                      ],
-                    }
-                    }
+                    //   Dec: [
+                    //     {
+                    //       rawDateTime: "2025-12-08T11:58:28.642346",
+                    //       rawDate: "2025-12-08",
+                    //       date: "08 December 2025 11:58:28",
+                    //       balance: 5000
+                    //     },
+                    //     {
+                    //       rawDateTime: "2025-12-09T14:57:14.596557",
+                    //       rawDate: "2025-12-09",
+                    //       date: "09 December 2025 14:57:14",
+                    //       balance: 1833.9050521963316
+                    //     },
+                    //     {
+                    //       rawDateTime: "2025-12-09T14:57:30.046912",
+                    //       rawDate: "2025-12-09",
+                    //       date: "09 December 2025 14:57:30",
+                    //       balance: 1863.9050521963316
+                    //     },
+                    //     {
+                    //       rawDateTime: "2025-12-09T15:00:38.233968",
+                    //       rawDate: "2025-12-09",
+                    //       date: "09 December 2025 15:00:38",
+                    //       balance: 2863.905052196332
+                    //     },
+                    //     {
+                    //       rawDateTime: "2025-12-09T15:32:00.254646",
+                    //       rawDate: "2025-12-09",
+                    //       date: "09 December 2025 15:32:00",
+                    //       balance: 2853.905052196332
+                    //     }
+                    //   ],
+                    // }
+                    
                     /> : <InvestmentLineChart data={pot.dailyInvestmentGraph} />}
                   </View>
                 </View>
