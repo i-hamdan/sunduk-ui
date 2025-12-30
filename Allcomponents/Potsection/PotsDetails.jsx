@@ -289,7 +289,7 @@ const fetchPotById = async () => {
       }
     }
   } catch (err) {
-    console.error("Failed to refresh pot:", err);
+    console.error("Failed to refresh pottttttttttttttttttfffffffffffffffffff:", err);
   } finally {
     setLoading(false);
   }
