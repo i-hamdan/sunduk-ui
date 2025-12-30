@@ -481,7 +481,13 @@ export default function InvestmentScreen() {
 
             <View style={[styles.metricBox]}>
               <Text style={styles.metricTitle}>Last 6 month</Text>
-              <Text style={[styles.metricValue, { color: "#0A800E" }]}>+12%</Text>
+  <Text style={[{
+    fontWeight: '600',
+    fontSize: RFValue(14),
+    textAlign: 'right',
+    marginBottom:verticalScale(4)
+  }, { color: Allpotdata.gain6MonthsPercent >= 0 ? '#0A800E' : '#EF4444' }]}>{Allpotdata.gain6MonthsPercent >= 0 ? '+' : '-'} {Number(Math.abs(Allpotdata.gain6MonthsPercent)).toFixed(2)}%</Text>
+
             </View>
           </View>
 

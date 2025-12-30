@@ -93,7 +93,7 @@ const paymentMethod="CARD"
       setLoading(true);
       onClose();
 
-      // 🔹 Navigate to ExternalAuthMPIN screen
+      //     Navigate to ExternalAuthMPIN screen
       navigation.navigate("ExternalAuthScreen", {     
       uuid,
       sourceWalletId: pot.id,            // pot wallet id (Source)

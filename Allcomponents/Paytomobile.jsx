@@ -372,10 +372,10 @@ useEffect(() => {
       const uuid = JSON.parse(storedUser)?.uuid;
       if (!uuid) return;
 
-      // 🔥 fetch recent receiverIds from backend (latest 10 or so)
+      //      fetch recent receiverIds from backend (latest 10 or so)
       const ids = await fetchTopReceivers(uuid); // we'll write function below
 
-      // 🔥 Fetch LastPaid for these ids ONLY FIRST
+      //      Fetch LastPaid for these ids ONLY FIRST
       const tasks = ids.map(id => fetchLastPaid(id));
       const results = await Promise.all(tasks);
 
@@ -390,7 +390,7 @@ useEffect(() => {
     } finally {
       setLoading(false);
 
-      // 🔥 Now load contacts async
+      //      Now load contacts async
       if (hasPermission){ 
         loadContacts()
       }
@@ -689,7 +689,7 @@ useEffect(() => {
           // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
           const isFailed = item.status === "FAILED";
 
-          // ✅ Decide payment method text
+          //   Decide payment method text
           let paymentText = null
 
           if (item.transactionLevel === "EXTERNAL") {
@@ -1036,7 +1036,7 @@ useEffect(() => {
                   // Check status (assume backend sends item.status = "FAILED" or "SUCCESS")
                   const isFailed = item.status === "FAILED";
 
-                  // ✅ Decide payment method text
+                  //   Decide payment method text
                   let paymentText = null
 
                   if (item.transactionLevel === "EXTERNAL") {

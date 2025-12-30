@@ -142,7 +142,7 @@ setcheckgoalamountexceed({
 
       });
 
-      // ❌ REMOVED: The rest of the original API call and success/failure logic is removed
+      //    REMOVED: The rest of the original API call and success/failure logic is removed
       // as it will be handled by AuthMPIN after MPIN validation.
 
     } catch (error) {

@@ -65,7 +65,7 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
   //   Download Receipt Function
   const downloadReceipt = async () => {
     if (!data) {
-      Alert.alert("❌ Failed", "No transaction data found.");
+      Alert.alert("   Failed", "No transaction data found.");
       return;
     }
 
@@ -94,14 +94,14 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
       Alert.alert("  Receipt Downloaded", `Saved to: ${path}`);
     } catch (err) {
       console.error("Download Error:", err);
-      Alert.alert("❌ Failed", "Could not download receipt.");
+      Alert.alert("   Failed", "Could not download receipt.");
     }
   };
 
   //   Share Receipt Function
   const shareReceiptFn = async () => {
     if (!data) {
-      Alert.alert("❌ Failed", "No transaction data found.");
+      Alert.alert("   Failed", "No transaction data found.");
       return;
     }
 
@@ -122,7 +122,7 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
       });
     } catch (error) {
       console.error("Share Error:", error);
-      Alert.alert("❌ Failed", "Could not share receipt.");
+      Alert.alert("   Failed", "Could not share receipt.");
     }
   };
 

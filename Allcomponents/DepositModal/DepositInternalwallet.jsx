@@ -102,7 +102,7 @@ setcheckgoalamountexceed({
     });
   };
 
-  // ❌ REMOVED OLD handleDeposit implementation (API logic)
+  //    REMOVED OLD handleDeposit implementation (API logic)
   // The original handleDeposit logic was wrong because it performed the API call
   // without MPIN, and the success object was structured incorrectly for the
   // generic success handler. The new logic above fixes both.
