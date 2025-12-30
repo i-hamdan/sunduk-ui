@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import {
 } from "@hugeicons/core-free-icons";
 
 import CommonHeader from "../Reuseble componenets/CommonHeader"; // adjust path
+import { AppContext } from "../ContextApi";
 
 const GOLD = "#C19945";
 const GREEN = "#2DAA38";
@@ -85,6 +86,9 @@ const GlobalTransaction = () => {
   const pot = route?.params?.pot || {};
   const potFirstImage = pot?.images?.[0] || null; // ✅ first image from detail screen
   const tagName = pot?.tagName || pot?.category || "—"; // ✅ right side tag name
+
+const {activeTab, setActiveTab } = useContext(AppContext);
+  
 
   const [filter, setFilter] = useState("All");
 
@@ -179,10 +183,8 @@ const GlobalTransaction = () => {
                 onPress={() => {
                   if (tab === "Transactions") return;
                   // other tabs -> back to detail screen, and open that tab
-                  navigation.replace("GlobalPotsDetailScreen", {
-                    data: pot,
-                    initialTab: tab,
-                  });
+                  setActiveTab(tab)
+                  navigation.goBack()
                 }}
               >
                 <Text style={[styles.tabText, active ? styles.tabTextActive : styles.tabTextInactive]}>
