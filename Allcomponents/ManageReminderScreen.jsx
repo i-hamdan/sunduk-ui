@@ -39,8 +39,33 @@ const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(false);
 
+const formatDate = (dateStr) => {
+  if (!dateStr) return "No Start Date";
 
+  // Handle ISO string like 2025-12-31
+  let y, m, d;
 
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    [y, m, d] = dateStr.split("-");
+  } else {
+    // fallback for 19/01/2025 or 19-01-2025
+    const parts = dateStr.split(/[-/]/);
+    if (parts.length === 3) {
+      [d, m, y] = parts;
+      if (y.length === 2) y = 2000 + Number(y);
+    } else {
+      return "No Start Date";
+    }
+  }
+
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  const day = String(Number(d));     // removes leading zero
+  const month = months[Number(m) - 1];
+  const year = String(y);
+
+  return `${day} ${month} ${year}`;
+};
 
   // Load reminders from backend
   const loadReminders = useCallback(async () => {
@@ -213,6 +238,11 @@ console.log(reminders, "ye managereminderscreen ka heeeeeeeeeeeeeeeeeeeeeeeeeeee
             </Text>
           </View>
           <View style={{ flex: 1 }}>
+            <Text style={{
+              fontSize: RFValue(9), fontWeight: "600", color: "rgba(0, 0, 0, 0.46)"
+            }}><Text style={{
+              fontSize: RFValue(9), fontWeight: "600", color: "#000"
+            }}>Start Date: </Text>{formatDate(item.startDate) || "No Start Date"}</Text>
             <Text style={styles.name}>{item.contactName || contactName || "Unknown Contact"}</Text>
             <Text style={styles.number}>{item.contactNumber || contactNumber || "No number"}</Text>
 
