@@ -549,7 +549,7 @@ export default function HomeScreen() {
                       <Text style={styles.aedText}>AED</Text>
                       <Text style={styles.balanceWhite}>{showBalance ? walletBalance.toLocaleString("en-US") : "*****"}</Text>
                       <TouchableOpacity style={{ marginLeft: scale(10) }} onPress={() => setShowBalance(!showBalance)}>
-                        <HugeiconsIcon icon={showBalance ? ViewOffSlashIcon : ViewIcon} size={moderateScale(20)} color="#fff" />
+                        <HugeiconsIcon icon={showBalance ? ViewIcon : ViewOffSlashIcon} size={moderateScale(20)} color="#fff" />
                       </TouchableOpacity>
                     </View>
                   </View>

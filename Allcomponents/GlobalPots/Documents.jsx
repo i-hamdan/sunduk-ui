@@ -1,0 +1,267 @@
+import React, { useContext, useState } from "react";
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Platform,
+  ScrollView
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import { RFValue } from "react-native-responsive-fontsize";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { AppContext } from "../ContextApi";
+import {
+  ArrowLeft02Icon,
+  MessageQuestionIcon,
+  MoreVerticalCircle01Icon
+} from "@hugeicons/core-free-icons";
+import { useNavigation } from "@react-navigation/native";
+import CommonHeader from "../Reuseble componenets/CommonHeader"; // adjust path
+
+const GOLD = "#C19945";
+const SURFACE = "#FFFFFF";
+
+const TABS = ["Overview", "Document", "Members", "Transactions", "Chats"];
+
+const DOCUMENTS = [
+  {
+    id: "1",
+    fileName: "AC150P004.png",
+    size: "43 kb",
+    date: "26July2025",
+    img: require("../../assets/demoImages/medicalBill.png"),
+  },
+  {
+    id: "2",
+    fileName: "AC150P005.png",
+    size: "58 kb",
+    date: "27July2025",
+    img: require("../../assets/demoImages/patient.png"),
+  },
+  {
+    id: "3",
+    fileName: "AC150P006.png",
+    size: "61 kb",
+    date: "28July2025",
+    img: require("../../assets/demoImages/medicalBill2.png"),
+  },
+  {
+    id: "4",
+    fileName: "AC150P007.jpg",
+    size: "72 kb",
+    date: "29July2025",
+    img: require("../../assets/demoImages/medicalTemplate.jpeg"),
+  },
+];
+
+const Documents = () => {
+  const navigation = useNavigation();
+  const { activeTab, setActiveTab } = useContext(AppContext);
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* ================= HEADER ================= */}
+      <CommonHeader
+        navigation={navigation}
+        title="Documents"
+        rightComponent={
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <TouchableOpacity style={{ marginRight: scale(10) }}>
+              <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="#000" />
+            </TouchableOpacity>
+            <TouchableOpacity>
+              <HugeiconsIcon icon={MoreVerticalCircle01Icon} size={24} color="#000" />
+            </TouchableOpacity>
+          </View>
+        }
+      />
+
+      {/* ================= TAB BAR (Same as GlobalMember) ================= */}
+      <View style={styles.tabsWrap}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsRow}>
+          {TABS.map((tab) => {
+            const active = tab === "Document"; // Hardcoded for Document screen
+            return (
+              <TouchableOpacity
+                key={tab}
+                activeOpacity={0.85}
+                style={styles.tabItem}
+                onPress={() => {
+                  if (tab === "Document") return;
+                  // other tabs -> back to detail screen, and open that tab
+                  setActiveTab(tab);
+                  navigation.goBack();
+                }}
+              >
+                <Text style={[styles.tabText, active ? styles.tabTextActive : styles.tabTextInactive]}>
+                  {tab}
+                </Text>
+                {active && <View style={styles.tabUnderline} />}
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+        <View style={styles.tabsBottomBorder} />
+      </View>
+
+      {/* ================= DOCUMENT GRID ================= */}
+      <FlatList
+        data={DOCUMENTS}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.listContainer}
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            {/* Image */}
+            <View style={styles.imageWrap}>
+              <Image source={item.img} style={styles.cardImage} resizeMode="contain" />
+            </View>
+
+            {/* Meta row (filename + size left, date right) */}
+            <View style={styles.metaRow}>
+              <View style={styles.metaLeft}>
+                <Text style={styles.fileName} numberOfLines={1}>
+                  {item.fileName}
+                </Text>
+                <Text style={styles.fileSize}>{item.size}</Text>
+              </View>
+
+              <View style={styles.rightMeta}>
+                <TouchableOpacity style={styles.moreBtn} onPress={() => {}}>
+                  <HugeiconsIcon icon={MoreVerticalCircle01Icon} size={scale(18)} color="rgba(0, 0, 0, 0.46)" />
+                </TouchableOpacity>
+
+                <Text style={styles.fileDate}>{item.date}</Text>
+              </View>
+            </View>
+          </View>
+        )}
+      />
+    </SafeAreaView>
+  );
+};
+
+export default Documents;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: SURFACE,
+  },
+
+  // Tabs (Same as GlobalMember)
+  tabsWrap: { position: "relative" },
+  tabsRow: {
+    paddingHorizontal: scale(14),
+    paddingTop: verticalScale(6),
+    alignItems: "center",
+  },
+  tabItem: {
+    marginRight: scale(12),
+    paddingBottom: verticalScale(10),
+    position: "relative",
+  },
+  tabText: { fontSize: RFValue(10), fontWeight: "500" },
+  tabTextActive: { color: GOLD, fontWeight: "600" },
+  tabTextInactive: { color: "black" },
+  tabUnderline: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: scale(3),
+    backgroundColor: GOLD,
+    borderRadius: scale(2),
+  },
+  tabsBottomBorder: {
+    height: 1,
+    backgroundColor: "rgba(193,153,69,0.25)",
+    width: "100%",
+  },
+
+  /* List */
+  listContainer: {
+    paddingHorizontal: scale(12),
+    paddingTop: verticalScale(14),
+    paddingBottom: verticalScale(24),
+  },
+
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: moderateScale(10),
+    marginBottom: verticalScale(16),
+    overflow: Platform.OS === "android" ? "hidden" : "visible",
+    borderWidth: 1,
+    borderColor: "rgba(193, 153, 69, 0.1)",
+    shadowColor: "#C19945",
+    ...Platform.select({
+      ios: {
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+
+  imageWrap: {
+    padding: moderateScale(10),
+    backgroundColor: "#FFFFFF",
+  },
+
+  cardImage: {
+    width: "100%",
+    height: verticalScale(280),
+    borderRadius: moderateScale(6),
+    backgroundColor: "#FFFFFF",
+  },
+
+  metaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    paddingHorizontal: moderateScale(12),
+    paddingBottom: moderateScale(12),
+    paddingTop: moderateScale(6),
+    borderTopColor: "#F2F2F2",
+  },
+
+  metaLeft: {
+    paddingRight: scale(1),
+  },
+
+  fileName: {
+    fontSize: RFValue(12),
+    color: "#222222",
+    fontWeight: "500",
+  },
+
+  fileSize: {
+    marginTop: verticalScale(2),
+    fontSize: RFValue(10),
+    color: "rgba(0, 0, 0, 0.46)",
+    fontWeight: "500",
+  },
+
+  fileDate: {
+    fontSize: RFValue(10),
+    color: "rgba(0, 0, 0, 0.46)",
+    fontWeight: "500",
+  },
+
+  rightMeta: {
+    alignItems: "flex-end",
+  },
+
+  moreBtn: {
+    padding: scale(0),
+    marginBottom: verticalScale(4),
+  },
+});   
