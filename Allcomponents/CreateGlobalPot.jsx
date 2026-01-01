@@ -235,8 +235,62 @@ const createGlobalPot = async () => {
     setPotId(response.data?.globalPotId);
     console.log(response.data?.globalPotId)
 
+    if (images.length > 0) {
+      await uploadPotImages();
+    }
+
+
   } catch (error) {
     console.log("Create Pot Error:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+
+const uploadPotImages = async () => {
+  if (!potId) {
+    console.log("❌ Pot ID not available");
+    return;
+  }
+
+  if (!images.length) {
+    console.log("❌ No images selected");
+    return;
+  }
+
+  try {
+    const formData = new FormData();
+
+    images.forEach((img, index) => {
+      formData.append("images", {
+        uri: img.uri,
+        name: img.name || `pot_image_${index}.jpg`,
+        type: img.type || "image/jpeg",
+      });
+    });
+
+    // optional: primary image index
+    if (primaryIndex !== null) {
+      formData.append("primaryIndex", String(primaryIndex));
+    }
+
+    const uploadUrl = `https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`;
+
+    const response = await axios.put(uploadUrl, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      timeout: 30000,
+    });
+
+    console.log("Images uploaded successfully:", response.data);
+    return response.data;
+
+  } catch (error) {
+    console.log(
+      "Image upload failed:",
+      error.response?.data || error.message
+    );
     throw error;
   }
 };
