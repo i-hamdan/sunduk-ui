@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
     View,
     Text,
@@ -26,6 +26,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { launchImageLibrary } from "react-native-image-picker";
+import axios from "axios";
+import { AppContext } from "./ContextApi";
 
 
 import Plusimg from '../assets/addpotimages/plus.png'
@@ -33,14 +35,31 @@ import UploadDocuments from "./UploadDocument";
 
 const CreateGlobalPotScreen = ({ route, navigation }) => {
 
+    const [documentsData, setDocumentsData] = useState({
+        kyc: [],
+        hospital: [],
+        supporting: [],
+        custom: [],
+        description: "",
+        beneficiaryName: "",
+        beneficiaryRelation: "",
+        createdAsAdmin: false,
+        createdForSelf: false,
+    });
+
+
     // Upload Image States
     const [images, setImages] = useState([]);
     const [primaryIndex, setPrimaryIndex] = useState(null);
+    const { BACKEND_URL, userData, } = useContext(AppContext);
 
     const [rememberMe, setRememberMe] = useState(false);
     const [goalAmount, setGoalAmount] = useState("");
     const [goalDate, setGoalDate] = useState(null);
     const [showDatePicker, setShowDatePicker] = useState(false);
+    const [title, setTitle] = useState("");
+    const [address, setAddress] = useState("");
+    const [ potId, setPotId ] = useState(null);
     // Dropdown states
     const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
     const [showTypeDropdown, setShowTypeDropdown] = useState(false);
@@ -52,6 +71,9 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     const [selectedCountry, setSelectedCountry] = useState(null);
     const [selectedCity, setSelectedCity] = useState(null);
 
+    console.log("Documents Info:", documentsData)
+    console.log("uuid:", userData.uuid);
+
     // Dummy Data
     const CATEGORY_DATA = [
         "Medical",
@@ -62,7 +84,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     ];
 
     const TYPE_DATA = [
-        "Public",
+        "Normal",
         "Critical",
         "Urgent",
     ];
@@ -119,6 +141,107 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
         return `${day} ${month} ${year}`;
     };
+
+const createGlobalPot = async () => {
+  try {
+    const formData = new FormData();
+
+    formData.append("globalPotRequestType", "CREATE_POT");
+    formData.append("admin", userData.uuid);
+    formData.append("caseTitle", title.trim());
+    formData.append("caseCategory", selectedCategory?.toUpperCase() || "");
+    formData.append("potScope", "PUBLIC");
+    formData.append("caseRequirementType", selectedType?.toUpperCase() || "");
+    formData.append("potStatus", "PENDING_VERIFICATION");
+
+    formData.append("address", address.trim());
+    formData.append("city", selectedCity?.toUpperCase() || "");
+    formData.append("country", selectedCountry?.toUpperCase() || "");
+
+    formData.append("goalAmount", Number(goalAmount));
+    formData.append(
+      "goalDate",
+      goalDate ? goalDate.toISOString().split("T")[0] : ""
+    );
+
+    formData.append("description", documentsData.description || "");
+    formData.append("beneficiaryName", documentsData.beneficiaryName || "");
+    formData.append(
+      "relationToBeneficiary",
+      documentsData.beneficiaryRelation || ""
+    );
+
+      documentsData.kyc.forEach((item, index) => {
+          formData.append("kycDocumentTitle", item.title);
+
+          if (item.document) {
+              formData.append("kycDocument", {
+                  uri: item.document.uri,
+                  name: item.document.name || `kyc_${index}.jpg`,
+                  type: item.document.type || "image/jpeg",
+              });
+          }
+      });
+
+
+      documentsData.hospital.forEach((item, index) => {
+          formData.append("institutionDocumentTitle", item.title);
+
+          if (item.document) {
+              formData.append("institutionDocument", {
+                  uri: item.document.uri,
+                  name: item.document.name || `hospital_${index}.jpg`,
+                  type: item.document.type || "image/jpeg",
+              });
+          }
+      });
+
+
+      documentsData.supporting.forEach((item, index) => {
+          formData.append("supportingDocumentTitle", item.title);
+
+          if (item.document) {
+              formData.append("supportingDocument", {
+                  uri: item.document.uri,
+                  name: item.document.name || `support_${index}.jpg`,
+                  type: item.document.type || "image/jpeg",
+              });
+          }
+      });
+
+
+      documentsData.custom.forEach((item, index) => {
+          formData.append("customDocumentTitle", item.title);
+
+          if (item.document) {
+              formData.append("customDocument", {
+                  uri: item.document.uri,
+                  name: item.document.name || `custom_${index}.jpg`,
+                  type: item.document.type || "image/jpeg",
+              });
+          }
+      });
+
+    const response = await axios.post(
+      `${BACKEND_URL}/api/sunduk-service/global-pot`,
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 30000,
+      }
+    );
+
+    console.log("Pot Created Successfully:", response.data);
+    setPotId(response.data?.globalPotId);
+    console.log(response.data?.globalPotId)
+
+  } catch (error) {
+    console.log("Create Pot Error:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+
 
     return (
         <>
@@ -316,12 +439,14 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
 
                         {/* Title */}
-                        
+
                         <View style={styles.textArea}>
                             <Text style={styles.label}>Title</Text>
                             <TextInput
                                 multiline
                                 maxLength={120}
+                                value={title}
+                                onChangeText={setTitle}
                                 placeholder="Title should be between 5 and 120 characters.
 Keep it short and clear. For Example
 Request for Medical Assistance"
@@ -341,6 +466,8 @@ Request for Medical Assistance"
                                     size={18}
                                 />
                                 <TextInput
+                                    value={address}
+                                    onChangeText={setAddress}
                                     placeholder="Flat 12B, ABC Apartments, MG Road"
                                     placeholderTextColor="#9E9E9E"
                                     style={styles.iconTextInput}
@@ -387,10 +514,10 @@ Request for Medical Assistance"
 
 
                                 <View style={styles.dropdownWrapper}>
-                                    <Text style={[styles.label, {marginLeft: moderateScale(100)}]}>City</Text>
+                                    <Text style={[styles.label, { marginLeft: moderateScale(100) }]}>City</Text>
 
                                     <TouchableOpacity
-                                        style={[styles.selectBox,{marginLeft: moderateScale(20)}]}
+                                        style={[styles.selectBox, { marginLeft: moderateScale(20) }]}
                                         disabled={!selectedCountry}
                                         onPress={() => {
                                             if (!selectedCountry) return;
@@ -483,33 +610,38 @@ Request for Medical Assistance"
                         )}
 
                         {/* Documents section */}
-                        <View style={{marginTop: moderateScale(20)}}>
-                            <UploadDocuments/>
+                        <View style={{ marginTop: moderateScale(20) }}>
+                            <UploadDocuments
+                                value={documentsData}
+                                onChange={setDocumentsData}
+                            />
                         </View>
-                        
-                         {/* ===== Bottom Actions ===== */}
-                                        <View style={styles.bottomActions}>
-                                            <TouchableOpacity style={styles.buttonWrapper}>
-                                                <View style={styles.buttonBase}>
-                                                    <TouchableOpacity style={styles.button}
-                                                        activeOpacity={0.7}
-                                                    >
-                                                        <Text style={styles.saveDraft}>Save Draft</Text>
-                                                    </TouchableOpacity>
-                                                </View>
-                                            </TouchableOpacity>
-                        
-                                            <View style={{ flexDirection: "row", gap: moderateScale(8) }}>
-                                                <TouchableOpacity style={styles.previewBtn}>
-                                                    <Text style={styles.previewText}>Preview</Text>
-                                                </TouchableOpacity>
-                        
-                                                <TouchableOpacity style={styles.publishBtn}>
-                                                    <Text style={styles.publishText}>Publish</Text>
-                                                </TouchableOpacity>
-                                            </View>
-                                        </View>
-                        
+
+                        {/* ===== Bottom Actions ===== */}
+                        <View style={styles.bottomActions}>
+                            <TouchableOpacity style={styles.buttonWrapper}>
+                                <View style={styles.buttonBase}>
+                                    <TouchableOpacity style={styles.button}
+                                        activeOpacity={0.7}
+                                    >
+                                        <Text style={styles.saveDraft}>Save Draft</Text>
+                                    </TouchableOpacity>
+                                </View>
+                            </TouchableOpacity>
+
+                            <View style={{ flexDirection: "row", gap: moderateScale(8) }}>
+                                <TouchableOpacity style={styles.previewBtn}>
+                                    <Text style={styles.previewText}>Preview</Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity style={styles.publishBtn}
+                                    onPress={createGlobalPot}
+                                >
+                                    <Text style={styles.publishText}>Publish</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+
 
                     </View>
                 </ScrollView>
@@ -712,17 +844,17 @@ const styles = StyleSheet.create({
     },
 
     cardShadowWrapper: {
-  marginBottom: verticalScale(20),
+        marginBottom: verticalScale(20),
 
-  // iOS shadow (bottom focused)
-  shadowColor: "#000",
-  shadowOffset: { width: 0, height: 6 },
-  shadowOpacity: 0.12,
-  shadowRadius: 10,
+        // iOS shadow (bottom focused)
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.12,
+        shadowRadius: 10,
 
-  // Android
-  elevation: 8,
-},
+        // Android
+        elevation: 8,
+    },
 
     textArea: {
         borderWidth: 1,
@@ -851,7 +983,7 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         alignItems: "center",
         marginTop: moderateScale(20),
-        marginBottom:moderateScale(16)
+        marginBottom: moderateScale(16)
     },
 
     saveDraft: {
@@ -890,33 +1022,33 @@ const styles = StyleSheet.create({
 
     // Shadowed button with golden background
     buttonWrapper: {
-            alignItems: "center",
-            marginBottom: moderateScale(2),
-        },
-        buttonBase: {
-            backgroundColor: "#C19945",
-            borderRadius: scale(20),
-            paddingBottom: verticalScale(2),
-    
-        },
-        button: {
-            backgroundColor: "#FFFFFF",
-            borderRadius: scale(12),
-            paddingHorizontal: scale(8),
-            paddingVertical: verticalScale(2),
-            justifyContent: "center",
-            alignItems: "center",
-    
-            shadowColor: "#C19945",
-            shadowOpacity: 0.6,
-            shadowRadius: 4,
-            shadowOffset: { width: 0, height: 4 },
-            elevation: 12,
-        },
-        buttonText: {
-            color: "#C19945",
-            fontSize: RFValue(10),
-            fontWeight: "500",
-        },
-    
+        alignItems: "center",
+        marginBottom: moderateScale(2),
+    },
+    buttonBase: {
+        backgroundColor: "#C19945",
+        borderRadius: scale(20),
+        paddingBottom: verticalScale(2),
+
+    },
+    button: {
+        backgroundColor: "#FFFFFF",
+        borderRadius: scale(12),
+        paddingHorizontal: scale(8),
+        paddingVertical: verticalScale(2),
+        justifyContent: "center",
+        alignItems: "center",
+
+        shadowColor: "#C19945",
+        shadowOpacity: 0.6,
+        shadowRadius: 4,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 12,
+    },
+    buttonText: {
+        color: "#C19945",
+        fontSize: RFValue(10),
+        fontWeight: "500",
+    },
+
 });

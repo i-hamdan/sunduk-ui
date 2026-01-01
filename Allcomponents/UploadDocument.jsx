@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useContext } from "react";
 import {
     View,
     Text,
@@ -14,25 +14,39 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { Add01Icon, Tick02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { scale } from "react-native-size-matters";
 import { RichEditor, RichToolbar, actions } from "react-native-pell-rich-editor";
+import { pick, types, isCancel } from "@react-native-documents/picker";
 
-const UploadDocuments = () => {
+
+const UploadDocuments = ({value, onChange}) => {
 
     const [kycFields, setKycFields] = useState([
-        { id: Date.now(), title: "" }
-    ]);
+  {
+    id: Date.now(),
+    title: "",
+    document: null,
+  },
+]);
 
     const [supportingFields, setSupportingFields] = useState([
-        { id: Date.now() + 1, title: "" }
-    ]);
+  {
+    id: Date.now(),
+    title: "",
+    document: null,
+  },
+]);
 
     const [hospitalFields, setHospitalFields] = useState([
-        { id: Date.now() + 2, title: "" }
-    ]);
+  {
+    id: Date.now(),
+    title: "",
+    document: null,
+  },
+]);
 
     const [showCustomDocs, setShowCustomDocs] = useState(false);
 
     const [customDocFields, setCustomDocFields] = useState([
-        { id: Date.now(), heading: "", title: "" }
+        { id: Date.now(), heading: "", title: "", document: null, }
     ]);
 
     const [admin, setAdmin] = useState("");
@@ -47,8 +61,74 @@ const UploadDocuments = () => {
 
 
 
+useEffect(() => {
+  onChange({
+    ...value,
+    supporting: supportingFields,
+  });
+}, [supportingFields]);
+useEffect(() => {
+  onChange({ ...value, kyc: kycFields });
+}, [kycFields]);
+
+useEffect(() => {
+  onChange({ ...value, hospital: hospitalFields });
+}, [hospitalFields]);
+
+useEffect(() => {
+  onChange({ ...value, custom: customDocFields });
+}, [customDocFields]);
+
+useEffect(() => {
+  onChange({ ...value, description });
+}, [description]);
+
+useEffect(() => {
+  onChange({
+    ...value,
+    beneficiaryName,
+    beneficiaryRelation,
+    createdAsAdmin,
+    createdForSelf,
+  });
+}, [beneficiaryName, beneficiaryRelation, createdAsAdmin, createdForSelf]);
 
 
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+const pickDocument = async ({ onSuccess, onError }) => {
+  try {
+    const res = await pick({
+      allowMultiSelection: false,
+      type: [
+        types.images,
+        types.pdf,
+        types.doc,
+        types.docx,
+      ],
+    });
+
+    const file = res[0];
+
+    if (file.size && file.size > MAX_FILE_SIZE) {
+      onError("File size must be less than 10MB");
+      return;
+    }
+
+    onSuccess({
+      uri: file.uri,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    });
+
+  } catch (err) {
+    if (isCancel(err)) return;
+    console.log("Document Picker Error:", err);
+    onError("Failed to pick document");
+  }
+};
 
 
     const addField = (setFields, index) => {
@@ -72,12 +152,13 @@ const UploadDocuments = () => {
         setCustomDocFields(prev => {
             if (prev.length === 1) {
                 setShowCustomDocs(false);
-                return [{ id: Date.now(), heading: "", title: "" }];
+                return [
+                    { id: Date.now(), heading: "", title: "", document: null, error: "" }
+                ];
             }
             return prev.filter(item => item.id !== id);
         });
     };
-
 
     return (
         <SafeAreaView style={styles.container}>
@@ -110,11 +191,55 @@ const UploadDocuments = () => {
 
                             />
 
-                            <Text style={styles.label}>Document</Text>
-                            <TouchableOpacity style={styles.uploadBox}>
-                                <Text style={styles.uploadText}>Click here to upload pdf</Text>
-                                <HugeiconsIcon icon={Upload01Icon} size={moderateScale(18)} color="#C19945" />
-                            </TouchableOpacity>
+<Text style={styles.label}>Document</Text>
+
+<TouchableOpacity
+  style={[
+    styles.uploadBox,
+    item.error && { borderColor: "red" },
+  ]}
+  onPress={() =>
+    pickDocument({
+      onSuccess: (file) => {
+        setSupportingFields(prev =>
+          prev.map(f =>
+            f.id === item.id
+              ? { ...f, document: file, error: "" }
+              : f
+          )
+        );
+      },
+      onError: (msg) => {
+        setSupportingFields(prev =>
+          prev.map(f =>
+            f.id === item.id
+              ? { ...f, error: msg }
+              : f
+          )
+        );
+      },
+    })
+  }
+>
+  <Text
+    style={[
+      styles.uploadText,
+      item.document && { color: "#000" },
+    ]}
+    numberOfLines={1}
+  >
+    {item.document
+      ? item.document.name
+      : "Click here to upload document"}
+  </Text>
+
+  <HugeiconsIcon
+    icon={Upload01Icon}
+    size={moderateScale(18)}
+    color="#C19945"
+  />
+</TouchableOpacity>
+
 
                             <View
                                 style={{
@@ -129,7 +254,7 @@ const UploadDocuments = () => {
                                         onPress={() => removeField(setSupportingFields, item.id)}
                                         style={styles.removeBtn}
                                     >
-                                        <Text style={{ fontSize: RFValue(10), fontWeight: '400' }}>- Remove field</Text>
+                                        <Text style={{ fontSize: RFValue(10), fontWeight: '400', color:'#000' }}>- Remove field</Text>
                                     </TouchableOpacity>
                                 )}
 
@@ -177,10 +302,53 @@ const UploadDocuments = () => {
                             />
 
                             <Text style={styles.label}>Document</Text>
-                            <TouchableOpacity style={styles.uploadBox}>
-                                <Text style={styles.uploadText}>Click here to upload pdf</Text>
-                                <HugeiconsIcon icon={Upload01Icon} size={moderateScale(18)} color="#C19945" />
-                            </TouchableOpacity>
+
+<TouchableOpacity
+  style={[
+    styles.uploadBox,
+    item.error && { borderColor: "red" },
+  ]}
+  onPress={() =>
+    pickDocument({
+      onSuccess: (file) => {
+        setHospitalFields(prev =>
+          prev.map(f =>
+            f.id === item.id
+              ? { ...f, document: file, error: "" }
+              : f
+          )
+        );
+      },
+      onError: (msg) => {
+        setHospitalFields(prev =>
+          prev.map(f =>
+            f.id === item.id
+              ? { ...f, error: msg }
+              : f
+          )
+        );
+      },
+    })
+  }
+>
+  <Text
+    style={[
+      styles.uploadText,
+      item.document && { color: "#000" },
+    ]}
+    numberOfLines={1}
+  >
+    {item.document
+      ? item.document.name
+      : "Click here to upload document"}
+  </Text>
+
+  <HugeiconsIcon
+    icon={Upload01Icon}
+    size={moderateScale(18)}
+    color="#C19945"
+  />
+</TouchableOpacity>
 
                             <View
                                 style={{
@@ -192,10 +360,10 @@ const UploadDocuments = () => {
                                 {/* Remove field – LEFT */}
                                 {index !== 0 && (
                                     <TouchableOpacity
-                                        onPress={() => removeField(setSupportingFields, item.id)}
+                                        onPress={() => removeField(setHospitalFields, item.id)}
                                         style={styles.removeBtn}
                                     >
-                                        <Text style={{ fontSize: RFValue(10), fontWeight: '400' }}>- Remove field</Text>
+                                        <Text style={{ fontSize: RFValue(10), fontWeight: '400', color:'#000' }}>- Remove field</Text>
                                     </TouchableOpacity>
                                 )}
 
@@ -204,7 +372,7 @@ const UploadDocuments = () => {
 
                                 {/* Add field – RIGHT */}
                                 <TouchableOpacity
-                                    onPress={() => addField(setSupportingFields, index)}
+                                    onPress={() => addField(setHospitalFields, index)}
                                     style={styles.addFieldBtn}
                                 >
                                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -245,14 +413,53 @@ const UploadDocuments = () => {
 
                             {/* Document */}
                             <Text style={styles.label}>Document</Text>
-                            <TouchableOpacity style={styles.uploadBox}>
-                                <Text style={styles.uploadText}>Click here to upload pdf</Text>
-                                <HugeiconsIcon
-                                    icon={Upload01Icon}
-                                    size={moderateScale(18)}
-                                    color="#C19945"
-                                />
-                            </TouchableOpacity>
+
+<TouchableOpacity
+  style={[
+    styles.uploadBox,
+    item.error && { borderColor: "red" },
+  ]}
+  onPress={() =>
+    pickDocument({
+      onSuccess: (file) => {
+        setKycFields(prev =>
+          prev.map(f =>
+            f.id === item.id
+              ? { ...f, document: file, error: "" }
+              : f
+          )
+        );
+      },
+      onError: (msg) => {
+        setKycFields(prev =>
+          prev.map(f =>
+            f.id === item.id
+              ? { ...f, error: msg }
+              : f
+          )
+        );
+      },
+    })
+  }
+>
+  <Text
+    style={[
+      styles.uploadText,
+      item.document && { color: "#000" },
+    ]}
+    numberOfLines={1}
+  >
+    {item.document
+      ? item.document.name
+      : "Click here to upload document"}
+  </Text>
+
+  <HugeiconsIcon
+    icon={Upload01Icon}
+    size={moderateScale(18)}
+    color="#C19945"
+  />
+</TouchableOpacity>
 
                             {/* Buttons */}
                             <View
@@ -265,10 +472,10 @@ const UploadDocuments = () => {
                                 {/* Remove field – LEFT */}
                                 {index !== 0 && (
                                     <TouchableOpacity
-                                        onPress={() => removeField(setSupportingFields, item.id)}
+                                        onPress={() => removeField(setKycFields, item.id)}
                                         style={styles.removeBtn}
                                     >
-                                        <Text style={{ fontSize: RFValue(10), fontWeight: '400' }}>- Remove field</Text>
+                                        <Text style={{ fontSize: RFValue(10), fontWeight: '400', color:'#000' }}>- Remove field</Text>
                                     </TouchableOpacity>
                                 )}
 
@@ -277,7 +484,7 @@ const UploadDocuments = () => {
 
                                 {/* Add field – RIGHT */}
                                 <TouchableOpacity
-                                    onPress={() => addField(setSupportingFields, index)}
+                                    onPress={() => addField(setKycFields, index)}
                                     style={styles.addFieldBtn}
                                 >
                                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -369,14 +576,53 @@ const UploadDocuments = () => {
 
                                 {/* Document */}
                                 <Text style={styles.label}>Document</Text>
-                                <TouchableOpacity style={styles.uploadBox}>
-                                    <Text style={styles.uploadText}>Click here to upload file</Text>
-                                    <HugeiconsIcon
-                                        icon={Upload01Icon}
-                                        size={moderateScale(18)}
-                                        color="#C19945"
-                                    />
-                                </TouchableOpacity>
+
+<TouchableOpacity
+  style={[
+    styles.uploadBox,
+    item.error && { borderColor: "red" },
+  ]}
+  onPress={() =>
+    pickDocument({
+      onSuccess: (file) => {
+        setCustomDocFields(prev =>
+          prev.map(f =>
+            f.id === item.id
+              ? { ...f, document: file, error: "" }
+              : f
+          )
+        );
+      },
+      onError: (msg) => {
+        setCustomDocFields(prev =>
+          prev.map(f =>
+            f.id === item.id
+              ? { ...f, error: msg }
+              : f
+          )
+        );
+      },
+    })
+  }
+>
+  <Text
+    style={[
+      styles.uploadText,
+      item.document && { color: "#000" },
+    ]}
+    numberOfLines={1}
+  >
+    {item.document
+      ? item.document.name
+      : "Click here to upload document"}
+  </Text>
+
+  <HugeiconsIcon
+    icon={Upload01Icon}
+    size={moderateScale(18)}
+    color="#C19945"
+  />
+</TouchableOpacity>
 
                                 {/* Buttons */}
                                 <View
@@ -588,6 +834,7 @@ const styles = StyleSheet.create({
     input: {
         height: 44,
         borderWidth: 1,
+        color:'#000',
         borderColor: "#F1E6C8",
         borderRadius: 12,
         paddingHorizontal: 14,
