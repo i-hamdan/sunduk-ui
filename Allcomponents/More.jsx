@@ -234,6 +234,7 @@ const PaymentsScreen = () => {
                   <Text style={styles.billLabel}>Electricity</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.billBox}
+                onPress={()=>navigation.navigate('CreateGlobalPot')}
                 >
                   <View style={styles.circleWrap}>
                     <Image source={Broadbandimg} style={styles.billImage} />

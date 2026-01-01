@@ -63,7 +63,7 @@ import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
 import Testimonial from './Allcomponents/Testimonials/Testimonial';
 import AllTestimonial from './Allcomponents/Testimonials/AllTestimonials';
 import FAQs from './Allcomponents/FAQs/FAQs';
-import Documents from './Allcomponents/GlobalPots/Documents';
+import Documents from './Allcomponents/GlobalPots/Documents'
 
 import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
 import TermsAndConditions from './Allcomponents/TermsAndConditions';
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
     maxWidth: scale(34),
     maxHeight: scale(34),
   },
-  Image: {
+  Image:{
     width: scale(30),
     height: scale(30),
     resizeMode: 'contain',
