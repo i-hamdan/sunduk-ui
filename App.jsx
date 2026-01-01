@@ -82,7 +82,7 @@ import { TextEncoder, TextDecoder } from "text-encoding";
 import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/GlobalTransactionDetailsScreen';
 import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
-
+import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -449,7 +449,7 @@ function MainTabs() {
             <Stack.Screen  name="CommonHeader"  component={CommonHeader}/>
             <Stack.Screen  name="GlobalPotChatTransactionScreen"  component={GlobalPotChatTransactionScreen}/>
             <Stack.Screen  name="GlobalPotDetailScreen"  component={GlobalPotDetailScreen}/>
-
+            <Stack.Screen name='CreateGlobalPot' component={CreateGlobalPot}/>
 
             <Stack.Screen name="Testimonial" component={Testimonial} />
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
