@@ -6,19 +6,28 @@ import {
   TouchableOpacity,
   TextInput,
   ScrollView,
+  Image
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { Add01Icon, Tick02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Tick02Icon, Upload01Icon,Location01Icon } from "@hugeicons/core-free-icons";
 import { scale } from "react-native-size-matters";
 import { RichEditor, RichToolbar, actions } from "react-native-pell-rich-editor";
 import { pick, types, isCancel } from "@react-native-documents/picker";
 
+import Muneeb from "../assets/globalchatscreen/Muneeb.jpg"
+import Abdullah from "../assets/globalchatscreen/Abdullah.jpg"
+import IslamSir from "../assets/globalchatscreen/IslamSir.jpg"
+import Bilal from "../assets/globalchatscreen/Bilal.jpg"
+import User from "../assets/addpotimages/user.png"
+
+
 
 const UploadDocuments = ({ value, onChange }) => {
 
+  
   const [kycFields, setKycFields] = useState([
     {
       id: Date.now(),
@@ -49,7 +58,6 @@ const UploadDocuments = ({ value, onChange }) => {
     { id: Date.now(), heading: "", title: "", document: null, }
   ]);
 
-  const [admin, setAdmin] = useState("");
   const [beneficiaryName, setBeneficiaryName] = useState("");
   const [beneficiaryRelation, setBeneficiaryRelation] = useState("");
   // Checkbox States
@@ -59,7 +67,29 @@ const UploadDocuments = ({ value, onChange }) => {
   const richText = useRef();
   const [description, setDescription] = useState("");
 
+  // Admin
+  const [admin, setAdmin] = useState("");
+  const [showAdminList, setShowAdminList] = useState(false);
+const [selectedAdmin, setSelectedAdmin] = useState(null);
 
+const adminList = [
+  { id:1, name:"Islam Mansuri", location:"Indore, India", icon:IslamSir, contactNumber:"+91 9876543210" },
+  { id:2, name:"Bilal", location:"Mumbai, India", icon:Bilal, contactNumber:"+91 9988776655" },
+  { id:3, name:"Abdullah", location:"Delhi, India", icon:Abdullah, contactNumber:"+91 7788996655" },
+  { id:4, name:"Arman Patel", location:"Surat, India", icon:"https://i.pravatar.cc/100?img=4", contactNumber:"+91 9090909090" },
+  { id:5, name:"Sana Qureshi", location:"Bhopal, India", icon:"https://i.pravatar.cc/100?img=5", contactNumber:"+91 8877665544" },
+  { id:6, name:"Noman Ali", location:"Lucknow, India", icon:"https://i.pravatar.cc/100?img=6", contactNumber:"+91 8899771122" },
+  { id:7, name:"Sameer Khan", location:"Pune, India", icon:"https://i.pravatar.cc/100?img=7", contactNumber:"+91 9099887766" },
+  { id:8, name:"Anam Mirza", location:"Hyderabad, India", icon:"https://i.pravatar.cc/100?img=8", contactNumber:"+91 7000123456" },
+  { id:9, name:"Farhan Shaikh", location:"Jaipur, India", icon:"https://i.pravatar.cc/100?img=9", contactNumber:"+91 6000456123" },
+  { id:10, name:"Mehak Khan", location:"Nagpur, India", icon:"https://i.pravatar.cc/100?img=10", contactNumber:"+91 9555123456" },
+];
+
+const filteredAdmins = admin.length > 0
+  ? adminList.filter(item =>
+      item.name.toLowerCase().startsWith(admin.toLowerCase())
+    )
+  : [];
 
   useEffect(() => {
     onChange({
@@ -677,7 +707,17 @@ const UploadDocuments = ({ value, onChange }) => {
             {/* Created as admin checkbox */}
             <TouchableOpacity
               style={{ flexDirection: "row", alignItems: "center" }}
-              onPress={() => setCreatedAsAdmin(!createdAsAdmin)}
+              onPress={() => {
+                setCreatedAsAdmin(!createdAsAdmin)
+               if(createdAsAdmin == false){
+                let item = { id:18, name:"Muneeb", location:"Bhopal, India", icon:Muneeb, contactNumber:"+91 6000456123" }
+                 setSelectedAdmin(item); // store selection
+                 setAdmin("");     // clear input
+               }else{
+                setSelectedAdmin(null)
+               }
+              }
+              }
             >
               <View
                 style={[
@@ -693,13 +733,75 @@ const UploadDocuments = ({ value, onChange }) => {
             </TouchableOpacity>
           </View>
 
-          <TextInput
-            style={styles.input}
-            placeholder="Choose an admin"
-            placeholderTextColor="#C7A34880"
-            value={admin}
-            onChangeText={setAdmin}
-          />
+<View style={{borderWidth:moderateScale(1),borderColor:selectedAdmin || filteredAdmins.length > 0 ? "#C19945" : "transparent",borderRadius:scale(10),padding:selectedAdmin || filteredAdmins.length > 0 ? scale(10) : scale(0)}}>
+
+<TextInput
+  style={styles.input}
+  placeholder="Choose an Admin"
+  value={admin}
+  onChangeText={setAdmin}
+  editable={!selectedAdmin}   // disable when admin selected
+/>
+
+
+{!selectedAdmin && filteredAdmins.map(item => (
+  <TouchableOpacity
+    key={item.id}
+    style={styles.suggestionBox}
+    onPress={() => {
+      setSelectedAdmin(item); // store selection
+      setAdmin("");     // clear input
+    }}
+  >
+    <Image
+  source={
+    typeof item.icon === "string"
+      ? { uri: item.icon }
+      : item.icon
+  }
+  style={styles.avatar}
+/>
+    <View style={{ flex: 1 }}>
+      <Text style={styles.name}>{item.name}</Text>
+      <Text style={styles.location}>{item.location}</Text>
+    </View>
+  </TouchableOpacity>
+))}
+
+
+{selectedAdmin && (
+  <View style={styles.selectedBox}>
+    <Image
+  source={
+    typeof selectedAdmin.icon === "string"
+      ? { uri: selectedAdmin.icon }
+      : selectedAdmin.icon
+  }
+  style={styles.avatar}
+/>
+    <View style={{ flex: 1 }}>
+      <Text style={styles.name}>{selectedAdmin.name}</Text>
+      <Text style={styles.location}>{selectedAdmin.location}</Text>
+    </View>
+
+    {/* Remove icon */}
+    <TouchableOpacity style={{
+    width: scale(15),
+    height: scale(15),
+    borderRadius: scale(10),
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor:"red",
+    color:"white"
+    }} onPress={() => {
+      setSelectedAdmin(null)
+      setCreatedAsAdmin(false)
+      }}>
+      <Text style={{ fontSize: moderateScale(22),color: "white",lineHeight:scale(10) }}>-</Text>
+    </TouchableOpacity>
+  </View>
+)}
+</View>
         </View>
 
         {/* ===== Beneficiary Name ===== */}
@@ -833,7 +935,7 @@ const styles = StyleSheet.create({
 
   input: {
     height: 44,
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     color: '#000',
     borderColor: "#F1E6C8",
     borderRadius: 12,
@@ -846,7 +948,7 @@ const styles = StyleSheet.create({
 
   uploadBox: {
     height: 44,
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     borderColor: "#F1E6C8",
     borderRadius: 12,
     paddingHorizontal: 14,
@@ -869,7 +971,7 @@ const styles = StyleSheet.create({
   addFieldBtn: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     borderColor: "#C199451A",
     borderRadius: 20,
     paddingHorizontal: moderateScale(6),
@@ -884,7 +986,7 @@ const styles = StyleSheet.create({
   },
 
   removeBtn: {
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     backgroundColor: "#FFF",
     borderColor: "#C199451A",
     paddingHorizontal: moderateScale(6),
@@ -904,7 +1006,7 @@ const styles = StyleSheet.create({
   },
 
   customDocBtn: {
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     borderColor: "#F1E6C8",
     borderRadius: 14,
     padding: moderateScale(16),
@@ -970,7 +1072,7 @@ const styles = StyleSheet.create({
 
   textArea: {
     height: moderateScale(90),
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     borderColor: "#F1E6C8",
     borderRadius: 12,
     padding: moderateScale(12),
@@ -992,7 +1094,7 @@ const styles = StyleSheet.create({
   checkbox: {
     width: scale(12),
     height: scale(12),
-    borderWidth: 1.5,
+    borderWidth: moderateScale(1.5),
     borderColor: '#C19945',
     borderRadius: moderateScale(3),
     marginRight: scale(4),
@@ -1013,7 +1115,7 @@ const styles = StyleSheet.create({
   /* ===== Description Styles ===== */
 
   descCard: {
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     borderColor: "#F1E6C8",
     borderRadius: 16,
     padding: 16,
@@ -1029,7 +1131,7 @@ const styles = StyleSheet.create({
   // },
 
   editorWrapper: {
-    borderWidth: 1,
+    borderWidth: moderateScale(1),
     borderColor: "#F1E6C8",
     borderRadius: 12,
     overflow: "hidden",
@@ -1053,6 +1155,30 @@ const styles = StyleSheet.create({
     color: "#9A9A9A",
     marginTop: 8,
   },
+
+
+  suggestionBox:{
+    flexDirection:"row",
+    alignItems:"center",
+    padding:scale(10),
+    borderWidth:moderateScale(1),
+    borderColor:"#E5D4A5",
+    borderRadius:scale(12),
+    marginTop:verticalScale(6)
+  },
+  selectedBox:{
+    flexDirection:"row",
+    alignItems:"center",
+    padding:scale(12),
+    borderWidth:moderateScale(1),
+    borderColor:"#C19945",
+    borderRadius:scale(14),
+    marginTop:verticalScale(8),
+    backgroundColor:"#fff"
+  },
+  avatar:{ width:scale(20), height:scale(20), borderRadius:scale(40), marginRight:scale(10) },
+  name:{ fontWeight:"600", color:"#000" },
+  location:{ fontSize:12, color:"#777" }
 
 
 });
