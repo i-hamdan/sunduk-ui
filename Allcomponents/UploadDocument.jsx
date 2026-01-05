@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { Add01Icon, Tick02Icon, Upload01Icon,Location01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Tick02Icon, Upload01Icon, Location01Icon } from "@hugeicons/core-free-icons";
 import { scale } from "react-native-size-matters";
 import { RichEditor, RichToolbar, actions } from "react-native-pell-rich-editor";
 import { pick, types, isCancel } from "@react-native-documents/picker";
@@ -27,7 +27,7 @@ import User from "../assets/addpotimages/user.png"
 
 const UploadDocuments = ({ value, onChange }) => {
 
-  
+
   const [kycFields, setKycFields] = useState([
     {
       id: Date.now(),
@@ -62,6 +62,8 @@ const UploadDocuments = ({ value, onChange }) => {
   const [beneficiaryRelation, setBeneficiaryRelation] = useState("");
   // Checkbox States
   const [createdAsAdmin, setCreatedAsAdmin] = useState(false);
+  const [checkCreatedAsAdmin, setcheckCreatedAsAdmin] = useState("");
+  const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
   const [createdForSelf, setCreatedForSelf] = useState(false);
   // Description Editor
   const richText = useRef();
@@ -69,27 +71,54 @@ const UploadDocuments = ({ value, onChange }) => {
 
   // Admin
   const [admin, setAdmin] = useState("");
-  const [showAdminList, setShowAdminList] = useState(false);
-const [selectedAdmin, setSelectedAdmin] = useState(null);
+  const [selectedAdmins, setSelectedAdmins] = useState([]);
 
-const adminList = [
-  { id:1, name:"Islam Mansuri", location:"Indore, India", icon:IslamSir, contactNumber:"+91 9876543210" },
-  { id:2, name:"Bilal", location:"Mumbai, India", icon:Bilal, contactNumber:"+91 9988776655" },
-  { id:3, name:"Abdullah", location:"Delhi, India", icon:Abdullah, contactNumber:"+91 7788996655" },
-  { id:4, name:"Arman Patel", location:"Surat, India", icon:"https://i.pravatar.cc/100?img=4", contactNumber:"+91 9090909090" },
-  { id:5, name:"Sana Qureshi", location:"Bhopal, India", icon:"https://i.pravatar.cc/100?img=5", contactNumber:"+91 8877665544" },
-  { id:6, name:"Noman Ali", location:"Lucknow, India", icon:"https://i.pravatar.cc/100?img=6", contactNumber:"+91 8899771122" },
-  { id:7, name:"Sameer Khan", location:"Pune, India", icon:"https://i.pravatar.cc/100?img=7", contactNumber:"+91 9099887766" },
-  { id:8, name:"Anam Mirza", location:"Hyderabad, India", icon:"https://i.pravatar.cc/100?img=8", contactNumber:"+91 7000123456" },
-  { id:9, name:"Farhan Shaikh", location:"Jaipur, India", icon:"https://i.pravatar.cc/100?img=9", contactNumber:"+91 6000456123" },
-  { id:10, name:"Mehak Khan", location:"Nagpur, India", icon:"https://i.pravatar.cc/100?img=10", contactNumber:"+91 9555123456" },
-];
 
-const filteredAdmins = admin.length > 0
-  ? adminList.filter(item =>
+  const adminList = [
+    { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
+    { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
+    { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
+    { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
+    { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
+    { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
+    { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
+    { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
+    { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
+    { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
+  ];
+
+
+  const filteredAdmins = admin.length > 0
+    ? adminList.filter(item =>
       item.name.toLowerCase().startsWith(admin.toLowerCase())
     )
-  : [];
+    : [];
+
+  // createdBy
+  const [createdBy, setcreatedBy] = useState("");
+  const [showcreatedByList, setShowcreatedByList] = useState(false);
+  const [selectedcreatedBy, setSelectedcreatedBy] = useState(null);
+
+
+  const createdByList = [
+    { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
+    { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
+    { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
+    { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
+    { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
+    { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
+    { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
+    { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
+    { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
+    { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
+  ];
+
+
+  const filteredcreatedBys = createdBy.length > 0
+    ? createdAsCreatedBy.filter(item =>
+      item.name.toLowerCase().startsWith(createdBy.toLowerCase())
+    )
+    : [];
 
   useEffect(() => {
     onChange({
@@ -708,14 +737,30 @@ const filteredAdmins = admin.length > 0
             <TouchableOpacity
               style={{ flexDirection: "row", alignItems: "center" }}
               onPress={() => {
+                const selfAdmin = {
+                  id: 18,
+                  name: "Muneeb",
+                  location: "Bhopal, India",
+                  icon: Muneeb,
+                  contactNumber: "+91 6000456123",
+                };
+                if (!createdAsAdmin) {
+                  // ADD only if not already present
+                  setSelectedAdmins(prev =>
+                    prev.some(a => a.id === selfAdmin.id)
+                      ? prev
+                      : [...prev, selfAdmin]
+                  );
+                  setcheckCreatedAsAdmin(selfAdmin.id)
+                } else {
+                  // REMOVE when unchecked
+                  setSelectedAdmins(prev =>
+                    prev.filter(a => a.id !== selfAdmin.id)
+                  );
+                  setcheckCreatedAsAdmin("")
+                }
                 setCreatedAsAdmin(!createdAsAdmin)
-               if(createdAsAdmin == false){
-                let item = { id:18, name:"Muneeb", location:"Bhopal, India", icon:Muneeb, contactNumber:"+91 6000456123" }
-                 setSelectedAdmin(item); // store selection
-                 setAdmin("");     // clear input
-               }else{
-                setSelectedAdmin(null)
-               }
+
               }
               }
             >
@@ -733,75 +778,86 @@ const filteredAdmins = admin.length > 0
             </TouchableOpacity>
           </View>
 
-<View style={{borderWidth:moderateScale(1),borderColor:selectedAdmin || filteredAdmins.length > 0 ? "#C19945" : "transparent",borderRadius:scale(10),padding:selectedAdmin || filteredAdmins.length > 0 ? scale(10) : scale(0)}}>
+          <View style={{ borderWidth: moderateScale(1), borderColor: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? "#C19945" : "transparent", borderRadius: scale(10), padding: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? scale(10) : scale(0) }}>
 
-<TextInput
-  style={styles.input}
-  placeholder="Choose an Admin"
-  value={admin}
-  onChangeText={setAdmin}
-  editable={!selectedAdmin}   // disable when admin selected
-/>
-
-
-{!selectedAdmin && filteredAdmins.map(item => (
-  <TouchableOpacity
-    key={item.id}
-    style={styles.suggestionBox}
-    onPress={() => {
-      setSelectedAdmin(item); // store selection
-      setAdmin("");     // clear input
-    }}
-  >
-    <Image
-  source={
-    typeof item.icon === "string"
-      ? { uri: item.icon }
-      : item.icon
-  }
-  style={styles.avatar}
-/>
-    <View style={{ flex: 1 }}>
-      <Text style={styles.name}>{item.name}</Text>
-      <Text style={styles.location}>{item.location}</Text>
-    </View>
-  </TouchableOpacity>
-))}
+            <TextInput
+              style={styles.input}
+              placeholder="Choose an Admin"
+              value={admin}
+              onChangeText={setAdmin}
+            />
 
 
-{selectedAdmin && (
-  <View style={styles.selectedBox}>
-    <Image
-  source={
-    typeof selectedAdmin.icon === "string"
-      ? { uri: selectedAdmin.icon }
-      : selectedAdmin.icon
-  }
-  style={styles.avatar}
-/>
-    <View style={{ flex: 1 }}>
-      <Text style={styles.name}>{selectedAdmin.name}</Text>
-      <Text style={styles.location}>{selectedAdmin.location}</Text>
-    </View>
+            {filteredAdmins.map(item => (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.suggestionBox}
+                onPress={() => {
+                  // avoid duplicates
+                  if (!selectedAdmins.some(a => a.id === item.id)) {
+                    setSelectedAdmins([...selectedAdmins, item]);
+                  }
+                  setAdmin("");  // clear input but DO NOT disable it
 
-    {/* Remove icon */}
-    <TouchableOpacity style={{
-    width: scale(15),
-    height: scale(15),
-    borderRadius: scale(10),
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor:"red",
-    color:"white"
-    }} onPress={() => {
-      setSelectedAdmin(null)
-      setCreatedAsAdmin(false)
-      }}>
-      <Text style={{ fontSize: moderateScale(22),color: "white",lineHeight:scale(10) }}>-</Text>
-    </TouchableOpacity>
-  </View>
-)}
-</View>
+                }}
+              >
+                <Image
+                  source={
+                    typeof item.icon === "string"
+                      ? { uri: item.icon }
+                      : item.icon
+                  }
+                  style={styles.avatar}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.name}>{item.name}</Text>
+                  <Text style={styles.location}>{item.location}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+
+
+
+            {selectedAdmins &&
+              selectedAdmins.map(adminItem => (
+                <View style={styles.selectedBox}>
+                  <Image
+                    source={
+                      typeof adminItem.icon === "string"
+                        ? { uri: adminItem.icon }
+                        : adminItem.icon
+                    }
+                    style={styles.avatar}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.name}>{adminItem.name}</Text>
+                    <Text style={styles.location}>{adminItem.location}</Text>
+                  </View>
+
+                  {/* Remove icon */}
+                  <TouchableOpacity style={{
+                    width: scale(15),
+                    height: scale(15),
+                    borderRadius: scale(10),
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: "red",
+                    color: "white"
+                  }} onPress={() => {
+                    setSelectedAdmins(selectedAdmins.filter(a => a.id !== adminItem.id));
+                    if(checkCreatedAsAdmin == adminItem.id){
+                      setCreatedAsAdmin(false)
+                    }
+
+                  }}>
+                    <Text style={{ fontSize: moderateScale(22), color: "white", lineHeight: scale(10) }}>-</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+
+
+
+          </View>
         </View>
 
         {/* ===== Beneficiary Name ===== */}
@@ -848,6 +904,113 @@ const filteredAdmins = admin.length > 0
             onChangeText={setBeneficiaryRelation}
           />
         </View>
+
+
+
+        {/* ===== Created By ===== */}
+        <View style={styles.card}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.label}>Created By</Text>
+            {/* created by checkbox */}
+            <TouchableOpacity
+              style={{ flexDirection: "row", alignItems: "center" }}
+              onPress={() => {
+                setCreatedAsAdmin(!createdAsCreatedBy)
+                if (createdAsCreatedBy == false) {
+                  let item = { id: 18, name: "Muneeb", location: "Bhopal, India", icon: Muneeb, contactNumber: "+91 6000456123" }
+                  setSelectedcreatedBy(item); // store selection
+                  setcreatedBy("");     // clear input
+                } else {
+                  setSelectedcreatedBy(null)
+                }
+              }
+              }
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  createdAsCreatedBy && styles.checkboxChecked,
+                ]}
+              >
+                {createdAsCreatedBy && (
+                  <HugeiconsIcon icon={Tick02Icon} size={10} color="#fff" />
+                )}
+              </View>
+              <Text style={styles.rememberText}>You</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={{ borderWidth: moderateScale(1), borderColor: "#C19945", borderRadius: scale(10), padding: scale(10) }}>
+
+            <TextInput
+              style={styles.input}
+              placeholder="Choose an Admin"
+              value={createdBy}
+              onChangeText={setcreatedBy}
+              editable={!selectedcreatedBy}   // disable when admin selected
+            />
+
+
+            {!selectedcreatedBy && filteredcreatedBys.map(item => (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.suggestionBox}
+                onPress={() => {
+                  setSelectedcreatedBy(item); // store selection
+                  setcreatedBy("");     // clear input
+                }}
+              >
+                <Image
+                  source={
+                    typeof item.icon === "string"
+                      ? { uri: item.icon }
+                      : item.icon
+                  }
+                  style={styles.avatar}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.name}>{item.name}</Text>
+                  <Text style={styles.location}>{item.location}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+
+
+            {selectedcreatedBy && (
+              <View style={styles.selectedBox}>
+                <Image
+                  source={
+                    typeof selectedcreatedBy.icon === "string"
+                      ? { uri: selectedcreatedBy.icon }
+                      : selectedcreatedBy.icon
+                  }
+                  style={styles.avatar}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.name}>{selectedcreatedBy.name}</Text>
+                  <Text style={styles.location}>{selectedcreatedBy.location}</Text>
+                </View>
+
+                {/* Remove icon */}
+                <TouchableOpacity style={{
+                  width: scale(15),
+                  height: scale(15),
+                  borderRadius: scale(10),
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "red",
+                  color: "white"
+                }} onPress={() => {
+                  setSelectedcreatedBy(null)
+                  setCreatedAsCreatedBy(false)
+                }}>
+                  <Text style={{ fontSize: moderateScale(22), color: "white", lineHeight: scale(10) }}>-</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        </View>
+
 
 
         {/* ===== Description ===== */}
@@ -1157,28 +1320,28 @@ const styles = StyleSheet.create({
   },
 
 
-  suggestionBox:{
-    flexDirection:"row",
-    alignItems:"center",
-    padding:scale(10),
-    borderWidth:moderateScale(1),
-    borderColor:"#E5D4A5",
-    borderRadius:scale(12),
-    marginTop:verticalScale(6)
+  suggestionBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: scale(10),
+    borderWidth: moderateScale(1),
+    borderColor: "#E5D4A5",
+    borderRadius: scale(12),
+    marginTop: verticalScale(6)
   },
-  selectedBox:{
-    flexDirection:"row",
-    alignItems:"center",
-    padding:scale(12),
-    borderWidth:moderateScale(1),
-    borderColor:"#C19945",
-    borderRadius:scale(14),
-    marginTop:verticalScale(8),
-    backgroundColor:"#fff"
+  selectedBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: scale(12),
+    borderWidth: moderateScale(1),
+    borderColor: "#C19945",
+    borderRadius: scale(14),
+    marginTop: verticalScale(8),
+    backgroundColor: "#fff"
   },
-  avatar:{ width:scale(20), height:scale(20), borderRadius:scale(40), marginRight:scale(10) },
-  name:{ fontWeight:"600", color:"#000" },
-  location:{ fontSize:12, color:"#777" }
+  avatar: { width: scale(20), height: scale(20), borderRadius: scale(40), marginRight: scale(10) },
+  name: { fontWeight: "600", color: "#000" },
+  location: { fontSize: 12, color: "#777" }
 
 
 });
