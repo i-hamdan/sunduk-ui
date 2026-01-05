@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { Add01Icon, Tick02Icon, Upload01Icon, Location01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Tick02Icon, Upload01Icon, Location01Icon,Add02Icon, } from "@hugeicons/core-free-icons";
 import { scale } from "react-native-size-matters";
 import { RichEditor, RichToolbar, actions } from "react-native-pell-rich-editor";
 import { pick, types, isCancel } from "@react-native-documents/picker";
@@ -63,7 +63,6 @@ const UploadDocuments = ({ value, onChange }) => {
   // Checkbox States
   const [createdAsAdmin, setCreatedAsAdmin] = useState(false);
   const [checkCreatedAsAdmin, setcheckCreatedAsAdmin] = useState("");
-  const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
   const [createdForSelf, setCreatedForSelf] = useState(false);
   // Description Editor
   const richText = useRef();
@@ -96,9 +95,9 @@ const UploadDocuments = ({ value, onChange }) => {
 
   // createdBy
   const [createdBy, setcreatedBy] = useState("");
-  const [showcreatedByList, setShowcreatedByList] = useState(false);
   const [selectedcreatedBy, setSelectedcreatedBy] = useState(null);
-
+const [checkcreatedByForBorder, setcheckcreatedByForBorder] = useState(false);
+const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
 
   const createdByList = [
     { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
@@ -115,10 +114,12 @@ const UploadDocuments = ({ value, onChange }) => {
 
 
   const filteredcreatedBys = createdBy.length > 0
-    ? createdAsCreatedBy.filter(item =>
+    ? createdByList.filter(item =>
       item.name.toLowerCase().startsWith(createdBy.toLowerCase())
     )
     : [];
+
+
 
   useEffect(() => {
     onChange({
@@ -907,6 +908,7 @@ const UploadDocuments = ({ value, onChange }) => {
 
 
 
+
         {/* ===== Created By ===== */}
         <View style={styles.card}>
           <View style={styles.rowBetween}>
@@ -915,14 +917,15 @@ const UploadDocuments = ({ value, onChange }) => {
             <TouchableOpacity
               style={{ flexDirection: "row", alignItems: "center" }}
               onPress={() => {
-                setCreatedAsAdmin(!createdAsCreatedBy)
                 if (createdAsCreatedBy == false) {
                   let item = { id: 18, name: "Muneeb", location: "Bhopal, India", icon: Muneeb, contactNumber: "+91 6000456123" }
                   setSelectedcreatedBy(item); // store selection
                   setcreatedBy("");     // clear input
+                  setcheckcreatedByForBorder(true)
                 } else {
                   setSelectedcreatedBy(null)
                 }
+                setCreatedAsCreatedBy(!createdAsCreatedBy)
               }
               }
             >
@@ -940,7 +943,34 @@ const UploadDocuments = ({ value, onChange }) => {
             </TouchableOpacity>
           </View>
 
-          <View style={{ borderWidth: moderateScale(1), borderColor: "#C19945", borderRadius: scale(10), padding: scale(10) }}>
+           <View style={{borderWidth:moderateScale(1),borderColor:checkcreatedByForBorder ? "#C19945" : "transparent",borderRadius:scale(10),padding:checkcreatedByForBorder ? scale(10) : scale(0)}}>
+
+{ checkcreatedByForBorder && (
+  <View style={{flexDirection:"row",justifyContent:"space-between"}}>
+   <View></View>
+  <TouchableOpacity style={{
+    backgroundColor: "#FFFFFF",
+    borderRadius: scale(12),
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(2),
+    justifyContent: "center",
+    alignItems: "center",
+
+    shadowColor: "#C19945",
+    shadowOpacity: 0.6,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 12,
+    marginVertical:verticalScale(10)
+  }}>
+    <Text><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
+  </TouchableOpacity>
+  </View>
+)
+
+}
+
+
 
             <TextInput
               style={styles.input}
@@ -948,6 +978,9 @@ const UploadDocuments = ({ value, onChange }) => {
               value={createdBy}
               onChangeText={setcreatedBy}
               editable={!selectedcreatedBy}   // disable when admin selected
+              onPress={()=>{
+              setcheckcreatedByForBorder(true)
+              }}
             />
 
 
@@ -1010,6 +1043,8 @@ const UploadDocuments = ({ value, onChange }) => {
             )}
           </View>
         </View>
+
+
 
 
 
