@@ -68,6 +68,28 @@ const UploadDocuments = ({ value, onChange }) => {
   // Description Editor
   const richText = useRef();
   const [description, setDescription] = useState("");
+// for search
+const [searchQuery, setSearchQuery] = useState("");
+
+  // Highlight matching letters/numbers in golden color
+  const highlightText = (text, searchTerm) => {
+    if (!searchTerm.trim()) return text;
+
+    const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    const parts = text.split(regex);
+
+    return parts.map((part, index) => {
+      if (part.toLowerCase() === searchTerm.toLowerCase()) {
+        return (
+          <Text key={index} style={styles.goldenText}>
+            {part}
+          </Text>
+        );
+      }
+      return part;
+    });
+  };
+
 
   // Admin
   const [admin, setAdmin] = useState("");
@@ -793,7 +815,10 @@ const UploadDocuments = ({ value, onChange }) => {
               style={styles.input}
               placeholder="Choose an Admin"
               value={admin}
-              onChangeText={setAdmin}
+              onChangeText={(text)=>{
+              setSearchQuery(text)
+                setAdmin(text)
+              }}
             />
 
 
@@ -819,7 +844,7 @@ const UploadDocuments = ({ value, onChange }) => {
                   style={styles.avatar}
                 />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.name}>{item.name}</Text>
+                  <Text style={styles.name}>{highlightText(item.name, searchQuery)}</Text>
                   <Text style={styles.location}>{item.location}</Text>
                 </View>
               </TouchableOpacity>
@@ -1062,7 +1087,10 @@ const UploadDocuments = ({ value, onChange }) => {
                 style={styles.input}
                 placeholder="Choose an Admin"
                 value={createdBy}
-                onChangeText={setcreatedBy}
+                onChangeText={(text)=>{
+                setSearchQuery(text)
+                setcreatedBy(text)
+                 }}                
                 editable={!selectedcreatedBy}   // disable when admin selected
                 onPress={() => {
                   setcheckcreatedByForBorder(true)
@@ -1088,7 +1116,7 @@ const UploadDocuments = ({ value, onChange }) => {
                     style={styles.avatar}
                   />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>{item.name}</Text>
+                    <Text style={styles.name}>{highlightText(item.name, searchQuery)}</Text>
                     <Text style={styles.location}>{item.location}</Text>
                   </View>
                 </TouchableOpacity>
@@ -1535,5 +1563,10 @@ const styles = StyleSheet.create({
     marginRight: scale(10),
   },
   avatar2Text: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },  
+  goldenText: {
+    color: '#C19945',
+    fontWeight: '600',
+  },
+
 
 });
