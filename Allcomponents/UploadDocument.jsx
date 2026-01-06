@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { Add01Icon, Tick02Icon, Upload01Icon, Location01Icon,Add02Icon, } from "@hugeicons/core-free-icons";
+import { Add01Icon, Tick02Icon, Upload01Icon, Location01Icon, Add02Icon,ArrowLeftIcon } from "@hugeicons/core-free-icons";
 import { scale } from "react-native-size-matters";
 import { RichEditor, RichToolbar, actions } from "react-native-pell-rich-editor";
 import { pick, types, isCancel } from "@react-native-documents/picker";
@@ -96,8 +96,8 @@ const UploadDocuments = ({ value, onChange }) => {
   // createdBy
   const [createdBy, setcreatedBy] = useState("");
   const [selectedcreatedBy, setSelectedcreatedBy] = useState(null);
-const [checkcreatedByForBorder, setcheckcreatedByForBorder] = useState(false);
-const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
+  const [checkcreatedByForBorder, setcheckcreatedByForBorder] = useState(false);
+  const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
 
   const createdByList = [
     { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
@@ -118,6 +118,13 @@ const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
       item.name.toLowerCase().startsWith(createdBy.toLowerCase())
     )
     : [];
+
+
+  const [isAddingNewUser, setIsAddingNewUser] = useState(false);
+
+  // fields for new user form
+  const [newUserName, setNewUserName] = useState("");
+  const [newUserDesignation, setNewUserDesignation] = useState("");
 
 
 
@@ -846,7 +853,7 @@ const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
                     color: "white"
                   }} onPress={() => {
                     setSelectedAdmins(selectedAdmins.filter(a => a.id !== adminItem.id));
-                    if(checkCreatedAsAdmin == adminItem.id){
+                    if (checkCreatedAsAdmin == adminItem.id) {
                       setCreatedAsAdmin(false)
                     }
 
@@ -943,105 +950,172 @@ const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
             </TouchableOpacity>
           </View>
 
-           <View style={{borderWidth:moderateScale(1),borderColor:checkcreatedByForBorder ? "#C19945" : "transparent",borderRadius:scale(10),padding:checkcreatedByForBorder ? scale(10) : scale(0)}}>
+          {isAddingNewUser ? (
+            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0) }}>
+              <View style={{ padding: scale(10) }}>
 
-{ checkcreatedByForBorder && (
-  <View style={{flexDirection:"row",justifyContent:"space-between"}}>
-   <View></View>
-  <TouchableOpacity style={{
-    backgroundColor: "#FFFFFF",
-    borderRadius: scale(12),
-    paddingHorizontal: scale(8),
-    paddingVertical: verticalScale(2),
-    justifyContent: "center",
-    alignItems: "center",
+                {/* Header Row */}
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                  <Text style={styles.label}>Add New User</Text>
 
-    shadowColor: "#C19945",
-    shadowOpacity: 0.6,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 12,
-    marginVertical:verticalScale(10)
-  }}>
-    <Text><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
-  </TouchableOpacity>
-  </View>
-)
-
-}
-
-
-
-            <TextInput
-              style={styles.input}
-              placeholder="Choose an Admin"
-              value={createdBy}
-              onChangeText={setcreatedBy}
-              editable={!selectedcreatedBy}   // disable when admin selected
-              onPress={()=>{
-              setcheckcreatedByForBorder(true)
-              }}
-            />
-
-
-            {!selectedcreatedBy && filteredcreatedBys.map(item => (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.suggestionBox}
-                onPress={() => {
-                  setSelectedcreatedBy(item); // store selection
-                  setcreatedBy("");     // clear input
-                }}
-              >
-                <Image
-                  source={
-                    typeof item.icon === "string"
-                      ? { uri: item.icon }
-                      : item.icon
-                  }
-                  style={styles.avatar}
-                />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.name}>{item.name}</Text>
-                  <Text style={styles.location}>{item.location}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-
-
-            {selectedcreatedBy && (
-              <View style={styles.selectedBox}>
-                <Image
-                  source={
-                    typeof selectedcreatedBy.icon === "string"
-                      ? { uri: selectedcreatedBy.icon }
-                      : selectedcreatedBy.icon
-                  }
-                  style={styles.avatar}
-                />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.name}>{selectedcreatedBy.name}</Text>
-                  <Text style={styles.location}>{selectedcreatedBy.location}</Text>
+                  <TouchableOpacity
+                    style={styles.backBtn}
+                    onPress={() => setIsAddingNewUser(false)}
+                  >
+                    <HugeiconsIcon icon={ArrowLeftIcon} size={14} color="#C19945" />
+                    <Text style={styles.backText}>Back</Text>
+                  </TouchableOpacity>
                 </View>
 
-                {/* Remove icon */}
-                <TouchableOpacity style={{
-                  width: scale(15),
-                  height: scale(15),
-                  borderRadius: scale(10),
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: "red",
-                  color: "white"
-                }} onPress={() => {
-                  setSelectedcreatedBy(null)
-                  setCreatedAsCreatedBy(false)
-                }}>
-                  <Text style={{ fontSize: moderateScale(22), color: "white", lineHeight: scale(10) }}>-</Text>
-                </TouchableOpacity>
+                {/* Name */}
+                <Text style={styles.fieldLabel}>Name</Text>
+                <TextInput
+                  style={styles.boxInput}
+                  placeholder="Please enter a Name"
+                  value={newUserName}
+                  onChangeText={setNewUserName}
+                  placeholderTextColor="#C19945"
+                />
+
+                {/* Designation */}
+                <Text style={styles.fieldLabel}>Designation</Text>
+                <TextInput
+                  style={styles.boxInput}
+                  placeholder="Please enter a designation"
+                  value={newUserDesignation}
+                  onChangeText={setNewUserDesignation}
+                  placeholderTextColor="#C19945"
+                />
+
+                {/* Add Button */}
+                <View style={{ alignItems: "flex-end", marginTop: verticalScale(10) }}>
+                  <TouchableOpacity
+                    style={styles.addBtn}
+                    onPress={() => {
+                      const newUser = {
+                        id: Date.now(),
+                        name: newUserName,
+                        location: newUserDesignation,
+                        icon: "https://i.pravatar.cc/100",
+                      };
+
+                      setSelectedcreatedBy(newUser);
+                      // optional: add to list
+                      // setCreatedByList(prev => [...prev, newUser]);
+
+                      setIsAddingNewUser(false);
+                      setcheckcreatedByForBorder(true);
+                    }}
+                  >
+                    <HugeiconsIcon icon={Add02Icon} size={14} color="#fff" />
+                    <Text style={styles.addText}>Add</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            )}
-          </View>
+            </View>
+          ) : (
+
+            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0) }}>
+
+              {checkcreatedByForBorder && (
+                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                  <View></View>
+                  <TouchableOpacity style={{
+                    backgroundColor: "#FFFFFF",
+                    borderRadius: scale(12),
+                    paddingHorizontal: scale(8),
+                    paddingVertical: verticalScale(2),
+                    justifyContent: "center",
+                    alignItems: "center",
+
+                    shadowColor: "#C19945",
+                    shadowOpacity: 0.6,
+                    shadowRadius: 4,
+                    shadowOffset: { width: 0, height: 4 },
+                    elevation: 12,
+                    marginVertical: verticalScale(10)
+                  }}
+                    onPress={() => setIsAddingNewUser(true)}
+                  >
+                    <Text><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
+                  </TouchableOpacity>
+                </View>
+              )
+
+              }
+              <TextInput
+                style={styles.input}
+                placeholder="Choose an Admin"
+                value={createdBy}
+                onChangeText={setcreatedBy}
+                editable={!selectedcreatedBy}   // disable when admin selected
+                onPress={() => {
+                  setcheckcreatedByForBorder(true)
+                }}
+              />
+
+
+              {!selectedcreatedBy && filteredcreatedBys.map(item => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={styles.suggestionBox}
+                  onPress={() => {
+                    setSelectedcreatedBy(item); // store selection
+                    setcreatedBy("");     // clear input
+                  }}
+                >
+                  <Image
+                    source={
+                      typeof item.icon === "string"
+                        ? { uri: item.icon }
+                        : item.icon
+                    }
+                    style={styles.avatar}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.name}>{item.name}</Text>
+                    <Text style={styles.location}>{item.location}</Text>
+                  </View>
+                </TouchableOpacity>
+              ))}
+
+
+              {selectedcreatedBy && (
+                <View style={styles.selectedBox}>
+                  <Image
+                    source={
+                      typeof selectedcreatedBy.icon === "string"
+                        ? { uri: selectedcreatedBy.icon }
+                        : selectedcreatedBy.icon
+                    }
+                    style={styles.avatar}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.name}>{selectedcreatedBy.name}</Text>
+                    <Text style={styles.location}>{selectedcreatedBy.location}</Text>
+                  </View>
+
+                  {/* Remove icon */}
+                  <TouchableOpacity style={{
+                    width: scale(15),
+                    height: scale(15),
+                    borderRadius: scale(10),
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: "red",
+                    color: "white"
+                  }} onPress={() => {
+                    setSelectedcreatedBy(null)
+                    setCreatedAsCreatedBy(false)
+                  }}>
+                    <Text style={{ fontSize: moderateScale(22), color: "white", lineHeight: scale(10) }}>-</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
+
+          )}
+
         </View>
 
 
@@ -1376,7 +1450,51 @@ const styles = StyleSheet.create({
   },
   avatar: { width: scale(20), height: scale(20), borderRadius: scale(40), marginRight: scale(10) },
   name: { fontWeight: "600", color: "#000" },
-  location: { fontSize: 12, color: "#777" }
+  location: { fontSize: 12, color: "#777" },
+
+
+    backBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: scale(12),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(4),
+    elevation: 8,
+  },
+  backText: {
+    color: "#C19945",
+    marginLeft: scale(4),
+    fontWeight: "500",
+  },
+
+  fieldLabel: {
+    marginTop: verticalScale(10),
+    marginBottom: verticalScale(4),
+    fontSize: moderateScale(12),
+    fontWeight: "600",
+  },
+
+  boxInput: {
+    borderWidth: 1,
+    borderColor: "#C19945",
+    borderRadius: scale(10),
+    padding: scale(10),
+  },
+
+  addBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2E9E3C",
+    borderRadius: scale(20),
+    paddingHorizontal: scale(14),
+    paddingVertical: verticalScale(6),
+  },
+  addText: {
+    color: "#FFFFFF",
+    marginLeft: scale(6),
+    fontWeight: "600",
+  },
 
 
 });
