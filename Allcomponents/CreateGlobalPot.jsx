@@ -50,7 +50,6 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
     // Upload Image States
     const [images, setImages] = useState([]);
-    const [primaryIndex, setPrimaryIndex] = useState(null);
     const { BACKEND_URL, userData, } = useContext(AppContext);
 
     const [rememberMe, setRememberMe] = useState(false);
@@ -100,14 +99,6 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         USA: ["New York", "Los Angeles", "Chicago"],
     };
 
-//     useEffect(() => {
-//   if (potId) {
-//     const imgs = getPotImages(potId, images.length);
-//     setServerImages(imgs);
-//   }
-// }, [potId]);
-
-
 
     const pickImages = () => {
         launchImageLibrary(
@@ -129,6 +120,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 setImages((prev) => {
                     const merged = [...prev, ...selectedImages].slice(0, 10);
 
+                    // auto mark first as primary
                     if (!merged.some(img => img.rememberMe) && merged.length > 0) {
                         merged[0].rememberMe = true;
                     }
@@ -245,7 +237,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
             console.log("PotId:", response.data.globalPotId)
 
             if (images.length > 0) {
-                await uploadImagesToServer();
+                await uploadImagesToServer(response.data.globalPotId);
             }
 
         } catch (error) {
@@ -276,7 +268,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     //             formData.append(`primary_${index}`, String(img.rememberMe));
     //         });
     //         const res = await axios.put(
-    //             `https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`,
+    //             `https://f2c786b9dc02.ngrok-free.app/upload/pots/${potId}/images/uploadByUser`,
     //             formData,
     //             { headers: { "Content-Type": "multipart/form-data" } }
     //         );
@@ -289,46 +281,56 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     //     }
     // };
 
-    const uploadImagesToServer = async () => {
+  const uploadImagesToServer = async (potId) => {
   try {
-    const formData = new FormData();
+    const uploadedPaths = [];
 
-    images.forEach((img, index) => {
-      formData.append("files", {
-        uri: img.uri,
-        name: `pot_${potId}_${index + 1}.jpg`,
-        type: "image/jpeg",
+    for (let i = 0; i < images.length; i++) {
+      const img = images[i];
+      const fileName = `${i + 1}.jpg`;
+
+      const uploadUrl =
+        `https://wallet.sundukpay.com/upload/pots/${potId}/images/${fileName}`;
+
+      console.log("UPLOADING TO:", uploadUrl);
+
+      await fetch(uploadUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": img.type || "image/jpeg",
+        },
+        body: {
+          uri: img.uri,
+          type: img.type || "image/jpeg",
+          name: fileName,
+        },
       });
-      formData.append(`order_${index}`, String(index));
-      formData.append(`primary_${index}`, String(img.rememberMe));
-    });
 
-console.log('upload link:',`https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`)
+      uploadedPaths.push(`pots/${potId}/images/${fileName}`);
+    }
 
-    await axios.put(
-      `https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`,
-      formData,
-      { headers: { "Content-Type": "multipart/form-data" } }
-    );
-
-    // GET URLs AFTER UPLOAD
-    const urls = Array.from({ length: images.length }).map((_, index) => ({
-      uri: `https://wallet.sundukpay.com/upload/pots/${potId}/images/pot_${potId}_${index + 1}.jpg`,
-      rememberMe: images[index].rememberMe,
+    // UI ke liye MEDIA URLs
+    const serverImageUrls = uploadedPaths.map((path) => ({
+      uri: `https://wallet.sundukpay.com/media/${path}`,
     }));
 
-    setServerImages(urls); 
+    console.log("SERVER IMAGE URLS:", serverImageUrls);
+    setServerImages(serverImageUrls);
+
   } catch (error) {
-    console.error("Images Error:", error.message);
+    console.error("Images Upload Error:", error);
   }
 };
+
+
+
 
 
     const markAsPrimary = (index) => {
         setImages(prev =>
             prev.map((img, i) => ({
                 ...img,
-                rememberMe: i === index, 
+                rememberMe: i === index,
             }))
         );
     };
@@ -735,20 +737,23 @@ Request for Medical Assistance"
 
                     </View>
 
-{serverImages.map((img, index) => (
-  <View key={index} style={styles.uploadBox}>
-    <Image
-      source={{ uri: img.uri }}
-      style={styles.uploadedImage}
-    />
+{serverImages.length > 0 && (
+  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    {serverImages.map((img, index) => (
+      <View key={index} style={styles.uploadBox}>
+        <Image
+  source={{ uri: img.uri }}
+  style={styles.uploadedImage}
+  resizeMode="cover"
+  onError={(e) =>
+    console.log("IMAGE LOAD ERROR 👉", e.nativeEvent.error)
+  }
+/>
 
-    {img.rememberMe && (
-      <Text style={{ color: "#C19945", marginTop: 6 }}>
-        Primary Image
-      </Text>
-    )}
-  </View>
-))}
+      </View>
+    ))}
+  </ScrollView>
+)}
 
 
                 </ScrollView>
@@ -771,6 +776,14 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#fff",
     },
+
+    uploadedImage: {
+  width: "100%",
+  height: "100%",
+  borderRadius: 16,
+  resizeMode: "cover", // 👈 IMPORTANT
+},
+
 
     uploadBox: {
         height: moderateScale(160),
