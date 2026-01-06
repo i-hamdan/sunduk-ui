@@ -102,7 +102,7 @@ const { width } = Dimensions.get('window')
 
 function App() {
 
-const BACKEND_URL = "https://wallet.sundukpay.com"
+const BACKEND_URL = "https://f2c786b9dc02.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
 

@@ -21,7 +21,7 @@ const UploadDocuments = ({value, onChange}) => {
 
     const [kycFields, setKycFields] = useState([
   {
-    id: Date.now(),
+    documentHeading:'KYC',
     title: "",
     document: null,
   },
@@ -29,7 +29,7 @@ const UploadDocuments = ({value, onChange}) => {
 
     const [supportingFields, setSupportingFields] = useState([
   {
-    id: Date.now(),
+    documentHeading:'Supporting Document',
     title: "",
     document: null,
   },
@@ -37,7 +37,7 @@ const UploadDocuments = ({value, onChange}) => {
 
     const [hospitalFields, setHospitalFields] = useState([
   {
-    id: Date.now(),
+    documentHeading:'Hospital/Institution',
     title: "",
     document: null,
   },
@@ -46,7 +46,7 @@ const UploadDocuments = ({value, onChange}) => {
     const [showCustomDocs, setShowCustomDocs] = useState(false);
 
     const [customDocFields, setCustomDocFields] = useState([
-        { id: Date.now(), heading: "", title: "", document: null, }
+        { id: Date.now(), documentHeading: "", title: "", document: null, }
     ]);
 
     const [admin, setAdmin] = useState("");
@@ -93,6 +93,8 @@ useEffect(() => {
   });
 }, [beneficiaryName, beneficiaryRelation, createdAsAdmin, createdForSelf]);
 
+console.log("SupportingDocuments:", supportingFields)
+
 
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -131,16 +133,58 @@ const pickDocument = async ({ onSuccess, onError }) => {
 };
 
 
-    const addField = (setFields, index) => {
-        setFields(prev => {
-            const copy = [...prev];
-            copy.splice(index + 1, 0, {
-                id: Date.now() + Math.random(),
-                title: "",
-            });
-            return copy;
-        });
-    };
+    // const addField = (setFields, index) => {
+    //     setFields(prev => {
+    //         const copy = [...prev];
+    //         copy.splice(index + 1, 0, {
+    //           id: Date.now() + Math.random(),
+    //           documentHeading: "Supporting Document",
+    //           title: "",
+    //           document: null,
+    //         });
+    //         return copy;
+    //     });
+    // };
+
+    const addSupportingField = (index) => {
+  setSupportingFields(prev => {
+    const copy = [...prev];
+    copy.splice(index + 1, 0, {
+      id: Date.now() + Math.random(),
+      documentHeading: "Supporting Document",
+      title: "",
+      document: null,
+    });
+    return copy;
+  });
+};
+
+const addHospitalField = (index) => {
+  setHospitalFields(prev => {
+    const copy = [...prev];
+    copy.splice(index + 1, 0, {
+      id: Date.now() + Math.random(),
+      documentHeading: "Hospital/Institution",
+      title: "",
+      document: null,
+    });
+    return copy;
+  });
+};
+
+const addKycField = (index) => {
+  setKycFields(prev => {
+    const copy = [...prev];
+    copy.splice(index + 1, 0, {
+      id: Date.now() + Math.random(),
+      documentHeading: "KYC",
+      title: "",
+      document: null,
+    });
+    return copy;
+  });
+};
+
 
 
     const removeField = (setFields, id) => {
@@ -153,7 +197,7 @@ const pickDocument = async ({ onSuccess, onError }) => {
             if (prev.length === 1) {
                 setShowCustomDocs(false);
                 return [
-                    { id: Date.now(), heading: "", title: "", document: null, error: "" }
+                    { id: Date.now(), documentHeading: "", title: "", document: null, error: "" }
                 ];
             }
             return prev.filter(item => item.id !== id);
@@ -263,7 +307,7 @@ const pickDocument = async ({ onSuccess, onError }) => {
 
                                 {/* Add field – RIGHT */}
                                 <TouchableOpacity
-                                    onPress={() => addField(setSupportingFields, index)}
+                                    onPress={() => addSupportingField(index)}
                                     style={styles.addFieldBtn}
                                 >
                                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -372,7 +416,7 @@ const pickDocument = async ({ onSuccess, onError }) => {
 
                                 {/* Add field – RIGHT */}
                                 <TouchableOpacity
-                                    onPress={() => addField(setHospitalFields, index)}
+                                    onPress={() => addHospitalField(index)}
                                     style={styles.addFieldBtn}
                                 >
                                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -484,7 +528,7 @@ const pickDocument = async ({ onSuccess, onError }) => {
 
                                 {/* Add field – RIGHT */}
                                 <TouchableOpacity
-                                    onPress={() => addField(setKycFields, index)}
+                                    onPress={() => addKycField(index)}
                                     style={styles.addFieldBtn}
                                 >
                                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -529,7 +573,7 @@ const pickDocument = async ({ onSuccess, onError }) => {
                                 onPress={() =>
                                     setCustomDocFields(prev => [
                                         ...prev,
-                                        { id: Date.now() + Math.random(), heading: "", title: "" }
+                                        { id: Date.now() + Math.random(), documentHeading: "", title: "" }
                                     ])
                                 }
                             >
@@ -548,11 +592,11 @@ const pickDocument = async ({ onSuccess, onError }) => {
                                     style={styles.input}
                                     placeholder="Please enter a Heading"
                                     placeholderTextColor="#C7A34880"
-                                    value={item.heading}
+                                    value={item.documentHeading}
                                     onChangeText={(text) =>
                                         setCustomDocFields(prev =>
                                             prev.map(f =>
-                                                f.id === item.id ? { ...f, heading: text } : f
+                                                f.id === item.id ? { ...f, documentHeading: text } : f
                                             )
                                         )
                                     }
@@ -639,7 +683,7 @@ const pickDocument = async ({ onSuccess, onError }) => {
                                             handleRemoveCustomDoc(item.id)
                                         }
                                     >
-                                        <Text style={{ fontSize: RFValue(10) }}>- Remove Field</Text>
+                                        <Text style={{ fontSize: RFValue(10), color:'#000' }}>- Remove Field</Text>
                                     </TouchableOpacity>
                                     {/* )} */}
 
@@ -652,7 +696,7 @@ const pickDocument = async ({ onSuccess, onError }) => {
                                                 const copy = [...prev];
                                                 copy.splice(index + 1, 0, {
                                                     id: Date.now() + Math.random(),
-                                                    heading: "",
+                                                    documentHeading: "",
                                                     title: "",
                                                 });
                                                 return copy;
