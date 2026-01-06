@@ -82,6 +82,8 @@ import { TextEncoder, TextDecoder } from "text-encoding";
 import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/GlobalTransactionDetailsScreen';
 import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
+import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
+
 
 
 const Stack = createNativeStackNavigator();
@@ -455,6 +457,8 @@ function MainTabs() {
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
             <Stack.Screen  name="FAQs"  component={FAQs}/>
             <Stack.Screen name='Documents' component={Documents}/>
+            <Stack.Screen name='CreateGlobalPot' component={CreateGlobalPot}/>
+
 <Stack.Screen
   name="GlobalTransaction"
   component={GlobalTransaction}
