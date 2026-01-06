@@ -864,7 +864,7 @@ const addKycField = (index) => {
           <View style={{ borderWidth: moderateScale(1), borderColor: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? "#C19945" : "transparent", borderRadius: scale(10), padding: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? scale(10) : scale(0), paddingVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(20) : verticalScale(0), marginVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(10) : verticalScale(0) }}>
 
             <TextInput
-              style={styles.input}
+              style={[styles.input, {borderColor:selectedAdmins.length > 0 || filteredAdmins.length > 0? "#C19945":"#F1E6C8",}]}
               placeholder="Choose an Admin"
               placeholderTextColor="#C1994566"
               value={admin}
@@ -991,7 +991,6 @@ const addKycField = (index) => {
             onChangeText={setBeneficiaryRelation}
           />
         </View>
-
 
 
 
@@ -1137,9 +1136,9 @@ const addKycField = (index) => {
 
               }
               <TextInput
-                style={styles.input}
+                style={[styles.input, {borderColor:checkcreatedByForBorder ? "#C19945":"#F1E6C8",}]}
                 placeholder="Choose an Creater"
-                placeholderTextColor="#C1994566"
+                 placeholderTextColor="#C1994566"
                 value={createdBy}
                 onChangeText={(text)=>{
                 setSearchQuery(text)
