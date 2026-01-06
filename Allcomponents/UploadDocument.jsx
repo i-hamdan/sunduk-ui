@@ -6,7 +6,8 @@ import {
   TouchableOpacity,
   TextInput,
   ScrollView,
-  Image
+  Image,
+  Alert
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -924,6 +925,8 @@ const UploadDocuments = ({ value, onChange }) => {
             <TouchableOpacity
               style={{ flexDirection: "row", alignItems: "center" }}
               onPress={() => {
+                   if (isAddingNewUser) return;
+
                 if (createdAsCreatedBy == false) {
                   let item = { id: 18, name: "Muneeb", location: "Bhopal, India", icon: Muneeb, contactNumber: "+91 6000456123" }
                   setSelectedcreatedBy(item); // store selection
@@ -956,7 +959,7 @@ const UploadDocuments = ({ value, onChange }) => {
 
                 {/* Header Row */}
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                  <Text style={styles.label}>Add New User</Text>
+                  <Text style={styles.label}></Text>
 
                   <TouchableOpacity
                     style={styles.backBtn}
@@ -992,11 +995,17 @@ const UploadDocuments = ({ value, onChange }) => {
                   <TouchableOpacity
                     style={styles.addBtn}
                     onPress={() => {
+
+                       if(newUserName == "" || newUserDesignation == ""){
+                        Alert.alert("Please enter name and designation before Add");
+                        return
+                       }
+
                       const newUser = {
                         id: Date.now(),
                         name: newUserName,
                         location: newUserDesignation,
-                        icon: "https://i.pravatar.cc/100",
+                        icon:null,
                       };
 
                       setSelectedcreatedBy(newUser);
@@ -1035,7 +1044,13 @@ const UploadDocuments = ({ value, onChange }) => {
                     elevation: 12,
                     marginVertical: verticalScale(10)
                   }}
-                    onPress={() => setIsAddingNewUser(true)}
+                    onPress={() => {
+                      setSelectedcreatedBy(null)
+                      setCreatedAsCreatedBy(false)
+                      setIsAddingNewUser(true)
+                      setNewUserName("")
+                      setNewUserDesignation("")
+                    }}
                   >
                     <Text><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
                   </TouchableOpacity>
@@ -1082,6 +1097,19 @@ const UploadDocuments = ({ value, onChange }) => {
 
               {selectedcreatedBy && (
                 <View style={styles.selectedBox}>
+                  { selectedcreatedBy.icon == null ? 
+                  
+             <View style={styles.avatar2}>
+               <Text style={styles.avatar2Text}>
+                 {selectedcreatedBy.name
+         .split(" ")
+         .map((n) => n[0])
+         .join("")
+         .slice(0, 2)
+         .toUpperCase()
+                   } 
+               </Text>
+             </View>               :
                   <Image
                     source={
                       typeof selectedcreatedBy.icon === "string"
@@ -1090,6 +1118,7 @@ const UploadDocuments = ({ value, onChange }) => {
                     }
                     style={styles.avatar}
                   />
+                    }
                   <View style={{ flex: 1 }}>
                     <Text style={styles.name}>{selectedcreatedBy.name}</Text>
                     <Text style={styles.location}>{selectedcreatedBy.location}</Text>
@@ -1496,5 +1525,15 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
+  avatar2: {
+    width: scale(45),
+    height: scale(45),
+    borderRadius: scale(45) / 2,
+    backgroundColor: "#C19945",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(10),
+  },
+  avatar2Text: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },  
 
 });
