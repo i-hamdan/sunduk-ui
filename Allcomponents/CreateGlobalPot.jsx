@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import {
     View,
     Text,
@@ -59,7 +59,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [title, setTitle] = useState("");
     const [address, setAddress] = useState("");
-    const [ potId, setPotId ] = useState(null);
+    const [potId, setPotId] = useState(null);
     // Dropdown states
     const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
     const [showTypeDropdown, setShowTypeDropdown] = useState(false);
@@ -70,6 +70,9 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     const [selectedType, setSelectedType] = useState(null);
     const [selectedCountry, setSelectedCountry] = useState(null);
     const [selectedCity, setSelectedCity] = useState(null);
+
+    const [serverImages, setServerImages] = useState([]);
+
 
     console.log("Documents Info:", documentsData)
     console.log("uuid:", userData.uuid);
@@ -97,6 +100,14 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         USA: ["New York", "Los Angeles", "Chicago"],
     };
 
+//     useEffect(() => {
+//   if (potId) {
+//     const imgs = getPotImages(potId, images.length);
+//     setServerImages(imgs);
+//   }
+// }, [potId]);
+
+
 
     const pickImages = () => {
         launchImageLibrary(
@@ -112,13 +123,14 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                     uri: item.uri,
                     name: item.fileName ?? `image_${Date.now()}.jpg`,
                     type: item.type ?? "image/jpeg",
+                    rememberMe: false,
                 }));
 
                 setImages((prev) => {
                     const merged = [...prev, ...selectedImages].slice(0, 10);
 
-                    if (primaryIndex === null && merged.length > 0) {
-                        setPrimaryIndex(0);
+                    if (!merged.some(img => img.rememberMe) && merged.length > 0) {
+                        merged[0].rememberMe = true;
                     }
 
                     return merged;
@@ -142,106 +154,184 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         return `${day} ${month} ${year}`;
     };
 
-const createGlobalPot = async () => {
+
+    const createGlobalPot = async () => {
+        try {
+            const formData = new FormData();
+
+            // ================= BASIC POT DATA =================
+            formData.append("globalPotRequestType", "CREATE_POT");
+            formData.append("admin", userData.uuid);
+            formData.append("caseTitle", title.trim());
+            formData.append("caseCategory", selectedCategory.toUpperCase());
+            formData.append("potScope", "PUBLIC");
+            formData.append("caseRequirementType", selectedType.toUpperCase());
+            formData.append("potStatus", "PENDING_VERIFICATION");
+
+            formData.append("address", address.trim());
+            formData.append("city", selectedCity.toUpperCase());
+            formData.append("country", selectedCountry.toUpperCase());
+
+            formData.append("goalAmount", String(goalAmount));
+            formData.append(
+                "goalDate",
+                goalDate ? goalDate.toISOString().split("T")[0] : ""
+            );
+
+            formData.append("description", documentsData.description || "");
+            formData.append("beneficiaryName", documentsData.beneficiaryName || "");
+            formData.append(
+                "relationToBeneficiary",
+                documentsData.beneficiaryRelation || ""
+            );
+
+            // ================= DOCUMENT FILES =================
+            let docIndex = 0;
+
+            const appendDocuments = (docs) => {
+                docs.forEach((item) => {
+                    // skip incomplete rows
+                    if (
+                        !item.document ||
+                        !item.documentHeading?.trim() ||
+                        !item.title?.trim()
+                    ) {
+                        return;
+                    }
+
+                    formData.append(
+                        `documentFiles[${docIndex}].documentHeading`,
+                        item.documentHeading
+                    );
+
+                    formData.append(
+                        `documentFiles[${docIndex}].documentTitle`,
+                        item.title
+                    );
+
+                    formData.append(
+                        `documentFiles[${docIndex}].documentFile`,
+                        {
+                            uri: item.document.uri,
+                            name: item.document.name || `doc_${docIndex}.jpg`,
+                            type: item.document.type || "image/jpeg",
+                        }
+                    );
+
+                    docIndex++;
+                });
+            };
+
+            // ALL categories → ONE array
+            appendDocuments(documentsData.kyc);
+            appendDocuments(documentsData.supporting);
+            appendDocuments(documentsData.hospital);
+            appendDocuments(documentsData.custom);
+
+            console.log("FormData:", formData);
+
+            // ================= API CALL =================
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/global-pot`,
+                formData,
+                {
+                    headers: { "Content-Type": "multipart/form-data" },
+                    timeout: 120000,
+                }
+            );
+
+            console.log("Global Pot Created:", response.data);
+            setPotId(response.data.globalPotId);
+            console.log("PotId:", response.data.globalPotId)
+
+            if (images.length > 0) {
+                await uploadImagesToServer();
+            }
+
+        } catch (error) {
+            console.log("Create Global Pot Error:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+            throw error;
+        }
+    };
+
+
+
+    // const uploadImagesToServer = async () => {
+    //     try {
+    //         const formData = new FormData();
+
+    //         images.forEach((img, index) => {
+    //             formData.append("files", {
+    //                 uri: img.uri,
+    //                 name: `pot_${potId}_${index + 1}.jpg`,
+    //                 type: "image/jpeg",
+    //             });
+
+    //             // metadata
+    //             formData.append(`order_${index}`, String(index));
+    //             formData.append(`primary_${index}`, String(img.rememberMe));
+    //         });
+    //         const res = await axios.put(
+    //             `https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`,
+    //             formData,
+    //             { headers: { "Content-Type": "multipart/form-data" } }
+    //         );
+
+    //         console.log("Image upload response:", res);
+    //         console.log("Image upload response:", res.data);
+    //     }
+    //     catch (error) {
+    //         console.error("Images Error:",error.message || error.response.data);
+    //     }
+    // };
+
+    const uploadImagesToServer = async () => {
   try {
     const formData = new FormData();
 
-    formData.append("globalPotRequestType", "CREATE_POT");
-    formData.append("admin", userData.uuid);
-    formData.append("caseTitle", title.trim());
-    formData.append("caseCategory", selectedCategory?.toUpperCase() || "");
-    formData.append("potScope", "PUBLIC");
-    formData.append("caseRequirementType", selectedType?.toUpperCase() || "");
-    formData.append("potStatus", "PENDING_VERIFICATION");
-
-    formData.append("address", address.trim());
-    formData.append("city", selectedCity?.toUpperCase() || "");
-    formData.append("country", selectedCountry?.toUpperCase() || "");
-
-    formData.append("goalAmount", Number(goalAmount));
-    formData.append(
-      "goalDate",
-      goalDate ? goalDate.toISOString().split("T")[0] : ""
-    );
-
-    formData.append("description", documentsData.description || "");
-    formData.append("beneficiaryName", documentsData.beneficiaryName || "");
-    formData.append(
-      "relationToBeneficiary",
-      documentsData.beneficiaryRelation || ""
-    );
-
-      documentsData.kyc.forEach((item, index) => {
-          formData.append("kycDocumentTitle", item.title);
-
-          if (item.document) {
-              formData.append("kycDocument", {
-                  uri: item.document.uri,
-                  name: item.document.name || `kyc_${index}.jpg`,
-                  type: item.document.type || "image/jpeg",
-              });
-          }
+    images.forEach((img, index) => {
+      formData.append("files", {
+        uri: img.uri,
+        name: `pot_${potId}_${index + 1}.jpg`,
+        type: "image/jpeg",
       });
+      formData.append(`order_${index}`, String(index));
+      formData.append(`primary_${index}`, String(img.rememberMe));
+    });
 
+console.log('upload link:',`https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`)
 
-      documentsData.hospital.forEach((item, index) => {
-          formData.append("institutionDocumentTitle", item.title);
-
-          if (item.document) {
-              formData.append("institutionDocument", {
-                  uri: item.document.uri,
-                  name: item.document.name || `hospital_${index}.jpg`,
-                  type: item.document.type || "image/jpeg",
-              });
-          }
-      });
-
-
-      documentsData.supporting.forEach((item, index) => {
-          formData.append("supportingDocumentTitle", item.title);
-
-          if (item.document) {
-              formData.append("supportingDocument", {
-                  uri: item.document.uri,
-                  name: item.document.name || `support_${index}.jpg`,
-                  type: item.document.type || "image/jpeg",
-              });
-          }
-      });
-
-
-      documentsData.custom.forEach((item, index) => {
-          formData.append("customDocumentTitle", item.title);
-
-          if (item.document) {
-              formData.append("customDocument", {
-                  uri: item.document.uri,
-                  name: item.document.name || `custom_${index}.jpg`,
-                  type: item.document.type || "image/jpeg",
-              });
-          }
-      });
-
-    const response = await axios.post(
-      `${BACKEND_URL}/api/sunduk-service/global-pot`,
+    await axios.put(
+      `https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`,
       formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-        timeout: 30000,
-      }
+      { headers: { "Content-Type": "multipart/form-data" } }
     );
 
-    console.log("Pot Created Successfully:", response.data);
-    setPotId(response.data?.globalPotId);
-    console.log(response.data?.globalPotId)
+    // GET URLs AFTER UPLOAD
+    const urls = Array.from({ length: images.length }).map((_, index) => ({
+      uri: `https://wallet.sundukpay.com/upload/pots/${potId}/images/pot_${potId}_${index + 1}.jpg`,
+      rememberMe: images[index].rememberMe,
+    }));
 
+    setServerImages(urls); 
   } catch (error) {
-    console.log("Create Pot Error:", error.response?.data || error.message);
-    throw error;
+    console.error("Images Error:", error.message);
   }
 };
 
 
+    const markAsPrimary = (index) => {
+        setImages(prev =>
+            prev.map((img, i) => ({
+                ...img,
+                rememberMe: i === index, 
+            }))
+        );
+    };
 
     return (
         <>
@@ -283,18 +373,19 @@ const createGlobalPot = async () => {
                                     {/* Mark as Primary */}
                                     <TouchableOpacity
                                         style={styles.checkboxWrapper}
-                                        onPress={() => setPrimaryIndex(index)}
+                                        onPress={() => markAsPrimary(index)}
                                     >
                                         <View
                                             style={[
                                                 styles.checkbox,
-                                                primaryIndex === index && styles.checkboxChecked,
+                                                item.rememberMe && styles.checkboxChecked,
                                             ]}
                                         >
-                                            {primaryIndex === index && (
+                                            {item.rememberMe && (
                                                 <HugeiconsIcon icon={Tick02Icon} size={12} color="#fff" />
                                             )}
                                         </View>
+
                                         <Text style={styles.rememberText}>Mark as Primary</Text>
                                     </TouchableOpacity>
 
@@ -642,8 +733,24 @@ Request for Medical Assistance"
                             </View>
                         </View>
 
-
                     </View>
+
+{serverImages.map((img, index) => (
+  <View key={index} style={styles.uploadBox}>
+    <Image
+      source={{ uri: img.uri }}
+      style={styles.uploadedImage}
+    />
+
+    {img.rememberMe && (
+      <Text style={{ color: "#C19945", marginTop: 6 }}>
+        Primary Image
+      </Text>
+    )}
+  </View>
+))}
+
+
                 </ScrollView>
             </SafeAreaView>
 

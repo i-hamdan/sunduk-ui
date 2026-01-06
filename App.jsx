@@ -468,7 +468,7 @@ function MainTabs() {
 />
 
           </Stack.Navigator>
-        </NavigationContainer>
+         </NavigationContainer>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

@@ -6,12 +6,11 @@ import { render, fireEvent, waitFor } from '@testing-library/react-native';
 // =====================
 // MOCKS
 // =====================
-
 jest.mock('../Allcomponents/RootNavigation', () => ({
   navigationRef: { isReady: jest.fn(() => true), navigate: jest.fn() },
   navigate: jest.fn(),
 }));
-
+ 
 const mockNavigate = jest.fn();
 const mockSetParams = jest.fn();
 
