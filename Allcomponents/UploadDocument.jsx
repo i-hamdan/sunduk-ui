@@ -1,21 +1,27 @@
 import React, { useEffect, useState, useRef, useContext } from "react";
 import {
-    View,
-    Text,
-    StyleSheet,
-    TouchableOpacity,
-    TextInput,
-    ScrollView,
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  ScrollView,
+  Image
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { Add01Icon, Tick02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Tick02Icon, Upload01Icon, Location01Icon, Add02Icon,ArrowLeftIcon } from "@hugeicons/core-free-icons";
 import { scale } from "react-native-size-matters";
 import { RichEditor, RichToolbar, actions } from "react-native-pell-rich-editor";
 import { pick, types, isCancel } from "@react-native-documents/picker";
 
+import Muneeb from "../assets/globalchatscreen/Muneeb.jpg"
+import Abdullah from "../assets/globalchatscreen/Abdullah.jpg"
+import IslamSir from "../assets/globalchatscreen/IslamSir.jpg"
+import Bilal from "../assets/globalchatscreen/Bilal.jpg"
+import User from "../assets/addpotimages/user.png"
 
 const UploadDocuments = ({value, onChange}) => {
 
@@ -59,78 +65,147 @@ const UploadDocuments = ({value, onChange}) => {
     const richText = useRef();
     const [description, setDescription] = useState("");
 
+  // Admin
+  const [selectedAdmins, setSelectedAdmins] = useState([]);
 
 
-useEffect(() => {
-  onChange({
-    ...value,
-    supporting: supportingFields,
-  });
-}, [supportingFields]);
-useEffect(() => {
-  onChange({ ...value, kyc: kycFields });
-}, [kycFields]);
+  const adminList = [
+    { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
+    { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
+    { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
+    { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
+    { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
+    { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
+    { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
+    { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
+    { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
+    { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
+  ];
 
-useEffect(() => {
-  onChange({ ...value, hospital: hospitalFields });
-}, [hospitalFields]);
 
-useEffect(() => {
-  onChange({ ...value, custom: customDocFields });
-}, [customDocFields]);
+  const filteredAdmins = admin.length > 0
+    ? adminList.filter(item =>
+      item.name.toLowerCase().startsWith(admin.toLowerCase())
+    )
+    : [];
 
-useEffect(() => {
-  onChange({ ...value, description });
-}, [description]);
+  // createdBy
+  const [createdBy, setcreatedBy] = useState("");
+  const [selectedcreatedBy, setSelectedcreatedBy] = useState(null);
+  const [checkcreatedByForBorder, setcheckcreatedByForBorder] = useState(false);
+  const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
 
-useEffect(() => {
-  onChange({
-    ...value,
-    beneficiaryName,
-    beneficiaryRelation,
-    createdAsAdmin,
-    createdForSelf,
-  });
-}, [beneficiaryName, beneficiaryRelation, createdAsAdmin, createdForSelf]);
+  const createdByList = [
+    { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
+    { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
+    { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
+    { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
+    { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
+    { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
+    { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
+    { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
+    { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
+    { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
+  ];
+
+
+  const filteredcreatedBys = createdBy.length > 0
+    ? createdByList.filter(item =>
+      item.name.toLowerCase().startsWith(createdBy.toLowerCase())
+    )
+    : [];
+
+
+  const [isAddingNewUser, setIsAddingNewUser] = useState(false);
+
+  // fields for new user form
+  const [newUserName, setNewUserName] = useState("");
+  const [newUserDesignation, setNewUserDesignation] = useState("");
 
 console.log("SupportingDocuments:", supportingFields)
 
 
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-
-const pickDocument = async ({ onSuccess, onError }) => {
-  try {
-    const res = await pick({
-      allowMultiSelection: false,
-      type: [
-        types.images,
-        types.pdf,
-        types.doc,
-        types.docx,
-      ],
+  useEffect(() => {
+    onChange({
+      ...value,
+      supporting: supportingFields,
     });
+  }, [supportingFields]);
+  useEffect(() => {
+    onChange({ ...value, kyc: kycFields });
+  }, [kycFields]);
 
-    const file = res[0];
+  useEffect(() => {
+    onChange({ ...value, hospital: hospitalFields });
+  }, [hospitalFields]);
 
-    if (file.size && file.size > MAX_FILE_SIZE) {
-      onError("File size must be less than 10MB");
-      return;
+  useEffect(() => {
+    onChange({ ...value, custom: customDocFields });
+  }, [customDocFields]);
+
+  useEffect(() => {
+    onChange({ ...value, description });
+  }, [description]);
+
+  useEffect(() => {
+    onChange({
+      ...value,
+      beneficiaryName,
+      beneficiaryRelation,
+      createdAsAdmin,
+      createdForSelf,
+    });
+  }, [beneficiaryName, beneficiaryRelation, createdAsAdmin, createdForSelf]);
+
+
+
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+  const pickDocument = async ({ onSuccess, onError }) => {
+    try {
+      const res = await pick({
+        allowMultiSelection: false,
+        type: [
+          types.images,
+          types.pdf,
+          types.doc,
+          types.docx,
+        ],
+      });
+
+      const file = res[0];
+
+      if (file.size && file.size > MAX_FILE_SIZE) {
+        onError("File size must be less than 10MB");
+        return;
+      }
+
+      onSuccess({
+        uri: file.uri,
+        name: file.name,
+        type: file.type,
+        size: file.size,
+      });
+
+    } catch (err) {
+      if (isCancel(err)) return;
+      console.log("Document Picker Error:", err);
+      onError("Failed to pick document");
     }
+  };
 
-    onSuccess({
-      uri: file.uri,
-      name: file.name,
-      type: file.type,
-      size: file.size,
+
+  const addField = (setFields, index) => {
+    setFields(prev => {
+      const copy = [...prev];
+      copy.splice(index + 1, 0, {
+        id: Date.now() + Math.random(),
+        title: "",
+      });
+      return copy;
     });
-
-  } catch (err) {
-    if (isCancel(err)) return;
-    console.log("Document Picker Error:", err);
-    onError("Failed to pick document");
-  }
-};
+  };
 
 
     // const addField = (setFields, index) => {
@@ -185,12 +260,9 @@ const addKycField = (index) => {
   });
 };
 
-
-
-    const removeField = (setFields, id) => {
-        setFields(prev => prev.filter(item => item.id !== id));
-    };
-
+  const removeField = (setFields, id) => {
+    setFields(prev => prev.filter(item => item.id !== id));
+  };
 
     const handleRemoveCustomDoc = (id) => {
         setCustomDocFields(prev => {
@@ -713,390 +785,764 @@ const addKycField = (index) => {
                     </View>
                 )}
 
+        {/* ===== Admin ===== */}
+        <View style={styles.card}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.label}>Admin</Text>
+            {/* Created as admin checkbox */}
+            <TouchableOpacity
+              style={{ flexDirection: "row", alignItems: "center" }}
+              onPress={() => {
+                const selfAdmin = {
+                  id: 18,
+                  name: "Muneeb",
+                  location: "Bhopal, India",
+                  icon: Muneeb,
+                  contactNumber: "+91 6000456123",
+                };
+                if (!createdAsAdmin) {
+                  // ADD only if not already present
+                  setSelectedAdmins(prev =>
+                    prev.some(a => a.id === selfAdmin.id)
+                      ? prev
+                      : [...prev, selfAdmin]
+                  );
+                  setcheckCreatedAsAdmin(selfAdmin.id)
+                } else {
+                  // REMOVE when unchecked
+                  setSelectedAdmins(prev =>
+                    prev.filter(a => a.id !== selfAdmin.id)
+                  );
+                  setcheckCreatedAsAdmin("")
+                }
+                setCreatedAsAdmin(!createdAsAdmin)
 
-                {/* ===== Admin ===== */}
-                <View style={styles.card}>
-                    <View style={styles.rowBetween}>
-                        <Text style={styles.label}>Admin</Text>
-                        {/* Created as admin checkbox */}
-                        <TouchableOpacity
-                            style={{ flexDirection: "row", alignItems: "center" }}
-                            onPress={() => setCreatedAsAdmin(!createdAsAdmin)}
-                        >
-                            <View
-                                style={[
-                                    styles.checkbox,
-                                    createdAsAdmin && styles.checkboxChecked,
-                                ]}
-                            >
-                                {createdAsAdmin && (
-                                    <HugeiconsIcon icon={Tick02Icon} size={10} color="#fff" />
-                                )}
-                            </View>
-                            <Text style={styles.rememberText}>Created as admin</Text>
-                        </TouchableOpacity>
-                    </View>
+              }
+              }
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  createdAsAdmin && styles.checkboxChecked,
+                ]}
+              >
+                {createdAsAdmin && (
+                  <HugeiconsIcon icon={Tick02Icon} size={10} color="#fff" />
+                )}
+              </View>
+              <Text style={styles.rememberText}>Created as admin</Text>
+            </TouchableOpacity>
+          </View>
 
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Choose an admin"
-                        placeholderTextColor="#C7A34880"
-                        value={admin}
-                        onChangeText={setAdmin}
-                    />
+          <View style={{ borderWidth: moderateScale(1), borderColor: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? "#C19945" : "transparent", borderRadius: scale(10), padding: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? scale(10) : scale(0) }}>
+
+            <TextInput
+              style={styles.input}
+              placeholder="Choose an Admin"
+              value={admin}
+              onChangeText={setAdmin}
+            />
+
+
+            {filteredAdmins.map(item => (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.suggestionBox}
+                onPress={() => {
+                  // avoid duplicates
+                  if (!selectedAdmins.some(a => a.id === item.id)) {
+                    setSelectedAdmins([...selectedAdmins, item]);
+                  }
+                  setAdmin("");  // clear input but DO NOT disable it
+
+                }}
+              >
+                <Image
+                  source={
+                    typeof item.icon === "string"
+                      ? { uri: item.icon }
+                      : item.icon
+                  }
+                  style={styles.avatar}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.name}>{item.name}</Text>
+                  <Text style={styles.location}>{item.location}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+
+
+
+            {selectedAdmins &&
+              selectedAdmins.map(adminItem => (
+                <View style={styles.selectedBox}>
+                  <Image
+                    source={
+                      typeof adminItem.icon === "string"
+                        ? { uri: adminItem.icon }
+                        : adminItem.icon
+                    }
+                    style={styles.avatar}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.name}>{adminItem.name}</Text>
+                    <Text style={styles.location}>{adminItem.location}</Text>
+                  </View>
+
+                  {/* Remove icon */}
+                  <TouchableOpacity style={{
+                    width: scale(15),
+                    height: scale(15),
+                    borderRadius: scale(10),
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: "red",
+                    color: "white"
+                  }} onPress={() => {
+                    setSelectedAdmins(selectedAdmins.filter(a => a.id !== adminItem.id));
+                    if (checkCreatedAsAdmin == adminItem.id) {
+                      setCreatedAsAdmin(false)
+                    }
+
+                  }}>
+                    <Text style={{ fontSize: moderateScale(22), color: "white", lineHeight: scale(10) }}>-</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+
+
+
+          </View>
+        </View>
+
+        {/* ===== Beneficiary Name ===== */}
+        <View style={styles.card}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.label}>Beneficiary Name</Text>
+            {/* Created for self checkbox */}
+            <TouchableOpacity
+              style={{ flexDirection: "row", alignItems: "center" }}
+              onPress={() => setCreatedForSelf(!createdForSelf)}
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  createdForSelf && styles.checkboxChecked,
+                ]}
+              >
+                {createdForSelf && (
+                  <HugeiconsIcon icon={Tick02Icon} size={10} color="#fff" />
+                )}
+              </View>
+              <Text style={styles.rememberText}>Created for self</Text>
+            </TouchableOpacity>
+          </View>
+
+          <TextInput
+            style={styles.input}
+            placeholder="Please enter a title"
+            placeholderTextColor="#C7A34880"
+            value={beneficiaryName}
+            onChangeText={setBeneficiaryName}
+          />
+        </View>
+
+        {/* ===== Beneficiary Relation ===== */}
+        <View style={styles.card}>
+          <Text style={styles.label}>Beneficiary Relation</Text>
+
+          <TextInput
+            style={styles.input}
+            placeholder="Please enter a relation"
+            placeholderTextColor="#C7A34880"
+            value={beneficiaryRelation}
+            onChangeText={setBeneficiaryRelation}
+          />
+        </View>
+
+
+
+
+        {/* ===== Created By ===== */}
+        <View style={styles.card}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.label}>Created By</Text>
+            {/* created by checkbox */}
+            <TouchableOpacity
+              style={{ flexDirection: "row", alignItems: "center" }}
+              onPress={() => {
+                if (createdAsCreatedBy == false) {
+                  let item = { id: 18, name: "Muneeb", location: "Bhopal, India", icon: Muneeb, contactNumber: "+91 6000456123" }
+                  setSelectedcreatedBy(item); // store selection
+                  setcreatedBy("");     // clear input
+                  setcheckcreatedByForBorder(true)
+                } else {
+                  setSelectedcreatedBy(null)
+                }
+                setCreatedAsCreatedBy(!createdAsCreatedBy)
+              }
+              }
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  createdAsCreatedBy && styles.checkboxChecked,
+                ]}
+              >
+                {createdAsCreatedBy && (
+                  <HugeiconsIcon icon={Tick02Icon} size={10} color="#fff" />
+                )}
+              </View>
+              <Text style={styles.rememberText}>You</Text>
+            </TouchableOpacity>
+          </View>
+
+          {isAddingNewUser ? (
+            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0) }}>
+              <View style={{ padding: scale(10) }}>
+
+                {/* Header Row */}
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                  <Text style={styles.label}>Add New User</Text>
+
+                  <TouchableOpacity
+                    style={styles.backBtn}
+                    onPress={() => setIsAddingNewUser(false)}
+                  >
+                    <HugeiconsIcon icon={ArrowLeftIcon} size={14} color="#C19945" />
+                    <Text style={styles.backText}>Back</Text>
+                  </TouchableOpacity>
                 </View>
 
-                {/* ===== Beneficiary Name ===== */}
-                <View style={styles.card}>
-                    <View style={styles.rowBetween}>
-                        <Text style={styles.label}>Beneficiary Name</Text>
-                        {/* Created for self checkbox */}
-                        <TouchableOpacity
-                            style={{ flexDirection: "row", alignItems: "center" }}
-                            onPress={() => setCreatedForSelf(!createdForSelf)}
-                        >
-                            <View
-                                style={[
-                                    styles.checkbox,
-                                    createdForSelf && styles.checkboxChecked,
-                                ]}
-                            >
-                                {createdForSelf && (
-                                    <HugeiconsIcon icon={Tick02Icon} size={10} color="#fff" />
-                                )}
-                            </View>
-                            <Text style={styles.rememberText}>Created for self</Text>
-                        </TouchableOpacity>
-                    </View>
+                {/* Name */}
+                <Text style={styles.fieldLabel}>Name</Text>
+                <TextInput
+                  style={styles.boxInput}
+                  placeholder="Please enter a Name"
+                  value={newUserName}
+                  onChangeText={setNewUserName}
+                  placeholderTextColor="#C19945"
+                />
 
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Please enter a title"
-                        placeholderTextColor="#C7A34880"
-                        value={beneficiaryName}
-                        onChangeText={setBeneficiaryName}
-                    />
+                {/* Designation */}
+                <Text style={styles.fieldLabel}>Designation</Text>
+                <TextInput
+                  style={styles.boxInput}
+                  placeholder="Please enter a designation"
+                  value={newUserDesignation}
+                  onChangeText={setNewUserDesignation}
+                  placeholderTextColor="#C19945"
+                />
+
+                {/* Add Button */}
+                <View style={{ alignItems: "flex-end", marginTop: verticalScale(10) }}>
+                  <TouchableOpacity
+                    style={styles.addBtn}
+                    onPress={() => {
+                      const newUser = {
+                        id: Date.now(),
+                        name: newUserName,
+                        location: newUserDesignation,
+                        icon: "https://i.pravatar.cc/100",
+                      };
+
+                      setSelectedcreatedBy(newUser);
+                      // optional: add to list
+                      // setCreatedByList(prev => [...prev, newUser]);
+
+                      setIsAddingNewUser(false);
+                      setcheckcreatedByForBorder(true);
+                    }}
+                  >
+                    <HugeiconsIcon icon={Add02Icon} size={14} color="#fff" />
+                    <Text style={styles.addText}>Add</Text>
+                  </TouchableOpacity>
                 </View>
+              </View>
+            </View>
+          ) : (
 
-                {/* ===== Beneficiary Relation ===== */}
-                <View style={styles.card}>
-                    <Text style={styles.label}>Beneficiary Relation</Text>
+            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0) }}>
 
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Please enter a relation"
-                        placeholderTextColor="#C7A34880"
-                        value={beneficiaryRelation}
-                        onChangeText={setBeneficiaryRelation}
-                    />
+              {checkcreatedByForBorder && (
+                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                  <View></View>
+                  <TouchableOpacity style={{
+                    backgroundColor: "#FFFFFF",
+                    borderRadius: scale(12),
+                    paddingHorizontal: scale(8),
+                    paddingVertical: verticalScale(2),
+                    justifyContent: "center",
+                    alignItems: "center",
+
+                    shadowColor: "#C19945",
+                    shadowOpacity: 0.6,
+                    shadowRadius: 4,
+                    shadowOffset: { width: 0, height: 4 },
+                    elevation: 12,
+                    marginVertical: verticalScale(10)
+                  }}
+                    onPress={() => setIsAddingNewUser(true)}
+                  >
+                    <Text><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
+                  </TouchableOpacity>
                 </View>
+              )
+
+              }
+              <TextInput
+                style={styles.input}
+                placeholder="Choose an Admin"
+                value={createdBy}
+                onChangeText={setcreatedBy}
+                editable={!selectedcreatedBy}   // disable when admin selected
+                onPress={() => {
+                  setcheckcreatedByForBorder(true)
+                }}
+              />
 
 
-{/* ===== Description ===== */}
-
-<Text style={styles.label}>Description</Text>
-<View style={styles.descCard}>
-  {/* <View style={styles.editorWrapper}> */}
-    <RichToolbar
-      editor={richText}
-      actions={[
-        actions.undo,
-        actions.redo,
-        actions.setBold,
-        actions.setItalic,
-        actions.setUnderline,
-        actions.insertOrderedList,
-        actions.insertBulletsList,
-        actions.alignLeft,
-        actions.alignCenter,
-        actions.alignRight,
-      ]}
-      style={styles.descToolbar}
-      iconTint="#000"
-      selectedIconTint="#C19945"
-    />
-
-    <RichEditor
-      ref={richText}
-      style={styles.descEditor}
-      placeholder="Add a short and clear description (5–120 characters) that explains the purpose of your request, such as medical assistance or urgent support."
-      placeholderTextColor="#B5B5B5"
-      onChange={setDescription}
-    />
-  {/* </View> */}
-
-  <Text style={styles.descWordCount}>
-    {description.replace(/<[^>]+>/g, "").trim()
-      ? description.replace(/<[^>]+>/g, "").trim().split(/\s+/).length
-      : 0}{" "}
-    words
-  </Text>
-</View>
+              {!selectedcreatedBy && filteredcreatedBys.map(item => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={styles.suggestionBox}
+                  onPress={() => {
+                    setSelectedcreatedBy(item); // store selection
+                    setcreatedBy("");     // clear input
+                  }}
+                >
+                  <Image
+                    source={
+                      typeof item.icon === "string"
+                        ? { uri: item.icon }
+                        : item.icon
+                    }
+                    style={styles.avatar}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.name}>{item.name}</Text>
+                    <Text style={styles.location}>{item.location}</Text>
+                  </View>
+                </TouchableOpacity>
+              ))}
 
 
-            </ScrollView>
-        </SafeAreaView>
-    );
+              {selectedcreatedBy && (
+                <View style={styles.selectedBox}>
+                  <Image
+                    source={
+                      typeof selectedcreatedBy.icon === "string"
+                        ? { uri: selectedcreatedBy.icon }
+                        : selectedcreatedBy.icon
+                    }
+                    style={styles.avatar}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.name}>{selectedcreatedBy.name}</Text>
+                    <Text style={styles.location}>{selectedcreatedBy.location}</Text>
+                  </View>
+
+                  {/* Remove icon */}
+                  <TouchableOpacity style={{
+                    width: scale(15),
+                    height: scale(15),
+                    borderRadius: scale(10),
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: "red",
+                    color: "white"
+                  }} onPress={() => {
+                    setSelectedcreatedBy(null)
+                    setCreatedAsCreatedBy(false)
+                  }}>
+                    <Text style={{ fontSize: moderateScale(22), color: "white", lineHeight: scale(10) }}>-</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
+
+          )}
+
+        </View>
+
+
+
+
+
+        {/* ===== Description ===== */}
+
+        <Text style={styles.label}>Description</Text>
+        <View style={styles.descCard}>
+          {/* <View style={styles.editorWrapper}> */}
+          <RichToolbar
+            editor={richText}
+            actions={[
+              actions.undo,
+              actions.redo,
+              actions.setBold,
+              actions.setItalic,
+              actions.setUnderline,
+              actions.insertOrderedList,
+              actions.insertBulletsList,
+              actions.alignLeft,
+              actions.alignCenter,
+              actions.alignRight,
+            ]}
+            style={styles.descToolbar}
+            iconTint="#000"
+            selectedIconTint="#C19945"
+          />
+
+          <RichEditor
+            ref={richText}
+            style={styles.descEditor}
+            placeholder="Add a short and clear description (5–120 characters) that explains the purpose of your request, such as medical assistance or urgent support."
+            placeholderTextColor="#B5B5B5"
+            onChange={setDescription}
+          />
+          {/* </View> */}
+
+          <Text style={styles.descWordCount}>
+            {description.replace(/<[^>]+>/g, "").trim()
+              ? description.replace(/<[^>]+>/g, "").trim().split(/\s+/).length
+              : 0}{" "}
+            words
+          </Text>
+        </View>
+
+
+      </ScrollView>
+    </SafeAreaView>
+  );
 };
 
 export default UploadDocuments;
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: "#FFFFFF",
-    },
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
 
-    pageTitle: {
-        fontSize: RFValue(16),
-        fontWeight: "500",
-        color: "#000",
-        marginBottom: moderateScale(10)
-    },
+  pageTitle: {
+    fontSize: RFValue(16),
+    fontWeight: "500",
+    color: "#000",
+    marginBottom: moderateScale(10)
+  },
 
-    pageSubtitle: {
-        fontSize: RFValue(14),
-        fontWeight: "500",
-        color: "#C7A348",
-        marginTop: 4,
-        marginBottom: 16,
-    },
+  pageSubtitle: {
+    fontSize: RFValue(14),
+    fontWeight: "500",
+    color: "#C7A348",
+    marginTop: 4,
+    marginBottom: 16,
+  },
 
-    sectionTitle: {
-        fontSize: RFValue(14),
-        fontWeight: "500",
-        color: "#C19945",
-        marginTop: moderateScale(10)
-    },
+  sectionTitle: {
+    fontSize: RFValue(14),
+    fontWeight: "500",
+    color: "#C19945",
+    marginTop: moderateScale(10)
+  },
 
-    label: {
-        fontSize: RFValue(12),
-        fontWeight: "500",
-        color: "#000",
-    },
+  label: {
+    fontSize: RFValue(12),
+    fontWeight: "500",
+    color: "#000",
+  },
 
-    input: {
-        height: 44,
-        borderWidth: 1,
-        color:'#000',
-        borderColor: "#F1E6C8",
-        borderRadius: 12,
-        paddingHorizontal: 14,
-        fontSize: RFValue(12),
-        marginBottom: 12,
-        backgroundColor: "#FFF",
-        fontFamily: 'Poppins-Regular'
-    },
+  input: {
+    height: 44,
+    borderWidth: moderateScale(1),
+    color: '#000',
+    borderColor: "#F1E6C8",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    fontSize: RFValue(12),
+    marginBottom: 12,
+    backgroundColor: "#FFF",
+    fontFamily: 'Poppins-Regular'
+  },
 
-    uploadBox: {
-        height: 44,
-        borderWidth: 1,
-        borderColor: "#F1E6C8",
-        borderRadius: 12,
-        paddingHorizontal: 14,
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        backgroundColor: "#FFF",
-    },
+  uploadBox: {
+    height: 44,
+    borderWidth: moderateScale(1),
+    borderColor: "#F1E6C8",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FFF",
+  },
 
-    uploadText: {
-        fontSize: RFValue(12),
-        color: "#C7A34880",
-    },
+  uploadText: {
+    fontSize: RFValue(12),
+    color: "#C7A34880",
+  },
 
-    uploadIcon: {
-        fontSize: RFValue(14),
-        color: "#C7A348",
-    },
+  uploadIcon: {
+    fontSize: RFValue(14),
+    color: "#C7A348",
+  },
 
-    addFieldBtn: {
-        flexDirection: "row",
-        alignItems: "center",
-        borderWidth: 1,
-        borderColor: "#C199451A",
-        borderRadius: 20,
-        paddingHorizontal: moderateScale(6),
-        backgroundColor: "#FFF",
+  addFieldBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: moderateScale(1),
+    borderColor: "#C199451A",
+    borderRadius: 20,
+    paddingHorizontal: moderateScale(6),
+    backgroundColor: "#FFF",
 
-        // shadow
-        shadowColor: "#C19945",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 4,
-        elevation: 8,
-    },
+    // shadow
+    shadowColor: "#C19945",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 8,
+  },
 
-    removeBtn: {
-        borderWidth: 1,
-        backgroundColor: "#FFF",
-        borderColor: "#C199451A",
-        paddingHorizontal: moderateScale(6),
-        borderRadius: 20,
-        shadowColor: "#C19945",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 4,
-        elevation: 8,
-    },
+  removeBtn: {
+    borderWidth: moderateScale(1),
+    backgroundColor: "#FFF",
+    borderColor: "#C199451A",
+    paddingHorizontal: moderateScale(6),
+    borderRadius: 20,
+    shadowColor: "#C19945",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 8,
+  },
 
-    addFieldText: {
-        fontSize: RFValue(10),
-        color: "#000",
-        fontWeight: "400",
-        marginTop: moderateScale(2)
-    },
+  addFieldText: {
+    fontSize: RFValue(10),
+    color: "#000",
+    fontWeight: "400",
+    marginTop: moderateScale(2)
+  },
 
-    customDocBtn: {
-        borderWidth: 1,
-        borderColor: "#F1E6C8",
-        borderRadius: 14,
-        padding: moderateScale(16),
-        alignItems: "center",
-        backgroundColor: "#FFF",
-        marginTop: moderateScale(10),
-        marginBottom: moderateScale(14)
-    },
+  customDocBtn: {
+    borderWidth: moderateScale(1),
+    borderColor: "#F1E6C8",
+    borderRadius: 14,
+    padding: moderateScale(16),
+    alignItems: "center",
+    backgroundColor: "#FFF",
+    marginTop: moderateScale(10),
+    marginBottom: moderateScale(14)
+  },
 
-    customDocDesc: {
-        fontSize: RFValue(9),
-        color: "#777",
-        fontWeight: '500',
-        marginTop: 6,
-        textAlign: "center",
-    },
-    buttonWrapper: {
-        alignItems: "center",
-        marginBottom: moderateScale(2),
-    },
+  customDocDesc: {
+    fontSize: RFValue(9),
+    color: "#777",
+    fontWeight: '500',
+    marginTop: 6,
+    textAlign: "center",
+  },
+  buttonWrapper: {
+    alignItems: "center",
+    marginBottom: moderateScale(2),
+  },
 
 
-    buttonBase: {
-        backgroundColor: "#C19945",
-        borderRadius: scale(20),
-        paddingBottom: verticalScale(2),
+  buttonBase: {
+    backgroundColor: "#C19945",
+    borderRadius: scale(20),
+    paddingBottom: verticalScale(2),
 
-    },
+  },
 
-    button: {
-        backgroundColor: "#FFFFFF",
-        borderRadius: scale(12),
-        paddingHorizontal: scale(8),
-        paddingVertical: verticalScale(2),
-        justifyContent: "center",
-        alignItems: "center",
+  button: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: scale(12),
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(2),
+    justifyContent: "center",
+    alignItems: "center",
 
-        shadowColor: "#C19945",
-        shadowOpacity: 0.6,
-        shadowRadius: 4,
-        shadowOffset: { width: 0, height: 4 },
-        elevation: 12,
-    },
+    shadowColor: "#C19945",
+    shadowOpacity: 0.6,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 12,
+  },
 
-    buttonText: {
-        color: "#C19945",
-        fontSize: RFValue(10),
-        fontWeight: "500",
-    },
+  buttonText: {
+    color: "#C19945",
+    fontSize: RFValue(10),
+    fontWeight: "500",
+  },
 
-    rowBetween: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: moderateScale(6),
-    },
+  rowBetween: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: moderateScale(6),
+  },
 
-    helperText: {
-        fontSize: RFValue(9),
-        color: "#C7A348",
-        fontWeight: "500",
-    },
+  helperText: {
+    fontSize: RFValue(9),
+    color: "#C7A348",
+    fontWeight: "500",
+  },
 
-    textArea: {
-        height: moderateScale(90),
-        borderWidth: 1,
-        borderColor: "#F1E6C8",
-        borderRadius: 12,
-        padding: moderateScale(12),
-        fontSize: RFValue(12),
-        backgroundColor: "#FFF",
-        textAlignVertical: "top",
-    },
+  textArea: {
+    height: moderateScale(90),
+    borderWidth: moderateScale(1),
+    borderColor: "#F1E6C8",
+    borderRadius: 12,
+    padding: moderateScale(12),
+    fontSize: RFValue(12),
+    backgroundColor: "#FFF",
+    textAlignVertical: "top",
+  },
 
-    wordCount: {
-        fontSize: RFValue(8),
-        color: "#999",
-        marginTop: moderateScale(4),
-    },
+  wordCount: {
+    fontSize: RFValue(8),
+    color: "#999",
+    marginTop: moderateScale(4),
+  },
 
-    rememberContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    checkbox: {
-        width: scale(12),
-        height: scale(12),
-        borderWidth: 1.5,
-        borderColor: '#C19945',
-        borderRadius: moderateScale(3),
-        marginRight: scale(4),
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    checkboxChecked: {
-        backgroundColor: '#C19945',
-        borderColor: '#C19945',
-    },
-    rememberText: {
-        fontSize: RFValue(10),
-        color: '#6C7278',
-        fontWeight: '500',
-    },
+  rememberContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  checkbox: {
+    width: scale(12),
+    height: scale(12),
+    borderWidth: moderateScale(1.5),
+    borderColor: '#C19945',
+    borderRadius: moderateScale(3),
+    marginRight: scale(4),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkboxChecked: {
+    backgroundColor: '#C19945',
+    borderColor: '#C19945',
+  },
+  rememberText: {
+    fontSize: RFValue(10),
+    color: '#6C7278',
+    fontWeight: '500',
+  },
 
-    // Description Editor
-    /* ===== Description Styles ===== */
+  // Description Editor
+  /* ===== Description Styles ===== */
 
-descCard: {
-  borderWidth: 1,
-  borderColor: "#F1E6C8",
-  borderRadius: 16,
-  padding: 16,
-  backgroundColor: "#FFF",
-//   marginTop: moderateScale(12),
-},
+  descCard: {
+    borderWidth: moderateScale(1),
+    borderColor: "#F1E6C8",
+    borderRadius: 16,
+    padding: 16,
+    backgroundColor: "#FFF",
+    //   marginTop: moderateScale(12),
+  },
 
-// descLabel: {
-//   fontSize: RFValue(12),
-//   fontWeight: "500",
-//   color: "#000",
-//   marginBottom: 8,
-// },
+  // descLabel: {
+  //   fontSize: RFValue(12),
+  //   fontWeight: "500",
+  //   color: "#000",
+  //   marginBottom: 8,
+  // },
 
-editorWrapper: {
-  borderWidth: 1,
-  borderColor: "#F1E6C8",
-  borderRadius: 12,
-  overflow: "hidden",
-},
+  editorWrapper: {
+    borderWidth: moderateScale(1),
+    borderColor: "#F1E6C8",
+    borderRadius: 12,
+    overflow: "hidden",
+  },
 
-descToolbar: {
-  backgroundColor: "#FFF",
-//   borderBottomWidth: 1,
-//   borderColor: "#F1E6C8",
-//   paddingHorizontal: 6,
-},
+  descToolbar: {
+    backgroundColor: "#FFF",
+    //   borderBottomWidth: 1,
+    //   borderColor: "#F1E6C8",
+    //   paddingHorizontal: 6,
+  },
 
-descEditor: {
-  minHeight: moderateScale(100),
-  padding: moderateScale(8),
-  backgroundColor: "#FFF",
-},
+  descEditor: {
+    minHeight: moderateScale(100),
+    padding: moderateScale(8),
+    backgroundColor: "#FFF",
+  },
 
-descWordCount: {
-  fontSize: RFValue(9),
-  color: "#9A9A9A",
-  marginTop: 8,
-},
+  descWordCount: {
+    fontSize: RFValue(9),
+    color: "#9A9A9A",
+    marginTop: 8,
+  },
+
+
+  suggestionBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: scale(10),
+    borderWidth: moderateScale(1),
+    borderColor: "#E5D4A5",
+    borderRadius: scale(12),
+    marginTop: verticalScale(6)
+  },
+  selectedBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: scale(12),
+    borderWidth: moderateScale(1),
+    borderColor: "#C19945",
+    borderRadius: scale(14),
+    marginTop: verticalScale(8),
+    backgroundColor: "#fff"
+  },
+  avatar: { width: scale(20), height: scale(20), borderRadius: scale(40), marginRight: scale(10) },
+  name: { fontWeight: "600", color: "#000" },
+  location: { fontSize: 12, color: "#777" },
+
+
+    backBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: scale(12),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(4),
+    elevation: 8,
+  },
+  backText: {
+    color: "#C19945",
+    marginLeft: scale(4),
+    fontWeight: "500",
+  },
+
+  fieldLabel: {
+    marginTop: verticalScale(10),
+    marginBottom: verticalScale(4),
+    fontSize: moderateScale(12),
+    fontWeight: "600",
+  },
+
+  boxInput: {
+    borderWidth: 1,
+    borderColor: "#C19945",
+    borderRadius: scale(10),
+    padding: scale(10),
+  },
+
+  addBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2E9E3C",
+    borderRadius: scale(20),
+    paddingHorizontal: scale(14),
+    paddingVertical: verticalScale(6),
+  },
+  addText: {
+    color: "#FFFFFF",
+    marginLeft: scale(6),
+    fontWeight: "600",
+  },
 
 
 });

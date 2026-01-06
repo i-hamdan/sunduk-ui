@@ -1077,7 +1077,15 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                 My 4 years old is battling with...
               </Text>
 
-
+              {/* ===== PROGRESS BAR ===== */}
+              <View style={styles.progressBarContainer}>
+                <View
+                  style={[
+                    styles.progressBar,
+                    { width: `${progressPct}%` },
+                  ]}
+                />
+              </View>  
 
               {/* ===== PROGRESS INFO ROW ===== */}
               <View style={styles.progressInfoRow}>
@@ -1092,15 +1100,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                 </Text>
               </View>
 
-              {/* ===== PROGRESS BAR ===== */}
-              <View style={styles.progressBarContainer}>
-                <View
-                  style={[
-                    styles.progressBar,
-                    { width: `${progressPct}%` },
-                  ]}
-                />
-              </View>              
+            
 
             </View>
           </View>
