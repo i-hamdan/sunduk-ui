@@ -6,7 +6,8 @@ import {
   TouchableOpacity,
   TextInput,
   ScrollView,
-  Image
+  Image,
+  Alert
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -55,12 +56,38 @@ const UploadDocuments = ({value, onChange}) => {
         { id: Date.now(), documentHeading: "", title: "", document: null, }
     ]);
 
-    const [admin, setAdmin] = useState("");
-    const [beneficiaryName, setBeneficiaryName] = useState("");
-    const [beneficiaryRelation, setBeneficiaryRelation] = useState("");
-    // Checkbox States
-    const [createdAsAdmin, setCreatedAsAdmin] = useState(false);
-    const [createdForSelf, setCreatedForSelf] = useState(false);
+
+
+  
+  // for search
+  const [searchQuery, setSearchQuery] = useState("");
+  
+  // Highlight matching letters/numbers in golden color
+  const highlightText = (text, searchTerm) => {
+    if (!searchTerm.trim()) return text;
+    
+    const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    const parts = text.split(regex);
+    
+    return parts.map((part, index) => {
+      if (part.toLowerCase() === searchTerm.toLowerCase()) {
+        return (
+          <Text key={index} style={styles.goldenText}>
+            {part}
+          </Text>
+        );
+      }
+      return part;
+    });
+  };
+  
+  const [admin, setAdmin] = useState("");
+  const [beneficiaryName, setBeneficiaryName] = useState("");
+  const [beneficiaryRelation, setBeneficiaryRelation] = useState("");
+  // Checkbox States
+  const [createdAsAdmin, setCreatedAsAdmin] = useState(false);
+  const [checkCreatedAsAdmin, setcheckCreatedAsAdmin] = useState("");
+  const [createdForSelf, setCreatedForSelf] = useState(false);
     // Description Editor
     const richText = useRef();
     const [description, setDescription] = useState("");
@@ -122,7 +149,7 @@ const UploadDocuments = ({value, onChange}) => {
   const [newUserName, setNewUserName] = useState("");
   const [newUserDesignation, setNewUserDesignation] = useState("");
 
-console.log("SupportingDocuments:", supportingFields)
+console.log("SupportingDocumentsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS:", supportingFields)
 
 
 
@@ -834,13 +861,17 @@ const addKycField = (index) => {
             </TouchableOpacity>
           </View>
 
-          <View style={{ borderWidth: moderateScale(1), borderColor: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? "#C19945" : "transparent", borderRadius: scale(10), padding: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? scale(10) : scale(0) }}>
+          <View style={{ borderWidth: moderateScale(1), borderColor: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? "#C19945" : "transparent", borderRadius: scale(10), padding: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? scale(10) : scale(0), paddingVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(20) : verticalScale(0), marginVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(10) : verticalScale(0) }}>
 
             <TextInput
               style={styles.input}
               placeholder="Choose an Admin"
+              placeholderTextColor="#C1994566"
               value={admin}
-              onChangeText={setAdmin}
+              onChangeText={(text)=>{
+              setSearchQuery(text)
+                setAdmin(text)
+              }}
             />
 
 
@@ -866,7 +897,7 @@ const addKycField = (index) => {
                   style={styles.avatar}
                 />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.name}>{item.name}</Text>
+                  <Text style={styles.name}>{highlightText(item.name, searchQuery)}</Text>
                   <Text style={styles.location}>{item.location}</Text>
                 </View>
               </TouchableOpacity>
@@ -972,6 +1003,8 @@ const addKycField = (index) => {
             <TouchableOpacity
               style={{ flexDirection: "row", alignItems: "center" }}
               onPress={() => {
+                   if (isAddingNewUser) return;
+
                 if (createdAsCreatedBy == false) {
                   let item = { id: 18, name: "Muneeb", location: "Bhopal, India", icon: Muneeb, contactNumber: "+91 6000456123" }
                   setSelectedcreatedBy(item); // store selection
@@ -999,12 +1032,12 @@ const addKycField = (index) => {
           </View>
 
           {isAddingNewUser ? (
-            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0) }}>
+            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0), paddingVertical: checkcreatedByForBorder ? verticalScale(20) : verticalScale(0), marginVertical: checkcreatedByForBorder ? verticalScale(10) : verticalScale(0) }}>
               <View style={{ padding: scale(10) }}>
 
                 {/* Header Row */}
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                  <Text style={styles.label}>Add New User</Text>
+                  <Text style={styles.label}></Text>
 
                   <TouchableOpacity
                     style={styles.backBtn}
@@ -1022,7 +1055,7 @@ const addKycField = (index) => {
                   placeholder="Please enter a Name"
                   value={newUserName}
                   onChangeText={setNewUserName}
-                  placeholderTextColor="#C19945"
+                  placeholderTextColor="#C1994566"
                 />
 
                 {/* Designation */}
@@ -1032,7 +1065,7 @@ const addKycField = (index) => {
                   placeholder="Please enter a designation"
                   value={newUserDesignation}
                   onChangeText={setNewUserDesignation}
-                  placeholderTextColor="#C19945"
+                  placeholderTextColor="#C1994566"
                 />
 
                 {/* Add Button */}
@@ -1040,11 +1073,17 @@ const addKycField = (index) => {
                   <TouchableOpacity
                     style={styles.addBtn}
                     onPress={() => {
+
+                       if(newUserName == "" || newUserDesignation == ""){
+                        Alert.alert("Please enter name and designation before Add");
+                        return
+                       }
+
                       const newUser = {
                         id: Date.now(),
                         name: newUserName,
                         location: newUserDesignation,
-                        icon: "https://i.pravatar.cc/100",
+                        icon:null,
                       };
 
                       setSelectedcreatedBy(newUser);
@@ -1063,7 +1102,7 @@ const addKycField = (index) => {
             </View>
           ) : (
 
-            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0) }}>
+            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0), paddingVertical: checkcreatedByForBorder ? verticalScale(20) : verticalScale(0), marginVertical: checkcreatedByForBorder ? verticalScale(10) : verticalScale(0) }}>
 
               {checkcreatedByForBorder && (
                 <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -1083,7 +1122,13 @@ const addKycField = (index) => {
                     elevation: 12,
                     marginVertical: verticalScale(10)
                   }}
-                    onPress={() => setIsAddingNewUser(true)}
+                    onPress={() => {
+                      setSelectedcreatedBy(null)
+                      setCreatedAsCreatedBy(false)
+                      setIsAddingNewUser(true)
+                      setNewUserName("")
+                      setNewUserDesignation("")
+                    }}
                   >
                     <Text><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
                   </TouchableOpacity>
@@ -1093,9 +1138,13 @@ const addKycField = (index) => {
               }
               <TextInput
                 style={styles.input}
-                placeholder="Choose an Admin"
+                placeholder="Choose an Creater"
+                placeholderTextColor="#C1994566"
                 value={createdBy}
-                onChangeText={setcreatedBy}
+                onChangeText={(text)=>{
+                setSearchQuery(text)
+                setcreatedBy(text)
+                 }}                
                 editable={!selectedcreatedBy}   // disable when admin selected
                 onPress={() => {
                   setcheckcreatedByForBorder(true)
@@ -1121,7 +1170,7 @@ const addKycField = (index) => {
                     style={styles.avatar}
                   />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>{item.name}</Text>
+                    <Text style={styles.name}>{highlightText(item.name, searchQuery)}</Text>
                     <Text style={styles.location}>{item.location}</Text>
                   </View>
                 </TouchableOpacity>
@@ -1130,6 +1179,19 @@ const addKycField = (index) => {
 
               {selectedcreatedBy && (
                 <View style={styles.selectedBox}>
+                  { selectedcreatedBy.icon == null ? 
+                  
+             <View style={styles.avatar2}>
+               <Text style={styles.avatar2Text}>
+                 {selectedcreatedBy.name
+         .split(" ")
+         .map((n) => n[0])
+         .join("")
+         .slice(0, 2)
+         .toUpperCase()
+                   } 
+               </Text>
+             </View>               :
                   <Image
                     source={
                       typeof selectedcreatedBy.icon === "string"
@@ -1138,6 +1200,7 @@ const addKycField = (index) => {
                     }
                     style={styles.avatar}
                   />
+                    }
                   <View style={{ flex: 1 }}>
                     <Text style={styles.name}>{selectedcreatedBy.name}</Text>
                     <Text style={styles.location}>{selectedcreatedBy.location}</Text>
@@ -1542,6 +1605,21 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     marginLeft: scale(6),
     fontWeight: "600",
+  },
+
+  avatar2: {
+    width: scale(45),
+    height: scale(45),
+    borderRadius: scale(45) / 2,
+    backgroundColor: "#C19945",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(10),
+  },
+  avatar2Text: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },  
+  goldenText: {
+    color: '#C19945',
+    fontWeight: '600',
   },
 
 
