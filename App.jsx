@@ -101,7 +101,7 @@ const { width } = Dimensions.get('window')
 
 function App() {
 
-const BACKEND_URL = "https://wallet.sundukpay.com"
+const BACKEND_URL = "https://8147577df277.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
 
@@ -120,7 +120,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
           authStatus === messaging.AuthorizationStatus.PROVISIONAL;
 
         if (!enabled) {
-          console.log("🚫 Notification permission not granted");
+          console.log(" Notification permission not granted");
           return;
         }
 
@@ -128,7 +128,7 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
         const token = await messaging().getToken();
         console.log("     FCM TOKEN:", token);
         if (!token) {
-          console.warn("⚠️ No FCM token received");
+          console.warn(" No FCM token received");
           return;
         }
 
@@ -139,11 +139,11 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
         const userDataRaw = await AsyncStorage.getItem("userData");
         const userData = userDataRaw ? JSON.parse(userDataRaw) : null;
         if (!userData?.uuid) {
-          console.warn("⚠️ Missing userData or UUID");
+          console.warn(" Missing userData or UUID");
           return;
         }
 
-        console.log("📤 Sending token to backend...");
+        console.log(" Sending token to backend...");
         const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -156,11 +156,11 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
 
         console.log("  Token sent to backend:", response.status);
         const text = await response.text();
-        console.log("📦 Backend response:", text);
+        console.log(" Backend response:", text);
 
         //   Step 5 — Foreground notifications
         unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
-          console.log("📩 Foreground notification:", remoteMessage);
+          console.log(" Foreground notification:", remoteMessage);
           Alert.alert(
             remoteMessage.notification?.title || "New Notification",
             remoteMessage.notification?.body || "You have a new message."
@@ -169,13 +169,13 @@ const BACKEND_URL = "https://wallet.sundukpay.com"
 
         //   Step 6 — When user taps a notification (background → foreground)
         unsubscribeOnOpen = messaging().onNotificationOpenedApp((remoteMessage) => {
-          console.log("🔔 Notification opened:", remoteMessage);
+          console.log(" Notification opened:", remoteMessage);
         });
 
         //   Step 7 — When app is launched by tapping a notification (quit state)
         const initialMessage = await messaging().getInitialNotification();
         if (initialMessage) {
-          console.log("🚀 App opened by notification:", initialMessage);
+          console.log("App opened by notification:", initialMessage);
         }
 
       } catch (err) {
