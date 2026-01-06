@@ -861,11 +861,12 @@ const addKycField = (index) => {
             </TouchableOpacity>
           </View>
 
-          <View style={{ borderWidth: moderateScale(1), borderColor: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? "#C19945" : "transparent", borderRadius: scale(10), padding: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? scale(10) : scale(0) }}>
+          <View style={{ borderWidth: moderateScale(1), borderColor: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? "#C19945" : "transparent", borderRadius: scale(10), padding: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? scale(10) : scale(0), paddingVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(20) : verticalScale(0), marginVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(10) : verticalScale(0) }}>
 
             <TextInput
               style={styles.input}
               placeholder="Choose an Admin"
+              placeholderTextColor="#C1994566"
               value={admin}
               onChangeText={(text)=>{
               setSearchQuery(text)
@@ -1031,7 +1032,7 @@ const addKycField = (index) => {
           </View>
 
           {isAddingNewUser ? (
-            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0) }}>
+            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0), paddingVertical: checkcreatedByForBorder ? verticalScale(20) : verticalScale(0), marginVertical: checkcreatedByForBorder ? verticalScale(10) : verticalScale(0) }}>
               <View style={{ padding: scale(10) }}>
 
                 {/* Header Row */}
@@ -1054,7 +1055,7 @@ const addKycField = (index) => {
                   placeholder="Please enter a Name"
                   value={newUserName}
                   onChangeText={setNewUserName}
-                  placeholderTextColor="#C19945"
+                  placeholderTextColor="#C1994566"
                 />
 
                 {/* Designation */}
@@ -1064,7 +1065,7 @@ const addKycField = (index) => {
                   placeholder="Please enter a designation"
                   value={newUserDesignation}
                   onChangeText={setNewUserDesignation}
-                  placeholderTextColor="#C19945"
+                  placeholderTextColor="#C1994566"
                 />
 
                 {/* Add Button */}
@@ -1101,7 +1102,7 @@ const addKycField = (index) => {
             </View>
           ) : (
 
-            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0) }}>
+            <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0), paddingVertical: checkcreatedByForBorder ? verticalScale(20) : verticalScale(0), marginVertical: checkcreatedByForBorder ? verticalScale(10) : verticalScale(0) }}>
 
               {checkcreatedByForBorder && (
                 <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -1138,6 +1139,7 @@ const addKycField = (index) => {
               <TextInput
                 style={styles.input}
                 placeholder="Choose an Creater"
+                placeholderTextColor="#C1994566"
                 value={createdBy}
                 onChangeText={(text)=>{
                 setSearchQuery(text)
