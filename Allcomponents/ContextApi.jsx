@@ -117,8 +117,11 @@ const AppProvider = (props) => {
   const [modalNotificationForGoalExceed, setmodalNotificationForGoalExceed] = useState(false);
   const [modalNotificationData, setmodalNotificationData] = useState(null);
 
-  // f2c786b9dc02.ngrok-free.app
-  const Domain_URL = `f2c786b9dc02.ngrok-free.app`
+ // For tab stack in globaldetailscreen
+const [activeTab, setActiveTab] = useState("Overview");
+
+  // wallet.sundukpay.com
+  const Domain_URL = `wallet.sundukpay.com`
   const BACKEND_URL = `https://${Domain_URL}`
 
 
@@ -997,6 +1000,8 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
         setChatReminder,
         checkgoalamountexceed, 
         setcheckgoalamountexceed,
+        activeTab, 
+        setActiveTab
       }}
     >
       {props.children}

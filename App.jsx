@@ -63,7 +63,7 @@ import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
 import Testimonial from './Allcomponents/Testimonials/Testimonial';
 import AllTestimonial from './Allcomponents/Testimonials/AllTestimonials';
 import FAQs from './Allcomponents/FAQs/FAQs';
-import Documents from './Allcomponents/Documents';
+import Documents from './Allcomponents/GlobalPots/Documents';
 
 import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
 import TermsAndConditions from './Allcomponents/TermsAndConditions';
@@ -83,6 +83,7 @@ import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/Gl
 import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
 
+import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
 
 
 const Stack = createNativeStackNavigator();
@@ -461,6 +462,12 @@ function MainTabs() {
 <Stack.Screen
   name="GlobalTransaction"
   component={GlobalTransaction}
+  options={{ headerShown: false }}
+/>
+
+<Stack.Screen
+  name="GlobalMember"
+  component={GlobalMember}
   options={{ headerShown: false }}
 />
 

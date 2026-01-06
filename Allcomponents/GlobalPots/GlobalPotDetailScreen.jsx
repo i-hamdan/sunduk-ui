@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -21,13 +21,14 @@ import {
 } from "@hugeicons/core-free-icons";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { BlurView } from "@react-native-community/blur";
 import CommonHeader from "../Reuseble componenets/CommonHeader";
 import verifiedimg from "../../assets/GlobalScreenimages/verifiedimg.png";
 import Testimonial from "../Testimonials/Testimonial";
 import FAQs from "../FAQs/FAQs";
 import badgeglobalimg from "../../assets/GlobalScreenimages/badgeglobalimg.png";
+import { AppContext } from "../ContextApi";
 
 const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
@@ -64,8 +65,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
   const [activeImage, setActiveImage] = useState(0);
 
   // default Ask when coming from global pot -> pass { fromAsk: true }
-const [activeTab, setActiveTab] = useState("Overview");
-
+  const {activeTab, setActiveTab } = useContext(AppContext);
   const [descExpanded, setDescExpanded] = useState(false);
   const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
@@ -174,6 +174,37 @@ const [activeTab, setActiveTab] = useState("Overview");
     </View>
   );
 
+  // useFocusEffect(
+  //   useCallback(() => {
+  //   if (activeTab === "Transactions") {
+  //   navigation.navigate("GlobalTransaction", { pot: data });
+  //   return;
+  // }
+  //   else if (activeTab === "Members") {
+  //   navigation.navigate("GlobalMember", { pot: data });
+  //   return;
+  // }
+  //   }, [])
+  // );
+
+
+useEffect(()=>{
+      if (activeTab === "Transactions") {
+    navigation.navigate("GlobalTransaction", { pot: data });
+    return;
+  }
+    else if (activeTab === "Members") {
+    navigation.navigate("GlobalMember", { pot: data });
+    return;
+  }
+      else if (activeTab === "Document") {
+    navigation.navigate("Documents", { pot: data });
+    return;
+  }
+},[activeTab])  
+
+
+
   return (
     <SafeAreaView style={styles.screen}>
       {/* Header with Title */}
@@ -207,12 +238,19 @@ const [activeTab, setActiveTab] = useState("Overview");
              <TouchableOpacity
   key={tab}
 onPress={() => {
+  setActiveTab(tab);
   if (tab === "Transactions") {
-    setActiveTab("Overview"); //  Detail screen pe overview underline hi rahe
     navigation.navigate("GlobalTransaction", { pot: data });
     return;
   }
-  setActiveTab(tab);
+    else if (tab === "Members") {
+    navigation.navigate("GlobalMember", { pot: data });
+    return;
+  }
+        else if (activeTab === "Document") {
+    navigation.navigate("Documents", { pot: data });
+    return;
+  }
 }}
   activeOpacity={0.85}
   style={styles.tabItem}

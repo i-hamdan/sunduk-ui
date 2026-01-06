@@ -39,8 +39,33 @@ const BASE_URL = `${BACKEND_URL}/api/sunduk-service/wallet`;
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(false);
 
+const formatDate = (dateStr) => {
+  if (!dateStr) return "No Start Date";
 
+  // Handle ISO string like 2025-12-31
+  let y, m, d;
 
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    [y, m, d] = dateStr.split("-");
+  } else {
+    // fallback for 19/01/2025 or 19-01-2025
+    const parts = dateStr.split(/[-/]/);
+    if (parts.length === 3) {
+      [d, m, y] = parts;
+      if (y.length === 2) y = 2000 + Number(y);
+    } else {
+      return "No Start Date";
+    }
+  }
+
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  const day = String(Number(d));     // removes leading zero
+  const month = months[Number(m) - 1];
+  const year = String(y);
+
+  return `${day} ${month} ${year}`;
+};
 
   // Load reminders from backend
   const loadReminders = useCallback(async () => {
@@ -75,7 +100,7 @@ const normalized = list
 setReminders(normalized);
       setReminders(normalized);
     } catch (err) {
-      console.error("⚠️ Error fetching reminders:", err?.message);
+      console.error(" Error fetching reminders:", err?.message);
     } finally {
       setLoading(false);
     }
@@ -89,16 +114,16 @@ console.log(reminders, "ye managereminderscreen ka heeeeeeeeeeeeeeeeeeeeeeeeeeee
   useFocusEffect(
     useCallback(() => {
       const timer = setTimeout(() => {
-        console.log("🔄 Refreshing reminders after short delay...");
+        console.log(" Refreshing reminders after short delay...");
         loadReminders();
-      }, 1000); // ⏱️ 1-second wait for backend to commit new reminder
+      }, 1000); //  1-second wait for backend to commit new reminder
 
       return () => clearTimeout(timer);
     }, [loadReminders])
   );
 
 
-  // 🗑️ Delete reminder
+  //  Delete reminder
   const deleteReminder = async (reminderId) => {
     Alert.alert("Confirm Deletion", "Are you sure you want to delete this reminder?", [
       { text: "Cancel", style: "cancel" },
@@ -131,7 +156,7 @@ console.log(reminders, "ye managereminderscreen ka heeeeeeeeeeeeeeeeeeeeeeeeeeee
               throw new Error("Server did not confirm deletion");
             }
           } catch (err) {
-            console.log("⚠️ Delete error:", err?.message);
+            console.log(" Delete error:", err?.message);
             Alert.alert("Offline", "Could not connect. Deleting locally.");
             const updated = reminders.filter((r) => r.id !== reminderId);
             setReminders(updated);
@@ -144,7 +169,7 @@ console.log(reminders, "ye managereminderscreen ka heeeeeeeeeeeeeeeeeeeeeeeeeeee
     ]);
   };
 
-  // 📅 Calculate days left
+  //  Calculate days left
   const getDaysLeft = (item) => {
     if (!item.startDate) return "N/A";
     const today = new Date();
@@ -175,7 +200,7 @@ console.log(reminders, "ye managereminderscreen ka heeeeeeeeeeeeeeeeeeeeeeeeeeee
 
   useEffect(() => {
     if (route.params?.refresh) {
-      loadReminders();  // 👈 call backend fetch
+      loadReminders();  //  call backend fetch
       // Optionally remove the flag to prevent infinite reload
       navigation.setParams?.({ refresh: false });
     }
@@ -213,6 +238,11 @@ console.log(reminders, "ye managereminderscreen ka heeeeeeeeeeeeeeeeeeeeeeeeeeee
             </Text>
           </View>
           <View style={{ flex: 1 }}>
+            <Text style={{
+              fontSize: RFValue(9), fontWeight: "600", color: "rgba(0, 0, 0, 0.46)"
+            }}><Text style={{
+              fontSize: RFValue(9), fontWeight: "600", color: "#000"
+            }}>Start Date: </Text>{formatDate(item.startDate) || "No Start Date"}</Text>
             <Text style={styles.name}>{item.contactName || contactName || "Unknown Contact"}</Text>
             <Text style={styles.number}>{item.contactNumber || contactNumber || "No number"}</Text>
 

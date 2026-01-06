@@ -25,7 +25,9 @@ import {
   SolarEnergyIcon,
   LogoutCircle01Icon,
   ArrowRight01Icon,
-  MessageQuestionIcon
+  MessageQuestionIcon,
+  MoneyBag01Icon,
+  CharityIcon,
 } from "@hugeicons/core-free-icons";
 import { AppContext } from "../ContextApi";
 import QRCode from 'react-native-qrcode-svg';
@@ -160,7 +162,7 @@ export default function UserProfile({ navigation }) {
                 <Text style={styles.itemSubtitle}>Account statement and more</Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C1994 54D" />
+            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
           </TouchableOpacity>
 
           {/* Terms & Condition */}
@@ -175,8 +177,33 @@ export default function UserProfile({ navigation }) {
               </View>
             </View>
             <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+
+          </TouchableOpacity>
+  <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("TermsAndConditions")}>
+            <View style={styles.itemLeft}>
+              <View style={styles.iconBadge}>
+                <HugeiconsIcon icon={MoneyBag01Icon} size={scale(24)} color="#C19945" />
+              </View>
+              <View>
+                <Text style={styles.itemTitle}>My Global Pots</Text>
+                <Text style={styles.itemSubtitle}>Manage your gloabal pots</Text>
+              </View>
+            </View>
+            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
           </TouchableOpacity>
 
+          <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("TermsAndConditions")}>
+            <View style={styles.itemLeft}>
+              <View style={styles.iconBadge}>
+                <HugeiconsIcon icon={CharityIcon} size={scale(24)} color="#C19945" />
+              </View>
+              <View>
+                <Text style={styles.itemTitle}>My Contribution & followed</Text>
+                <Text style={styles.itemSubtitle}>Manage your contribution in gloabal pots</Text>
+              </View>
+            </View>
+            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+          </TouchableOpacity>
           {/* Privacy & Policy (no chevron) */}
           <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("PrivacyPolicyPage")}>
             <View style={styles.itemLeft}>
@@ -403,12 +430,13 @@ const styles = StyleSheet.create({
   },
   versionPill: {
     marginLeft: scale(14),
-    backgroundColor: '#C199454D',
+    backgroundColor: 'rgba(193, 153, 69, 0.3)',
     borderRadius: moderateScale(8),
     paddingVertical: verticalScale(8),
     paddingHorizontal: scale(8),
     shadowColor: '#C19945',
     elevation: 16,
+  
   },
   versionText: {
     color: '#C19945',
@@ -416,3 +444,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
+ 

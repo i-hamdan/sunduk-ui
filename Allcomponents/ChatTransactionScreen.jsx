@@ -426,12 +426,11 @@ const computeLabelFromNextDue = (rem, showAt) => {
   const nd = typeof rem.nextDue === "number" ? rem.nextDue : parseInt(rem.nextDue, 10);
   const nextDue = Number.isFinite(nd) ? nd : null;
 
-  const now = new Date();
 
   // ----------------------------------------
   // ⭐ NEW RULE — nextDue === 1 → hours left
   // ----------------------------------------
-if (nextDue === 1) {
+if (nextDue === 0) {
   let parsed = null;
 
   if (rem.dateTime) {
@@ -470,16 +469,9 @@ if (nextDue === 1) {
 
 
   // ----------------------------------------
-  // NEW RULE — nextDue === 0 → show "Due"
-  // ----------------------------------------
-  if (nextDue === 0) {
-    return { label: "Due", overdue: false };
-  }
-
-  // ----------------------------------------
   // nextDue > 1 → N days due (future)
   // ----------------------------------------
-  if (nextDue > 1) {
+  if (nextDue > 0) {
     return {
       label: `${nextDue} days due`,
       overdue: false,
@@ -971,6 +963,22 @@ if (nextDue === 1) {
       //   Update state
       setRawMessages(mergedWithDates);
       setLoading(false);
+
+      const lastChatMessage = data
+        .filter(item => item.type === "CHAT")
+        .map(item => item.data)
+        .pop();
+
+      if (lastChatMessage) {
+        if (lastChatMessage && lastChatMessage.isMute !== undefined) {
+          console.log("Backend mute status from history:", lastChatMessage.isMute);
+          setIsMuted(lastChatMessage.isMute);
+        }
+        if (lastChatMessage.isBlocked !== undefined) {
+          console.log("Backend block status:", lastChatMessage.isBlocked);
+          setIsBlocked(lastChatMessage.isBlocked);
+        }
+      }
 
   } catch (error) {
     console.error("   fetchChatHistory error:", error);
