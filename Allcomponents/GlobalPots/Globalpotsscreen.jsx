@@ -250,9 +250,30 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
     setActiveIndex(index);
   };
 
+  const toDetailPayload = (raw) => ({
+    id: raw.id,
+    title: raw.title,
+    category: raw.category,
+    urgent: !!raw.urgent,
+    verified: !!raw.verified,
+    people: raw.people ?? 0,
+    hasContributed: raw.hasContributed ?? false,
+    location: raw.location ?? "",
+    raised: raw.raised ?? 0,
+    contributedBalance: raw.contributedBalance ?? raw.raised ?? 0,
+    goal: raw.goal ?? 0,
+    progress: raw.progress ?? 0,
+    images: raw.images ?? (raw.img ? [raw.img] : []),
+    description: raw.description ?? "",
+  });
+
+
+  
   // Handle contribute button press
-  const handleContributePress = () => {
-    navigation.navigate("GlobalPotChatTransactionScreen");
+  const handleContributePress = (card) => {
+        navigation.navigate("GlobalPotChatTransactionScreen", {
+      data: toDetailPayload(card),
+    });
   };
 
   return (
@@ -409,7 +430,10 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
             {/* Contribute button - stops propagation to prevent card navigation */}
             <TouchableOpacity
               style={styles.contributeBtn}
-              onPress={handleContributePress}
+              onPress={()=>{
+                console.log(card,"this is the information of cardddddddddddddddddddddddddddddddd");
+                handleContributePress(card)
+              }}
               onPressIn={(e) => e.stopPropagation()}
             >
               <Text style={styles.contributeText}>Contribute</Text>

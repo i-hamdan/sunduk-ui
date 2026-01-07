@@ -68,6 +68,13 @@ import User from "../assets/addpotimages/user.png"
 
 const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
+
+const data = route?.params?.data || {};
+
+console.log(data,"ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeeeeeeeee")
+
+
+
   // SIMPLE GROUP HEADER DATA
   const groupMeta = {
     name: "Medical",
@@ -1064,7 +1071,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
           </TouchableOpacity>
           <View style={styles.simpleHeaderCenter}>
             <View style={styles.actionIconContainer}>
-              <Image source={HealthCareImage} style={styles.actionImg} />
+              <Image source={data.images[0]} style={styles.actionImg} />
             </View>
 
             <View style={{ flex: 1 }}>

@@ -60,6 +60,9 @@ const GlobalPotsDetailScreen = ({ route }) => {
   const data = route?.params?.data || {};
   const images = data?.images?.length ? data.images : [];
 
+console.log(images,"this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
+
+
   const hasContributed = !!data?.hasContributed;
 
   const [activeImage, setActiveImage] = useState(0);
@@ -471,9 +474,11 @@ onPress={() => {
           <TouchableOpacity
             style={styles.contributeBtn}
             activeOpacity={0.9}
-            onPress={() =>
-              navigation.navigate("GlobalPotChatTransactionScreen")
-            }
+            onPress={() =>{
+            navigation.navigate("GlobalPotChatTransactionScreen", {
+            data:data,
+               })
+            }}
           >
             <Text style={styles.contributeText}>Contribute</Text>
           </TouchableOpacity>
