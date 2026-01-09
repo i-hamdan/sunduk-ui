@@ -24,7 +24,9 @@ import IslamSir from "../assets/globalchatscreen/IslamSir.jpg"
 import Bilal from "../assets/globalchatscreen/Bilal.jpg"
 import User from "../assets/addpotimages/user.png"
 
-const UploadDocuments = ({value, onChange}) => {
+const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
+
+  console.log('Backend Admin:',backendAdmin);
 
     const [kycFields, setKycFields] = useState([
   {
@@ -109,12 +111,15 @@ const UploadDocuments = ({value, onChange}) => {
     { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
   ];
 
-
-  const filteredAdmins = admin.length > 0
-    ? adminList.filter(item =>
-      item.name.toLowerCase().startsWith(admin.toLowerCase())
-    )
+const filteredAdmins =
+  admin.trim().length > 0
+    ? backendAdmin.filter(item =>
+        item.fullName
+          ?.toLowerCase()
+          .includes(admin.toLowerCase())
+      )
     : [];
+
 
   // createdBy
   const [createdBy, setcreatedBy] = useState("");
@@ -174,6 +179,16 @@ console.log("SupportingDocumentsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS:", supporti
   useEffect(() => {
     onChange({ ...value, description });
   }, [description]);
+
+  useEffect(() => {
+  const adminUuids = selectedAdmins.map(admin => admin.uuid);
+  onChange({
+    ...value,
+    admins: adminUuids,
+  });
+  console.log("Selected Admin UUIDs", adminUuids);
+}, [selectedAdmins]);
+
 
   useEffect(() => {
     onChange({
@@ -877,7 +892,7 @@ const addKycField = (index) => {
 
             {filteredAdmins.map(item => (
               <TouchableOpacity
-                key={item.id}
+                key={item.uuid}
                 style={styles.suggestionBox}
                 onPress={() => {
                   // avoid duplicates
@@ -888,17 +903,30 @@ const addKycField = (index) => {
 
                 }}
               >
-                <Image
+                {/* <Image
                   source={
                     typeof item.icon === "string"
                       ? { uri: item.icon }
                       : item.icon
                   }
                   style={styles.avatar}
-                />
+                /> */}
+
+                {/* Avatar (initials) */}
+                <View style={styles.avatar2}>
+                  <Text style={styles.avatar2Text}>
+                    {item.fullName
+                      .split(" ")
+                      .map(n => n[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </Text>
+                </View>
+
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.name}>{highlightText(item.name, searchQuery)}</Text>
-                  <Text style={styles.location}>{item.location}</Text>
+                  <Text style={styles.name}>{highlightText(item.fullName, searchQuery)}</Text>
+                  {/* <Text style={styles.location}>{item.location}</Text> */}
                 </View>
               </TouchableOpacity>
             ))}
@@ -908,17 +936,30 @@ const addKycField = (index) => {
             {selectedAdmins &&
               selectedAdmins.map(adminItem => (
                 <View style={styles.selectedBox}>
-                  <Image
+                  {/* <Image
                     source={
                       typeof adminItem.icon === "string"
                         ? { uri: adminItem.icon }
                         : adminItem.icon
                     }
                     style={styles.avatar}
-                  />
+                  /> */}
+
+                  {/* Avatar (initials) */}
+                <View style={styles.avatar2}>
+                  <Text style={styles.avatar2Text}>
+                    {adminItem.fullName
+                      .split(" ")
+                      .map(n => n[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </Text>
+                </View>
+
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>{adminItem.name}</Text>
-                    <Text style={styles.location}>{adminItem.location}</Text>
+                    <Text style={styles.name}>{adminItem.fullName}</Text>
+                    {/* <Text style={styles.location}>{adminItem.location}</Text> */}
                   </View>
 
                   {/* Remove icon */}

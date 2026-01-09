@@ -101,7 +101,7 @@ const { width } = Dimensions.get('window')
 
 function App() {
 
-const BACKEND_URL = "https://f2c786b9dc02.ngrok-free.app"
+const BACKEND_URL = "https://68e7658a2e54.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
 

@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, useCallback } from "react";
 import {
     View,
     Text,
@@ -28,6 +28,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { launchImageLibrary } from "react-native-image-picker";
 import axios from "axios";
 import { AppContext } from "./ContextApi";
+import { useFocusEffect } from "@react-navigation/native";
 
 
 import Plusimg from '../assets/addpotimages/plus.png'
@@ -45,6 +46,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         beneficiaryRelation: "",
         createdAsAdmin: false,
         createdForSelf: false,
+        admins:[],
     });
 
 
@@ -59,6 +61,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     const [title, setTitle] = useState("");
     const [address, setAddress] = useState("");
     const [potId, setPotId] = useState(null);
+    const [adminsFromBackend, setAdminsFromBackend] = useState([]);
     // Dropdown states
     const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
     const [showTypeDropdown, setShowTypeDropdown] = useState(false);
@@ -99,6 +102,40 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         USA: ["New York", "Los Angeles", "Chicago"],
     };
 
+    useFocusEffect(
+        useCallback(() => {
+            fetchAdminFromBackend();
+        }, [])
+    );
+
+
+    const fetchAdminFromBackend = async () => {
+        try {
+            console.log("FETCH ADMIN API HIT");
+            console.log(BACKEND_URL)
+
+            const formData = new FormData();
+            formData.append("globalPotRequestType", "FETCH_ADMINS")
+
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/global-pot`, formData,
+            {
+                headers:{
+                    "Content-Type": "multipart/form-data"
+                }
+            });
+
+            console.log("ADMIN RESPONSE DATA:", response.data.adminList);
+            setAdminsFromBackend(response.data.adminList);
+
+        } catch (error) {
+            console.log("FETCH ADMIN ERROR:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+        }
+    };
 
     const pickImages = () => {
         launchImageLibrary(
@@ -153,7 +190,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
             // ================= BASIC POT DATA =================
             formData.append("globalPotRequestType", "CREATE_POT");
-            formData.append("admin", userData.uuid);
+            // formData.append("admin", userData.uuid);
             formData.append("caseTitle", title.trim());
             formData.append("caseCategory", selectedCategory.toUpperCase());
             formData.append("potScope", "PUBLIC");
@@ -169,6 +206,14 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 "goalDate",
                 goalDate ? goalDate.toISOString().split("T")[0] : ""
             );
+
+            if (documentsData.admins && documentsData.admins.length > 0) {
+                documentsData.admins.forEach((uuid, index) => {
+                    formData.append(`administrators[${index}].uuid`, uuid);
+                });
+            }
+
+
 
             formData.append("description", documentsData.description || "");
             formData.append("beneficiaryName", documentsData.beneficiaryName || "");
@@ -268,7 +313,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     //             formData.append(`primary_${index}`, String(img.rememberMe));
     //         });
     //         const res = await axios.put(
-    //             `https://f2c786b9dc02.ngrok-free.app/upload/pots/${potId}/images/uploadByUser`,
+    //             `https://68e7658a2e54.ngrok-free.app/upload/pots/${potId}/images/uploadByUser`,
     //             formData,
     //             { headers: { "Content-Type": "multipart/form-data" } }
     //         );
@@ -299,17 +344,12 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         headers: {
           "Content-Type": img.type || "image/jpeg",
         },
-        body: {
-          uri: img.uri,
-          type: img.type || "image/jpeg",
-          name: fileName,
-        },
+        body: await fetch(img.uri).then(res => res.blob()),
       });
 
       uploadedPaths.push(`pots/${potId}/images/${fileName}`);
     }
 
-    // UI ke liye MEDIA URLs
     const serverImageUrls = uploadedPaths.map((path) => ({
       uri: `https://wallet.sundukpay.com/media/${path}`,
     }));
@@ -321,10 +361,6 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     console.error("Images Upload Error:", error);
   }
 };
-
-
-
-
 
     const markAsPrimary = (index) => {
         setImages(prev =>
@@ -707,6 +743,7 @@ Request for Medical Assistance"
                             <UploadDocuments
                                 value={documentsData}
                                 onChange={setDocumentsData}
+                                backendAdmin={adminsFromBackend}
                             />
                         </View>
 

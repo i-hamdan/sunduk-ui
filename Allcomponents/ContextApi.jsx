@@ -120,8 +120,8 @@ const AppProvider = (props) => {
  // For tab stack in globaldetailscreen
 const [activeTab, setActiveTab] = useState("Overview");
 
-  // f2c786b9dc02.ngrok-free.app
-  const Domain_URL = `f2c786b9dc02.ngrok-free.app`
+  // 68e7658a2e54.ngrok-free.app
+  const Domain_URL = `68e7658a2e54.ngrok-free.app`
   const BACKEND_URL = `https://${Domain_URL}`
 
 
