@@ -83,7 +83,7 @@ import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/Gl
 import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
 import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
-
+import HelloCard from './Allcomponents/Demo/HelloCard';
 
 
 const Stack = createNativeStackNavigator();
@@ -458,6 +458,8 @@ function MainTabs() {
             <Stack.Screen  name="FAQs"  component={FAQs}/>
             <Stack.Screen name='Documents' component={Documents}/>
             <Stack.Screen name='CreateGlobalPot' component={CreateGlobalPot}/>
+            <Stack.Screen name='HelloCard' component={HelloCard}/>
+
 
 <Stack.Screen
   name="GlobalTransaction"

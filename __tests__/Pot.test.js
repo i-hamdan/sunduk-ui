@@ -70,7 +70,7 @@ jest.mock('../Allcomponents/Reuseble componenets/CommonHeader', () => 'CommonHea
 // =====================
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Pot from '../Allcomponents/Pot/Pot'; // Adjust path as needed
+import Pot from '../Allcomponents/Potsection/Pot'; // Adjust path as needed
 import { AppContext } from '../Allcomponents/ContextApi';
 
 // =====================

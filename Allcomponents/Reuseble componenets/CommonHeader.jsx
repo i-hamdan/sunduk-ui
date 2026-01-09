@@ -27,10 +27,7 @@ const CommonHeader = ({
 
   rightComponent = null,
 
-  // ✅ NEW: only when you want word based truncation
   titleMaxWords = null,
-
-  // ✅ NEW: title style override (for GlobalDetailScreen etc.)
   titleStyle = null,
 
   backgroundColor = "#fff",
@@ -52,12 +49,14 @@ const CommonHeader = ({
           paddingHorizontal: scale(10),
         },
       ]}
+      testID="common-header-root"
     >
       {/* Back Button */}
       {hideBack ? (
-        <View style={{ width: 0 }} />
+        <View style={{ width: 0 }} testID="common-header-back-hidden" />
       ) : (
         <TouchableOpacity
+          testID="common-header-back"
           onPress={onBackPress || (() => navigation?.goBack())}
           style={styles.sideButton}
           activeOpacity={0.8}
@@ -71,11 +70,12 @@ const CommonHeader = ({
         style={{
           flex: 1,
           alignItems: hideBack ? "flex-start" : "center",
-          minWidth: 0, // ✅ important for ellipsis on Android
+          minWidth: 0,
         }}
       >
         <Text
-          style={[styles.titleText, titleStyle]} // ✅ merge style
+          testID="common-header-title"
+          style={[styles.titleText, titleStyle]}
           numberOfLines={1}
           ellipsizeMode="tail"
         >
@@ -83,7 +83,12 @@ const CommonHeader = ({
         </Text>
 
         {subtitle ? (
-          <Text style={styles.subtitle} numberOfLines={1} ellipsizeMode="tail">
+          <Text
+            testID="common-header-subtitle"
+            style={styles.subtitle}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
             {subtitle}
           </Text>
         ) : null}
@@ -91,13 +96,21 @@ const CommonHeader = ({
 
       {/* Right Side */}
       {rightComponent ? (
-        <View style={{ flexDirection: "row", alignItems: "center", minWidth: scale(36) }}>
+        <View
+          testID="common-header-right-component"
+          style={{ flexDirection: "row", alignItems: "center", minWidth: scale(36) }}
+        >
           {rightComponent}
         </View>
       ) : hideRight ? (
-        <View style={{ width: scale(36) }} />
+        <View style={{ width: scale(36) }} testID="common-header-right-hidden" />
       ) : (
-        <TouchableOpacity onPress={rightIconPress} style={styles.sideButton} activeOpacity={0.8}>
+        <TouchableOpacity
+          testID="common-header-right"
+          onPress={rightIconPress}
+          style={styles.sideButton}
+          activeOpacity={0.8}
+        >
           <HugeiconsIcon
             icon={rightIcon}
             size={scale(22)}
