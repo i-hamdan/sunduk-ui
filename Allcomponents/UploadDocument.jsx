@@ -845,15 +845,15 @@ const addKycField = (index) => {
                 if (!createdAsAdmin) {
                   // ADD only if not already present
                   setSelectedAdmins(prev =>
-                    prev.some(a => a.id === selfAdmin.id)
+                    prev.some(a => a.uuid === selfAdmin.uuid)
                       ? prev
                       : [...prev, selfAdmin]
                   );
-                  setcheckCreatedAsAdmin(selfAdmin.id)
+                  setcheckCreatedAsAdmin(selfAdmin.uuid)
                 } else {
                   // REMOVE when unchecked
                   setSelectedAdmins(prev =>
-                    prev.filter(a => a.id !== selfAdmin.id)
+                    prev.filter(a => a.uuid !== selfAdmin.uuid)
                   );
                   setcheckCreatedAsAdmin("")
                 }
@@ -896,7 +896,7 @@ const addKycField = (index) => {
                 style={styles.suggestionBox}
                 onPress={() => {
                   // avoid duplicates
-                  if (!selectedAdmins.some(a => a.id === item.id)) {
+                  if (!selectedAdmins.some(a => a.uuid === item.uuid)) {
                     setSelectedAdmins([...selectedAdmins, item]);
                   }
                   setAdmin("");  // clear input but DO NOT disable it
