@@ -265,7 +265,7 @@ const PaymentsScreen = () => {
             </View>
 
             {loading ? (
-              <ActivityIndicator size="small" style={{ marginTop: 20 }} />
+              <ActivityIndicator testID="ActivityIndicator"  size="small" style={{ marginTop: 20 }} />
             ) : transactions.length === 0 ? (
               <Text style={{ textAlign: "center", marginTop: 20 }}>
                 No transactions found

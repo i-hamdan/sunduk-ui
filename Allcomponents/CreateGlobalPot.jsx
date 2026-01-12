@@ -1,4 +1,5 @@
-import React, { useState, useContext, useEffect } from "react";
+
+import React, { useState, useContext, useEffect, useCallback } from "react";
 import {
     View,
     Text,
@@ -28,6 +29,8 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { launchImageLibrary } from "react-native-image-picker";
 import axios from "axios";
 import { AppContext } from "./ContextApi";
+import { useFocusEffect } from "@react-navigation/native";
+
 
 import Plusimg from '../assets/addpotimages/plus.png'
 import UploadDocuments from "./UploadDocument";
@@ -44,11 +47,12 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         beneficiaryRelation: "",
         createdAsAdmin: false,
         createdForSelf: false,
+        admins:[],
     });
+
 
     // Upload Image States
     const [images, setImages] = useState([]);
-    const [primaryIndex, setPrimaryIndex] = useState(null);
     const { BACKEND_URL, userData, } = useContext(AppContext);
 
     const [rememberMe, setRememberMe] = useState(false);
@@ -58,21 +62,20 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     const [title, setTitle] = useState("");
     const [address, setAddress] = useState("");
     const [potId, setPotId] = useState(null);
-    
+    const [adminsFromBackend, setAdminsFromBackend] = useState([]);
     // Dropdown states
     const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
     const [showTypeDropdown, setShowTypeDropdown] = useState(false);
-    const [showStatusDropdown, setShowStatusDropdown] = useState(false); // NEW
     const [showCountryDropdown, setShowCountryDropdown] = useState(false);
     const [showCityDropdown, setShowCityDropdown] = useState(false);
 
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [selectedType, setSelectedType] = useState(null);
-    const [selectedStatus, setSelectedStatus] = useState("Pending"); // NEW
     const [selectedCountry, setSelectedCountry] = useState(null);
     const [selectedCity, setSelectedCity] = useState(null);
 
     const [serverImages, setServerImages] = useState([]);
+
 
     console.log("Documents Info:", documentsData)
     console.log("uuid:", userData.uuid);
@@ -92,16 +95,6 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         "Urgent",
     ];
 
-    // NEW: Status Data
-    const STATUS_DATA = [
-        "Draft",
-        "Pending Verification",
-        "Approved",
-        "On Hold",
-        "Closed",
-        "Rejected",
-    ];
-
     const COUNTRY_DATA = ["India", "UAE", "USA"];
 
     const CITY_DATA = {
@@ -110,13 +103,39 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         USA: ["New York", "Los Angeles", "Chicago"],
     };
 
-    // Close all dropdowns helper
-    const closeAllDropdowns = () => {
-        setShowCategoryDropdown(false);
-        setShowTypeDropdown(false);
-        setShowStatusDropdown(false);
-        setShowCountryDropdown(false);
-        setShowCityDropdown(false);
+    useFocusEffect(
+        useCallback(() => {
+            fetchAdminFromBackend();
+        }, [])
+    );
+
+
+    const fetchAdminFromBackend = async () => {
+        try {
+            console.log("FETCH ADMIN API HIT");
+            console.log(BACKEND_URL)
+
+            const formData = new FormData();
+            formData.append("globalPotRequestType", "FETCH_ADMINS")
+
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/global-pot`, formData,
+            {
+                headers:{
+                    "Content-Type": "multipart/form-data"
+                }
+            });
+
+            console.log("ADMIN RESPONSE DATA:", response.data.adminList);
+            setAdminsFromBackend(response.data.adminList);
+
+        } catch (error) {
+            console.log("FETCH ADMIN ERROR:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+        }
     };
 
     const pickImages = () => {
@@ -139,6 +158,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 setImages((prev) => {
                     const merged = [...prev, ...selectedImages].slice(0, 10);
 
+                    // auto mark first as primary
                     if (!merged.some(img => img.rememberMe) && merged.length > 0) {
                         merged[0].rememberMe = true;
                     }
@@ -148,6 +168,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
             }
         );
     };
+
 
     const formatDate = (date) => {
         if (!date) return "";
@@ -163,18 +184,19 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         return `${day} ${month} ${year}`;
     };
 
+
     const createGlobalPot = async () => {
         try {
             const formData = new FormData();
 
             // ================= BASIC POT DATA =================
             formData.append("globalPotRequestType", "CREATE_POT");
-            formData.append("admin", userData.uuid);
+            // formData.append("admin", userData.uuid);
             formData.append("caseTitle", title.trim());
             formData.append("caseCategory", selectedCategory.toUpperCase());
             formData.append("potScope", "PUBLIC");
             formData.append("caseRequirementType", selectedType.toUpperCase());
-            formData.append("potStatus", selectedStatus.toUpperCase().replace(/ /g, "_")); // Use selected status
+            formData.append("potStatus", "PENDING_VERIFICATION");
 
             formData.append("address", address.trim());
             formData.append("city", selectedCity.toUpperCase());
@@ -185,6 +207,14 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 "goalDate",
                 goalDate ? goalDate.toISOString().split("T")[0] : ""
             );
+
+            if (documentsData.admins && documentsData.admins.length > 0) {
+                documentsData.admins.forEach((uuid, index) => {
+                    formData.append(`administrators[${index}].uuid`, uuid);
+                });
+            }
+
+
 
             formData.append("description", documentsData.description || "");
             formData.append("beneficiaryName", documentsData.beneficiaryName || "");
@@ -198,6 +228,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
             const appendDocuments = (docs) => {
                 docs.forEach((item) => {
+                    // skip incomplete rows
                     if (
                         !item.document ||
                         !item.documentHeading?.trim() ||
@@ -229,6 +260,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 });
             };
 
+            // ALL categories → ONE array
             appendDocuments(documentsData.kyc);
             appendDocuments(documentsData.supporting);
             appendDocuments(documentsData.hospital);
@@ -251,7 +283,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
             console.log("PotId:", response.data.globalPotId)
 
             if (images.length > 0) {
-                await uploadImagesToServer();
+                await uploadImagesToServer(response.data.globalPotId);
             }
 
         } catch (error) {
@@ -264,38 +296,72 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         }
     };
 
-    const uploadImagesToServer = async () => {
-        try {
-            const formData = new FormData();
 
-            images.forEach((img, index) => {
-                formData.append("files", {
-                    uri: img.uri,
-                    name: `pot_${potId}_${index + 1}.jpg`,
-                    type: "image/jpeg",
-                });
-                formData.append(`order_${index}`, String(index));
-                formData.append(`primary_${index}`, String(img.rememberMe));
-            });
 
-            console.log('upload link:', `https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`)
+    // const uploadImagesToServer = async () => {
+    //     try {
+    //         const formData = new FormData();
 
-            await axios.put(
-                `https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`,
-                formData,
-                { headers: { "Content-Type": "multipart/form-data" } }
-            );
+    //         images.forEach((img, index) => {
+    //             formData.append("files", {
+    //                 uri: img.uri,
+    //                 name: `pot_${potId}_${index + 1}.jpg`,
+    //                 type: "image/jpeg",
+    //             });
 
-            const urls = Array.from({ length: images.length }).map((_, index) => ({
-                uri: `https://wallet.sundukpay.com/upload/pots/${potId}/images/pot_${potId}_${index + 1}.jpg`,
-                rememberMe: images[index].rememberMe,
-            }));
+    //             // metadata
+    //             formData.append(`order_${index}`, String(index));
+    //             formData.append(`primary_${index}`, String(img.rememberMe));
+    //         });
+    //         const res = await axios.put(
+    //             `https://68e7658a2e54.ngrok-free.app/upload/pots/${potId}/images/uploadByUser`,
+    //             formData,
+    //             { headers: { "Content-Type": "multipart/form-data" } }
+    //         );
 
-            setServerImages(urls);
-        } catch (error) {
-            console.error("Images Error:", error.message);
-        }
-    };
+    //         console.log("Image upload response:", res);
+    //         console.log("Image upload response:", res.data);
+    //     }
+    //     catch (error) {
+    //         console.error("Images Error:",error.message || error.response.data);
+    //     }
+    // };
+
+  const uploadImagesToServer = async (potId) => {
+  try {
+    const uploadedPaths = [];
+
+    for (let i = 0; i < images.length; i++) {
+      const img = images[i];
+      const fileName = `${i + 1}.jpg`;
+
+      const uploadUrl =
+        `https://wallet.sundukpay.com/upload/pots/${potId}/images/${fileName}`;
+
+      console.log("UPLOADING TO:", uploadUrl);
+
+      await fetch(uploadUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": img.type || "image/jpeg",
+        },
+        body: await fetch(img.uri).then(res => res.blob()),
+      });
+
+      uploadedPaths.push(`pots/${potId}/images/${fileName}`);
+    }
+
+    const serverImageUrls = uploadedPaths.map((path) => ({
+      uri: `https://wallet.sundukpay.com/media/${path}`,
+    }));
+
+    console.log("SERVER IMAGE URLS:", serverImageUrls);
+    setServerImages(serverImageUrls);
+
+  } catch (error) {
+    console.error("Images Upload Error:", error);
+  }
+};
 
     const markAsPrimary = (index) => {
         setImages(prev =>
@@ -306,30 +372,10 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         );
     };
 
-    // Get status color based on selected status
-    const getStatusColor = (status) => {
-        switch (status) {
-            case "Draft":
-                return "#6C7278";
-            case "Pending Verification":
-                return "#F5A623";
-            case "Approved":
-                return "#0A800E";
-            case "On Hold":
-                return "#FF9500";
-            case "Closed":
-                return "#8E8E93";
-            case "Rejected":
-                return "#FF3B30";
-            default:
-                return "#000";
-        }
-    };
-
     return (
         <>
             <SafeAreaView style={styles.container}>
-                <ScrollView>
+                <ScrollView >
 
                     {/* Header */}
                     <CommonHeader
@@ -359,9 +405,11 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
                         {/* Upload Image */}
                         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+
                             {/* Uploaded Images */}
                             {images.map((item, index) => (
                                 <View key={index} style={styles.uploadBox}>
+                                    {/* Mark as Primary */}
                                     <TouchableOpacity
                                         style={styles.checkboxWrapper}
                                         onPress={() => markAsPrimary(index)}
@@ -376,15 +424,22 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                                                 <HugeiconsIcon icon={Tick02Icon} size={12} color="#fff" />
                                             )}
                                         </View>
+
                                         <Text style={styles.rememberText}>Mark as Primary</Text>
                                     </TouchableOpacity>
+
+                                    {/* Image Preview */}
                                     <Image source={{ uri: item.uri }} style={styles.uploadedImage} />
                                 </View>
                             ))}
 
                             {images.length == 0 && (
-                                <TouchableOpacity style={styles.uploadBox} onPress={pickImages}>
+                                <TouchableOpacity style={styles.uploadBox}
+                                    onPress={pickImages}
+                                >
+                                    {/* Checkbox - top left */}
                                     <View style={styles.checkboxWrapper}>
+
                                         <TouchableOpacity
                                             style={styles.rememberContainer}
                                             onPress={() => setRememberMe(!rememberMe)}
@@ -402,6 +457,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                                         </TouchableOpacity>
                                     </View>
 
+                                    {/* Center content */}
                                     <View style={styles.uploadCenterContent}>
                                         <HugeiconsIcon
                                             icon={ImageUploadIcon}
@@ -416,33 +472,35 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                                 </TouchableOpacity>
                             )}
 
-                            <TouchableOpacity style={styles.uploadBox} onPress={pickImages}>
-                                <Text style={{ marginBottom: scale(10), color: '#00000075', fontWeight: '500' }}>
-                                    Add more files to upload images
-                                </Text>
+                            <TouchableOpacity style={styles.uploadBox}
+                                onPress={pickImages}
+                            >
+                                <Text style={{ marginBottom: scale(10), color: '#00000075', fontWeight: '500' }}>Add more files to upload images</Text>
                                 <View style={styles.uploadImageContainer}>
                                     <Image source={Plusimg} style={{ width: moderateScale(60), height: moderateScale(60) }} />
                                 </View>
                                 <Text style={{ marginTop: scale(10), fontSize: RFValue(12) }}>Add Files</Text>
                             </TouchableOpacity>
+
                         </ScrollView>
 
-                        {/* ===== Category, Type, Status, Add User Row ===== */}
+
+                        {/* Category & Type */}
+                        {/* Category / Type / Status / Add User */}
                         <View style={styles.filterRow}>
-                            
                             {/* Select Category */}
-                            <View style={styles.filterWrapper}>
+                            <View style={{ flex: 1 }}>
                                 <TouchableOpacity
                                     style={styles.filterPill}
                                     onPress={() => {
-                                        closeAllDropdowns();
                                         setShowCategoryDropdown(!showCategoryDropdown);
+                                        setShowTypeDropdown(false);
                                     }}
                                 >
-                                    <Text style={styles.filterText} numberOfLines={1}>
+                                    <Text style={styles.filterText}>
                                         {selectedCategory || "Select Category"}
                                     </Text>
-                                    <HugeiconsIcon icon={ArrowDown01Icon} size={12} color="#000" />
+                                    <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
                                 </TouchableOpacity>
 
                                 {showCategoryDropdown && (
@@ -463,19 +521,20 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                                 )}
                             </View>
 
+
                             {/* Select Type */}
-                            <View style={styles.filterWrapper}>
+                            <View style={{ flex: 1 }}>
                                 <TouchableOpacity
                                     style={styles.filterPill}
                                     onPress={() => {
-                                        closeAllDropdowns();
                                         setShowTypeDropdown(!showTypeDropdown);
+                                        setShowCategoryDropdown(false);
                                     }}
                                 >
-                                    <Text style={styles.filterText} numberOfLines={1}>
+                                    <Text style={styles.filterText}>
                                         {selectedType || "Select Type"}
                                     </Text>
-                                    <HugeiconsIcon icon={ArrowDown01Icon} size={12} color="#000" />
+                                    <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
                                 </TouchableOpacity>
 
                                 {showTypeDropdown && (
@@ -496,72 +555,21 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                                 )}
                             </View>
 
-                            {/* ===== NEW: Status Dropdown ===== */}
-                            <View style={styles.filterWrapper}>
-                                <TouchableOpacity
-                                    style={[
-                                        styles.filterPill,
-                                        styles.statusPillNew,
-                                        { borderColor: getStatusColor(selectedStatus) + "40" }
-                                    ]}
-                                    onPress={() => {
-                                        closeAllDropdowns();
-                                        setShowStatusDropdown(!showStatusDropdown);
-                                    }}
-                                >
-                                    <Text 
-                                        style={[
-                                            styles.filterText, 
-                                            { color: getStatusColor(selectedStatus) }
-                                        ]} 
-                                        numberOfLines={1}
-                                    >
-                                        {selectedStatus || "Status"}
-                                    </Text>
-                                    <HugeiconsIcon 
-                                        icon={ArrowDown01Icon} 
-                                        size={12} 
-                                        color={getStatusColor(selectedStatus)} 
-                                    />
-                                </TouchableOpacity>
 
-                                {showStatusDropdown && (
-                                    <View style={[styles.dropdown, styles.statusDropdown]}>
-                                        {STATUS_DATA.map((item, index) => (
-                                            <TouchableOpacity
-                                                key={index}
-                                                style={[
-                                                    styles.dropdownItem,
-                                                    selectedStatus === item && styles.dropdownItemSelected
-                                                ]}
-                                                onPress={() => {
-                                                    setSelectedStatus(item);
-                                                    setShowStatusDropdown(false);
-                                                }}
-                                            >
-                                                <View style={[
-                                                    styles.statusDot,
-                                                    { backgroundColor: getStatusColor(item) }
-                                                ]} />
-                                                <Text style={[
-                                                    styles.dropdownText,
-                                                    { color: getStatusColor(item) }
-                                                ]}>
-                                                    {item}
-                                                </Text>
-                                            </TouchableOpacity>
-                                        ))}
-                                    </View>
-                                )}
+                            {/* Pending */}
+                            <View style={styles.statusPill}>
+                                <Text style={styles.statusText}>Pending</Text>
                             </View>
 
                             {/* Add User */}
                             <TouchableOpacity style={styles.iconPill}>
-                                <HugeiconsIcon icon={UserAdd01Icon} size={16} color="#0A800E" />
+                                <HugeiconsIcon icon={UserAdd01Icon} size={18} color="#0A800E" />
                             </TouchableOpacity>
                         </View>
 
+
                         {/* Title */}
+
                         <View style={styles.textArea}>
                             <Text style={styles.label}>Title</Text>
                             <TextInput
@@ -598,8 +606,10 @@ Request for Medical Assistance"
 
                             {/* Country & City */}
                             <View style={styles.row}>
+
                                 <View style={styles.dropdownWrapper}>
                                     <Text style={styles.label}>Country</Text>
+
                                     <TouchableOpacity
                                         style={styles.selectBox}
                                         onPress={() => {
@@ -621,7 +631,7 @@ Request for Medical Assistance"
                                                     style={styles.dropdownItem}
                                                     onPress={() => {
                                                         setSelectedCountry(country);
-                                                        setSelectedCity(null);
+                                                        setSelectedCity(null); // reset city
                                                         setShowCountryDropdown(false);
                                                     }}
                                                 >
@@ -632,8 +642,10 @@ Request for Medical Assistance"
                                     )}
                                 </View>
 
+
                                 <View style={styles.dropdownWrapper}>
                                     <Text style={[styles.label, { marginLeft: moderateScale(100) }]}>City</Text>
+
                                     <TouchableOpacity
                                         style={[styles.selectBox, { marginLeft: moderateScale(20) }]}
                                         disabled={!selectedCountry}
@@ -666,8 +678,10 @@ Request for Medical Assistance"
                                         </View>
                                     )}
                                 </View>
+
                             </View>
                         </View>
+
 
                         {/* Goal Section */}
                         <View style={styles.goalRow}>
@@ -695,8 +709,11 @@ Request for Medical Assistance"
                                     onPress={() => setShowDatePicker(true)}
                                 >
                                     <Text style={styles.goalDateText}>
-                                        {goalDate ? formatDate(goalDate) : "Select Date"}
+                                        {goalDate
+                                            ? formatDate(goalDate)
+                                            : "Select Date"}
                                     </Text>
+
                                     <HugeiconsIcon
                                         icon={Calendar03Icon}
                                         size={18}
@@ -727,6 +744,7 @@ Request for Medical Assistance"
                             <UploadDocuments
                                 value={documentsData}
                                 onChange={setDocumentsData}
+                                backendAdmin={adminsFromBackend}
                             />
                         </View>
 
@@ -734,7 +752,9 @@ Request for Medical Assistance"
                         <View style={styles.bottomActions}>
                             <TouchableOpacity style={styles.buttonWrapper}>
                                 <View style={styles.buttonBase}>
-                                    <TouchableOpacity style={styles.button} activeOpacity={0.7}>
+                                    <TouchableOpacity style={styles.button}
+                                        activeOpacity={0.7}
+                                    >
                                         <Text style={styles.saveDraft}>Save Draft</Text>
                                     </TouchableOpacity>
                                 </View>
@@ -745,29 +765,44 @@ Request for Medical Assistance"
                                     <Text style={styles.previewText}>Preview</Text>
                                 </TouchableOpacity>
 
-                                <TouchableOpacity style={styles.publishBtn} onPress={createGlobalPot}>
+                                <TouchableOpacity style={styles.publishBtn}
+                                    onPress={createGlobalPot}
+                                >
                                     <Text style={styles.publishText}>Publish</Text>
                                 </TouchableOpacity>
                             </View>
                         </View>
+
                     </View>
 
-                    {serverImages.map((img, index) => (
-                        <View key={index} style={styles.uploadBox}>
-                            <Image source={{ uri: img.uri }} style={styles.uploadedImage} />
-                            {img.rememberMe && (
-                                <Text style={{ color: "#C19945", marginTop: 6 }}>Primary Image</Text>
-                            )}
-                        </View>
-                    ))}
+{serverImages.length > 0 && (
+  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    {serverImages.map((img, index) => (
+      <View key={index} style={styles.uploadBox}>
+        <Image
+  source={{ uri: img.uri }}
+  style={styles.uploadedImage}
+  resizeMode="cover"
+  onError={(e) =>
+    console.log("IMAGE LOAD ERROR 👉", e.nativeEvent.error)
+  }
+/>
+
+      </View>
+    ))}
+  </ScrollView>
+)}
+
 
                 </ScrollView>
             </SafeAreaView>
+
         </>
     );
 };
 
 export default CreateGlobalPotScreen;
+
 
 const PRIMARY = "#C19945";
 const BORDER = "#EADDC7";
@@ -779,6 +814,14 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#fff",
     },
+
+    uploadedImage: {
+  width: "100%",
+  height: "100%",
+  borderRadius: 16,
+  resizeMode: "cover", // 👈 IMPORTANT
+},
+
 
     uploadBox: {
         height: moderateScale(160),
@@ -793,86 +836,76 @@ const styles = StyleSheet.create({
         position: "relative",
         paddingHorizontal: moderateScale(18),
         backgroundColor: "#fff",
+
+        // iOS Shadow
         shadowColor: "#C19945",
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.12,
         shadowRadius: 8,
+
+        // Android Shadow
         elevation: 10,
     },
 
-    // ===== UPDATED: Filter Row with proper spacing =====
     filterRow: {
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "space-between",
+        gap: moderateScale(6),
         marginBottom: moderateScale(20),
-        gap: moderateScale(4), // Reduced gap
     },
 
-    // ===== NEW: Filter Wrapper for dropdown positioning =====
-    filterWrapper: {
-        flex: 1,
-        position: "relative",
-        zIndex: 100,
-    },
-
-    // ===== UPDATED: Filter Pill with compact design =====
+    /* Category & Type */
     filterPill: {
-        height: verticalScale(36),
+        // flex: 1,
+        height: verticalScale(40),
+        // width: moderateScale(45),
         borderWidth: 1,
         borderColor: BORDER,
-        borderRadius: moderateScale(10),
-        paddingHorizontal: moderateScale(6),
+        borderRadius: moderateScale(12),
+        paddingHorizontal: moderateScale(8),
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
         backgroundColor: "#fff",
-        gap: moderateScale(2),
     },
 
     filterText: {
-        fontSize: RFValue(9),
+        fontSize: moderateScale(10),
         color: "#000",
         fontWeight: "400",
-        flex: 1,
     },
 
-    // ===== NEW: Status Pill specific styles =====
-    statusPillNew: {
-        backgroundColor: "#FAFAFA",
-    },
-
-    // ===== NEW: Status Dropdown specific styles =====
-    statusDropdown: {
-        width: moderateScale(140),
-        right: 0,
-        left: "auto",
-    },
-
-    // ===== NEW: Status dot indicator =====
-    statusDot: {
-        width: moderateScale(6),
-        height: moderateScale(6),
-        borderRadius: moderateScale(3),
-        marginRight: moderateScale(6),
-    },
-
-    // ===== NEW: Selected dropdown item =====
-    dropdownItemSelected: {
-        backgroundColor: "#F5F5F5",
-    },
-
-    // ===== UPDATED: Icon Pill (Add User) =====
-    iconPill: {
-        width: verticalScale(36),
-        height: verticalScale(36),
+    /* Pending */
+    statusPill: {
+        height: verticalScale(40),
+        paddingHorizontal: moderateScale(4),
         borderWidth: 1,
         borderColor: BORDER,
-        borderRadius: moderateScale(10),
+        borderRadius: moderateScale(12),
         justifyContent: "center",
         alignItems: "center",
         backgroundColor: "#fff",
     },
+
+    statusText: {
+        fontSize: moderateScale(10),
+        color: "#000",
+        fontWeight: "400",
+    },
+
+    /* Add user icon */
+    iconPill: {
+        width: verticalScale(40),
+        height: verticalScale(40),
+        borderWidth: 1,
+        borderColor: BORDER,
+        borderRadius: moderateScale(12),
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#fff",
+    },
+
+
 
     checkboxWrapper: {
         position: "absolute",
@@ -880,8 +913,12 @@ const styles = StyleSheet.create({
         left: moderateScale(10),
         flexDirection: "row",
         alignItems: "center",
-        zIndex: 10,
-        elevation: 10,
+
+        // layering fix
+        zIndex: 10,        // iOS
+        elevation: 10,     // Android
+
+        // optional visual polish
         backgroundColor: "#FFFFFFE6",
         paddingHorizontal: moderateScale(8),
         paddingVertical: moderateScale(4),
@@ -893,7 +930,6 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         marginTop: moderateScale(10)
     },
-
     uploadText: {
         marginTop: moderateScale(8),
         fontSize: RFValue(10),
@@ -905,7 +941,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
     },
-
     checkbox: {
         width: scale(12),
         height: scale(12),
@@ -916,12 +951,10 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-
     checkboxChecked: {
         backgroundColor: '#C19945',
         borderColor: '#C19945',
     },
-
     rememberText: {
         fontSize: RFValue(9),
         color: '#6C7278',
@@ -953,16 +986,32 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         backgroundColor: "#fff",
     },
-
     selectText: {
         fontSize: moderateScale(10),
         color: "#000000",
+    },
+    arrow: {
+        fontSize: moderateScale(16),
+        color: PLACEHOLDER,
     },
 
     label: {
         fontSize: moderateScale(14),
         fontWeight: "500",
         color: "#000",
+    },
+
+    cardShadowWrapper: {
+        marginBottom: verticalScale(20),
+
+        // iOS shadow (bottom focused)
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.12,
+        shadowRadius: 10,
+
+        // Android
+        elevation: 8,
     },
 
     textArea: {
@@ -972,7 +1021,6 @@ const styles = StyleSheet.create({
         padding: moderateScale(10),
         marginBottom: verticalScale(20),
     },
-
     textAreaInput: {
         fontSize: moderateScale(12),
         minHeight: verticalScale(60),
@@ -992,7 +1040,6 @@ const styles = StyleSheet.create({
         marginBottom: verticalScale(10),
         gap: moderateScale(8),
     },
-
     iconTextInput: {
         flex: 1,
         fontSize: moderateScale(12),
@@ -1031,6 +1078,7 @@ const styles = StyleSheet.create({
         fontWeight: "400",
         color: "#000",
         marginTop: moderateScale(4)
+        // marginRight: moderateScale(6),
     },
 
     goalInput: {
@@ -1047,6 +1095,7 @@ const styles = StyleSheet.create({
         marginRight: moderateScale(4),
     },
 
+    // Upload Images 
     uploadedImage: {
         width: "100%",
         height: "100%",
@@ -1055,6 +1104,7 @@ const styles = StyleSheet.create({
         zIndex: 1,
     },
 
+    // Dropdowns
     dropdownWrapper: {
         position: "relative",
         flex: 1,
@@ -1062,35 +1112,30 @@ const styles = StyleSheet.create({
 
     dropdown: {
         position: "absolute",
-        top: verticalScale(38),
+        top: verticalScale(44),
         width: "100%",
         backgroundColor: "#fff",
         borderWidth: 1,
         borderColor: BORDER,
-        borderRadius: moderateScale(10),
-        zIndex: 1000,
-        elevation: 20,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 8,
+        borderRadius: moderateScale(12),
+        zIndex: 100,
+        elevation: 12,
     },
 
     dropdownItem: {
-        paddingVertical: verticalScale(8),
-        paddingHorizontal: moderateScale(10),
+        paddingVertical: verticalScale(10),
+        paddingHorizontal: moderateScale(12),
         borderBottomWidth: 0.5,
         borderBottomColor: "#EDEDED",
-        flexDirection: "row",
-        alignItems: "center",
     },
 
     dropdownText: {
-        fontSize: RFValue(9),
+        fontSize: moderateScale(10),
         color: "#000",
         fontWeight: '400'
     },
 
+    // Bottom action buttons
     bottomActions: {
         flexDirection: "row",
         justifyContent: "space-between",
@@ -1133,17 +1178,17 @@ const styles = StyleSheet.create({
         fontWeight: "500",
     },
 
+    // Shadowed button with golden background
     buttonWrapper: {
         alignItems: "center",
         marginBottom: moderateScale(2),
     },
-
     buttonBase: {
         backgroundColor: "#C19945",
         borderRadius: scale(20),
         paddingBottom: verticalScale(2),
-    },
 
+    },
     button: {
         backgroundColor: "#FFFFFF",
         borderRadius: scale(12),
@@ -1151,16 +1196,17 @@ const styles = StyleSheet.create({
         paddingVertical: verticalScale(2),
         justifyContent: "center",
         alignItems: "center",
+
         shadowColor: "#C19945",
         shadowOpacity: 0.6,
         shadowRadius: 4,
         shadowOffset: { width: 0, height: 4 },
         elevation: 12,
     },
-
     buttonText: {
         color: "#C19945",
         fontSize: RFValue(10),
         fontWeight: "500",
     },
+
 });

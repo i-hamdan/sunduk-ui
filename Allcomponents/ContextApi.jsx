@@ -119,9 +119,9 @@ const AppProvider = (props) => {
 
  // For tab stack in globaldetailscreen
 const [activeTab, setActiveTab] = useState("Overview");
-// wallet.sundukpay.com
+// 4b609c2d1c8a.ngrok-free.app
   // 8147577df277.ngrok-free.app
-  const Domain_URL = `wallet.sundukpay.com`
+  const Domain_URL = `4b609c2d1c8a.ngrok-free.app`
   const BACKEND_URL = `https://${Domain_URL}`
 
 

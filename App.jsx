@@ -63,7 +63,7 @@ import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
 import Testimonial from './Allcomponents/Testimonials/Testimonial';
 import AllTestimonial from './Allcomponents/Testimonials/AllTestimonials';
 import FAQs from './Allcomponents/FAQs/FAQs';
-import Documents from './Allcomponents/GlobalPots/Documents';
+import Documents from './Allcomponents/GlobalPots/Documents'
 
 import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
 import TermsAndConditions from './Allcomponents/TermsAndConditions';
@@ -103,7 +103,7 @@ const { width } = Dimensions.get('window')
 
 function App() {
 
-const BACKEND_URL = "https://8147577df277.ngrok-free.app"
+const BACKEND_URL = "https://4b609c2d1c8a.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
 
@@ -451,13 +451,12 @@ function MainTabs() {
             <Stack.Screen  name="CommonHeader"  component={CommonHeader}/>
             <Stack.Screen  name="GlobalPotChatTransactionScreen"  component={GlobalPotChatTransactionScreen}/>
             <Stack.Screen  name="GlobalPotDetailScreen"  component={GlobalPotDetailScreen}/>
-
+            <Stack.Screen name='CreateGlobalPot' component={CreateGlobalPot}/>
 
             <Stack.Screen name="Testimonial" component={Testimonial} />
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
             <Stack.Screen  name="FAQs"  component={FAQs}/>
             <Stack.Screen name='Documents' component={Documents}/>
-            <Stack.Screen name='CreateGlobalPot' component={CreateGlobalPot}/>
             <Stack.Screen name='HelloCard' component={HelloCard}/>
 
 
@@ -492,7 +491,7 @@ const styles = StyleSheet.create({
     maxWidth: scale(34),
     maxHeight: scale(34),
   },
-  Image: {
+  Image:{
     width: scale(30),
     height: scale(30),
     resizeMode: 'contain',
