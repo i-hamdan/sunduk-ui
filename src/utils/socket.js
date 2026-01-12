@@ -40,97 +40,6 @@ export const connectWebSocket = (
     console.log("📨 STOMP CONNECT frame sent (encoded)!");
   };
 
-  // socket.onmessage = (msg) => {
-  //   let data;
-  //   if (msg.data instanceof ArrayBuffer) {
-  //     data = new TextDecoder("utf-8").decode(msg.data);
-  //   } else {
-  //     data = msg.data;
-  //   }
-
-  //   console.log("📩 Raw Message:", data);
-
-  //   if (data.startsWith("CONNECTED")) {
-  //     console.log("🎉 STOMP CONNECTED — subscribing to /queue/" + senderIdGlobal);
-
-  //     const subscribeFrame =
-  //       "SUBSCRIBE\nid:sub-0\ndestination:/queue/" +
-  //       senderIdGlobal +
-  //       "\nack:auto\n\n\0";
-  //     socket.send(new TextEncoder().encode(subscribeFrame));
-  //     console.log("🟢 Subscribed to /queue/" + senderIdGlobal);
-
-  //     onConnected && onConnected();
-  //   } else if (data.startsWith("MESSAGE")) {
-  //     console.log("💌 STOMP MESSAGE received:", data);
-  //     const bodyStart = data.indexOf("\n\n") + 2;
-  //      let body = data.substring(bodyStart).replace(/\u0000/g, "").trim(); //   Clean STOMP null terminator
-  //     try {
-  //       const parsed = JSON.parse(body);
-  //       messageCallback && messageCallback(parsed);
-  //     } catch (err) {
-  //       messageCallback && messageCallback(body);
-  //     }
-  //   } else if (data.startsWith("ERROR")) {
-  //     console.error("🚨 STOMP ERROR:", data);
-  //   }
-  // };
-
-
-// socket.onmessage = (msg) => {
-//   let data;
-//   if (msg.data instanceof ArrayBuffer) {
-//     data = new TextDecoder("utf-8").decode(msg.data);
-//   } else {
-//     data = msg.data;
-//   }
-
-//   console.log("📩 Raw Message:", data);
-
-//   if (data.startsWith("CONNECTED")) {
-//     console.log("🎉 STOMP CONNECTED — subscribing to /queue/" + senderIdGlobal);
-
-//     const subscribeFrame =
-//       "SUBSCRIBE\nid:sub-0\ndestination:/queue/" +
-//       senderIdGlobal +
-//       "\nack:auto\n\n\0";
-//     socket.send(new TextEncoder().encode(subscribeFrame));
-//     console.log("🟢 Subscribed to /queue/" + senderIdGlobal);
-
-//     onConnected && onConnected();
-//   } else if (data.startsWith("MESSAGE")) {
-//     console.log("💌 STOMP MESSAGE received:", data);
-//     const bodyStart = data.indexOf("\n\n") + 2;
-//     let body = data.substring(bodyStart).replace(/\u0000/g, "").trim(); //   Clean STOMP null terminator
-
-//     try {
-//       const parsed = JSON.parse(body);
-
-//       // 🧠 VALIDATION LOGIC HERE
-//       if (
-//         parsed.senderPhoneNumber &&
-//         parsed.receiverPhoneNumber &&
-//         (
-//           (parsed.senderId === senderIdGlobal &&
-//             parsed.receiverPhoneNumber === receiverIdGlobal) ||
-//           (parsed.receiverId === senderIdGlobal &&
-//             parsed.senderPhoneNumber === receiverIdGlobal)
-//         )
-//       ) {
-//         //   Belongs to the active chat
-//         messageCallback && messageCallback(parsed);
-//       } else {
-//         console.log("⚠ Message ignored — belongs to another chat");
-//       }
-
-//     } catch (err) {
-//       console.error("   Error parsing STOMP message:", err);
-//       messageCallback && messageCallback(body);
-//     }
-//   } else if (data.startsWith("ERROR")) {
-//     console.error("🚨 STOMP ERROR:", data);
-//   }
-// };
 
 
 socket.onmessage = (msg) => {
@@ -206,10 +115,6 @@ socket.onmessage = (msg) => {
   }
 };
 
-
-
-
-
   socket.onerror = (err) => {
     console.error("     WebSocket error:", err.message || err);
   };
@@ -235,8 +140,6 @@ export const sendMessageWS = (messageObj) => {
   socket.send(new TextEncoder().encode(frame));
   console.log("💬 Sent STOMP message:", messageObj);
 };
-
-
 
 
 //   Disconnect cleanly

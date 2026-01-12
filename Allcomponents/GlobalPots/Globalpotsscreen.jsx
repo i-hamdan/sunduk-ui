@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useContext } from "react";
 import {
   View,
   Text,
@@ -56,12 +56,11 @@ import {
 } from "@hugeicons/core-free-icons";
 
 import CommonHeader from "../Reuseble componenets/CommonHeader";
+import { AppContext } from "../ContextApi";
 
 const { width } = Dimensions.get("window");
 
-// ===================== API =====================
-const API_URL =
-  "https://68e7658a2e54.ngrok-free.app/api/sunduk-service/global-pot";
+
 const PAGE_SIZE = 10;
 
 // Backend categories (enum)
@@ -407,6 +406,11 @@ const GlobalPotsScreen = () => {
   const navigation = useNavigation();
   const listRef = useRef(null);
   const inflightRef = useRef(new Set());
+
+const { BACKEND_URL } = useContext(AppContext);
+
+// ===================== API =====================
+const API_URL =`${BACKEND_URL}/api/sunduk-service/global-pot`;
 
   const toDetailPayload = (raw) => ({
     id: raw.id,
