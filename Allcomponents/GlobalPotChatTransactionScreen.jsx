@@ -69,9 +69,9 @@ import User from "../assets/addpotimages/user.png"
 const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
 
-const data = route?.params?.data || {};
+  const data = route?.params?.data || {};
 
-console.log(data,"ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeeeeeeeee")
+  console.log(data, "ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeeeeeeeee")
 
 
 
@@ -161,7 +161,7 @@ console.log(data,"ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeee
   const [pots, setPots] = useState([
     {
       id: 'pot-medical',
-      name: 'Medical Fund', 
+      name: 'Medical Fund',
       balance: '45000',
       img: iconMap.emergency,
     },
@@ -1064,66 +1064,68 @@ console.log(data,"ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeee
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       > */}
-        {/* ================= SIMPLE GLOBAL HEADER ================= */}
-        <View style={styles.simpleHeader}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={26} color="#000" />
-          </TouchableOpacity>
-          <View style={styles.simpleHeaderCenter}>
-            <View style={styles.actionIconContainer}>
-              <Image source={data.images[0]} style={styles.actionImg} />
-            </View>
-
-            <View style={{ flex: 1 }}>
-              {/* Title */}
-              <Text
-                style={styles.simpleHeaderTitle}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                My 4 years old is battling with...
-              </Text>
-
-              {/* ===== PROGRESS BAR ===== */}
-              <View style={styles.progressBarContainer}>
-                <View
-                  style={[
-                    styles.progressBar,
-                    { width: `${progressPct}%` },
-                  ]}
-                />
-              </View>  
-
-              {/* ===== PROGRESS INFO ROW ===== */}
-              <View style={styles.progressInfoRow}>
-                <Text style={styles.progressLeftText}>
-                  {progressPct.toFixed(0)}% Complete
-                </Text>
-
-                <Text style={styles.progressRightText}>
-                  AED <Text style={{    fontSize: RFValue(10),
-    color: "#C19945",
-    fontWeight: "500",}}>45,000 left</Text>
-                </Text>
-              </View>
-
-            
-
-            </View>
+      {/* ================= SIMPLE GLOBAL HEADER ================= */}
+      <View style={styles.simpleHeader}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={26} color="#000" />
+        </TouchableOpacity>
+        <View style={styles.simpleHeaderCenter}>
+          <View style={styles.actionIconContainer}>
+            <Image source={data.images[0]} style={styles.actionImg} />
           </View>
 
+          <View style={{ flex: 1 }}>
+            {/* Title */}
+            <Text
+              style={styles.simpleHeaderTitle}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              My 4 years old is battling with...
+            </Text>
 
-          <TouchableOpacity>
-            <HugeiconsIcon icon={MoreVerticalIcon} size={22} color="#000" />
-          </TouchableOpacity>
+            {/* ===== PROGRESS BAR ===== */}
+            <View style={styles.progressBarContainer}>
+              <View
+                style={[
+                  styles.progressBar,
+                  { width: `${progressPct}%` },
+                ]}
+              />
+            </View>
+
+            {/* ===== PROGRESS INFO ROW ===== */}
+            <View style={styles.progressInfoRow}>
+              <Text style={styles.progressLeftText}>
+                {progressPct.toFixed(0)}% Complete
+              </Text>
+
+              <Text style={styles.progressRightText}>
+                AED <Text style={{
+                  fontSize: RFValue(10),
+                  color: "#C19945",
+                  fontWeight: "500",
+                }}>45,000 left</Text>
+              </Text>
+            </View>
+
+
+
+          </View>
         </View>
 
 
-        <KeyboardAvoidingView
-          behavior="padding"
-          style={{ flex:1 }}
-          keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
-        >
+        <TouchableOpacity>
+          <HugeiconsIcon icon={MoreVerticalIcon} size={22} color="#000" />
+        </TouchableOpacity>
+      </View>
+
+
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
+      >
         <FlatList
           ref={flatListRef}
           data={[...chatDataWithDates].reverse()}
@@ -1140,87 +1142,87 @@ console.log(data,"ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeee
         />
 
         {/* ================= INPUT BAR ================= */}
-        
+
         <View style={styles.bottomInputWrapper}>
           <ScrollView>
-          {/* Show "Send money to" box only when numeric input */}
-          {isNumericInput && (
-            <View>
-              
-              {/* Main white card */}
-              <View style={styles.sendMoneyBox}>
-                <Text style={styles.sendMoneyTitle}>Send money to</Text>
-                
-                <Text style={styles.sendMoneyBank}>
-                Banking name:{" "}
-                <Text style={styles.sendMoneyBankName}> {groupMeta.name?.toUpperCase()}</Text>
-                  <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505' />
-                </Text>
-                
-                <View style={styles.tagYourPaymentSection}>
-                                    <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
-                                    <FlatList
-                                      data={Tags}
-                                      keyExtractor={(item) => item.id}
-                                      showsHorizontalScrollIndicator={false}
-                                      horizontal
-                                      keyboardShouldPersistTaps="always"
-                                      contentContainerStyle={{ gap: scale(10), marginTop: scale(8), paddingLeft: scale(2) }}
-                                      renderItem={({ item }) => (
-                                        <TouchableOpacity
-                                          activeOpacity={0.7}
-                                          style={[
-                                            styles.tagItem,
-                                            selectedTag?.id === item.id && styles.tagItemSelected
-                                          ]}
-                                          onPress={() => {
-                                            setSelectedTag(item);
-                                            setTagText(item.label);
-                                          }}
-                                        >
-                                          <Image source={item.img} style={styles.tagImage} />
-                                        </TouchableOpacity>
-                                      )}
-                                    />
-                                  </View>
-                
-                {selectedTag && (
-                  <View style={styles.selectedTagDisplay}>
-                    <TextInput
-                      value={tagText}
-                      onChangeText={setTagText}
-                      style={styles.selectedTagText}
+            {/* Show "Send money to" box only when numeric input */}
+            {isNumericInput && (
+              <View>
+
+                {/* Main white card */}
+                <View style={styles.sendMoneyBox}>
+                  <Text style={styles.sendMoneyTitle}>Send money to</Text>
+
+                  <Text style={styles.sendMoneyBank}>
+                    Banking name:{" "}
+                    <Text style={styles.sendMoneyBankName}> {groupMeta.name?.toUpperCase()}</Text>
+                    <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505' />
+                  </Text>
+
+                  <View style={styles.tagYourPaymentSection}>
+                    <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
+                    <FlatList
+                      data={Tags}
+                      keyExtractor={(item) => item.id}
+                      showsHorizontalScrollIndicator={false}
+                      horizontal
+                      keyboardShouldPersistTaps="always"
+                      contentContainerStyle={{ gap: scale(10), marginTop: scale(8), paddingLeft: scale(2) }}
+                      renderItem={({ item }) => (
+                        <TouchableOpacity
+                          activeOpacity={0.7}
+                          style={[
+                            styles.tagItem,
+                            selectedTag?.id === item.id && styles.tagItemSelected
+                          ]}
+                          onPress={() => {
+                            setSelectedTag(item);
+                            setTagText(item.label);
+                          }}
+                        >
+                          <Image source={item.img} style={styles.tagImage} />
+                        </TouchableOpacity>
+                      )}
                     />
                   </View>
-                )}
 
-                {/* Help Keep Sunduk Fee-Free Section */}
-                <View style={styles.feeFreeRow}>
+                  {selectedTag && (
+                    <View style={styles.selectedTagDisplay}>
+                      <TextInput
+                        value={tagText}
+                        onChangeText={setTagText}
+                        style={styles.selectedTagText}
+                      />
+                    </View>
+                  )}
 
-                  {/* Text section */}
-                  <View style={styles.feeFreeTextWrapper}>
-                    <Text style={styles.feeFreeTitle}>
-                      Help Keep Sunduk Fee-Free
-                    </Text>
+                  {/* Help Keep Sunduk Fee-Free Section */}
+                  <View style={styles.feeFreeRow}>
 
-                    <Text style={styles.feeFreeDescription}>
-                      Sunduq charges 0% platform fee and survives only through generous tips from supporters like you.
-                    </Text>
+                    {/* Text section */}
+                    <View style={styles.feeFreeTextWrapper}>
+                      <Text style={styles.feeFreeTitle}>
+                        Help Keep Sunduk Fee-Free
+                      </Text>
+
+                      <Text style={styles.feeFreeDescription}>
+                        Sunduq charges 0% platform fee and survives only through generous tips from supporters like you.
+                      </Text>
+                    </View>
+
+                    {/* Icon */}
+                    <HugeiconsIcon
+                      icon={CharityIcon}
+                      size={moderateScale(50)}
+                      color="#00000070"
+                    />
                   </View>
 
-                  {/* Icon */}
-                  <HugeiconsIcon
-                    icon={CharityIcon}
-                    size={moderateScale(50)}
-                    color="#00000070"
-                  />
-                </View>
 
-
-                {/* Tip Percentage Section */}
-                <View style={styles.tipSection}>
-                  <Text style={styles.tipTitle}>Support Sunduk With a Small Tip (%)</Text>
-                  {/* <View style={styles.tipControls}>
+                  {/* Tip Percentage Section */}
+                  <View style={styles.tipSection}>
+                    <Text style={styles.tipTitle}>Support Sunduk With a Small Tip (%)</Text>
+                    {/* <View style={styles.tipControls}>
                     <Text style={styles.tipPercentage}>{tipPercentage}%</Text>
                     <TouchableOpacity 
                       style={styles.tipButton}
@@ -1229,147 +1231,147 @@ console.log(data,"ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeee
                       <Text style={styles.tipButtonText}>-</Text>
                     </TouchableOpacity>
                   </View> */}
-                  <View style={styles.tipControls}>
-                    <View style={styles.tipInputContainer}>
-                      <TextInput
-                        value={String(tipPercentage)}
-                        onChangeText={(text) => {
-                          const value = text.replace(/[^0-9]/g, '');
-                          const numValue = parseInt(value) || 0;
-                          setTipPercentage(Math.min(100, numValue));
-                        }}
-                        keyboardType="numeric"
-                        maxLength={3}
-                        style={styles.tipInput}
-                        placeholder="0"
-                        placeholderTextColor="#999"
-                      />
-                      <Text style={styles.percentText}>%</Text>
+                    <View style={styles.tipControls}>
+                      <View style={styles.tipInputContainer}>
+                        <TextInput
+                          value={String(tipPercentage)}
+                          onChangeText={(text) => {
+                            const value = text.replace(/[^0-9]/g, '');
+                            const numValue = parseInt(value) || 0;
+                            setTipPercentage(Math.min(100, numValue));
+                          }}
+                          keyboardType="numeric"
+                          maxLength={3}
+                          style={styles.tipInput}
+                          placeholder="0"
+                          placeholderTextColor="#999"
+                        />
+                        <Text style={styles.percentText}>%</Text>
+                      </View>
+                      <TouchableOpacity
+                        style={styles.tipButton}
+                        onPress={() => setTipPercentage(0)}
+                      >
+                        <Text style={styles.tipButtonText}>-</Text>
+                      </TouchableOpacity>
                     </View>
-                    <TouchableOpacity 
-                      style={styles.tipButton}
-                      onPress={() => setTipPercentage(0)}
-                    >
-                      <Text style={styles.tipButtonText}>-</Text>
-                    </TouchableOpacity>
                   </View>
                 </View>
               </View>
+            )}
+
+            {/* Error message only */}
+            {errorMessage ? (
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            ) : null}
+
+            <View style={[
+              styles.inputContainer,
+              isInputFocused ? styles.inputContainerFocused : styles.inputContainerUnfocused,
+              errorMessage ? styles.errorBorder : null
+            ]}>
+              <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+
+                {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
+
+                <TextInput
+                  value={inputText}
+                  onChangeText={handleInputChange}
+                  placeholder={isNumericInput ? "Amount + message (optional)" : "Enter amount or chat"}
+                  placeholderTextColor="#C7A348"
+                  keyboardType="default"
+                  maxLength={230}
+                  onFocus={() => setIsInputFocused(true)}
+                  onBlur={() => setIsInputFocused(false)}
+                  style={[
+                    styles.input,
+                  ]}
+                />
+                {/* Show pot selection for numeric input, media icons for text input */}
+                {isNumericInput ? (
+                  <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                    <TouchableOpacity
+                      style={styles.dropUpButton}
+                      onPress={() => setShowPotDropdown(!showPotDropdown)}
+                    >
+                      {selectedPot ? (
+                        <View style={styles.selectedPotContainer}>
+                          <Image source={selectedPot.img} style={styles.selectedPotIcon} />
+                          <View style={styles.selectedPotTextContainer}>
+                            <Text style={styles.selectedPotName} numberOfLines={1} ellipsizeMode="tail">
+                              {selectedPot.name}
+                            </Text>
+                            <Text style={styles.selectedPotAmount} numberOfLines={1} ellipsizeMode="tail">
+                              <Text style={styles.selectedPotAED}>AED</Text> {selectedPot.balance}
+                            </Text>
+                          </View>
+                        </View>
+                      ) : (
+                        <Text style={styles.dropUpText}>Select</Text>
+                      )}
+                      <HugeiconsIcon icon={ArrowDown01Icon} size={16} color="#666" />
+                    </TouchableOpacity>
+
+                    {/* Pot Selection Dropdown */}
+                    {showPotDropdown && (
+                      <View style={styles.dropUpContainer}>
+                        {formattedPots.length > 0 ? (
+                          <FlatList
+                            data={formattedPots}
+                            keyExtractor={(item) => item.id}
+                            renderItem={({ item }) => {
+                              const isSelected = selectedPot?.id === item.id;
+                              return (
+                                <TouchableOpacity
+                                  style={[
+                                    styles.dropdownItem,
+                                    isSelected && styles.selectedDropdownItem
+                                  ]}
+                                  onPress={() => {
+                                    setSelectedPot(item);
+                                    setShowPotDropdown(false);
+                                  }}
+                                >
+                                  <View style={styles.itemLeft}>
+                                    <Image source={item.img} style={styles.dropdownIcon} />
+                                    <View>
+                                      <Text style={styles.dropdownLabel} ellipsizeMode="tail" numberOfLines={1}>{item.name}</Text>
+                                      <Text style={styles.dropdownAmount} ellipsizeMode="tail" numberOfLines={1}>
+                                        <Text style={styles.AEDstyle}>AED</Text> {item.balance}
+                                      </Text>
+                                    </View>
+                                  </View>
+                                </TouchableOpacity>
+                              );
+                            }}
+                            showsVerticalScrollIndicator={false}
+                          />
+                        ) : (
+                          <View style={styles.emptyPotsContainer}>
+                            <Text style={styles.emptyPotsText}>No pots available</Text>
+                          </View>
+                        )}
+                      </View>
+                    )}
+
+                    {/* Green Send Button */}
+                    <TouchableOpacity style={styles.sendButtonGreen}>
+                      <Text style={{ color: "white", fontWeight: "500" }}>Send</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
+                    <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
+                    <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
+                    <TouchableOpacity
+                      style={styles.sendButton}
+                    >
+                      <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
             </View>
-          )}
-
-          {/* Error message only */}
-          {errorMessage ? (
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          ) : null}
-
-          <View style={[
-            styles.inputContainer,
-            isInputFocused ? styles.inputContainerFocused : styles.inputContainerUnfocused,
-            errorMessage ? styles.errorBorder : null
-          ]}>
-            <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-
-              {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
-
-              <TextInput
-                value={inputText}
-                onChangeText={handleInputChange}
-                placeholder={isNumericInput ? "Amount + message (optional)" : "Enter amount or chat"}
-                placeholderTextColor="#C7A348"
-                keyboardType="default"
-                maxLength={230}
-                onFocus={() => setIsInputFocused(true)}
-                onBlur={() => setIsInputFocused(false)}
-                style={[
-                  styles.input,
-                ]}
-              />
-              {/* Show pot selection for numeric input, media icons for text input */}
-                                {isNumericInput ? (
-                                  <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
-                                    <TouchableOpacity
-                                      style={styles.dropUpButton}
-                                      onPress={() => setShowPotDropdown(!showPotDropdown)}
-                                    >
-                                      {selectedPot ? (
-                                        <View style={styles.selectedPotContainer}>
-                                          <Image source={selectedPot.img} style={styles.selectedPotIcon} />
-                                          <View style={styles.selectedPotTextContainer}>
-                                            <Text style={styles.selectedPotName} numberOfLines={1} ellipsizeMode="tail">
-                                              {selectedPot.name}
-                                            </Text>
-                                            <Text style={styles.selectedPotAmount} numberOfLines={1} ellipsizeMode="tail">
-                                              <Text style={styles.selectedPotAED}>AED</Text> {selectedPot.balance}
-                                            </Text>
-                                          </View>
-                                        </View>
-                                      ) : (
-                                        <Text style={styles.dropUpText}>Select</Text>
-                                      )}
-                                      <HugeiconsIcon icon={ArrowDown01Icon} size={16} color="#666" />
-                                    </TouchableOpacity>
-              
-                                    {/* Pot Selection Dropdown */}
-                                    {showPotDropdown && (
-                                      <View style={styles.dropUpContainer}>
-                                        {formattedPots.length > 0 ? (
-                                          <FlatList
-                                            data={formattedPots}
-                                            keyExtractor={(item) => item.id}
-                                            renderItem={({ item }) => {
-                                              const isSelected = selectedPot?.id === item.id;
-                                              return (
-                                                <TouchableOpacity
-                                                  style={[
-                                                    styles.dropdownItem,
-                                                    isSelected && styles.selectedDropdownItem
-                                                  ]}
-                                                  onPress={() => {
-                                                    setSelectedPot(item);
-                                                    setShowPotDropdown(false);
-                                                  }}
-                                                >
-                                                  <View style={styles.itemLeft}>
-                                                    <Image source={item.img} style={styles.dropdownIcon} />
-                                                    <View>
-                                                      <Text style={styles.dropdownLabel} ellipsizeMode="tail" numberOfLines={1}>{item.name}</Text>
-                                                      <Text style={styles.dropdownAmount} ellipsizeMode="tail" numberOfLines={1}>
-                                                        <Text style={styles.AEDstyle}>AED</Text> {item.balance}
-                                                      </Text>
-                                                    </View>
-                                                  </View>
-                                                </TouchableOpacity>
-                                              );
-                                            }}
-                                            showsVerticalScrollIndicator={false}
-                                          />
-                                        ) : (
-                                          <View style={styles.emptyPotsContainer}>
-                                            <Text style={styles.emptyPotsText}>No pots available</Text>
-                                          </View>
-                                        )}
-                                      </View>
-                                    )}
-              
-                  {/* Green Send Button */}
-                  <TouchableOpacity style={styles.sendButtonGreen}>
-                    <Text style={{ color: "white", fontWeight: "500" }}>Send</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
-                  <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
-                  <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
-                  <TouchableOpacity
-                    style={styles.sendButton}
-                  >
-                    <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#C19945" />
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
-          </View>
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
@@ -2370,30 +2372,30 @@ const styles = StyleSheet.create({
     fontWeight: "400",
   },
   feeFreeRow: {
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "space-between",
-  marginTop: scale(14),
-},
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: scale(14),
+  },
 
-feeFreeTextWrapper: {
-  flex: 1,
-  paddingHorizontal: scale(10),
-  marginLeft: scale(0)
-},
+  feeFreeTextWrapper: {
+    flex: 1,
+    paddingHorizontal: scale(10),
+    marginLeft: scale(0)
+  },
 
-feeFreeTitle: {
-  fontSize: moderateScale(14),
-  fontWeight: "500",
-  color: "#000",
-  marginBottom: scale(4),
-},
+  feeFreeTitle: {
+    fontSize: moderateScale(14),
+    fontWeight: "500",
+    color: "#000",
+    marginBottom: scale(4),
+  },
 
-feeFreeDescription: {
-  fontSize: moderateScale(12),
-  color: "#00000075",
-  lineHeight: moderateScale(16),
-},
+  feeFreeDescription: {
+    fontSize: moderateScale(12),
+    color: "#00000075",
+    lineHeight: moderateScale(16),
+  },
 
   tipSection: {
     marginTop: scale(12),

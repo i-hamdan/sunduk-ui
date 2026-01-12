@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -9,10 +9,17 @@ import {
   Dimensions,
   FlatList,
   Platform,
+  ActivityIndicator,
+  RefreshControl,
 } from "react-native";
 
-import BXBimg from "../../assets/GlobalScreenimages/BXBimg.png";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { BlurView } from "@react-native-community/blur";
+import { useNavigation } from "@react-navigation/native";
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import { RFValue } from "react-native-responsive-fontsize";
 
+import BXBimg from "../../assets/GlobalScreenimages/BXBimg.png";
 import Saving1img from "../../assets/GlobalCrouselImg/Savings1.png";
 import Travel1img from "../../assets/GlobalCrouselImg/Travel1.png";
 import Travel2img from "../../assets/GlobalCrouselImg/Travel2.png";
@@ -23,7 +30,6 @@ import Household1img from "../../assets/GlobalCrouselImg/Household1.png";
 import Household2img from "../../assets/GlobalCrouselImg/Household2.png";
 import Household3img from "../../assets/GlobalCrouselImg/Household3.png";
 import Household4img from "../../assets/GlobalCrouselImg/Household4.png";
-
 import FamilyEducation1img from "../../assets/GlobalCrouselImg/FamilyEducation1.png";
 import FamilyEducation2img from "../../assets/GlobalCrouselImg/FamilyEducation2.png";
 import FamilyEducation3img from "../../assets/GlobalCrouselImg/FamilyEducation3.png";
@@ -35,199 +41,127 @@ import Sadaqah3img from "../../assets/GlobalCrouselImg/Sadaqah3.png";
 import Sadaqah4img from "../../assets/GlobalCrouselImg/Sadaqah4.png";
 import Sadaqah5img from "../../assets/GlobalCrouselImg/Sadaqah5.png";
 import DisasterRelief1img from "../../assets/GlobalCrouselImg/Relief1.png";
-
 import mosqueimg from "../../assets/GlobalScreenimages/mosqueimg.jpg";
-import operationimg from "../../assets/GlobalScreenimages/operationimg.png";
 import verifiedimg from "../../assets/GlobalScreenimages/verifiedimg.png";
+import operationimg from "../../assets/GlobalScreenimages/operationimg.png";
+import educationimg from "../../assets/GlobalScreenimages/educationimg.png";
+import foodhungerimg from "../../assets/GlobalScreenimages/Foodhunger.jpg";
+
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   MessageQuestionIcon,
   Settings01Icon,
-  UserGroupIcon,
   Location01Icon,
   UserIcon,
-  GraduateMaleIcon,
-  Add02Icon,
-  OrganicFoodIcon,
 } from "@hugeicons/core-free-icons";
 
-import { SafeAreaView } from "react-native-safe-area-context";
-import { BlurView } from "@react-native-community/blur";
-import { useNavigation } from "@react-navigation/native";
-import educationimg from "../../assets/GlobalScreenimages/educationimg.png";
-import foodhungerimg from "../../assets/GlobalScreenimages/Foodhunger.jpg";
-import { scale, verticalScale, moderateScale } from "react-native-size-matters";
-import { RFValue } from "react-native-responsive-fontsize";
 import CommonHeader from "../Reuseble componenets/CommonHeader";
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
-// Calculate responsive values based on screen dimensions
-const isSmallDevice = height < 700;
-const isMediumDevice = height >= 700 && height < 800;
+// ===================== API =====================
+const API_URL =
+  "https://68e7658a2e54.ngrok-free.app/api/sunduk-service/global-pot";
+const PAGE_SIZE = 10;
 
-// ===================== FILTERS =====================
-const FILTERS = [
-  { name: "All", icon: UserGroupIcon },
-  { name: "Savings", icon: GraduateMaleIcon },
-  { name: "Travel", icon: Add02Icon },
-  { name: "Household", icon: OrganicFoodIcon },
-  { name: "Family/Education", icon: OrganicFoodIcon },
-  { name: "Mosque", icon: OrganicFoodIcon },
-  { name: "Sadaqah", icon: OrganicFoodIcon },
-  { name: "Disaster Relief", icon: OrganicFoodIcon },
+// Backend categories (enum)
+const BACKEND_CATEGORIES = [
+  "ALL",
+  "MEDICAL",
+  "EDUCATION",
+  "EMERGENCY",
+  "COMMUNITY",
+  "PERSONAL",
+  "FOOD_AND_HUNGER",
 ];
 
-// ===================== CAROUSEL CARDS =====================
-const CAROUSEL_CARDS = [
-  // ================= SAVINGS =================
-  {
-    id: "m1",
-    images: [Saving1img],
-    category: "Savings",
-    urgent: true,
-    verified: true,
-    people: 10,
-    hasContributed: true,
-    title: "BXB Office Colleagues Jamiyah Cycle 4",
-    location: "Bhopal, India",
-    raised: 10000,
-    goal: 100000,
-    contributedBalance: 30000,
-    progress: 10,
-    description:
-      "This is a savings pot for BXB office colleagues. Join us to save together and help each other financially.",
-  },
-  // ================= TRAVEL =================
-  {
-    id: "t1",
-    images: [Travel1img, Travel2img, Travel3img, Travel4img, Travel5img],
-    category: "Travel",
-    urgent: false,
-    verified: false,
-    people: 5,
-    hasContributed: true,
-    title: "The Khan Family - Turkey Summer Trip 2026",
-    location: "Delhi, India",
-    raised: 12500,
-    goal: 45000,
-    progress: 20,
-    contributedBalance: 20000,
-    description:
-      "We are planning a 10-day family trip to Istanbul and Cappadocia for the summer holidays. This pot allows all adult family members (Dad, Mom, and the two eldest brothers) to contribute monthly towards the fund so it doesn't burden one person. We have set a budget of 45k which includes Emirates flights, Airbnb in Sultanahmet, and a hot air balloon ride. We have already spent 7,500 AED from this pot to book the flight tickets early to get the discount (see history). The remaining balance will accumulate for hotels and shopping money. Let's make this trip memorable!",
-  },
-  // ================= HOUSEHOLD =================
-  {
-    id: "h1",
-    images: [Household1img, Household2img, Household3img, Household4img],
-    category: "Household",
-    urgent: true,
-    verified: false,
-    people: 3,
+// Map backend enum -> UI label
+const SERVER_TO_UI_CATEGORY = {
+  ALL: "All",
+  MEDICAL: "Medical",
+  EDUCATION: "Education",
+  EMERGENCY: "Emergency",
+  COMMUNITY: "Community",
+  PERSONAL: "Personal",
+  FOOD_AND_HUNGER: "Food & Hunger",
+};
+
+// Helpers
+const toTitle = (s) =>
+  (s || "")
+    .toLowerCase()
+    .split(/[_\s/]+/)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+
+const safePercent = (cur, goal) => {
+  const c = Number(cur || 0);
+  const g = Number(goal || 0);
+  if (!g || g <= 0) return 0;
+  return Math.min(100, Math.round((c / g) * 100));
+};
+
+// Placeholder images per backend category
+const categoryImages = (serverCatRaw) => {
+  const cat = (serverCatRaw || "").toUpperCase();
+  switch (cat) {
+    case "MEDICAL":
+      return [operationimg];
+    case "EDUCATION":
+      return [educationimg, FamilyEducation1img, FamilyEducation3img];
+    case "EMERGENCY":
+      return [DisasterRelief1img];
+    case "COMMUNITY":
+      return [mosqueimg, Sadaqah1img, Sadaqah2img];
+    case "PERSONAL":
+      return [BXBimg, Household1img];
+    case "FOOD_AND_HUNGER":
+      return [foodhungerimg, Sadaqah3img, Sadaqah4img, Sadaqah5img];
+    default:
+      return [BXBimg, Saving1img, Travel1img];
+  }
+};
+
+// Convert server tile -> PotCard shape
+const toCard = (tile) => {
+  const serverCategory = String(tile?.caseCategory || "ALL").toUpperCase();
+  const uiCategory =
+    SERVER_TO_UI_CATEGORY[serverCategory] ||
+    toTitle(tile?.caseCategory) ||
+    "Other";
+
+  const raised = Number(tile?.currentBalance || 0);
+  const goal = Number(tile?.goalAmount || 0);
+
+  return {
+    id: tile?.globalPotId || String(Math.random()),
+    images: categoryImages(serverCategory),
+    category: uiCategory,
+    serverCategory, // keep backend value for filtering
+    urgent: String(tile?.caseRequirementType || "").toUpperCase() === "URGENT",
+    verified: !!tile?.isVerified,
+    people: Number(tile?.contributorCount || 0),
     hasContributed: false,
-    title: "Apt 2402 Marina - Rent & Bills",
-    location: "Mumbai, India",
-    raised: 2400,
-    goal: 85000,
-    contributedBalance: 60000,
-    progress: 18,
-    description:
-      "This shared pot is for Rahul, Ahmed, and Steve to manage our apartment expenses in Dubai Marina. We each contribute 2,500 AED monthly for DEWA, Internet, and groceries, plus our share of the quarterly rent cheques.Instead of splitting bills every dinner or arguing about who bought milk, we all use the Sunduk card linked to this pot for any house-related purchase. The current balance is low because we just cleared the Q3 rent cheque. Please top up before the 15th for the DEWA bill auto-pay!",
-  },
-  // ================= FAMILY/EDUCATION =================
-  {
-    id: "fh1",
-    images: [
-      FamilyEducation1img,
-      FamilyEducation2img,
-      FamilyEducation3img,
-      FamilyEducation4img,
-      FamilyEducation5img,
-    ],
-    category: "Family/Education",
-    urgent: false,
-    verified: false,
-    people: 2,
-    hasContributed: false,
-    title: "Mariam's University Allowance",
-    location: "Ahmedabad, India",
-    raised: 3000,
-    goal: 2000,
-    progress: 20,
-    contributedBalance: 18000,
-    description:
-      "This pot is created to manage Mariam's expenses for her first year at University. Dad and Mom will deposit money here at the start of the month. Mariam has a linked card to spend from this pot for transport, books, university cafeteria lunches, and stationary.This teaches financial responsibility while giving parents oversight to ensure spending is Shariah-compliant and within budget. If the balance hits zero before the month ends, no more top-ups until next month!",
-  },
-  // ================= MOSQUE =================
-  {
-    id: "ms1",
-    images: [BXBimg],
-    category: "Mosque",
-    urgent: false,
-    verified: true,
-    people: 1240,
-    hasContributed: true,
-    title: "Masjid Al-Salam - New Library Annex.",
-    location: "Pune, India",
-    raised: 120000,
-    goal: 500000,
-    contributedBalance: 350000,
-    progress: 31,
-    description:
-      "Our neighborhood mosque serves over 2,000 worshippers, but we lack a dedicated space for Islamic studies and youth education. We are building a library annex and a reading room. The project involves structural work, AC installation, and purchasing 500+ books.We believe in total transparency. As you can see in the balance, we have raised 350k, but the current balance is 120k. This is because we have already paid 230k to BuildRight Contractors for the foundation and pillars. You can view the invoice and site photos in the updates tab. Please help us finish the roof!",
-  },
-  // ================= SADAQAH =================
-  {
-    id: "s1",
-    images: [Sadaqah1img, Sadaqah2img, Sadaqah3img, Sadaqah4img, Sadaqah5img],
-    category: "Sadaqah",
-    urgent: true,
-    verified: true,
-    people: 5600,
-    hasContributed: false,
-    title: "Project Iftar 2026: Al Quoz Labor Camp",
-    location: "Indore, India",
-    raised: 10000,
-    goal: 200000,
-    contributedBalance: 150000,
-    progress: 20,
-    description:
-      "We are partnering with a certified kitchen. The low current balance is because we pay the catering company weekly in advance. Every dirham you contribute goes directly to the food invoice. Join us in earning the reward of feeding a fasting person.",
-  },
-  // ================= DISASTER RELIEF =================
-  {
-    id: "ds1",
-    images: [DisasterRelief1img],
-    category: "Disaster Relief",
-    urgent: true,
-    verified: true,
-    people: 55,
-    hasContributed: false,
-    title: "Emergency Appeal: Turkey/Syria Earthquake",
-    location: "Jaipur, India",
-    raised: 2500,
-    goal: 10000,
-    contributedBalance: 3200000,
-    progress: 25,
-    description:
-      "This is a savings pot for BXB office colleagues. Join us to save together and help each other financially.",
-  },
-];
+    title: tile?.caseTitle || "",
+    location: [tile?.city, tile?.country].filter(Boolean).join(", "),
+    raised,
+    goal,
+    contributedBalance: raised,
+    progress: safePercent(raised, goal),
+    description: tile?.description || "",
+  };
+};
 
 // ===================== POT CARD COMPONENT =====================
-const PotCard = ({ card, cardWidth, onOpenDetails }) => {
+const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollRef = useRef(null);
   const navigation = useNavigation();
 
-  // Dynamic image height based on card width
   const imageHeight = cardWidth * 0.45;
-
-  // Check if there are multiple images for carousel
   const hasMultipleImages = card.images.length > 1;
 
   useEffect(() => {
-    // Only run auto-scroll if there are multiple images
     if (!hasMultipleImages) return;
 
     const timer = setInterval(() => {
@@ -276,8 +210,11 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
     });
   };
 
+  const handleCategoryTap = () => {
+    onSelectCategory?.(card.serverCategory);
+  };
+
   return (
-    // Wrap entire card in TouchableOpacity for navigation
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={onOpenDetails}
@@ -294,52 +231,61 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
           scrollEventThrottle={16}
           scrollEnabled={hasMultipleImages}
         >
-          {card.images.map((img, idx) => (
-            <Image
-              key={idx}
-              source={img}
-              style={[
-                styles.cardImage,
-                { width: cardWidth, height: imageHeight },
-              ]}
-            />
-          ))}
+          {card.images.map((img, idx) => {
+            const source =
+              typeof img === "string" ? { uri: img } : img; // future-proof if URLs come later
+            return (
+              <Image
+                key={idx}
+                source={source}
+                style={[
+                  styles.cardImage,
+                  { width: cardWidth, height: imageHeight },
+                ]}
+              />
+            );
+          })}
         </ScrollView>
 
-        {/* TOP TAGS - Category & Urgent */}
-        {Platform.OS === "ios" ? (
-          <View style={styles.topTags} pointerEvents="none">
-            <BlurView blurType="light" blurAmount={20} style={styles.badgeBlur}>
+        {/* TOP TAGS - Category (tap to filter) & Urgent */}
+        <View style={styles.topTags}>
+          {Platform.OS === "ios" ? (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={handleCategoryTap}
+              onPressIn={(e) => e.stopPropagation?.()}
+            >
+              <BlurView blurType="light" blurAmount={20} style={styles.badgeBlur}>
+                <View style={styles.categoryBadge}>
+                  <Text style={styles.categoryBadgeText}>{card.category}</Text>
+                </View>
+              </BlurView>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={handleCategoryTap}
+              onPressIn={(e) => e.stopPropagation?.()}
+            >
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryBadgeText}>{card.category}</Text>
               </View>
-            </BlurView>
+            </TouchableOpacity>
+          )}
 
-            {card.urgent && (
-              <BlurView
-                blurType="light"
-                blurAmount={20}
-                style={styles.badgeBlur}
-              >
+          {card.urgent &&
+            (Platform.OS === "ios" ? (
+              <BlurView blurType="light" blurAmount={20} style={styles.badgeBlur}>
                 <View style={styles.urgentBadge}>
                   <Text style={styles.urgentBadgeText}>Urgent</Text>
                 </View>
               </BlurView>
-            )}
-          </View>
-        ) : (
-          <View style={styles.topTags} pointerEvents="none">
-            <View style={styles.categoryBadge}>
-              <Text style={styles.categoryBadgeText}>{card.category}</Text>
-            </View>
-
-            {card.urgent && (
-              <View style={[styles.urgentBadge]}>
+            ) : (
+              <View style={styles.urgentBadge}>
                 <Text style={styles.urgentBadgeText}>Urgent</Text>
               </View>
-            )}
-          </View>
-        )}
+            ))}
+        </View>
 
         {/* DOTS - Only show if multiple images */}
         {hasMultipleImages && (
@@ -356,7 +302,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
           </View>
         )}
 
-        {/*  BADGES ROW - Inside imageWrap for proper responsive positioning */}
+        {/* BADGES ROW */}
         <View style={styles.badgesRow} pointerEvents="none">
           {card.verified && (
             <View style={styles.verifiedBadge}>
@@ -427,14 +373,13 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
               </Text>
             </View>
 
-            {/* Contribute button - stops propagation to prevent card navigation */}
             <TouchableOpacity
               style={styles.contributeBtn}
               onPress={()=>{
                 console.log(card,"this is the information of cardddddddddddddddddddddddddddddddd");
                 handleContributePress(card)
               }}
-              onPressIn={(e) => e.stopPropagation()}
+              onPressIn={(e) => e.stopPropagation?.()}
             >
               <Text style={styles.contributeText}>Contribute</Text>
             </TouchableOpacity>
@@ -447,9 +392,21 @@ const PotCard = ({ card, cardWidth, onOpenDetails }) => {
 
 // ===================== MAIN SCREEN =====================
 const GlobalPotsScreen = () => {
-  const [selectedFilter, setSelectedFilter] = useState("All");
+  // backend category code
+  const [selectedCategory, setSelectedCategory] = useState("ALL");
+
+  const [pots, setPots] = useState([]);
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [error, setError] = useState("");
+
   const cardWidth = width - scale(32);
   const navigation = useNavigation();
+  const listRef = useRef(null);
+  const inflightRef = useRef(new Set());
 
   const toDetailPayload = (raw) => ({
     id: raw.id,
@@ -475,38 +432,108 @@ const GlobalPotsScreen = () => {
     });
   };
 
-  const normalize = (s) => (s || "").toLowerCase().trim();
+  const handleSelectCategory = useCallback(
+    (serverCat) => {
+      const cat = (serverCat || "ALL").toUpperCase();
+      if (cat === selectedCategory) return;
+      listRef.current?.scrollToOffset({ offset: 0, animated: true });
+      setSelectedCategory(cat);
+    },
+    [selectedCategory]
+  );
 
-  const CATEGORY_ALIASES = {
-    savings: "savings",
-    travel: "travel",
-    household: "household",
-    "family/education": "family/education",
-    mosque: "mosque",
-    sadaqah: "sadaqah",
-    "disaster relief": "disaster relief",
+  const fetchGlobalPots = useCallback(
+    async (pageToLoad = 0, mode = "replace") => {
+      const cat = selectedCategory || "ALL";
+      const reqKey = `${cat}:${pageToLoad}:${mode}`;
+
+      if (inflightRef.current.has(reqKey)) return;
+      inflightRef.current.add(reqKey);
+
+      try {
+        if (mode === "append") setLoadingMore(true);
+        else setLoading(true);
+
+        const fd = new FormData();
+
+        // Important: backend reads these form fields
+        fd.append("globalPotRequestType", "FETCH_GLOBAL_POT");
+        // fallback if backend expects 'requestType'
+        fd.append("requestType", "FETCH_GLOBAL_POT");
+
+        fd.append("caseCategory", cat);
+        fd.append("pageNumber", String(pageToLoad));
+        fd.append("pageSize", String(PAGE_SIZE));
+
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: fd,
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+        const tiles = Array.isArray(json?.globalPotsTiles)
+          ? json.globalPotsTiles
+          : [];
+
+        const mapped = tiles.map(toCard);
+
+        setPots((prev) => (mode === "append" ? [...prev, ...mapped] : mapped));
+        setPage(pageToLoad);
+        setHasMore(tiles.length === PAGE_SIZE);
+        setError("");
+      } catch (e) {
+        console.warn("Global pots fetch error:", e?.message || e);
+        setError("Could not load pots. Please try again.");
+        if (mode !== "append") setPots([]);
+      } finally {
+        inflightRef.current.delete(reqKey);
+        setLoading(false);
+        setLoadingMore(false);
+        setRefreshing(false);
+      }
+    },
+    [selectedCategory]
+  );
+
+  // Fetch on category change / first mount
+  useEffect(() => {
+    setHasMore(true);
+    setPage(0);
+    setPots([]);
+    fetchGlobalPots(0, "replace");
+  }, [selectedCategory, fetchGlobalPots]);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setHasMore(true);
+    fetchGlobalPots(0, "replace");
+  }, [fetchGlobalPots]);
+
+  const onEndReached = () => {
+    if (loading || loadingMore || !hasMore) return;
+    fetchGlobalPots(page + 1, "append");
   };
 
-  const matchCategory = (itemCategory, filterName) => {
-    const a =
-      CATEGORY_ALIASES[normalize(itemCategory)] || normalize(itemCategory);
-    const b = CATEGORY_ALIASES[normalize(filterName)] || normalize(filterName);
-    return a === b;
-  };
-
-  const isAll = selectedFilter === "All";
-
-  const listData = isAll
-    ? CAROUSEL_CARDS
-    : CAROUSEL_CARDS.filter((c) => matchCategory(c.category, selectedFilter));
+  // Label util
+  const labelFor = (cat) =>
+    SERVER_TO_UI_CATEGORY[cat] || toTitle(cat.replace(/_/g, " "));
 
   return (
     <SafeAreaView style={styles.screen}>
       <FlatList
-        data={listData}
+        ref={listRef}
+        data={pots}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+        onEndReachedThreshold={0.4}
+        onEndReached={onEndReached}
         ListHeaderComponent={
           <>
             {/* HEADER */}
@@ -533,57 +560,65 @@ const GlobalPotsScreen = () => {
               }
             />
 
-            {/* FILTERS */}
+            {/* BACKEND CATEGORIES FILTER BAR */}
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.filterContainer}
             >
-              {FILTERS.map((item) => {
-                const active = selectedFilter === item.name;
+              {BACKEND_CATEGORIES.map((cat) => {
+                const active = selectedCategory === cat;
                 return (
                   <TouchableOpacity
-                    key={item.name}
-                    style={[
-                      styles.filterChip,
-                      active && styles.filterChipActive,
-                    ]}
-                    onPress={() => setSelectedFilter(item.name)}
+                    key={cat}
+                    style={[styles.filterChip, active && styles.filterChipActive]}
+                    onPress={() => handleSelectCategory(cat)}
                   >
-                    <HugeiconsIcon
-                      icon={item.icon}
-                      size={moderateScale(18)}
-                      color={active ? "white" : "#777"}
-                      strokeWidth={active ? 2.2 : 1.6}
-                    />
                     <Text
-                      style={[
-                        styles.filterText,
-                        active && styles.filterTextActive,
-                      ]}
+                      style={[styles.filterText, active && styles.filterTextActive]}
                     >
-                      {item.name}
+                      {labelFor(cat)}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </ScrollView>
+
+            {loading && pots.length === 0 ? (
+              <View style={{ paddingVertical: 20 }}>
+                <ActivityIndicator color="#C19945" />
+              </View>
+            ) : null}
+            {error && pots.length === 0 ? (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>{error}</Text>
+              </View>
+            ) : null}
           </>
         }
-        // Always use PotCard for same UI across all filters
         renderItem={({ item }) => (
           <PotCard
             card={item}
             cardWidth={cardWidth}
             onOpenDetails={() => onOpenDetails(item)}
+            onSelectCategory={handleSelectCategory}
           />
         )}
+        ListFooterComponent={
+          loadingMore ? (
+            <View style={{ paddingVertical: 14 }}>
+              <ActivityIndicator color="#C19945" />
+            </View>
+          ) : null
+        }
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>
-              No pots found for this category
-            </Text>
-          </View>
+          !loading && !error ? (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>
+                No pots found for this category
+              </Text>
+            </View>
+          ) : null
         }
       />
     </SafeAreaView>
@@ -612,7 +647,7 @@ const styles = StyleSheet.create({
     gap: scale(15),
   },
 
-  // ===================== FILTERS =====================
+  // ===================== FILTERS (backend-driven) =====================
   filterContainer: {
     paddingLeft: scale(10),
     paddingBottom: verticalScale(10),
@@ -622,7 +657,6 @@ const styles = StyleSheet.create({
   filterChip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: scale(6),
     backgroundColor: "#fff",
     paddingVertical: verticalScale(6),
     paddingHorizontal: scale(12),
@@ -645,7 +679,7 @@ const styles = StyleSheet.create({
 
   filterTextActive: {
     color: "white",
-    fontWeight: "500",
+    fontWeight: "600",
   },
 
   // ===================== POT CARD =====================
@@ -665,7 +699,7 @@ const styles = StyleSheet.create({
   },
 
   imageWrap: {
-    overflow: "visible", //  Changed to visible so badges can overflow
+    overflow: "visible",
     position: "relative",
     width: "100%",
   },
@@ -695,7 +729,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.4)",
     paddingVertical: verticalScale(4),
     paddingHorizontal: scale(12),
-    borderRadius: moderateScale(20 ),
+    borderRadius: moderateScale(20),
   },
 
   urgentBadge: {
@@ -744,14 +778,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "flex-end",
-    gap: scale(10), //  Consistent 10 gap between badges
+    gap: scale(10),
     position: "absolute",
-    bottom: verticalScale(-13), //  Slightly below image (overlapping)
-    right: scale(12), //  Always 12 from right edge - RESPONSIVE
+    bottom: verticalScale(-13),
+    right: scale(12),
     zIndex: 20,
   },
 
-  //  Verified Badge
   verifiedBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -768,7 +801,6 @@ const styles = StyleSheet.create({
     borderColor: "rgba(193, 153, 69, 0.3)",
   },
 
-  //  People Badge
   peopleBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -785,7 +817,6 @@ const styles = StyleSheet.create({
     borderColor: "rgba(193, 153, 69, 0.3)",
   },
 
-  //  Golden People Badge when user has contributed
   peopleBadgeContributed: {
     backgroundColor: "rgba(193, 153, 69, 1)",
     borderColor: "rgba(193, 153, 69, 1)",
@@ -827,7 +858,7 @@ const styles = StyleSheet.create({
   // ===================== BODY =====================
   cardBody: {
     paddingHorizontal: scale(12),
-    paddingTop: verticalScale(20), //  Added extra top padding to accommodate overlapping badges
+    paddingTop: verticalScale(20),
     paddingBottom: verticalScale(12),
     width: "100%",
   },

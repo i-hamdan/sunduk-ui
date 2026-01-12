@@ -121,12 +121,12 @@ const AppProvider = (props) => {
 const [activeTab, setActiveTab] = useState("Overview");
 
   // wallet.sundukpay.com
-  const Domain_URL = `wallet.sundukpay.com`
+  const Domain_URL = `68e7658a2e54.ngrok-free.app`
   const BACKEND_URL = `https://${Domain_URL}`
 
 
 
-  //     Global modal states
+  //  Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
   const [successMPINVisible, setSuccessMPINVisible] = useState(false);
 
