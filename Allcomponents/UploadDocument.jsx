@@ -9,6 +9,7 @@ import {
   Image,
   Alert
 } from "react-native";
+import { AppContext } from "./ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
 import { moderateScale, verticalScale } from "react-native-size-matters";
@@ -83,6 +84,7 @@ const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
     });
   };
   
+  const { userData } = useContext(AppContext);
   const [admin, setAdmin] = useState("");
   const [beneficiaryName, setBeneficiaryName] = useState("");
   const [beneficiaryRelation, setBeneficiaryRelation] = useState("");
@@ -98,18 +100,18 @@ const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
   const [selectedAdmins, setSelectedAdmins] = useState([]);
 
 
-  const adminList = [
-    { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
-    { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
-    { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
-    { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
-    { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
-    { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
-    { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
-    { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
-    { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
-    { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
-  ];
+  // const adminList = [
+  //   { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
+  //   { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
+  //   { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
+  //   { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
+  //   { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
+  //   { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
+  //   { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
+  //   { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
+  //   { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
+  //   { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
+  // ];
 
 const filteredAdmins =
   admin.trim().length > 0
@@ -127,25 +129,29 @@ const filteredAdmins =
   const [checkcreatedByForBorder, setcheckcreatedByForBorder] = useState(false);
   const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
 
-  const createdByList = [
-    { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
-    { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
-    { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
-    { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
-    { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
-    { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
-    { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
-    { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
-    { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
-    { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
-  ];
+  // const createdByList = [
+  //   { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
+  //   { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
+  //   { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
+  //   { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
+  //   { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
+  //   { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
+  //   { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
+  //   { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
+  //   { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
+  //   { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
+  // ];
 
 
-  const filteredcreatedBys = createdBy.length > 0
-    ? createdByList.filter(item =>
-      item.name.toLowerCase().startsWith(createdBy.toLowerCase())
-    )
+  const filteredcreatedBys =
+  createdBy.trim().length > 0
+    ? backendAdmin.filter(item =>
+        item.fullName
+          ?.toLowerCase()
+          .includes(createdBy.toLowerCase())
+      )
     : [];
+
 
 
   const [isAddingNewUser, setIsAddingNewUser] = useState(false);
@@ -164,6 +170,7 @@ console.log("SupportingDocumentsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS:", supporti
       supporting: supportingFields,
     });
   }, [supportingFields]);
+
   useEffect(() => {
     onChange({ ...value, kyc: kycFields });
   }, [kycFields]);
@@ -180,14 +187,59 @@ console.log("SupportingDocumentsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS:", supporti
     onChange({ ...value, description });
   }, [description]);
 
-  useEffect(() => {
+
+useEffect(() => {
   const adminUuids = selectedAdmins.map(admin => admin.uuid);
-  onChange({
-    ...value,
+
+  onChange(prev => ({
+    ...prev,
     admins: adminUuids,
-  });
-  console.log("Selected Admin UUIDs", adminUuids);
+  }));
+
+  console.log("Admins sent to parent", adminUuids);
 }, [selectedAdmins]);
+
+
+
+useEffect(() => {
+  onChange(prev => ({
+    ...prev,
+    createdAsAdmin: createdAsAdmin,
+    createdForSelf: createdForSelf,
+  }));
+}, [createdAsAdmin, createdForSelf,]);
+
+
+useEffect(() => {
+  if (!selectedcreatedBy) {
+    onChange(prev => ({ ...prev, createdBy: null }));
+    return;
+  }
+
+  // Backend user
+  if (!selectedcreatedBy.isLocal) {
+    onChange(prev => ({
+      ...prev,
+      createdBy: {
+        type: "BACKEND_USER",
+        uuid: selectedcreatedBy.uuid,
+      },
+    }));
+    return;
+  }
+
+  // Manual user
+  onChange(prev => ({
+    ...prev,
+    createdBy: {
+      type: "MANUAL_USER",
+      name: selectedcreatedBy.fullName,
+      designation: selectedcreatedBy.location,
+    },
+  }));
+}, [selectedcreatedBy]);
+
+
 
 
   useEffect(() => {
@@ -203,6 +255,44 @@ console.log("SupportingDocumentsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS:", supporti
 
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+  
+useEffect(() => {
+  if (!createdAsAdmin) return;
+
+  const selfAdmin = {
+    uuid: userData.uuid,
+    fullName: userData.fullName,
+  };
+
+  setSelectedAdmins(prev =>
+    prev.some(a => a.uuid === selfAdmin.uuid)
+      ? prev
+      : [...prev, selfAdmin]
+  );
+}, [createdAsAdmin]);
+
+
+useEffect(() => {
+  if (createdForSelf) {
+    setBeneficiaryName(userData.fullName);
+  } else {
+    setBeneficiaryName("");
+  }
+}, [createdForSelf]);
+
+useEffect(() => {
+  if (createdAsCreatedBy) {
+    setSelectedcreatedBy({
+      uuid: userData.uuid,
+      fullName: userData.fullName,
+      isLocal: false, // backend user
+    });
+  } else {
+    setSelectedcreatedBy(null);
+  }
+}, [createdAsCreatedBy]);
+
 
   const pickDocument = async ({ onSuccess, onError }) => {
     try {
@@ -836,12 +926,10 @@ const addKycField = (index) => {
               style={{ flexDirection: "row", alignItems: "center" }}
               onPress={() => {
                 const selfAdmin = {
-                  id: 18,
-                  name: "Muneeb",
-                  location: "Bhopal, India",
-                  icon: Muneeb,
-                  contactNumber: "+91 6000456123",
+                  uuid: userData.uuid,
+                  fullName: userData.fullName,
                 };
+
                 if (!createdAsAdmin) {
                   // ADD only if not already present
                   setSelectedAdmins(prev =>
@@ -972,8 +1060,8 @@ const addKycField = (index) => {
                     backgroundColor: "red",
                     color: "white"
                   }} onPress={() => {
-                    setSelectedAdmins(selectedAdmins.filter(a => a.id !== adminItem.id));
-                    if (checkCreatedAsAdmin == adminItem.id) {
+                    setSelectedAdmins(selectedAdmins.filter(a => a.uuid !== adminItem.uuid));
+                    if (checkCreatedAsAdmin == adminItem.uuid) {
                       setCreatedAsAdmin(false)
                     }
 
@@ -1047,7 +1135,11 @@ const addKycField = (index) => {
                    if (isAddingNewUser) return;
 
                 if (createdAsCreatedBy == false) {
-                  let item = { id: 18, name: "Muneeb", location: "Bhopal, India", icon: Muneeb, contactNumber: "+91 6000456123" }
+                  let item = { 
+                    uuid: userData.uuid, 
+                    fullName: userData.fullName, 
+                    isLocal: false
+                  }
                   setSelectedcreatedBy(item); // store selection
                   setcreatedBy("");     // clear input
                   setcheckcreatedByForBorder(true)
@@ -1121,10 +1213,10 @@ const addKycField = (index) => {
                        }
 
                       const newUser = {
-                        id: Date.now(),
-                        name: newUserName,
+                        uuid: Date.now(),
+                        fullName: newUserName,
                         location: newUserDesignation,
-                        icon:null,
+                        isLocal: true,
                       };
 
                       setSelectedcreatedBy(newUser);
@@ -1171,7 +1263,7 @@ const addKycField = (index) => {
                       setNewUserDesignation("")
                     }}
                   >
-                    <Text><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
+                    <Text style={{color:'#C19945',fontSize:RFValue(10)}}><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
                   </TouchableOpacity>
                 </View>
               )
@@ -1198,8 +1290,9 @@ const addKycField = (index) => {
                   key={item.id}
                   style={styles.suggestionBox}
                   onPress={() => {
-                    setSelectedcreatedBy(item); // store selection
-                    setcreatedBy("");     // clear input
+                    setSelectedcreatedBy(item);
+                    setcreatedBy("");
+                    setcheckcreatedByForBorder(true);
                   }}
                 >
                   <Image
@@ -1211,7 +1304,7 @@ const addKycField = (index) => {
                     style={styles.avatar}
                   />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>{highlightText(item.name, searchQuery)}</Text>
+                    <Text style={styles.name}>{highlightText(item.fullName, searchQuery)}</Text>
                     <Text style={styles.location}>{item.location}</Text>
                   </View>
                 </TouchableOpacity>
@@ -1220,7 +1313,7 @@ const addKycField = (index) => {
 
               {selectedcreatedBy && (
                 <View style={styles.selectedBox}>
-                  { selectedcreatedBy.icon == null ? 
+                  {/* { selectedcreatedBy.icon == null ? 
                   
              <View style={styles.avatar2}>
                <Text style={styles.avatar2Text}>
@@ -1241,9 +1334,22 @@ const addKycField = (index) => {
                     }
                     style={styles.avatar}
                   />
-                    }
+                    } */}
+
+                      {/* Avatar instead of image  */}
+                      <View style={styles.avatar2}>
+                        <Text style={styles.avatar2Text}>
+                          {selectedcreatedBy.fullName
+                            .split(" ")
+                            .map(n => n[0])
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase()}
+                        </Text>
+                      </View>
+
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>{selectedcreatedBy.name}</Text>
+                    <Text style={styles.name}>{selectedcreatedBy.fullName}</Text>
                     <Text style={styles.location}>{selectedcreatedBy.location}</Text>
                   </View>
 
@@ -1624,7 +1730,8 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(10),
     marginBottom: verticalScale(4),
     fontSize: moderateScale(12),
-    fontWeight: "600",
+    fontWeight: "500",
+    color: "#000",
   },
 
   boxInput: {
@@ -1632,6 +1739,7 @@ const styles = StyleSheet.create({
     borderColor: "#C19945",
     borderRadius: scale(10),
     padding: scale(10),
+    color: '#000',
   },
 
   addBtn: {

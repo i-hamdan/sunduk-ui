@@ -14,6 +14,7 @@ import {
     ArrowDown01Icon,
     Calendar03Icon,
     ImageUploadIcon,
+    LegalDocument01FreeIcons,
     Location01Icon,
     LocationPinIcon,
     MessageQuestionIcon,
@@ -47,8 +48,10 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         createdAsAdmin: false,
         createdForSelf: false,
         admins:[],
+        createdBy:null,
     });
 
+    console.log("Documents Data in Create Pot:", documentsData);
 
     // Upload Image States
     const [images, setImages] = useState([]);
@@ -213,7 +216,29 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 });
             }
 
+            if (documentsData.createdBy) {
+                if (documentsData.createdBy.type === "BACKEND_USER") {
+                    formData.append(
+                        "creator.createdBy",
+                        documentsData.createdBy.uuid
+                    );
+                }
 
+                if (documentsData.createdBy.type === "MANUAL_USER") {
+                    formData.append(
+                        "creator.createdBy",
+                        documentsData.createdBy.name
+                    );
+                    formData.append(
+                        "creator.designation",
+                        documentsData.createdBy.designation
+                    );
+                }
+            }
+
+            // ================= BOOLEAN FLAGS =================
+            formData.append("createdByAdmin", documentsData.createdAsAdmin);
+            formData.append("createdForSelf", documentsData.createdForSelf);
 
             formData.append("description", documentsData.description || "");
             formData.append("beneficiaryName", documentsData.beneficiaryName || "");
@@ -313,7 +338,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     //             formData.append(`primary_${index}`, String(img.rememberMe));
     //         });
     //         const res = await axios.put(
-    //             `https://68e7658a2e54.ngrok-free.app/upload/pots/${potId}/images/uploadByUser`,
+    //             `https://4b609c2d1c8a.ngrok-free.app/upload/pots/${potId}/images/uploadByUser`,
     //             formData,
     //             { headers: { "Content-Type": "multipart/form-data" } }
     //         );
@@ -774,7 +799,7 @@ Request for Medical Assistance"
 
                     </View>
 
-{serverImages.length > 0 && (
+{/* {serverImages.length > 0 && (
   <ScrollView horizontal showsHorizontalScrollIndicator={false}>
     {serverImages.map((img, index) => (
       <View key={index} style={styles.uploadBox}>
@@ -783,14 +808,14 @@ Request for Medical Assistance"
   style={styles.uploadedImage}
   resizeMode="cover"
   onError={(e) =>
-    console.log("IMAGE LOAD ERROR 👉", e.nativeEvent.error)
+    console.log("IMAGE LOAD ERROR ", e.nativeEvent.error)
   }
 />
 
       </View>
     ))}
   </ScrollView>
-)}
+)} */}
 
 
                 </ScrollView>
