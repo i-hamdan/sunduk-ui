@@ -39,9 +39,10 @@ jest.mock('react-native-contacts', () => ({
 
 // ---------------- Socket + EventBus ----------------
 jest.mock('../src/utils/socket', () => ({
-  connectWebSocket: jest.fn(),
+  connectWebSocket: jest.fn(() => false),
   sendMessageWS: jest.fn(),
   disconnectWebSocket: jest.fn(),
+  isConnected: false, // 👈 important
 }));
 jest.mock('../src/utils/eventBus', () => ({
   on: jest.fn(),
@@ -303,44 +304,47 @@ describe('ChatTransactionScreen - extended stable tests', () => {
     expect(screen.getByText(/cannot exceed AED 2,00,000/i)).toBeTruthy();
   });
 
-  test('NEGATIVE: amount = 0 then Send -> Invalid Amount alert', async () => {
-    const screen = render(
-      <AppContext.Provider value={baseCtx}>
-        <ChatTransactionScreen navigation={nav} route={baseRoute} />
-      </AppContext.Provider>
-    );
+test('NEGATIVE: amount = 0 then Send -> Invalid Amount alert', async () => {
+  const screen = render(
+    <AppContext.Provider value={baseCtx}>
+      <ChatTransactionScreen navigation={nav} route={baseRoute} />
+    </AppContext.Provider>
+  );
 
-    const input = screen.getByPlaceholderText('Enter amount or chat');
-    fireEvent.changeText(input, '0');
+  const input = screen.getByPlaceholderText('Enter amount or chat');
+  fireEvent.changeText(input, '0');
 
-    // numeric mode -> green Send button exists
-    pressDeep(screen.getByText('Send'));
+  pressDeep(screen.getByText('Send'));
 
+  await waitFor(() => {
     expect(Alert.alert).toHaveBeenCalledWith(
       'Invalid Amount',
       'Please enter an amount greater than zero.'
     );
   });
+});
 
-  test('NEGATIVE: text message send when socket disconnected -> Connection Error alert', async () => {
-    const screen = render(
-      <AppContext.Provider value={baseCtx}>
-        <ChatTransactionScreen navigation={nav} route={baseRoute} />
-      </AppContext.Provider>
-    );
+test('NEGATIVE: text message send when socket disconnected -> Connection Error alert', async () => {
+  const screen = render(
+    <AppContext.Provider value={baseCtx}>
+      <ChatTransactionScreen navigation={nav} route={baseRoute} />
+    </AppContext.Provider>
+  );
 
-    const input = screen.getByPlaceholderText('Enter amount or chat');
-    fireEvent.changeText(input, 'hello');
+  const input = screen.getByPlaceholderText('Enter amount or chat');
+  fireEvent.changeText(input, 'hello');
 
-    // non-numeric => right send icon button is present
-    pressDeep(screen.getByText('ArrowRight01Icon'));
+  pressDeep(screen.getByText('ArrowRight01Icon'));
 
+  await waitFor(() => {
     expect(Alert.alert).toHaveBeenCalledWith(
       'Connection Error',
       'Please wait, connecting to chat server...'
     );
   });
+});
 
+  
   // -------------------- MENU TESTS --------------------
 
   test('POSITIVE: Menu -> Manage Reminder -> reminders exist -> navigates to ManageReminderScreen', async () => {
