@@ -83,6 +83,7 @@ import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/Gl
 import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
 import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
+import AdminCreateGlobalPot from './Allcomponents/Admin-Perspective/AdminCreateGlobalPot';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -455,6 +456,9 @@ function MainTabs() {
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
             <Stack.Screen  name="FAQs"  component={FAQs}/>
             <Stack.Screen name='Documents' component={Documents}/>
+
+            <Stack.Screen name='AdminCreateGlobalPot' component={AdminCreateGlobalPot}/>
+
 <Stack.Screen
   name="GlobalTransaction"
   component={GlobalTransaction}

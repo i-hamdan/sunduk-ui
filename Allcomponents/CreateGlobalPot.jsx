@@ -456,38 +456,6 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
   }
 };
 
-
-
-
-    // const uploadImagesToServer = async () => {
-    //     try {
-    //         const formData = new FormData();
-
-    //         images.forEach((img, index) => {
-    //             formData.append("files", {
-    //                 uri: img.uri,
-    //                 name: `pot_${potId}_${index + 1}.jpg`,
-    //                 type: "image/jpeg",
-    //             });
-
-    //             // metadata
-    //             formData.append(`order_${index}`, String(index));
-    //             formData.append(`primary_${index}`, String(img.rememberMe));
-    //         });
-    //         const res = await axios.put(
-    //             `https://4b609c2d1c8a.ngrok-free.app/upload/pots/${potId}/images/uploadByUser`,
-    //             formData,
-    //             { headers: { "Content-Type": "multipart/form-data" } }
-    //         );
-
-    //         console.log("Image upload response:", res);
-    //         console.log("Image upload response:", res.data);
-    //     }
-    //     catch (error) {
-    //         console.error("Images Error:",error.message || error.response.data);
-    //     }
-    // };
-
   const uploadImagesToServer = async (potId) => {
   try {
     const uploadedPaths = [];
