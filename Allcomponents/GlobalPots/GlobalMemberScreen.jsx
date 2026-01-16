@@ -50,7 +50,7 @@ const members = [
     contributedBalance: 500,
     isAnonymous: false,
     location: "Bhopal India",
-    icon:Muneeb
+    icon: Muneeb
   },
   {
     id: "2",
@@ -60,7 +60,7 @@ const members = [
     contributedBalance: 2600,
     isAnonymous: false,
     location: "Delhi India",
-    icon:Abdullah
+    icon: Abdullah
   },
   {
     id: "3",
@@ -70,7 +70,7 @@ const members = [
     contributedBalance: 0,
     isAnonymous: false,
     location: "Abu Dhabi UAE",
-    icon:IslamSir
+    icon: IslamSir
   },
   {
     id: "4",
@@ -80,7 +80,7 @@ const members = [
     contributedBalance: 2600,
     isAnonymous: false,
     location: "Dubai UAE",
-    icon:Bilal
+    icon: Bilal
   },
   {
     id: "5",
@@ -90,7 +90,7 @@ const members = [
     contributedBalance: 1200,
     isAnonymous: false,
     location: "Bhopal India",
-    icon:null
+    icon: null
   },
   {
     id: "6",
@@ -100,7 +100,7 @@ const members = [
     contributedBalance: 1200,
     isAnonymous: true,
     location: "Bhopal India",
-    icon:null
+    icon: null
   },
   {
     id: "7",
@@ -110,7 +110,7 @@ const members = [
     contributedBalance: 0,
     isAnonymous: false,
     location: "Abu Dhabi UAE",
-    icon:null
+    icon: null
   }
 ];
 
@@ -129,10 +129,10 @@ const GlobalMember = () => {
   const potFirstImage = pot?.images?.[0] || null; //  first image from detail screen
   const tagName = pot?.tagName || pot?.category || "—"; //  right side tag name
 
-const {activeTab, setActiveTab } = useContext(AppContext);
+  const { activeTab, setActiveTab } = useContext(AppContext);
 
 
- const renderItem = ({ item }) => {
+  const renderItem = ({ item }) => {
     const displayName = item.isAnonymous
       ? "~Anonymous"
       : item.name;
@@ -145,73 +145,73 @@ const {activeTab, setActiveTab } = useContext(AppContext);
       <TouchableOpacity style={styles.contactCard}>
 
 
-        { item.icon ?
-                    <View style={[styles.actionIconContainer,item.isAnonymous && {backgroundColor:"rgba(193, 153, 69, 0.3)"}]}>
-                      <Image source={item.isAnonymous? User : item.icon} style={[styles.actionImg,item.isAnonymous && {
-    width: scale(40),
-    height: scale(40),
-    resizeMode: 'contain',
-  },]} />
-                    </View> 
-        : item.isAnonymous ?
-                             <View style={[styles.actionIconContainer,item.isAnonymous && {backgroundColor:"rgba(193, 153, 69, 0.3)"}]}>
-                      <Image source={item.isAnonymous? User : item.icon} style={[styles.actionImg,item.isAnonymous && {
-    width: scale(40),
-    height: scale(40),
-    resizeMode: 'contain',
-  },]} />
-                    </View> 
-        :
-        <View style={styles.avatarSmall}>
-          <Text style={styles.avatarText}>
-            {item.isAnonymous ? "A" : getInitials(item.name)}
-          </Text>
-        </View>
- }
+        {item.icon ?
+          <View style={[styles.actionIconContainer, item.isAnonymous && { backgroundColor: "rgba(193, 153, 69, 0.3)" }]}>
+            <Image source={item.isAnonymous ? User : item.icon} style={[styles.actionImg, item.isAnonymous && {
+              width: scale(40),
+              height: scale(40),
+              resizeMode: 'contain',
+            },]} />
+          </View>
+          : item.isAnonymous ?
+            <View style={[styles.actionIconContainer, item.isAnonymous && { backgroundColor: "rgba(193, 153, 69, 0.3)" }]}>
+              <Image source={item.isAnonymous ? User : item.icon} style={[styles.actionImg, item.isAnonymous && {
+                width: scale(40),
+                height: scale(40),
+                resizeMode: 'contain',
+              },]} />
+            </View>
+            :
+            <View style={styles.avatarSmall}>
+              <Text style={styles.avatarText}>
+                {item.isAnonymous ? "A" : getInitials(item.name)}
+              </Text>
+            </View>
+        }
         <View style={{ flex: 1 }}>
-            { item.contributedBalance ?
-          <Text style={styles.contactPhone}>
-            Contributed AED{" "}
-            <Text style={styles.lastPaidText}>
-              {item.contributedBalance ?? 0}
+          {item.contributedBalance ?
+            <Text style={styles.contactPhone}>
+              Contributed AED{" "}
+              <Text style={styles.lastPaidText}>
+                {item.contributedBalance ?? 0}
+              </Text>
             </Text>
-          </Text>
-          :
-        <Text style={styles.contactPhone}>
-            No contribution has been made yet.
-          </Text>
- }
- <View style={[{flexDirection:"row"}]}>
+            :
+            <Text style={styles.contactPhone}>
+              No contribution has been made yet.
+            </Text>
+          }
+          <View style={[{ flexDirection: "row" }]}>
 
-          <Text style={nameStyle}>
-            {displayName}
+            <Text style={nameStyle}>
+              {displayName}
             </Text>
             {item.isAdmin && (
-                <View style={{   
-                       marginLeft:scale(4),
-                       paddingHorizontal: scale(6),
-                       paddingVertical: verticalScale(1),
-                       borderTopLeftRadius: scale(13),
-                       borderTopRightRadius: scale(10),
-                       borderBottomLeftRadius: 0,
-                       borderBottomRightRadius: scale(10),
-                       alignSelf: "flex-start",
-                       borderWidth: moderateScale(1.5),
-                       borderColor: "#C7A348"
-                     }}>
-                    <Text style={styles.badgeText}>Admin</Text>
-                </View>
+              <View style={{
+                marginLeft: scale(4),
+                paddingHorizontal: scale(6),
+                paddingVertical: verticalScale(1),
+                borderTopLeftRadius: scale(13),
+                borderTopRightRadius: scale(10),
+                borderBottomLeftRadius: 0,
+                borderBottomRightRadius: scale(10),
+                alignSelf: "flex-start",
+                borderWidth: moderateScale(1.5),
+                borderColor: "#C7A348"
+              }}>
+                <Text style={styles.badgeText}>Admin</Text>
+              </View>
             )}
- </View>
-           <View style={{flexDirection:"row",alignItems:'center',gap:scale(4)}}>
-          <HugeiconsIcon
-            icon={Location01Icon}
-            size={moderateScale(15)}
-            color="#00000075"
-            
-          />
-          <Text style={styles.contactPhone}>{item.location}</Text>
-           </View>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: 'center', gap: scale(4) }}>
+            <HugeiconsIcon
+              icon={Location01Icon}
+              size={moderateScale(15)}
+              color="#00000075"
+
+            />
+            <Text style={styles.contactPhone}>{item.location}</Text>
+          </View>
         </View>
 
         <TouchableOpacity style={styles.arrowButton}>
@@ -230,7 +230,7 @@ const {activeTab, setActiveTab } = useContext(AppContext);
       {/* Header (same vibe) */}
       <CommonHeader
         navigation={navigation}
-         title="Members"
+        title="Members"
         rightComponent={
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <TouchableOpacity style={{ marginRight: scale(10) }}>
@@ -271,16 +271,16 @@ const {activeTab, setActiveTab } = useContext(AppContext);
         <View style={styles.tabsBottomBorder} />
       </View>
 
-    <View style={{ flex: 1, padding: scale(10) }}>
+      <View style={{ flex: 1, padding: scale(10) }}>
 
-      {/* List */}
-      <FlatList
-        data={members}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        showsVerticalScrollIndicator={false}
+        {/* List */}
+        <FlatList
+          data={members}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
         />
-        </View>
+      </View>
     </SafeAreaView>
   );
 };
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   tabsRow: {
     paddingHorizontal: scale(14),
     paddingTop: verticalScale(6),
-    alignItems: "center", 
+    alignItems: "center",
   },
   tabItem: {
     marginRight: scale(12),
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
     fontSize: RFValue(8),
   },
 
-// icon image
+  // icon image
   actionIconContainer: {
     width: scale(50),
     height: scale(50),
@@ -567,10 +567,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#C199454D",
     overflow: "hidden",
-    marginRight:scale(10)
+    marginRight: scale(10)
   },
   actionImg: {
-    width: scale(70),  
+    width: scale(70),
     height: scale(70),
     resizeMode: "contain",
   },

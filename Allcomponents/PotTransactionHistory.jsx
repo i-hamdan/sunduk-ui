@@ -8,6 +8,7 @@ import {
   Image,
   ActivityIndicator,
   SafeAreaView,
+  Platform
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
