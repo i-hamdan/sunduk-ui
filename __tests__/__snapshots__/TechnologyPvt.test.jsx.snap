@@ -1,0 +1,1430 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`TechnologyPvt Snapshots should match snapshot 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#fff",
+      "flex": 1,
+    }
+  }
+  testID="safe-area-view"
+>
+  <RCTScrollView
+    showsVerticalScrollIndicator={false}
+    style={
+      [
+        {
+          "backgroundColor": "#fff",
+          "flex": 1,
+        },
+      ]
+    }
+  >
+    <View>
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fff",
+            "elevation": 8,
+            "flexDirection": "row",
+            "justifyContent": "space-between",
+            "marginTop": 3,
+            "paddingHorizontal": 10,
+            "paddingVertical": 13,
+            "shadowColor": "gray",
+            "shadowOffset": {
+              "height": 2,
+              "width": 0,
+            },
+            "shadowOpacity": 0.05,
+            "shadowRadius": 3,
+            "width": "100%",
+          }
+        }
+      >
+        <View
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            testID="icon-ArrowLeft02Icon"
+          />
+        </View>
+        <View
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={false}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        />
+      </View>
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fff",
+            "elevation": 8,
+            "justifyContent": "center",
+            "marginBottom": 20,
+            "marginTop": 20,
+            "paddingHorizontal": 14,
+            "paddingVertical": 14,
+            "shadowColor": "gray",
+            "shadowOffset": {
+              "height": 2,
+              "width": 0,
+            },
+            "shadowOpacity": 0.05,
+            "shadowRadius": 3,
+            "width": "100%",
+          }
+        }
+      >
+        <Text
+          style={
+            {
+              "color": "#000",
+              "fontSize": 58,
+              "fontWeight": "600",
+              "letterSpacing": 0.5,
+              "lineHeight": 52,
+              "textAlign": "center",
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#C19945",
+                "fontSize": 58,
+                "fontWeight": "500",
+                "letterSpacing": 0.5,
+              }
+            }
+          >
+            Sunduk
+            
+
+          </Text>
+          Technology
+          
+
+           Pvt Ltd.
+        </Text>
+      </View>
+      <RCTScrollView
+        showsVerticalScrollIndicator={false}
+        style={
+          [
+            {
+              "backgroundColor": "#fff",
+              "flex": 1,
+            },
+            {
+              "paddingHorizontal": 24,
+            },
+          ]
+        }
+      >
+        <View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                  {
+                    "color": "#C19945",
+                    "marginBottom": 10,
+                  },
+                  false,
+                ]
+              }
+            >
+              Sunduk Ethical Fund
+            </Text>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              Invest in the UAE’s Shariah-Compliant Future 
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Sunduk Ethical Fund offers a pathway to long-term, faith-aligned financial growth through investments that are carefully screened and certified under globally recognized Shariah standards. Every aspect of the fund is guided by Islamic financial ethics and verified by leading Shariah scholars, ensuring that your wealth grows in a halal, transparent, and responsible manner.
+            </Text>
+          </View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              Our Commitment to Authentic Shariah Governance 
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              At Sunduk Ethical Fund, we follow strict Shariah compliance standards based on the rulings and principles of respected Islamic institutions including:
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Darul Uloom Deoband (India)
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Al-Azhar Al-Sharif (Egypt)
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                AAOIFI (Accounting and Auditing Organization for Islamic Financial Institutions, Bahrain)
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                UAE Fatwa and Shariah Supervisory Boards
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Every investment decision is reviewed by qualified Shariah scholars and audited regularly to ensure continuous compliance with Islamic law (Fiqh al-Muamalat).[Text Wrapping Break]We strictly avoid riba (interest), gharar (excessive uncertainty), maysir (gambling), and any activities or sectors deemed haram under Islamic jurisprudence.
+            </Text>
+          </View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              Highlights 
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 18,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                Fully Shariah-Compliant Equity Fund
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Invest only in businesses that meet global and UAE Shariah standards.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 18,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                Certified Oversight
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Regular Shariah audits by independent religious boards and scholars.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 18,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                Ethical Wealth Creation
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Excludes sectors such as conventional banking, alcohol, gambling, pork, tobacco, and adult entertainment.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 18,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                Diversified & Secure Portfolio
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Invests in compliant sectors like Information Technology, Healthcare, Consumer Goods, and Automobiles.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 18,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                Faith-Based Transparency
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Full disclosure of Shariah screening criteria and company-level compliance reviews.
+            </Text>
+          </View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              Our Portfolio Philosophy ?
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              The Sunduk Ethical Fund portfolio is built around ethical stability and long-term sustainability, following both Shariah and socially responsible investing (SRI) principles.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Each company is screened for financial purity (debt ratios, liquidity, and non-compliant income thresholds).
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                All earnings from non-compliant incidental income are purified and donated to charitable causes as per Shariah guidelines.
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Investments are continuously monitored by independent Shariah auditors to maintain compliance and protect investors’ trust.
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              This approach not only ensures spiritual peace of mind but also creates a portfolio that is secure, resilient, and aligned with global Islamic investment ethics.
+            </Text>
+          </View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                  false,
+                  {
+                    "fontSize": 20,
+                  },
+                ]
+              }
+            >
+              Frequently Asked Questions 
+            </Text>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              What is Sunduk Ethical Fund? 
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Sunduk Ethical Fund is an open-ended Shariah-compliant mutual fund that invests in UAE-listed companies adhering to Islamic principles, providing long-term capital appreciation within ethical boundaries
+            </Text>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              Is the fund approved by recognized Islamic authorities?
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Yes. Our investment structure follows Shariah standards approved by globally respected Islamic authorities, including scholars from Deoband, Misr (Egypt), and UAE-based Shariah supervisory councils.
+            </Text>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              What sectors does the fund invest in?
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              We focus on compliant sectors such as Information Technology, Healthcare, Consumer Goods, and Automobiles — areas with low ethical controversy and strong growth potential.
+            </Text>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              How is my investment kept secure and halal?
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Each investment is vetted through multi-level Shariah screening and ongoing compliance checks. Independent Shariah boards and auditors ensure no exposure to prohibited income or unethical practices.
+            </Text>
+          </View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              Who should consider investing? 
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Individuals seeking halal investment opportunities in the UAE
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Investors aiming for long-term wealth creation aligned with faith
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Those preferring transparent, ethical, and socially responsible investing
+              </Text>
+            </View>
+          </View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              What are the potential risks?
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                While compliant and well-diversified, the fund is subject to:
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Market volatility
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Sector limitations due to Shariah filters
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Economic and policy fluctuations
+              </Text>
+            </View>
+          </View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              How can I invest?
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              You can invest online via the Sunduk Mutual Fund portal, through licensed UAE financial advisors, or via approved digital platforms. Choose between lump sum or Systematic Investment Plan (SIP) options.
+            </Text>
+          </View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                  },
+                ]
+              }
+            >
+              Disclaimer 
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              This content is for informational purposes only. Investors should consult a licensed financial advisor and ensure their investment objectives align with Shariah-compliant investment principles before proceeding.
+            </Text>
+          </View>
+        </View>
+      </RCTScrollView>
+    </View>
+  </RCTScrollView>
+</View>
+`;

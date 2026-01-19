@@ -1,0 +1,2963 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ShariaFunds Snapshots should match snapshot 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#fff",
+      "flex": 1,
+    }
+  }
+  testID="safe-area-view"
+>
+  <RCTScrollView
+    showsVerticalScrollIndicator={false}
+    style={
+      [
+        {
+          "backgroundColor": "#fff",
+          "flex": 1,
+        },
+      ]
+    }
+  >
+    <View>
+      <View
+        testID="common-header"
+      >
+        <View
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+          testID="back-button"
+        />
+      </View>
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fff",
+            "elevation": 8,
+            "justifyContent": "center",
+            "marginBottom": 20,
+            "marginTop": 20,
+            "paddingHorizontal": 14,
+            "paddingVertical": 14,
+            "shadowColor": "gray",
+            "shadowOffset": {
+              "height": 2,
+              "width": 0,
+            },
+            "shadowOpacity": 0.05,
+            "shadowRadius": 3,
+            "width": "100%",
+          }
+        }
+      >
+        <Text
+          style={
+            {
+              "color": "#000",
+              "fontSize": 58,
+              "fontWeight": "600",
+              "letterSpacing": 0.5,
+              "lineHeight": 52,
+              "textAlign": "center",
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#C19945",
+                "fontSize": 58,
+                "fontWeight": "500",
+                "letterSpacing": 0.5,
+              }
+            }
+          >
+            Sunduk
+            
+
+          </Text>
+          Shariya
+          
+
+          Funds
+        </Text>
+      </View>
+      <RCTScrollView
+        showsVerticalScrollIndicator={false}
+        style={
+          [
+            {
+              "backgroundColor": "#fff",
+              "flex": 1,
+            },
+            {
+              "paddingHorizontal": 24,
+            },
+          ]
+        }
+      >
+        <View>
+          <View>
+            <Text
+              style={
+                [
+                  {
+                    "color": "#C19945",
+                    "fontSize": 24,
+                    "fontWeight": "600",
+                    "marginBottom": 10,
+                  },
+                ]
+              }
+            >
+              Portfolio Allocation Guide
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Welcome to the official portfolio allocation guide of Sunduk Shariya Funds. This document provides a comprehensive breakdown of our recommended fund allocations across varying risk profiles — Low, Medium, and High. Our approach is designed to align with diverse investor objectives while maintaining Shariya-compliant investment principles.
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              This guide categorises investments into three primary fund types:
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "marginTop": 10,
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                1. Large Cap Funds
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Focused on stable, established companies with consistent returns.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "marginTop": 10,
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                2. Diversified Funds
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Mid/Small Cap and multi-sector equity exposure for balanced growth.h
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "marginTop": 10,
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    {
+                      "color": "#000",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    },
+                  ]
+                }
+              >
+                3. Debt Funds
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Fixed income instruments for stability and capital preservation.
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Each risk profile is presented with a clear allocation strategy, sector exposure, and the rationale behind the distribution.
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Here’s bifurcate the three tables into the three fund categories:
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "marginTop": 10,
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Large Cap Funds
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "marginTop": 10,
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Diversified Fund (Mid/Small Cap / Multi-Sector Equity)
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "flex-start",
+                  "flexDirection": "row",
+                  "marginTop": 10,
+                  "paddingHorizontal": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "fontSize": 18,
+                      "lineHeight": 22,
+                      "marginRight": 8,
+                    },
+                    false,
+                  ]
+                }
+              >
+                •
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#00000075",
+                      "flex": 1,
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "lineHeight": 20,
+                    },
+                    false,
+                  ]
+                }
+              >
+                Debt Fund (Debt / Fixed Income / Cash)
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Each risk level (Low, Medium, High) is categorized separately — not clubbed together.
+            </Text>
+          </View>
+          <Text
+            style={
+              {
+                "color": "#C19945",
+                "fontSize": 22,
+                "fontWeight": "600",
+                "marginLeft": 10,
+                "marginTop": 6,
+                "width": "70%",
+              }
+            }
+          >
+            Low Risk Allocation (Conservative)
+          </Text>
+          <View
+            style={
+              {
+                "backgroundColor": "#FFF",
+                "borderColor": "#EAD08A",
+                "borderRadius": 14,
+                "borderWidth": 0.3,
+                "marginBottom": 12,
+                "marginHorizontal": 5,
+                "marginTop": 10,
+                "padding": 14,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "paddingVertical": 20,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "justifyContent": "center",
+                    "marginRight": 15,
+                  }
+                }
+              >
+                <View
+                  testID="pie-chart"
+                />
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                      "marginTop": 2,
+                      "position": "absolute",
+                    }
+                  }
+                >
+                  <Text
+                    style={
+                      {
+                        "color": "rgba(0, 0, 0, 0.5)",
+                        "fontSize": 10,
+                        "fontWeight": "500",
+                      }
+                    }
+                  >
+                    Total
+                  </Text>
+                  <Text
+                    style={
+                      {
+                        "color": "#000",
+                        "fontSize": 12,
+                        "fontWeight": "600",
+                      }
+                    }
+                  >
+                    100%
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={
+                  {
+                    "gap": 10,
+                    "justifyContent": "center",
+                  }
+                }
+              >
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "marginBottom": 6,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "borderRadius": 5,
+                          "height": 10,
+                          "marginRight": 8,
+                          "width": 10,
+                        },
+                        {
+                          "backgroundColor": "#9400BD",
+                        },
+                      ]
+                    }
+                  />
+                  <Text
+                    style={
+                      {
+                        "color": "#333",
+                        "fontSize": 12,
+                      }
+                    }
+                  >
+                    Large Corp Funds – 55%
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "marginBottom": 6,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "borderRadius": 5,
+                          "height": 10,
+                          "marginRight": 8,
+                          "width": 10,
+                        },
+                        {
+                          "backgroundColor": "#37B5EF",
+                        },
+                      ]
+                    }
+                  />
+                  <Text
+                    style={
+                      {
+                        "color": "#333",
+                        "fontSize": 12,
+                      }
+                    }
+                  >
+                    Diversified Funds – 25%
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "marginBottom": 6,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "borderRadius": 5,
+                          "height": 10,
+                          "marginRight": 8,
+                          "width": 10,
+                        },
+                        {
+                          "backgroundColor": "#F91E4A",
+                        },
+                      ]
+                    }
+                  />
+                  <Text
+                    style={
+                      {
+                        "color": "#333",
+                        "fontSize": 12,
+                      }
+                    }
+                  >
+                    Debt Funds – 20%
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 19,
+                    "fontWeight": "600",
+                    "marginBottom": 17,
+                  }
+                }
+              >
+                Large Cap Fund
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 19,
+                    "fontWeight": "500",
+                    "marginBottom": 17,
+                  }
+                }
+              >
+                55%
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "marginBottom": 10,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Sector Included
+            </Text>
+            <View
+              style={
+                {
+                  "gap": 10,
+                  "marginBottom": 10,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  IT (12%)
+                </Text>
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Consumer Staples (15%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Utilities/Power (8%)
+                </Text>
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Banking (10%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Healthcare & Pharma (10%)
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Rational
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 18,
+                  "marginBottom": 8,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Focused on established, low-volatility, dividend-paying companies.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "600",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                Diversified Fund
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                25%
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "marginTop": 10,
+                }
+              }
+            >
+              Sector Included
+            </Text>
+            <View
+              style={
+                {
+                  "gap": 10,
+                  "marginBottom": 10,
+                  "marginTop": 5,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Capital good/industrial (5%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Others (Commodities/Services) (20%)
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Rational
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 18,
+                  "marginBottom": 8,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Provides moderate exposure to cyclical sectors for growth.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "600",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                Debt Fund
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                20%
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "marginTop": 10,
+                }
+              }
+            >
+              Sector Included
+            </Text>
+            <View
+              style={
+                {
+                  "gap": 10,
+                  "marginBottom": 10,
+                  "marginTop": 5,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Debt / Fixed Income / Cash (20%)
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Rational
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 18,
+                  "marginBottom": 8,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Stabilizes portfolio with steady income and low risk.
+            </Text>
+          </View>
+          <Text
+            style={
+              [
+                {
+                  "color": "#C19945",
+                  "fontSize": 22,
+                  "fontWeight": "600",
+                  "marginLeft": 10,
+                  "marginTop": 6,
+                  "width": "70%",
+                },
+              ]
+            }
+          >
+            Medium Risk Allocation (Balanced)
+          </Text>
+          <View
+            style={
+              {
+                "backgroundColor": "#FFF",
+                "borderColor": "#EAD08A",
+                "borderRadius": 14,
+                "borderWidth": 0.3,
+                "marginBottom": 12,
+                "marginHorizontal": 5,
+                "marginTop": 10,
+                "padding": 14,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "paddingVertical": 20,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "justifyContent": "center",
+                    "marginRight": 15,
+                  }
+                }
+              >
+                <View
+                  testID="pie-chart"
+                />
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                      "marginTop": 2,
+                      "position": "absolute",
+                    }
+                  }
+                >
+                  <Text
+                    style={
+                      {
+                        "color": "rgba(0, 0, 0, 0.5)",
+                        "fontSize": 10,
+                        "fontWeight": "500",
+                      }
+                    }
+                  >
+                    Total
+                  </Text>
+                  <Text
+                    style={
+                      {
+                        "color": "#000",
+                        "fontSize": 12,
+                        "fontWeight": "600",
+                      }
+                    }
+                  >
+                    100%
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={
+                  {
+                    "gap": 10,
+                    "justifyContent": "center",
+                  }
+                }
+              >
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "marginBottom": 6,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "borderRadius": 5,
+                          "height": 10,
+                          "marginRight": 8,
+                          "width": 10,
+                        },
+                        {
+                          "backgroundColor": "#9400BD",
+                        },
+                      ]
+                    }
+                  />
+                  <Text
+                    style={
+                      {
+                        "color": "#333",
+                        "fontSize": 12,
+                      }
+                    }
+                  >
+                    Large Corp Funds – 50%
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "marginBottom": 6,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "borderRadius": 5,
+                          "height": 10,
+                          "marginRight": 8,
+                          "width": 10,
+                        },
+                        {
+                          "backgroundColor": "#37B5EF",
+                        },
+                      ]
+                    }
+                  />
+                  <Text
+                    style={
+                      {
+                        "color": "#333",
+                        "fontSize": 12,
+                      }
+                    }
+                  >
+                    Diversified Funds – 35%
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "marginBottom": 6,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "borderRadius": 5,
+                          "height": 10,
+                          "marginRight": 8,
+                          "width": 10,
+                        },
+                        {
+                          "backgroundColor": "#F91E4A",
+                        },
+                      ]
+                    }
+                  />
+                  <Text
+                    style={
+                      {
+                        "color": "#333",
+                        "fontSize": 12,
+                      }
+                    }
+                  >
+                    Debt Funds – 15%
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 19,
+                    "fontWeight": "600",
+                    "marginBottom": 17,
+                  }
+                }
+              >
+                Large Cap Fund
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 19,
+                    "fontWeight": "500",
+                    "marginBottom": 17,
+                  }
+                }
+              >
+                50%
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "marginBottom": 10,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Sector Included
+            </Text>
+            <View
+              style={
+                {
+                  "gap": 10,
+                  "marginBottom": 10,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  IT (15%)
+                </Text>
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Consumer Staples (10%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Capital good/industrial (10%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Auto/Auto Components (7%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Healthcare (8%)
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Rational
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 18,
+                  "marginBottom": 8,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Balanced exposure across stable and moderately volatile large-cap sectors.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "600",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                Diversified Fund
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                35%
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "marginTop": 10,
+                }
+              }
+            >
+              Sector Included
+            </Text>
+            <View
+              style={
+                {
+                  "gap": 10,
+                  "marginBottom": 10,
+                  "marginTop": 5,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Materials/Chemicals (10%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Diversified Mid-Cap & Small-Cap (25%)
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Rational
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 18,
+                  "marginBottom": 8,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Growth-driven allocation with moderate market exposure.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "600",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                Debt Fund
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                15%
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "marginTop": 10,
+                }
+              }
+            >
+              Sector Included
+            </Text>
+            <View
+              style={
+                {
+                  "gap": 10,
+                  "marginBottom": 10,
+                  "marginTop": 5,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Debt / Fixed Income (15%)
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Rational
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 18,
+                  "marginBottom": 8,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Provides downside protection and stable yield.
+            </Text>
+          </View>
+          <Text
+            style={
+              [
+                {
+                  "color": "#C19945",
+                  "fontSize": 22,
+                  "fontWeight": "600",
+                  "marginLeft": 10,
+                  "marginTop": 6,
+                  "width": "70%",
+                },
+              ]
+            }
+          >
+            High Risk Allocation (Aggressive Growth)
+          </Text>
+          <View
+            style={
+              {
+                "backgroundColor": "#FFF",
+                "borderColor": "#EAD08A",
+                "borderRadius": 14,
+                "borderWidth": 0.3,
+                "marginBottom": 12,
+                "marginHorizontal": 5,
+                "marginTop": 10,
+                "padding": 14,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "paddingVertical": 20,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "justifyContent": "center",
+                    "marginRight": 15,
+                  }
+                }
+              >
+                <View
+                  testID="pie-chart"
+                />
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                      "marginTop": 2,
+                      "position": "absolute",
+                    }
+                  }
+                >
+                  <Text
+                    style={
+                      {
+                        "color": "rgba(0, 0, 0, 0.5)",
+                        "fontSize": 10,
+                        "fontWeight": "500",
+                      }
+                    }
+                  >
+                    Total
+                  </Text>
+                  <Text
+                    style={
+                      {
+                        "color": "#000",
+                        "fontSize": 12,
+                        "fontWeight": "600",
+                      }
+                    }
+                  >
+                    100%
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={
+                  {
+                    "gap": 10,
+                    "justifyContent": "center",
+                  }
+                }
+              >
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "marginBottom": 6,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "borderRadius": 5,
+                          "height": 10,
+                          "marginRight": 8,
+                          "width": 10,
+                        },
+                        {
+                          "backgroundColor": "#9400BD",
+                        },
+                      ]
+                    }
+                  />
+                  <Text
+                    style={
+                      {
+                        "color": "#333",
+                        "fontSize": 12,
+                      }
+                    }
+                  >
+                    Large Corp Funds – 40%
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "marginBottom": 6,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "borderRadius": 5,
+                          "height": 10,
+                          "marginRight": 8,
+                          "width": 10,
+                        },
+                        {
+                          "backgroundColor": "#37B5EF",
+                        },
+                      ]
+                    }
+                  />
+                  <Text
+                    style={
+                      {
+                        "color": "#333",
+                        "fontSize": 12,
+                      }
+                    }
+                  >
+                    Diversified Funds – 35%
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "marginBottom": 6,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "borderRadius": 5,
+                          "height": 10,
+                          "marginRight": 8,
+                          "width": 10,
+                        },
+                        {
+                          "backgroundColor": "#F91E4A",
+                        },
+                      ]
+                    }
+                  />
+                  <Text
+                    style={
+                      {
+                        "color": "#333",
+                        "fontSize": 12,
+                      }
+                    }
+                  >
+                    Debt Funds – 25%
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 19,
+                    "fontWeight": "600",
+                    "marginBottom": 17,
+                  }
+                }
+              >
+                Large Cap Fund
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 19,
+                    "fontWeight": "500",
+                    "marginBottom": 17,
+                  }
+                }
+              >
+                40%
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "marginBottom": 10,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Sector Included
+            </Text>
+            <View
+              style={
+                {
+                  "gap": 10,
+                  "marginBottom": 10,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  IT (15%)
+                </Text>
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Auto/Auto Components (7%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Consumer Staples & Healthcare (10%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Capital Goods/Industrials (8%)
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Rational
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 18,
+                  "marginBottom": 8,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Retains stability through quality large-cap holdings.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "600",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                Diversified Fund
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                35%
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "marginTop": 10,
+                }
+              }
+            >
+              Sector Included
+            </Text>
+            <View
+              style={
+                {
+                  "gap": 10,
+                  "marginBottom": 10,
+                  "marginTop": 5,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Materials/Chemicals (10%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Construction/Building Materials (8%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Consumer Discretionary/Durables (6%)
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Small Cap/Growth Sectors (11%)
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Rational
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 18,
+                  "marginBottom": 8,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Aggressive growth exposure through diversified and emerging sectors.
+            </Text>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "600",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                Debt Fund
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#000",
+                    "fontSize": 18,
+                    "fontWeight": "500",
+                    "marginBottom": 2,
+                  }
+                }
+              >
+                25%
+              </Text>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 18,
+                  "fontWeight": "500",
+                  "marginTop": 10,
+                }
+              }
+            >
+              Sector Included
+            </Text>
+            <View
+              style={
+                {
+                  "gap": 10,
+                  "marginBottom": 10,
+                  "marginTop": 5,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "borderColor": "#EAD08A",
+                        "borderRadius": 12,
+                        "borderWidth": 0.3,
+                        "color": "#C19945",
+                        "fontWeight": "500",
+                        "paddingHorizontal": 10,
+                        "paddingVertical": 7,
+                      },
+                    ]
+                  }
+                >
+                  Debt / Cash Equivalents (25%)
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 17,
+                  "fontWeight": "500",
+                  "lineHeight": 20,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Rational
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#00000075",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "lineHeight": 18,
+                  "marginBottom": 8,
+                  "textAlign": "justify",
+                }
+              }
+            >
+              Maintains liquidity and cushions against volatility.
+            </Text>
+          </View>
+          <Text
+            style={
+              {
+                "color": "#000",
+                "fontSize": 19,
+                "fontWeight": "600",
+                "marginBottom": 10,
+                "marginTop": 4,
+              }
+            }
+          >
+            Summary Across Risk Levels
+          </Text>
+          <View
+            style={
+              {
+                "backgroundColor": "#fff",
+                "borderColor": "#E8E2D0",
+                "borderRadius": 12,
+                "borderWidth": 0.5,
+                "elevation": 3,
+                "marginBottom": 15,
+                "padding": 14,
+                "shadowColor": "#C19945",
+                "shadowOffset": {
+                  "height": 2,
+                  "width": 0,
+                },
+                "shadowOpacity": 0.05,
+                "shadowRadius": 3,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "paddingVertical": 6,
+                  "width": "105%",
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#000",
+                      "flex": 1,
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "textAlign": "center",
+                    },
+                    {
+                      "fontSize": 15,
+                      "textAlign": "left",
+                    },
+                  ]
+                }
+              >
+                Risk Level
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#000",
+                      "flex": 1,
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "textAlign": "center",
+                    },
+                    {
+                      "fontSize": 15,
+                    },
+                  ]
+                }
+              >
+                Large
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#000",
+                      "flex": 1,
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "textAlign": "center",
+                    },
+                    {
+                      "fontSize": 15,
+                    },
+                  ]
+                }
+              >
+                Diversified
+              </Text>
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#000",
+                      "flex": 1,
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "textAlign": "center",
+                    },
+                    {
+                      "fontSize": 15,
+                    },
+                  ]
+                }
+              >
+                Debt
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "paddingVertical": 6,
+                  "width": "105%",
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#000",
+                      "flex": 1,
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "textAlign": "center",
+                    },
+                    {
+                      "textAlign": "left",
+                    },
+                  ]
+                }
+              >
+                Low
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#00000090",
+                    "flex": 1,
+                    "fontSize": 13,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                55%
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#00000090",
+                    "flex": 1,
+                    "fontSize": 13,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                25%
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#00000090",
+                    "flex": 1,
+                    "fontSize": 13,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                20%
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "paddingVertical": 6,
+                  "width": "105%",
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#000",
+                      "flex": 1,
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "textAlign": "center",
+                    },
+                    {
+                      "textAlign": "left",
+                    },
+                  ]
+                }
+              >
+                Medium
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#00000090",
+                    "flex": 1,
+                    "fontSize": 13,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                50%
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#00000090",
+                    "flex": 1,
+                    "fontSize": 13,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                35%
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#00000090",
+                    "flex": 1,
+                    "fontSize": 13,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                15%
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "paddingVertical": 6,
+                  "width": "105%",
+                }
+              }
+            >
+              <Text
+                style={
+                  [
+                    {
+                      "color": "#000",
+                      "flex": 1,
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "textAlign": "center",
+                    },
+                    {
+                      "textAlign": "left",
+                    },
+                  ]
+                }
+              >
+                High
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#00000090",
+                    "flex": 1,
+                    "fontSize": 13,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                40%
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#00000090",
+                    "flex": 1,
+                    "fontSize": 13,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                35%
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#00000090",
+                    "flex": 1,
+                    "fontSize": 13,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                25%
+              </Text>
+            </View>
+          </View>
+          <View>
+            <Text
+              style={
+                {
+                  "color": "#000",
+                  "fontSize": 19,
+                  "fontWeight": "600",
+                  "marginBottom": 5,
+                  "marginTop": 4,
+                }
+              }
+            >
+              Key Observations
+            </Text>
+            <View
+              style={
+                [
+                  {
+                    "marginBottom": 30,
+                  },
+                ]
+              }
+            >
+              <View
+                style={
+                  [
+                    {
+                      "alignItems": "flex-start",
+                      "flexDirection": "row",
+                      "marginTop": 10,
+                      "paddingHorizontal": 10,
+                    },
+                    {
+                      "alignItems": "center",
+                      "gap": 10,
+                    },
+                  ]
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "color": "#000",
+                        "fontSize": 18,
+                        "fontWeight": "600",
+                        "lineHeight": 20,
+                      },
+                    ]
+                  }
+                >
+                  •
+                </Text>
+                <Text
+                  style={
+                    [
+                      {
+                        "color": "#000",
+                        "fontSize": 15,
+                        "fontWeight": "600",
+                        "lineHeight": 20,
+                      },
+                    ]
+                  }
+                >
+                  Large Cap allocation decreases
+                </Text>
+              </View>
+              <Text
+                style={
+                  {
+                    "color": "#00000075",
+                    "fontSize": 14,
+                    "fontWeight": "500",
+                    "lineHeight": 20,
+                    "textAlign": "justify",
+                  }
+                }
+              >
+                Provides downside protection AV stable yield.
+              </Text>
+              <View
+                style={
+                  [
+                    {
+                      "alignItems": "flex-start",
+                      "flexDirection": "row",
+                      "marginTop": 10,
+                      "paddingHorizontal": 10,
+                    },
+                    {
+                      "alignItems": "center",
+                      "gap": 10,
+                    },
+                  ]
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "color": "#000",
+                        "fontSize": 18,
+                        "fontWeight": "600",
+                        "lineHeight": 20,
+                      },
+                    ]
+                  }
+                >
+                  •
+                </Text>
+                <Text
+                  style={
+                    [
+                      {
+                        "color": "#000",
+                        "fontSize": 15,
+                        "fontWeight": "600",
+                        "lineHeight": 20,
+                      },
+                    ]
+                  }
+                >
+                  Diversified allocation
+                </Text>
+              </View>
+              <Text
+                style={
+                  {
+                    "color": "#00000075",
+                    "fontSize": 14,
+                    "fontWeight": "500",
+                    "lineHeight": 20,
+                    "textAlign": "justify",
+                  }
+                }
+              >
+                remains fairly steady for balanced growth (25–35%).
+              </Text>
+              <View
+                style={
+                  [
+                    {
+                      "alignItems": "flex-start",
+                      "flexDirection": "row",
+                      "marginTop": 10,
+                      "paddingHorizontal": 10,
+                    },
+                    {
+                      "alignItems": "center",
+                      "gap": 10,
+                    },
+                  ]
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "color": "#000",
+                        "fontSize": 18,
+                        "fontWeight": "600",
+                        "lineHeight": 20,
+                      },
+                    ]
+                  }
+                >
+                  •
+                </Text>
+                <Text
+                  style={
+                    [
+                      {
+                        "color": "#000",
+                        "fontSize": 15,
+                        "fontWeight": "600",
+                        "lineHeight": 20,
+                      },
+                    ]
+                  }
+                >
+                  Debt allocation
+                </Text>
+              </View>
+              <Text
+                style={
+                  {
+                    "color": "#00000075",
+                    "fontSize": 14,
+                    "fontWeight": "500",
+                    "lineHeight": 20,
+                    "textAlign": "justify",
+                  }
+                }
+              >
+                fluctuates (20% → 25%) to balance overall portfolio volatility.
+              </Text>
+            </View>
+          </View>
+        </View>
+      </RCTScrollView>
+    </View>
+  </RCTScrollView>
+</View>
+`;
