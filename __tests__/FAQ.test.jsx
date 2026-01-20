@@ -867,8 +867,8 @@ describe('FAQ', () => {
     });
 
     it('should mention AML', () => {
-      const { getByText,getAllByText } = render(<FAQ />);
-      expect(getAllByText(/AML/)).toBeTruthy();
+      const { getAllByText } = render(<FAQ />);
+      expect(getAllByText(/AML/).length).toBeGreaterThan(0);
     });
 
     it('should mention KYC', () => {
@@ -918,8 +918,8 @@ describe('FAQ', () => {
     });
 
     it('should mention banking as prohibited', () => {
-      const { getByText,getAllByText } = render(<FAQ />);
-      expect(getAllByText(/banking/)).toBeTruthy();
+      const { getAllByText } = render(<FAQ />);
+      expect(getAllByText(/banking/).length).toBeGreaterThan(0);
     });
 
     it('should mention adult entertainment as prohibited', () => {
@@ -1103,6 +1103,40 @@ describe('FAQ', () => {
     it('should handle different screen widths', () => {
       const { toJSON } = render(<FAQ />);
       expect(toJSON()).toBeTruthy();
+    });
+  });
+
+  // ================== Snapshot Tests ==================
+
+  describe('Snapshots', () => {
+    it('should match snapshot for FAQ component', () => {
+      const { toJSON } = render(<FAQ />);
+      expect(toJSON()).toMatchSnapshot();
+    });
+
+    it('should match snapshot for FAQ with all sections rendered', () => {
+      const tree = render(<FAQ />);
+      expect(tree.toJSON()).toMatchSnapshot();
+    });
+
+    it('should match snapshot structure for header section', () => {
+      const { getByText, toJSON } = render(<FAQ />);
+      
+      // Verify key elements exist before snapshot
+      expect(getByText('Sunduk')).toBeTruthy();
+      expect(getByText(/User FAQ/)).toBeTruthy();
+      
+      expect(toJSON()).toMatchSnapshot();
+    });
+
+    it('should match snapshot for complete FAQ content', () => {
+      const { toJSON, getByText } = render(<FAQ />);
+      
+      // Verify all 9 sections are rendered
+      expect(getByText(/1\. About Sunduk/)).toBeTruthy();
+      expect(getByText(/9\. Support/)).toBeTruthy();
+      
+      expect(toJSON()).toMatchSnapshot();
     });
   });
 });

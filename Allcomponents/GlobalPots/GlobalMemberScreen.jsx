@@ -7,6 +7,7 @@ import {
   FlatList,
   Image,
   ScrollView,
+  Platform
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
