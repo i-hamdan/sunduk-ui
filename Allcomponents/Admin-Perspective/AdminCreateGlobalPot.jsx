@@ -212,7 +212,7 @@ const AdminCreateGlobalPotScreen = ({ route, navigation }) => {
     const formData = new FormData();
 
     // ================= BASIC POT DATA =================
-    formData.append("globalPotRequestType", requestType); 
+    formData.append("adminRequestType", requestType); 
     // "CREATE_POT"  OR  "SAVE_DRAFT"
 
     formData.append("caseTitle", title.trim());
@@ -339,7 +339,7 @@ if (documentsData.testimonials?.length > 0) {
 
     // ================= API CALL =================
     const response = await axios.post(
-      `${BACKEND_URL}/api/sunduk-service/global-pot`,
+      `${BACKEND_URL}/api/sunduk-service/sunduk-admin`,
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },

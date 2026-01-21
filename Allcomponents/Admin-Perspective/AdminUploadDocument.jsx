@@ -246,20 +246,20 @@ useEffect(() => {
     const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   
     
-  useEffect(() => {
-    if (!createdAsAdmin) return;
+  // useEffect(() => {
+  //   if (!createdAsAdmin) return;
   
-    const selfAdmin = {
-      uuid: userData.uuid,
-      fullName: userData.fullName,
-    };
+  //   const selfAdmin = {
+  //     uuid: userData.uuid,
+  //     fullName: userData.fullName,
+  //   };
   
-    setSelectedAdmins(prev =>
-      prev.some(a => a.uuid === selfAdmin.uuid)
-        ? prev
-        : [...prev, selfAdmin]
-    );
-  }, [createdAsAdmin]);
+  //   setSelectedAdmins(prev =>
+  //     prev.some(a => a.uuid === selfAdmin.uuid)
+  //       ? prev
+  //       : [...prev, selfAdmin]
+  //   );
+  // }, [createdAsAdmin]);
   
   useEffect(() => {
     if (createdForSelf) {
