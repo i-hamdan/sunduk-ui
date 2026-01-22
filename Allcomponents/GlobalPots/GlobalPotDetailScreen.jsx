@@ -29,6 +29,9 @@ import Testimonial from "../Testimonials/Testimonial";
 import FAQs from "../FAQs/FAQs";
 import badgeglobalimg from "../../assets/GlobalScreenimages/badgeglobalimg.png";
 import { AppContext } from "../ContextApi";
+import GlobalPotTopTabs from "./GlobalPotTopTabs";
+
+
 
 const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
@@ -46,7 +49,6 @@ const CATEGORY_BG = "rgba(0,0,0,0.38)";
 const VERIFIED_BLUE = "#20A4FF";
 const PENDING_ORANGE = "#F2994A";
 
-const TABS = ["Overview", "Document","Members","Transactions", "Chats"];
 
 // Default description
 const DEFAULT_DESCRIPTION =
@@ -57,10 +59,34 @@ const DESC_MAX_LINES = 6;
 
 const GlobalPotsDetailScreen = ({ route }) => {
   const navigation = useNavigation();
-  const data = route?.params?.data || {};
-  const images = data?.images?.length ? data.images : [];
+  
+  console.log(images, "this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
+  
+const DUMMY_POT_DATA = {
+  title: "Help for Medical Treatment",
+  description:
+    "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals.\n\n• Supports families by giving clear guidance on medication and follow-ups.",
 
-console.log(images,"this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
+  images: [
+    require("../../assets/GlobalScreenimages/BXBimg.png"),
+    require("../../assets/GlobalScreenimages/educationimg.png"),
+    require("../../assets/GlobalScreenimages/healthimg.png"),
+  ],
+
+  progress: 45,
+  goal: 500000,
+  raised: 225000,
+  contributedBalance: 25000,
+  hasContributed: true,
+  
+  goalDate: "25 July 2025",
+  
+  location: "Mumbai, India",
+  totalMembers: 128,
+};
+
+  const data = route?.params?.data ?? DUMMY_POT_DATA;
+  const images = data?.images?.length ? data.images : [];
 
 
   const hasContributed = !!data?.hasContributed;
@@ -68,7 +94,6 @@ console.log(images,"this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn"
   const [activeImage, setActiveImage] = useState(0);
 
   // default Ask when coming from global pot -> pass { fromAsk: true }
-  const {activeTab, setActiveTab } = useContext(AppContext);
   const [descExpanded, setDescExpanded] = useState(false);
   const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
@@ -177,406 +202,30 @@ console.log(images,"this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn"
     </View>
   );
 
-  // useFocusEffect(
-  //   useCallback(() => {
-  //   if (activeTab === "Transactions") {
-  //   navigation.navigate("GlobalTransaction", { pot: data });
-  //   return;
-  // }
-  //   else if (activeTab === "Members") {
-  //   navigation.navigate("GlobalMember", { pot: data });
-  //   return;
-  // }
-  //   }, [])
-  // );
-
-
-useEffect(()=>{
-      if (activeTab === "Transactions") {
-    navigation.navigate("GlobalTransaction", { pot: data });
-    return;
-  }
-    else if (activeTab === "Members") {
-    navigation.navigate("GlobalMember", { pot: data });
-    return;
-  }
-      else if (activeTab === "Document") {
-    navigation.navigate("Documents", { pot: data });
-    return;
-  }
-},[activeTab])  
-
 
 
   return (
     <SafeAreaView style={styles.screen}>
       {/* Header with Title */}
-  <CommonHeader
-  navigation={navigation}
-  title={headerTitle}   // ✅ yahan title pass hoga
-  rightComponent={
-    <View style={{ flexDirection: "row", alignItems: "center" }}>
-      <TouchableOpacity style={{ marginLeft: scale(14) }}>
-        <HugeiconsIcon
-          icon={MoreVerticalCircle01Icon}
-          size={24}
-          color="#000"
-        />
-      </TouchableOpacity>
-    </View>
-  }
-/>
-
-      {/* Tabs with underline indicator */}
-      <View style={styles.tabsWrap}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabsRow}
-        >
-          {TABS.map((tab) => {
-            const active = tab === activeTab;
-
-            return (
-             <TouchableOpacity
-  key={tab}
-onPress={() => {
-  setActiveTab(tab);
-  if (tab === "Transactions") {
-    navigation.navigate("GlobalTransaction", { pot: data });
-    return;
-  }
-    else if (tab === "Members") {
-    navigation.navigate("GlobalMember", { pot: data });
-    return;
-  }
-        else if (activeTab === "Document") {
-    navigation.navigate("Documents", { pot: data });
-    return;
-  }
-}}
-  activeOpacity={0.85}
-  style={styles.tabItem}
->
-                <Text
-                  style={[
-                    styles.tabText,
-                    active ? styles.tabTextActive : styles.tabTextInactive,
-                  ]}
-                >
-                  {tab}
-                </Text>
-                {/* Golden underline for active tab */}
-                {active && <View style={styles.tabUnderline} />}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-        
-        {/* Bottom border line */}
-        <View style={styles.tabsBottomBorder} />
-      </View>
-
-      {/* Content */}
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-      >
-        {/* Image area */}
-        <View
-          style={styles.heroWrap}
-          onLayout={(e) => setHeroW(e.nativeEvent.layout.width)}
-        >
-          {images?.length > 0 ? (
-            <ScrollView
-              ref={imgScrollRef}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={onMomentumEnd}
-              bounces={false}
-              overScrollMode="never"
-            >
-              {images.map((img, idx) => (
-                <Image
-                  key={idx}
-                  source={img}
-                  style={[styles.heroImg, { width: heroW }]}
-                />
-              ))}
-            </ScrollView>
-          ) : (
-            <View
-              style={[
-                styles.heroImg,
-                { width: heroW },
-                styles.heroImgPlaceholder,
-              ]}
-            >
-              <Text style={{ color: "#777" }}>No Image</Text>
-            </View>
-          )}
-
-          {/* Category + Urgent badges */}
-          {Platform.OS === "ios" ? (
-            <View style={styles.heroTopRow} pointerEvents="none">
-              <BlurView
-                blurType="light"
-                blurAmount={20}
-                style={styles.badgeBlur}
-              >
-                <View style={[styles.badgeBase, styles.badgeCategory]}>
-                  <Text style={styles.badgeText}>
-                    {data?.category || "—"}
-                  </Text>
-                </View>
-              </BlurView>
-              {data?.urgent ? (
-                <BlurView
-                  blurType="light"
-                  blurAmount={20}
-                  style={styles.badgeBlur}
-                >
-                  <View style={[styles.badgeBase, styles.badgeUrgent]}>
-                    <Text style={styles.badgeText}>Urgent</Text>
-                  </View>
-                </BlurView>
-              ) : null}
-            </View>
-          ) : (
-            <View style={styles.heroTopRow} pointerEvents="none">
-              <View style={[styles.badgeBase, styles.badgeCategory]}>
-                <Text style={styles.badgeText}>{data?.category || "—"}</Text>
-              </View>
-              {data?.urgent ? (
-                <View style={[styles.badgeBase, styles.badgeUrgent]}>
-                  <Text style={styles.badgeText}>Urgent</Text>
-                </View>
-              ) : null}
-            </View>
-          )}
-
-          {/* Dots */}
-          {images?.length > 1 ? (
-            <View style={styles.dotsWrap} pointerEvents="none">
-              {images.map((_, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.dot,
-                    activeImage === i ? styles.dotActive : styles.dotInactive,
-                  ]}
-                />
-              ))}
-            </View>
-          ) : null}
-
-          {/*  BADGES ROW - Inside heroWrap for proper responsive positioning */}
-          <View style={styles.badgesRow} pointerEvents="none">
-            {data?.verified && (
-              <View style={styles.verifiedBadge}>
-                <Image source={verifiedimg} style={styles.verifyimgBadge} />
-                <Text style={styles.vVerifiedText}>Verified</Text>
-              </View>
-            )}
-
-            <View
-              style={[
-                styles.peopleBadge,
-                hasContributed && styles.peopleBadgeContributed,
-              ]}
-            >
+      <CommonHeader
+        navigation={navigation}
+        title={headerTitle}   // ✅ yahan title pass hoga
+        rightComponent={
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <TouchableOpacity style={{ marginLeft: scale(14) }}>
               <HugeiconsIcon
-                icon={UserIcon}
-                size={moderateScale(16)}
-                color={hasContributed ? "#FFFFFF" : "#000000"}
-                strokeWidth={1.5}
+                icon={MoreVerticalCircle01Icon}
+                size={24}
+                color="#000"
               />
-              <Text
-                style={[
-                  styles.peopleCountText,
-                  hasContributed && styles.peopleCountTextContributed,
-                ]}
-              >
-                {data?.people ?? 0}
-              </Text>
-              {hasContributed && <Text style={styles.youText}> + You</Text>}
-            </View>
+            </TouchableOpacity>
           </View>
-        </View>
+        }
+      />
+        <View style={{ flex: 1 }}>
+    <GlobalPotTopTabs pot={data} />
+  </View>
 
-        {/* Title */}
-        <Text style={styles.title} numberOfLines={3}>
-          {data?.title || ""}
-        </Text>
-
-        {/* Location */}
-        {data?.location ? (
-          <View style={styles.locationRow}>
-            <HugeiconsIcon
-              icon={Location01Icon}
-              size={18}
-              color={TEXT_MUTED}
-              strokeWidth={2.5}
-            />
-            <Text style={styles.locationText}>{data.location}</Text>
-          </View>
-        ) : null}
-
-        {/* Balances row */}
-        <View style={styles.balanceRow}>
-          <View style={styles.balanceBox}>
-            <Text style={styles.balanceLabel}>Current Balance</Text>
-            <Text style={styles.balanceValue} numberOfLines={1}>
-              <Text style={styles.balanceAED}>AED </Text>
-              {formatAED(currentBalance)}
-            </Text>
-          </View>
-
-          <View style={[styles.balanceBox, styles.balanceBoxRight]}>
-            <Text style={styles.balanceLabel}>Contributed Balance</Text>
-            <Text style={styles.balanceValue} numberOfLines={1}>
-              <Text style={styles.balanceAED}>AED </Text>
-              {formatAED(contributedBalance)}
-            </Text>
-          </View>
-        </View>
-
-        {/* Progress + Goal */}
-        <View style={styles.progressBarOuter}>
-          <View
-            style={[
-              styles.progressBarInner,
-              { width: `${Math.min(Math.max(progress, 0), 100)}%` },
-            ]}
-          />
-        </View>
-
-        <View style={styles.progressRow}>
-          <Text style={styles.progressLeft}>{progress}% Complete</Text>
-
-          <Text style={styles.goalRight}>
-            <Text style={styles.goalRightMuted}>Goal </Text>
-            <Text style={styles.goalRightBold}>
-              <Text style={styles.goalRightAED}>AED </Text>
-              {formatAED(goal)}
-            </Text>
-          </Text>
-        </View>
-
-        {/* Goal date + Contribute */}
-        <View style={styles.goalRow}>
-          <View>
-            <Text style={styles.goalDateLabel}>Goal Date</Text>
-            <Text style={styles.goalDateValue}>{goalDate}</Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.contributeBtn}
-            activeOpacity={0.9}
-            onPress={() =>{
-            navigation.navigate("GlobalPotChatTransactionScreen", {
-            data:data,
-               })
-            }}
-          >
-            <Text style={styles.contributeText}>Contribute</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Checks accordion */}
-        <View style={styles.accordionWrap}>
-          <TouchableOpacity
-            onPress={() => setChecksOpen((v) => !v)}
-            style={styles.accordionHeader}
-            activeOpacity={0.9}
-          >
-            <Image source={badgeglobalimg} style={styles.badgeimg} />
-            <Text style={styles.accordionHeaderText}>
-              Sunduk Team has done by the following checks
-            </Text>
-            <View style={styles.viewMoreIconWrap}>
-              <HugeiconsIcon
-                icon={checksOpen ? ArrowUp01Icon : ArrowDown01Icon}
-                size={moderateScale(16)}
-                color={GOLD}
-                strokeWidth={3}
-              />
-            </View>
-          </TouchableOpacity>
-
-          {checksOpen ? (
-            <View style={styles.accordionBody}>
-              {checksData.map((group, gi) => (
-                <View key={gi} style={styles.checkGroup}>
-                  <GroupHeader title={group.header} />
-
-                  {group.items.map((it, ii) => (
-                    <View key={ii} style={styles.checkItemRow}>
-                      <Text style={styles.bullet}>•</Text>
-                      <View style={{ flex: 1, flexWrap: "wrap" }}>
-                        <Text style={styles.checkItemText}>
-                          {it.text}{" "}
-                          <StatusChip tone={it.tone} label={it.status} />
-                        </Text>
-                      </View>
-                      {it.canView ? (
-                        <Text style={styles.viewLink}>View</Text>
-                      ) : null}
-                    </View>
-                  ))}
-                </View>
-              ))}
-
-              <Text style={styles.checkFootnote}>
-                Checklist must feel formal , creditble and transparent
-              </Text>
-            </View>
-          ) : null}
-        </View>
-
-        {/* Description Section */}
-        <Text style={styles.sectionTitle}>Description</Text>
-
-        <Text
-          numberOfLines={descExpanded ? undefined : DESC_MAX_LINES}
-          style={styles.description}
-          onTextLayout={handleDescriptionLayout}
-        >
-          {description}
-        </Text>
-
-        {/* View More Button - Only shows when text is truncated */}
-        {(showViewMore || descExpanded) && (
-          <TouchableOpacity
-            onPress={() => setDescExpanded((v) => !v)}
-            style={styles.viewMoreBtn}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.viewMoreText}>
-              {descExpanded ? "View Less" : "View More"}
-            </Text>
-            <View style={styles.viewMoreIconWrap}>
-              <HugeiconsIcon
-                icon={descExpanded ? ArrowUp01Icon : ArrowDown01Icon}
-                size={moderateScale(16)}
-                color={GOLD}
-                strokeWidth={3}
-              />
-            </View>
-          </TouchableOpacity>
-        )}
-
-        {/* Testimonials */}
-        <View style={{ paddingVertical: moderateScale(18) }}>
-          <Testimonial />
-        </View>
-
-        {/* FAQs */}
-        <View style={{ marginTop: moderateScale(20) }}>
-          <FAQs />
-        </View>
-      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -599,7 +248,7 @@ const styles = StyleSheet.create({
   },
 
   // ===================== NEW TAB STYLES =====================
-  tabsWrap: { 
+  tabsWrap: {
     position: "relative",
   },
   tabsRow: {

@@ -19,13 +19,10 @@ import {
   MessageQuestionIcon,
   MoreVerticalCircle01Icon
 } from "@hugeicons/core-free-icons";
-import { useNavigation } from "@react-navigation/native";
-import CommonHeader from "../Reuseble componenets/CommonHeader"; // adjust path
 
 const GOLD = "#C19945";
 const SURFACE = "#FFFFFF";
 
-const TABS = ["Overview", "Document", "Members", "Transactions", "Chats"];
 
 const DOCUMENTS = [
   {
@@ -59,54 +56,9 @@ const DOCUMENTS = [
 ];
 
 const Documents = () => {
-  const navigation = useNavigation();
-  const { activeTab, setActiveTab } = useContext(AppContext);
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* ================= HEADER ================= */}
-      <CommonHeader
-        navigation={navigation}
-        title="Documents"
-        rightComponent={
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <TouchableOpacity style={{ marginRight: scale(10) }}>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={MoreVerticalCircle01Icon} size={24} color="#000" />
-            </TouchableOpacity>
-          </View>
-        }
-      />
-
-      {/* ================= TAB BAR (Same as GlobalMember) ================= */}
-      <View style={styles.tabsWrap}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsRow}>
-          {TABS.map((tab) => {
-            const active = tab === "Document"; // Hardcoded for Document screen
-            return (
-              <TouchableOpacity
-                key={tab}
-                activeOpacity={0.85}
-                style={styles.tabItem}
-                onPress={() => {
-                  if (tab === "Document") return;
-                  // other tabs -> back to detail screen, and open that tab
-                  setActiveTab(tab);
-                  navigation.goBack();
-                }}
-              >
-                <Text style={[styles.tabText, active ? styles.tabTextActive : styles.tabTextInactive]}>
-                  {tab}
-                </Text>
-                {active && <View style={styles.tabUnderline} />}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-        <View style={styles.tabsBottomBorder} />
-      </View>
 
       {/* ================= DOCUMENT GRID ================= */}
       <FlatList

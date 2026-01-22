@@ -72,7 +72,28 @@ import { useFocusEffect } from "@react-navigation/native";
 const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
 
-  const data = route?.params?.data || {};
+  const data = route?.params?.data || {
+  title: "Help for Medical Treatment",
+  description:
+    "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals.\n\n• Supports families by giving clear guidance on medication and follow-ups.",
+
+  images: [
+    require("../assets/GlobalScreenimages/BXBimg.png"),
+    require("../assets/GlobalScreenimages/educationimg.png"),
+    require("../assets/GlobalScreenimages/healthimg.png"),
+  ],
+
+  progress: 45,
+  goal: 500000,
+  raised: 225000,
+  contributedBalance: 25000,
+  hasContributed: true,
+  
+  goalDate: "25 July 2025",
+  
+  location: "Mumbai, India",
+  totalMembers: 128,
+};
 
   console.log(data, "ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeeeeeeeee")
 

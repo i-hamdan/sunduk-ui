@@ -528,7 +528,7 @@ if (nextDue === 0) {
 
     return next;
   };
-
+0
 
   // fetch reminders for this contact
   const loadChatReminders = async () => {

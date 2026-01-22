@@ -395,7 +395,7 @@ function MainTabs() {
         })}
       />
       <Tab.Screen name="Invest" component={Investscreen} />
-      <Tab.Screen name="Community" component={Globalpotscreen} />
+      <Tab.Screen name="Community" component={GlobalPotDetailScreen} />
     </Tab.Navigator>
   );
 }

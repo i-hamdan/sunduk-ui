@@ -21,9 +21,10 @@ import {
   ArrowUp02Icon,
   ArrowRight02Icon,
   Location01Icon,
+  FileUploadIcon
 } from "@hugeicons/core-free-icons";
 
-import CommonHeader from "../Reuseble componenets/CommonHeader"; // adjust path
+
 import { AppContext } from "../ContextApi";
 
 // Images
@@ -39,7 +40,6 @@ import User from "../../assets/addpotimages/user.png"
 const GOLD = "#C19945";
 const SURFACE = "#FFFFFF";
 
-const TABS = ["Overview", "Document", "Members", "Transactions", "Chats"];
 
 
 const members = [
@@ -123,14 +123,26 @@ const getInitials = (name) => {
 
 
 const GlobalMember = () => {
-  const navigation = useNavigation();
   const route = useRoute();
 
   const pot = route?.params?.pot || {};
   const potFirstImage = pot?.images?.[0] || null; //  first image from detail screen
   const tagName = pot?.tagName || pot?.category || "—"; //  right side tag name
+  const [filter, setFilter] = useState("ALL");
 
-  const { activeTab, setActiveTab } = useContext(AppContext);
+
+  const filteredMembers = useMemo(() => {
+    switch (filter) {
+      case "ADMIN":
+        return members.filter(m => m.isAdmin);
+      case "CONTRIBUTOR":
+        return members.filter(m => m.contributedBalance > 0);
+      case "ANONYMOUS":
+        return members.filter(m => m.isAnonymous);
+      default:
+        return members;
+    }
+  }, [filter]);
 
 
   const renderItem = ({ item }) => {
@@ -228,60 +240,61 @@ const GlobalMember = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header (same vibe) */}
-      <CommonHeader
-        navigation={navigation}
-        title="Members"
-        rightComponent={
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <TouchableOpacity style={{ marginRight: scale(10) }}>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={MoreVerticalCircle01Icon} size={24} color="#000" />
-            </TouchableOpacity>
-          </View>
-        }
-      />
+      <ScrollView showsHorizontalScrollIndicator={false}>
+        <View style={{ flex: 1, paddingHorizontal: scale(10), paddingVertical: verticalScale(1) }}>
 
-      {/* Tabs row (with active underline on Members) */}
-      <View style={styles.tabsWrap}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsRow}>
-          {TABS.map((tab) => {
-            const active = tab === "Members";
-            return (
+          {/* CSV BUTTON */}
+          <TouchableOpacity style={styles.csvBtn}>
+            <View style={{flexDirection:"row",justifyContent:"center",alignItems:"center",gap:scale(2)}}>
+            <HugeiconsIcon
+              icon={FileUploadIcon}
+              size={moderateScale(16)}
+              color="white"
+              />
+            <Text style={styles.csvText}>CSV</Text>
+              </View>
+          </TouchableOpacity>
+
+          {/* FILTER + CSV BAR */}
+          <View style={styles.filterRow}>
+            {[
+              { key: "ALL", label: "All" },
+              { key: "ADMIN", label: "Admin" },
+              { key: "CONTRIBUTOR", label: "Contributor" },
+              { key: "ANONYMOUS", label: "Anonymous" },
+            ].map(btn => (
               <TouchableOpacity
-                key={tab}
-                activeOpacity={0.85}
-                style={styles.tabItem}
-                onPress={() => {
-                  if (tab === "Members") return;
-                  // other tabs -> back to detail screen, and open that tab
-                  setActiveTab(tab)
-                  navigation.goBack()
-                }}
+                key={btn.key}
+                onPress={() => setFilter(btn.key)}
+                style={[
+                  styles.filterBtn,
+                  filter === btn.key && styles.filterBtnActive,
+                ]}
               >
-                <Text style={[styles.tabText, active ? styles.tabTextActive : styles.tabTextInactive]}>
-                  {tab}
+                <Text
+                  style={[
+                    styles.filterText,
+                    filter === btn.key && styles.filterTextActive,
+                  ]}
+                >
+                  {btn.label}
                 </Text>
-                {active && <View style={styles.tabUnderline} />}
               </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-        <View style={styles.tabsBottomBorder} />
-      </View>
+            ))}
 
-      <View style={{ flex: 1, padding: scale(10) }}>
 
-        {/* List */}
-        <FlatList
-          data={members}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.id}
-          showsVerticalScrollIndicator={false}
-        />
-      </View>
+          </View>
+
+
+          {/* List */}
+          <FlatList
+            data={filteredMembers}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -289,178 +302,9 @@ const GlobalMember = () => {
 export default GlobalMember;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: SURFACE },
+  container: { flex: 1 },
 
 
-  // Tabs (same as your detail screen)
-  tabsWrap: { position: "relative" },
-  tabsRow: {
-    paddingHorizontal: scale(14),
-    paddingTop: verticalScale(6),
-    alignItems: "center",
-  },
-  tabItem: {
-    marginRight: scale(12),
-    paddingBottom: verticalScale(10),
-    position: "relative",
-  },
-  tabText: { fontSize: RFValue(10), fontWeight: "500" },
-  tabTextActive: { color: GOLD, fontWeight: "600" },
-  tabTextInactive: { color: "black" },
-  tabUnderline: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: scale(3),
-    backgroundColor: GOLD,
-    borderRadius: scale(2),
-  },
-  tabsBottomBorder: {
-    height: 1,
-    backgroundColor: "rgba(193,153,69,0.25)",
-    width: "100%",
-  },
-
-  loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(15),
-    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(5),
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(10),
-    paddingLeft: moderateScale(10),
-    backgroundColor: "#fff",
-
-    ...Platform.select({
-      ios: {
-        shadowColor: "gray",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 3,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
-  },
-  title: {
-    fontSize: moderateScale(24),
-    fontWeight: "500",
-    color: "#C19945",
-  },
-  searchBar: {
-    width: "90%",
-    alignSelf: "center",
-    borderWidth: 1,
-    borderColor: "#C19945",
-    borderRadius: moderateScale(12),
-    paddingHorizontal: moderateScale(12),
-    marginVertical: verticalScale(6),
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#fff",
-    height: verticalScale(45),
-  },
-  searchBarRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: moderateScale(8),
-  },
-  separator: {
-    fontWeight: '500',
-    color: '#C19945',
-    fontSize: RFValue(14),
-    marginRight: moderateScale(8),
-  },
-  toggleButton: {
-    paddingVertical: verticalScale(2),
-    paddingHorizontal: moderateScale(4),
-  },
-  toggleText: {
-    fontWeight: '600',
-    color: '#C19945',
-    fontSize: RFValue(14),
-  },
-  goldenText: {
-    color: '#C19945',
-    fontWeight: '600',
-  },
-  sectionTitle: { fontSize: moderateScale(20), fontWeight: "500", color: "#000", },
-  viewAll: { fontSize: RFValue(12), fontWeight: "500", color: "black" },
-  transactionCard: {
-    flexDirection: "row",
-    backgroundColor: "#fff",
-    borderRadius: scale(12),
-    padding: scale(12),
-    marginBottom: verticalScale(10),
-    alignItems: "center",
-    borderColor: "rgba(193,153,69,0.3)",
-    borderWidth: 1,
-  },
-  avatar: {
-    width: scale(50),
-    height: scale(50),
-    borderRadius: scale(50),
-    backgroundColor: "#C7A348",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(12),
-  },
-  avatarSmall: {
-    width: scale(50),
-    height: scale(50),
-    borderRadius: scale(40),
-    backgroundColor: "#C7A348",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(12),
-  },
-  avatarText: { color: "#fff", fontWeight: "500", fontSize: RFValue(14), marginTop: moderateScale(4) },
-  transactionName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
-  transactionPhone: { fontSize: RFValue(12), color: "#555" },
-  transactionDate: { fontSize: RFValue(10), color: "#888", marginBottom: scale(2) },
-  amount: {
-    fontSize: RFValue(13),
-    fontWeight: "600",
-    color: "#000",
-  },
-  walletIcon: { width: scale(20), height: scale(20), resizeMode: "contain", marginTop: 4 },
-  // contactCard: {
-  //   flexDirection: "row",
-  //   alignItems: "center",
-  //   backgroundColor: "#fff",
-  //   borderRadius: scale(12),
-  //   borderWidth: 1,
-  //   borderColor: "rgba(193,153,69,0.3)",
-  //   padding: scale(12),
-  //   marginBottom: verticalScale(10),
-  // },
-  // contactName: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
-  // contactPhone: { fontSize: RFValue(12), color: "gray" },
-  AED: { fontSize: RFValue(9), color: "gray" },
-  permissionInner: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    width: "90%",
-    alignSelf: 'center',
-  },
-  permissionLogo: { width: scale(84), height: scale(84), resizeMode: "contain", marginBottom: verticalScale(20) },
-  permissionDesc: { fontSize: RFValue(17), color: "rgba(0, 0, 0, 0.46)", textAlign: "center", fontWeight: "400", marginHorizontal: scale(10), marginBottom: verticalScale(15) },
-  permissionButton: { backgroundColor: "#C7A348", borderRadius: scale(4), paddingVertical: verticalScale(6), paddingHorizontal: scale(55) },
-  permissionButtonText: { color: "#fff", fontWeight: "600", fontSize: RFValue(15) },
-  recentContainer: { paddingHorizontal: scale(5), width: "95%" }, // Reduced padding here, as it's now inside a View with paddingHorizontal: 15
-  recentContainer2: { paddingHorizontal: scale(5) },
-  recentHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(4), marginTop: verticalScale(10) },
-  noTransactionText: { textAlign: "center", color: "rgba(0, 0, 0, 0.46)", fontSize: RFValue(14), lineHeight: verticalScale(18), marginTop: verticalScale(8), fontWeight: "500", alignSelf: "center", width: "90%" },
-  noTransaction: { justifyContent: "center", alignItems: "center", marginTop: verticalScale(20), },
-  noTransImg: { width: scale(50), height: scale(50), resizeMode: "contain", marginBottom: verticalScale(0) },
-  stickyButton: { position: "absolute", bottom: verticalScale(40), right: scale(20), backgroundColor: "#C7A348", borderRadius: scale(8), paddingVertical: verticalScale(10), paddingHorizontal: scale(12), flexDirection: "row", alignItems: "center", zIndex: 1000 },
-  newPaymentText: { color: "#fff", fontWeight: "600", fontSize: RFValue(12) },
   walletText: { fontSize: RFValue(10), color: "#777" },
   lastPaidText: {
     color: "#C7A348",
@@ -576,5 +420,52 @@ const styles = StyleSheet.create({
     resizeMode: "contain",
   },
 
+  filterRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent:"space-between",
+    marginBottom: verticalScale(11),
+    marginTop: verticalScale(11)
+  },
+
+  filterBtn: {
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(6),
+    borderRadius: scale(10),
+    borderWidth: 1,
+    borderColor: "#F5E6C8",
+    marginRight: scale(8),
+    backgroundColor: "#fff",
+  },
+
+  filterBtnActive: {
+    backgroundColor: GOLD,
+  },
+
+  filterText: {
+    fontSize: moderateScale(11),
+    color: "#000",
+    fontWeight: "500",
+  },
+
+  filterTextActive: {
+    color: "#fff",
+  },
+
+  csvBtn: {
+    marginLeft: "auto",
+    paddingHorizontal: scale(5),
+    paddingVertical: verticalScale(6),
+    borderRadius: scale(10),
+    backgroundColor: "#0A800EC2",
+    marginTop:verticalScale(10)
+  },
+
+  csvText: {
+    color: "#fff",
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+    lineHeight:moderateScale(16)
+  },
 
 });

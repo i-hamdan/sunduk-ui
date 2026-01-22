@@ -154,49 +154,6 @@ const {activeTab, setActiveTab } = useContext(AppContext);
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header (same vibe) */}
-      <CommonHeader
-        navigation={navigation}
-         title="Transactions"
-        rightComponent={
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <TouchableOpacity style={{ marginRight: scale(10) }}>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={MoreVerticalCircle01Icon} size={24} color="#000" />
-            </TouchableOpacity>
-          </View>
-        }
-      />
-
-      {/* Tabs row (with active underline on Transactions) */}
-      <View style={styles.tabsWrap}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsRow}>
-          {TABS.map((tab) => {
-            const active = tab === "Transactions";
-            return (
-              <TouchableOpacity
-                key={tab}
-                activeOpacity={0.85}
-                style={styles.tabItem}
-                onPress={() => {
-                  if (tab === "Transactions") return;
-                  // other tabs -> back to detail screen, and open that tab
-                  setActiveTab(tab)
-                  navigation.goBack()
-                }}
-              >
-                <Text style={[styles.tabText, active ? styles.tabTextActive : styles.tabTextInactive]}>
-                  {tab}
-                </Text>
-                {active && <View style={styles.tabUnderline} />}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-        <View style={styles.tabsBottomBorder} />
-      </View>
 
       {/* Filters centered (All / Credit / Debit) */}
       <View style={styles.filtersRow}>
