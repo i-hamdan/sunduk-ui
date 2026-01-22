@@ -74,7 +74,7 @@ useFocusEffect(
     }, 50);
 
     return () => clearTimeout(timeout);
-  }, [])
+ },[])
 );
 
   // ================== Refresh Handler ==================

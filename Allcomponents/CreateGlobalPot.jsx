@@ -1,4 +1,5 @@
-import React, { useState, useContext, useEffect } from "react";
+
+import React, { useState, useContext, useEffect, useCallback } from "react";
 import {
     View,
     Text,
@@ -28,6 +29,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { launchImageLibrary } from "react-native-image-picker";
 import axios from "axios";
 import { AppContext } from "./ContextApi";
+import { useFocusEffect } from "@react-navigation/native";
 
 
 import Plusimg from '../assets/addpotimages/plus.png'
@@ -45,12 +47,12 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         beneficiaryRelation: "",
         createdAsAdmin: false,
         createdForSelf: false,
+        admins:[],
     });
 
 
     // Upload Image States
     const [images, setImages] = useState([]);
-    const [primaryIndex, setPrimaryIndex] = useState(null);
     const { BACKEND_URL, userData, } = useContext(AppContext);
 
     const [rememberMe, setRememberMe] = useState(false);
@@ -60,6 +62,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     const [title, setTitle] = useState("");
     const [address, setAddress] = useState("");
     const [potId, setPotId] = useState(null);
+    const [adminsFromBackend, setAdminsFromBackend] = useState([]);
     // Dropdown states
     const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
     const [showTypeDropdown, setShowTypeDropdown] = useState(false);
@@ -100,14 +103,40 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         USA: ["New York", "Los Angeles", "Chicago"],
     };
 
-//     useEffect(() => {
-//   if (potId) {
-//     const imgs = getPotImages(potId, images.length);
-//     setServerImages(imgs);
-//   }
-// }, [potId]);
+    useFocusEffect(
+        useCallback(() => {
+            fetchAdminFromBackend();
+        }, [])
+    );
 
 
+    const fetchAdminFromBackend = async () => {
+        try {
+            console.log("FETCH ADMIN API HIT");
+            console.log(BACKEND_URL)
+
+            const formData = new FormData();
+            formData.append("globalPotRequestType", "FETCH_ADMINS")
+
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/global-pot`, formData,
+            {
+                headers:{
+                    "Content-Type": "multipart/form-data"
+                }
+            });
+
+            console.log("ADMIN RESPONSE DATA:", response.data.adminList);
+            setAdminsFromBackend(response.data.adminList);
+
+        } catch (error) {
+            console.log("FETCH ADMIN ERROR:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+        }
+    };
 
     const pickImages = () => {
         launchImageLibrary(
@@ -129,6 +158,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 setImages((prev) => {
                     const merged = [...prev, ...selectedImages].slice(0, 10);
 
+                    // auto mark first as primary
                     if (!merged.some(img => img.rememberMe) && merged.length > 0) {
                         merged[0].rememberMe = true;
                     }
@@ -161,7 +191,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
             // ================= BASIC POT DATA =================
             formData.append("globalPotRequestType", "CREATE_POT");
-            formData.append("admin", userData.uuid);
+            // formData.append("admin", userData.uuid);
             formData.append("caseTitle", title.trim());
             formData.append("caseCategory", selectedCategory.toUpperCase());
             formData.append("potScope", "PUBLIC");
@@ -177,6 +207,14 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 "goalDate",
                 goalDate ? goalDate.toISOString().split("T")[0] : ""
             );
+
+            if (documentsData.admins && documentsData.admins.length > 0) {
+                documentsData.admins.forEach((uuid, index) => {
+                    formData.append(`administrators[${index}].uuid`, uuid);
+                });
+            }
+
+
 
             formData.append("description", documentsData.description || "");
             formData.append("beneficiaryName", documentsData.beneficiaryName || "");
@@ -245,7 +283,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
             console.log("PotId:", response.data.globalPotId)
 
             if (images.length > 0) {
-                await uploadImagesToServer();
+                await uploadImagesToServer(response.data.globalPotId);
             }
 
         } catch (error) {
@@ -276,7 +314,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     //             formData.append(`primary_${index}`, String(img.rememberMe));
     //         });
     //         const res = await axios.put(
-    //             `https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`,
+    //             `https://68e7658a2e54.ngrok-free.app/upload/pots/${potId}/images/uploadByUser`,
     //             formData,
     //             { headers: { "Content-Type": "multipart/form-data" } }
     //         );
@@ -289,46 +327,47 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     //     }
     // };
 
-    const uploadImagesToServer = async () => {
+  const uploadImagesToServer = async (potId) => {
   try {
-    const formData = new FormData();
+    const uploadedPaths = [];
 
-    images.forEach((img, index) => {
-      formData.append("files", {
-        uri: img.uri,
-        name: `pot_${potId}_${index + 1}.jpg`,
-        type: "image/jpeg",
+    for (let i = 0; i < images.length; i++) {
+      const img = images[i];
+      const fileName = `${i + 1}.jpg`;
+
+      const uploadUrl =
+        `https://c0b8dee73d07.ngrok-free.app/upload/pots/${potId}/images/${fileName}`;
+
+      console.log("UPLOADING TO:", uploadUrl);
+
+      await fetch(uploadUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": img.type || "image/jpeg",
+        },
+        body: await fetch(img.uri).then(res => res.blob()),
       });
-      formData.append(`order_${index}`, String(index));
-      formData.append(`primary_${index}`, String(img.rememberMe));
-    });
 
-console.log('upload link:',`https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`)
+      uploadedPaths.push(`pots/${potId}/images/${fileName}`);
+    }
 
-    await axios.put(
-      `https://wallet.sundukpay.com/upload/pots/${potId}/images/uploadByUser`,
-      formData,
-      { headers: { "Content-Type": "multipart/form-data" } }
-    );
-
-    // GET URLs AFTER UPLOAD
-    const urls = Array.from({ length: images.length }).map((_, index) => ({
-      uri: `https://wallet.sundukpay.com/upload/pots/${potId}/images/pot_${potId}_${index + 1}.jpg`,
-      rememberMe: images[index].rememberMe,
+    const serverImageUrls = uploadedPaths.map((path) => ({
+      uri: `https://c0b8dee73d07.ngrok-free.app/media/${path}`,
     }));
 
-    setServerImages(urls); 
+    console.log("SERVER IMAGE URLS:", serverImageUrls);
+    setServerImages(serverImageUrls);
+
   } catch (error) {
-    console.error("Images Error:", error.message);
+    console.error("Images Upload Error:", error);
   }
 };
-
 
     const markAsPrimary = (index) => {
         setImages(prev =>
             prev.map((img, i) => ({
                 ...img,
-                rememberMe: i === index, 
+                rememberMe: i === index,
             }))
         );
     };
@@ -705,6 +744,7 @@ Request for Medical Assistance"
                             <UploadDocuments
                                 value={documentsData}
                                 onChange={setDocumentsData}
+                                backendAdmin={adminsFromBackend}
                             />
                         </View>
 
@@ -735,20 +775,23 @@ Request for Medical Assistance"
 
                     </View>
 
-{serverImages.map((img, index) => (
-  <View key={index} style={styles.uploadBox}>
-    <Image
-      source={{ uri: img.uri }}
-      style={styles.uploadedImage}
-    />
+{serverImages.length > 0 && (
+  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    {serverImages.map((img, index) => (
+      <View key={index} style={styles.uploadBox}>
+        <Image
+  source={{ uri: img.uri }}
+  style={styles.uploadedImage}
+  resizeMode="cover"
+  onError={(e) =>
+    console.log("IMAGE LOAD ERROR 👉", e.nativeEvent.error)
+  }
+/>
 
-    {img.rememberMe && (
-      <Text style={{ color: "#C19945", marginTop: 6 }}>
-        Primary Image
-      </Text>
-    )}
-  </View>
-))}
+      </View>
+    ))}
+  </ScrollView>
+)}
 
 
                 </ScrollView>
@@ -771,6 +814,14 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#fff",
     },
+
+    uploadedImage: {
+  width: "100%",
+  height: "100%",
+  borderRadius: 16,
+  resizeMode: "cover", // 👈 IMPORTANT
+},
+
 
     uploadBox: {
         height: moderateScale(160),

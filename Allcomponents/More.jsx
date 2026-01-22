@@ -189,13 +189,14 @@ const PaymentsScreen = () => {
                 <TouchableOpacity style={styles.quickBox}
                   onPress={() => navigation.navigate('QRscreen')}
                 >
+                  
                   <View style={styles.circleWrap}>
                     <Image source={ScanQRImg} style={styles.quickImage} />
                   </View>
                   <Text style={styles.quickLabel}>Scan{"\n"}QR</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.quickBox}
+                <TouchableOpacity  onPress={() => navigation.navigate('HelloCard')} style={styles.quickBox}
                 >
                   <View style={styles.circleWrap}>
                     <Image source={BanktransferImg} style={styles.quickImage} />

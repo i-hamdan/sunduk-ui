@@ -83,6 +83,11 @@ import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/Gl
 import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
 import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
+<<<<<<< HEAD
+=======
+import HelloCard from './Allcomponents/Demo/HelloCard';
+
+>>>>>>> b55c385b1ccaf32205ad59520f0bf6fd186fdb49
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -101,7 +106,7 @@ const { width } = Dimensions.get('window')
 
 function App() {
 
-const BACKEND_URL = "https://wallet.sundukpay.com"
+const BACKEND_URL = "https://c0b8dee73d07.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
 
@@ -455,6 +460,9 @@ function MainTabs() {
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
             <Stack.Screen  name="FAQs"  component={FAQs}/>
             <Stack.Screen name='Documents' component={Documents}/>
+            <Stack.Screen name='HelloCard' component={HelloCard}/>
+
+
 <Stack.Screen
   name="GlobalTransaction"
   component={GlobalTransaction}

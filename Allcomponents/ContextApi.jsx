@@ -119,9 +119,9 @@ const AppProvider = (props) => {
 
  // For tab stack in globaldetailscreen
 const [activeTab, setActiveTab] = useState("Overview");
-
-  // wallet.sundukpay.com
-  const Domain_URL = `wallet.sundukpay.com`
+// c0b8dee73d07.ngrok-free.app
+  // 8147577df277.ngrok-free.app
+  const Domain_URL = `postfoetal-nonancestrally-viki.ngrok-free.dev`
   const BACKEND_URL = `https://${Domain_URL}`
 
 
@@ -455,7 +455,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
                             },
                           });
                         }
-
+                                
                       } else {
                         RootNavigation.navigate('MainTabs', {
                           screen: 'Pots',

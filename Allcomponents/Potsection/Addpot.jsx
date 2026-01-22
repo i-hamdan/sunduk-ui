@@ -274,13 +274,13 @@ const Navigation = useNavigation();
   alignLeft={true}   // title left aligned
   navigation={Navigation}   // no back button (same as your code)
   rightComponent={
-    <View style={{ flexDirection: "row", alignItems: "center" }}>
+    <View style={{ flexDirection: "row", alignItems: "center" }}> 
       <TouchableOpacity>
         <HugeiconsIcon
           icon={MessageQuestionIcon}
           size={24}
           color="#C19945"
-        />
+        /> 
       </TouchableOpacity>
 
     </View>

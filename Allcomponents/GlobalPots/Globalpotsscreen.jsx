@@ -58,9 +58,14 @@ import {
 import CommonHeader from "../Reuseble componenets/CommonHeader";
 import { AppContext } from "../ContextApi";
 
+
 const { width } = Dimensions.get("window");
 
+// ===================== IMAGE SERVER URL =====================
+const IMAGE_BASE_URL = "https://c0b8dee73d07.ngrok-free.app/media";
 
+// ===================== API =====================
+const API_URL = "https://c0b8dee73d07.ngrok-free.app";
 const PAGE_SIZE = 10;
 
 // Backend categories (enum)
@@ -100,7 +105,7 @@ const safePercent = (cur, goal) => {
   return Math.min(100, Math.round((c / g) * 100));
 };
 
-// Placeholder images per backend category
+// Placeholder images per backend category (fallback)
 const categoryImages = (serverCatRaw) => {
   const cat = (serverCatRaw || "").toUpperCase();
   switch (cat) {
@@ -121,6 +126,33 @@ const categoryImages = (serverCatRaw) => {
   }
 };
 
+// ===================== FETCH POT IMAGES FROM SERVER =====================
+const fetchPotImages = async (potId, maxImages = 5) => {
+  const validImages = [];
+  
+  for (let i = 1; i <= maxImages; i++) {
+    const imageUrl = `${IMAGE_BASE_URL}/pots/${potId}/images/${i}.jpg`;
+    
+    try {
+      const response = await fetch(imageUrl, { method: "HEAD" });
+      
+      if (response.ok) {
+        validImages.push({ uri: imageUrl });
+        console.log(`  Image found: ${imageUrl}`);
+      } else {
+        // Image doesn't exist, stop checking further
+        console.log(`❌ Image not found: ${imageUrl}`);
+        break;
+      }
+    } catch (error) {
+      console.log(`❌ Error checking image: ${imageUrl}`, error.message);
+      break;
+    }
+  }
+  
+  return validImages;
+};
+
 // Convert server tile -> PotCard shape
 const toCard = (tile) => {
   const serverCategory = String(tile?.caseCategory || "ALL").toUpperCase();
@@ -134,7 +166,9 @@ const toCard = (tile) => {
 
   return {
     id: tile?.globalPotId || String(Math.random()),
-    images: categoryImages(serverCategory),
+    images: categoryImages(serverCategory), // Initially use fallback images
+    serverImages: [], // Will be populated after fetching
+    imagesLoaded: false, // Flag to track if server images are loaded
     category: uiCategory,
     serverCategory, // keep backend value for filtering
     urgent: String(tile?.caseRequirementType || "").toUpperCase() === "URGENT",
@@ -152,20 +186,51 @@ const toCard = (tile) => {
 };
 
 // ===================== POT CARD COMPONENT =====================
-const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory }) => {
+const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoaded }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [displayImages, setDisplayImages] = useState(card.images);
+  const [imagesLoading, setImagesLoading] = useState(true);
   const scrollRef = useRef(null);
   const navigation = useNavigation();
 
   const imageHeight = cardWidth * 0.45;
-  const hasMultipleImages = card.images.length > 1;
+  const hasMultipleImages = displayImages.length > 1;
 
+  // Fetch server images when card mounts
+  useEffect(() => {
+    const loadServerImages = async () => {
+      try {
+        const serverImages = await fetchPotImages(card.id);
+        
+        if (serverImages.length > 0) {
+          setDisplayImages(serverImages);
+          console.log(`🖼️ Loaded ${serverImages.length} images for pot: ${card.id}`);
+          
+          // Notify parent about loaded images
+          if (onImagesLoaded) {
+            onImagesLoaded(card.id, serverImages);
+          }
+        } else {
+          // Keep fallback images
+          console.log(`📷 Using fallback images for pot: ${card.id}`);
+        }
+      } catch (error) {
+        console.log(`Error loading images for pot ${card.id}:`, error);
+      } finally {
+        setImagesLoading(false);
+      }
+    };
+
+    loadServerImages();
+  }, [card.id]);
+
+  // Auto-scroll carousel
   useEffect(() => {
     if (!hasMultipleImages) return;
 
     const timer = setInterval(() => {
       const nextIndex =
-        activeIndex === card.images.length - 1 ? 0 : activeIndex + 1;
+        activeIndex === displayImages.length - 1 ? 0 : activeIndex + 1;
 
       scrollRef.current?.scrollTo({
         x: nextIndex * cardWidth,
@@ -176,7 +241,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory }) => {
     }, 2800);
 
     return () => clearInterval(timer);
-  }, [activeIndex, card.images.length, cardWidth, hasMultipleImages]);
+  }, [activeIndex, displayImages.length, cardWidth, hasMultipleImages]);
 
   const onMomentumScrollEnd = (e) => {
     const index = Math.round(e.nativeEvent.contentOffset.x / cardWidth);
@@ -213,6 +278,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory }) => {
     onSelectCategory?.(card.serverCategory);
   };
 
+  
   return (
     <TouchableOpacity
       activeOpacity={0.9}
@@ -221,6 +287,12 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory }) => {
     >
       {/* IMAGE SECTION */}
       <View style={[styles.imageWrap, { height: imageHeight }]}>
+        {imagesLoading && (
+          <View style={[styles.imageLoadingOverlay, { height: imageHeight }]}>
+            <ActivityIndicator size="small" color="#C19945" />
+          </View>
+        )}
+        
         <ScrollView
           ref={scrollRef}
           horizontal
@@ -230,9 +302,12 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory }) => {
           scrollEventThrottle={16}
           scrollEnabled={hasMultipleImages}
         >
-          {card.images.map((img, idx) => {
-            const source =
-              typeof img === "string" ? { uri: img } : img; // future-proof if URLs come later
+          {displayImages.map((img, idx) => {
+            // Handle both local images (require) and remote images (uri)
+            const source = typeof img === "object" && img.uri 
+              ? { uri: img.uri } 
+              : img;
+            
             return (
               <Image
                 key={idx}
@@ -241,6 +316,9 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory }) => {
                   styles.cardImage,
                   { width: cardWidth, height: imageHeight },
                 ]}
+                onError={(e) => {
+                  console.log(`Image load error for ${card.id}:`, e.nativeEvent.error);
+                }}
               />
             );
           })}
@@ -289,7 +367,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory }) => {
         {/* DOTS - Only show if multiple images */}
         {hasMultipleImages && (
           <View style={styles.dotsWrap} pointerEvents="none">
-            {card.images.map((_, i) => (
+            {displayImages.map((_, i) => (
               <View
                 key={i}
                 style={[
@@ -411,6 +489,16 @@ const { BACKEND_URL } = useContext(AppContext);
 
 // ===================== API =====================
 const API_URL =`${BACKEND_URL}/api/sunduk-service/global-pot`;
+  // Handle when images are loaded for a pot (update state if needed)
+  const handleImagesLoaded = useCallback((potId, serverImages) => {
+    setPots(prevPots => 
+      prevPots.map(pot => 
+        pot.id === potId 
+          ? { ...pot, serverImages, imagesLoaded: true }
+          : pot
+      )
+    );
+  }, []);
 
   const toDetailPayload = (raw) => ({
     id: raw.id,
@@ -425,7 +513,8 @@ const API_URL =`${BACKEND_URL}/api/sunduk-service/global-pot`;
     contributedBalance: raw.contributedBalance ?? raw.raised ?? 0,
     goal: raw.goal ?? 0,
     progress: raw.progress ?? 0,
-    images: raw.images ?? (raw.img ? [raw.img] : []),
+    // Use server images if loaded, otherwise fallback
+    images: raw.serverImages?.length > 0 ? raw.serverImages : raw.images,
     description: raw.description ?? "",
   });
 
@@ -469,7 +558,7 @@ const API_URL =`${BACKEND_URL}/api/sunduk-service/global-pot`;
         fd.append("pageNumber", String(pageToLoad));
         fd.append("pageSize", String(PAGE_SIZE));
 
-        const res = await fetch(API_URL, {
+        const res = await fetch(`${API_URL}/api/sunduk-service/global-pot`, {
           method: "POST",
           headers: { Accept: "application/json" },
           body: fd,
@@ -606,6 +695,7 @@ const API_URL =`${BACKEND_URL}/api/sunduk-service/global-pot`;
             cardWidth={cardWidth}
             onOpenDetails={() => onOpenDetails(item)}
             onSelectCategory={handleSelectCategory}
+            onImagesLoaded={handleImagesLoaded}
           />
         )}
         ListFooterComponent={
@@ -710,6 +800,18 @@ const styles = StyleSheet.create({
 
   cardImage: {
     resizeMode: "cover",
+  },
+
+  // NEW: Image loading overlay
+  imageLoadingOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 5,
+    backgroundColor: "rgba(255,255,255,0.7)",
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   // TOP TAGS
