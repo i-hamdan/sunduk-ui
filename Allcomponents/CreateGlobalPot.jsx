@@ -336,7 +336,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
       const fileName = `${i + 1}.jpg`;
 
       const uploadUrl =
-        `https://wallet.sundukpay.com/upload/pots/${potId}/images/${fileName}`;
+        `https://c0b8dee73d07.ngrok-free.app/upload/pots/${potId}/images/${fileName}`;
 
       console.log("UPLOADING TO:", uploadUrl);
 
@@ -352,7 +352,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     }
 
     const serverImageUrls = uploadedPaths.map((path) => ({
-      uri: `https://wallet.sundukpay.com/media/${path}`,
+      uri: `https://c0b8dee73d07.ngrok-free.app/media/${path}`,
     }));
 
     console.log("SERVER IMAGE URLS:", serverImageUrls);

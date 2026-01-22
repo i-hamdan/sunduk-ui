@@ -35,8 +35,8 @@ const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
 
 // ===================== API CONFIG =====================
-const API_URL = "https://4b609c2d1c8a.ngrok-free.app";
-const IMAGE_BASE_URL = "https://wallet.sundukpay.com/media";
+const API_URL = "https://c0b8dee73d07.ngrok-free.app";
+const IMAGE_BASE_URL = "https://c0b8dee73d07.ngrok-free.app/media";
 
 // colors tuned to mock
 const GOLD = "#C19945";
@@ -115,7 +115,7 @@ const fetchPotImages = async (potId, maxImages = 5) => {
       
       if (response.ok) {
         validImages.push({ uri: imageUrl });
-        console.log(`✅ Image found: ${imageUrl}`);
+        console.log(`  Image found: ${imageUrl}`);
       } else {
         console.log(`❌ Image not found: ${imageUrl}`);
         break;
@@ -180,7 +180,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
       }
 
       const json = await res.json();
-      console.log("✅ Pot details received:", json);
+      console.log("  Pot details received:", json);
 
       setPotDetails(json);
     } catch (e) {

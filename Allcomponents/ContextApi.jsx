@@ -119,9 +119,9 @@ const AppProvider = (props) => {
 
  // For tab stack in globaldetailscreen
 const [activeTab, setActiveTab] = useState("Overview");
-// 4b609c2d1c8a.ngrok-free.app
+// c0b8dee73d07.ngrok-free.app
   // 8147577df277.ngrok-free.app
-  const Domain_URL = `4b609c2d1c8a.ngrok-free.app`
+  const Domain_URL = `c0b8dee73d07.ngrok-free.app`
   const BACKEND_URL = `https://${Domain_URL}`
 
 
@@ -455,7 +455,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
                             },
                           });
                         }
-
+                                
                       } else {
                         RootNavigation.navigate('MainTabs', {
                           screen: 'Pots',
