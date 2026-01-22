@@ -62,10 +62,10 @@ import { AppContext } from "../ContextApi";
 const { width } = Dimensions.get("window");
 
 // ===================== IMAGE SERVER URL =====================
-const IMAGE_BASE_URL = "https://c0b8dee73d07.ngrok-free.app/media";
+const IMAGE_BASE_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
 
 // ===================== API =====================
-const API_URL = "https://c0b8dee73d07.ngrok-free.app";
+const API_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
 const PAGE_SIZE = 10;
 
 // Backend categories (enum)
@@ -248,37 +248,14 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
     setActiveIndex(index);
   };
 
-  const toDetailPayload = (raw) => ({
-    id: raw.id,
-    title: raw.title,
-    category: raw.category,
-    urgent: !!raw.urgent,
-    verified: !!raw.verified,
-    people: raw.people ?? 0,
-    hasContributed: raw.hasContributed ?? false,
-    location: raw.location ?? "",
-    raised: raw.raised ?? 0,
-    contributedBalance: raw.contributedBalance ?? raw.raised ?? 0,
-    goal: raw.goal ?? 0,
-    progress: raw.progress ?? 0,
-    images: raw.images ?? (raw.img ? [raw.img] : []),
-    description: raw.description ?? "",
-  });
-
-
-  
-  // Handle contribute button press
-  const handleContributePress = (card) => {
-        navigation.navigate("GlobalPotChatTransactionScreen", {
-      data: toDetailPayload(card),
-    });
+  const handleContributePress = () => {
+    navigation.navigate("GlobalPotChatTransactionScreen");
   };
 
   const handleCategoryTap = () => {
     onSelectCategory?.(card.serverCategory);
   };
 
-  
   return (
     <TouchableOpacity
       activeOpacity={0.9}
@@ -452,10 +429,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
 
             <TouchableOpacity
               style={styles.contributeBtn}
-              onPress={()=>{
-                console.log(card,"this is the information of cardddddddddddddddddddddddddddddddd");
-                handleContributePress(card)
-              }}
+              onPress={handleContributePress}
               onPressIn={(e) => e.stopPropagation?.()}
             >
               <Text style={styles.contributeText}>Contribute</Text>
@@ -471,6 +445,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
 const GlobalPotsScreen = () => {
   // backend category code
   const [selectedCategory, setSelectedCategory] = useState("ALL");
+  const { BACKEND_URL } = useContext(AppContext);
 
   const [pots, setPots] = useState([]);
   const [page, setPage] = useState(0);
@@ -485,10 +460,6 @@ const GlobalPotsScreen = () => {
   const listRef = useRef(null);
   const inflightRef = useRef(new Set());
 
-const { BACKEND_URL } = useContext(AppContext);
-
-// ===================== API =====================
-const API_URL =`${BACKEND_URL}/api/sunduk-service/global-pot`;
   // Handle when images are loaded for a pot (update state if needed)
   const handleImagesLoaded = useCallback((potId, serverImages) => {
     setPots(prevPots => 

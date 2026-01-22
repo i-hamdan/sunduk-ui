@@ -12,7 +12,6 @@ import GlobalPotOverviewTab from './GlobalPotOverviewTab';
 import Documents from './Documents';
 import GlobalMember from './GlobalMemberScreen';
 import GlobalTransaction from './GlobalTransaction';
-import Chats from '../GlobalPotChatTransactionScreen';
 import {
   scale,
   verticalScale,
@@ -91,14 +90,14 @@ export default function GlobalPotTopTabs({ pot }) {
             navigation.navigate('GlobalPotChatTransactionScreen', { pot })
           }
         >
-          <View style={{flexDirection:"row",justifyContent:'center',alignItems:"center",gap:scale(4)}}>
-          <HugeiconsIcon
-            icon={BubbleChatIcon}
-            size={moderateScale(16)}
-            color="white"
-          />
-          <Text style={styles.chatText}>Chat</Text>
-            </View>
+          <View style={{ flexDirection: "row", justifyContent: 'center', alignItems: "center", gap: scale(4) }}>
+            <HugeiconsIcon
+              icon={BubbleChatIcon}
+              size={moderateScale(16)}
+              color="white"
+            />
+            <Text style={styles.chatText}>Chat</Text>
+          </View>
         </TouchableOpacity>
       </View>
 
@@ -114,19 +113,19 @@ export default function GlobalPotTopTabs({ pot }) {
         scrollEventThrottle={16}
       >
         <View style={{ width }}>
-          <GlobalPotOverviewTab route={{ params: { pot } }} />
+          <GlobalPotOverviewTab route={{ params: { data: pot } }} />
         </View>
 
         <View style={{ width }}>
-          <Documents route={{ params: { pot } }} />
+          <Documents route={{ params: { data: pot } }} />
         </View>
 
         <View style={{ width }}>
-          <GlobalMember route={{ params: { pot } }} />
+          <GlobalMember route={{ params: { data: pot } }} />
         </View>
 
         <View style={{ width }}>
-          <GlobalTransaction route={{ params: { pot } }} />
+          <GlobalTransaction route={{ params: { data: pot } }} />
         </View>
       </ScrollView>
     </View>

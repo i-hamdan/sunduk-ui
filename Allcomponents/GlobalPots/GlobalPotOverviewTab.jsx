@@ -9,6 +9,7 @@ import {
   ScrollView,
   Dimensions,
   Platform,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -30,12 +31,13 @@ import Testimonial from "../Testimonials/Testimonial";
 import FAQs from "../FAQs/FAQs";
 import badgeglobalimg from "../../assets/GlobalScreenimages/badgeglobalimg.png";
 import { AppContext } from "../ContextApi";
-import GlobalPotTopTabs from "./GlobalPotTopTabs";
-
-
 
 const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
+
+// ===================== API CONFIG =====================
+const API_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
+const IMAGE_BASE_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
 
 // colors tuned to mock
 const GOLD = "#C19945";
@@ -53,72 +55,219 @@ const PENDING_ORANGE = "#F2994A";
 
 // Default description
 const DEFAULT_DESCRIPTION =
-  "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals. Medical assistance can be offered in hospitals, clinics, online consultations, or at home, ensuring patients receive proper care, comfort, and recovery guidance for better health outcomes.\n\n• Supports families by giving clear guidance on medication, follow-ups, and necessary lifestyle adjustments.";
+  "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals.";
 
 // Max lines before truncation
 const DESC_MAX_LINES = 6;
 
-const GlobalPotOverviewTab = ({ route }) => {
-  const navigation = useNavigation();
-  
-  console.log(images, "this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
-  
-const DUMMY_POT_DATA = {
-  title: "Help for Medical Treatment",
-  description:
-    "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals.\n\n• Supports families by giving clear guidance on medication and follow-ups.",
+// ===================== HELPER FUNCTIONS =====================
 
-  images: [
-    require("../../assets/GlobalScreenimages/BXBimg.png"),
-    require("../../assets/GlobalScreenimages/educationimg.png"),
-    require("../../assets/GlobalScreenimages/healthimg.png"),
-  ],
-
-  progress: 45,
-  goal: 500000,
-  raised: 225000,
-  contributedBalance: 25000,
-  hasContributed: true,
-  
-  goalDate: "25 July 2025",
-  
-  location: "Mumbai, India",
-  totalMembers: 128,
+// Map backend category to UI label
+const SERVER_TO_UI_CATEGORY = {
+  ALL: "All",
+  MEDICAL: "Medical",
+  EDUCATION: "Education",
+  EMERGENCY: "Emergency",
+  COMMUNITY: "Community",
+  PERSONAL: "Personal",
+  FOOD_AND_HUNGER: "Food & Hunger",
 };
 
-  const data = route?.params?.data ?? DUMMY_POT_DATA;
-  const images = data?.images?.length ? data.images : [];
+// Calculate progress percentage
+const safePercent = (cur, goal) => {
+  const c = Number(cur || 0);
+  const g = Number(goal || 0);
+  if (!g || g <= 0) return 0;
+  return Math.min(100, Math.round((c / g) * 100));
+};
 
+// Format date
+const formatGoalDate = (dateString) => {
+  if (!dateString) return "N/A";
+  try {
+    const date = new Date(dateString);
+    const options = { day: "numeric", month: "long", year: "numeric" };
+    return date.toLocaleDateString("en-GB", options);
+  } catch {
+    return dateString;
+  }
+};
 
-  const hasContributed = !!data?.hasContributed;
+// Strip HTML tags from description
+const stripHtml = (html) => {
+  if (!html) return "";
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+};
+
+// Fetch pot images from server
+const fetchPotImages = async (potId, maxImages = 5) => {
+  const validImages = [];
+  
+  for (let i = 1; i <= maxImages; i++) {
+    const imageUrl = `${IMAGE_BASE_URL}/pots/${potId}/images/${i}.jpg`;
+    
+    try {
+      const response = await fetch(imageUrl, { method: "HEAD" });
+      
+      if (response.ok) {
+        validImages.push({ uri: imageUrl });
+        console.log(`  Image found: ${imageUrl}`);
+      } else {
+        console.log(`❌ Image not found: ${imageUrl}`);
+        break;
+      }
+    } catch (error) {
+      console.log(`❌ Error checking image: ${imageUrl}`, error.message);
+      break;
+    }
+  }
+  
+  return validImages;
+};
+
+const GlobalPotOverviewTab = ({ route }) => {
+  const navigation = useNavigation();
+  const routeData = route?.params?.data || {};
+  const potId = routeData?.id || routeData?.globalPotId;
+
+  // ===================== STATE =====================
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [potDetails, setPotDetails] = useState(null);
+  const [images, setImages] = useState(routeData?.images || []);
+  const [imagesLoading, setImagesLoading] = useState(true);
+
+  const hasContributed = !!potDetails?.hasContributed || !!routeData?.hasContributed;
 
   const [activeImage, setActiveImage] = useState(0);
-
-  // default Ask when coming from global pot -> pass { fromAsk: true }
   const [descExpanded, setDescExpanded] = useState(false);
   const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
   const imgScrollRef = useRef(null);
   const [heroW, setHeroW] = useState(width);
 
-  const progress = Number(data?.progress ?? 0);
-  const goal = Number(data?.goal ?? 0);
-  const raised = Number(data?.raised ?? 0);
+  // ===================== FETCH POT DETAILS =====================
+  const fetchPotDetails = useCallback(async () => {
+    if (!potId) {
+      setError("No pot ID provided");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const fd = new FormData();
+      fd.append("globalPotId", potId);
+      fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
+
+      console.log("📡 Fetching pot details for:", potId);
+
+      const res = await fetch(`${API_URL}/api/sunduk-service/global-pot`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: fd,
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const json = await res.json();
+      console.log("  Pot details received:", json);
+
+      setPotDetails(json);
+    } catch (e) {
+      console.error("❌ Fetch pot details error:", e?.message || e);
+      setError("Could not load pot details. Please try again.");
+      // Use route data as fallback
+      setPotDetails(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [potId]);
+
+  // ===================== FETCH IMAGES =====================
+  const loadImages = useCallback(async () => {
+    if (!potId) return;
+
+    try {
+      setImagesLoading(true);
+      const serverImages = await fetchPotImages(potId);
+      
+      if (serverImages.length > 0) {
+        setImages(serverImages);
+        console.log(`🖼️ Loaded ${serverImages.length} images for pot: ${potId}`);
+      } else {
+        // Keep fallback images from route
+        console.log(`📷 Using fallback images for pot: ${potId}`);
+      }
+    } catch (error) {
+      console.log(`Error loading images for pot ${potId}:`, error);
+    } finally {
+      setImagesLoading(false);
+    }
+  }, [potId]);
+
+  // ===================== EFFECTS =====================
+  useEffect(() => {
+    fetchPotDetails();
+    loadImages();
+  }, [fetchPotDetails, loadImages]);
+
+
+  // ===================== COMPUTED VALUES =====================
+  // Use backend data if available, otherwise fallback to route data
+  const data = potDetails || routeData;
+  
+  const goal = Number(data?.goalAmount || data?.goal || 0);
+  const raised = Number(data?.currentBalance || data?.raised || 0);
   const currentBalance = raised;
-  const contributedBalance = data?.contributedBalance ?? raised;
-  const goalDate = data?.goalDate || "25 July 2025";
+  const contributedBalance = Number(data?.contributedBalance || raised);
+  const progress = safePercent(raised, goal);
+  const goalDate = formatGoalDate(data?.goalDate);
+  
+  // Category
+  const serverCategory = String(data?.caseCategory || "").toUpperCase();
+  const category = SERVER_TO_UI_CATEGORY[serverCategory] || data?.category || "Other";
+  
+  // Location
+  const location = data?.location || 
+    [data?.city, data?.country].filter(Boolean).join(", ") || "";
+  
+  // Title
+  const title = data?.caseTitle || data?.title || "";
+  
+  // Description - strip HTML
+  const description = stripHtml(data?.description) || DEFAULT_DESCRIPTION;
+  
+  // Urgent
+  const urgent = String(data?.caseRequirementType || "").toUpperCase() === "URGENT" || 
+    !!data?.urgent;
+  
+  // Verified
+  const verified = !!data?.isVerified || !!data?.verified;
+  
+  // People count
+  const peopleCount = Number(data?.contributorCount || data?.people || 0);
 
-  // Description
-  const description = data?.description || DEFAULT_DESCRIPTION;
+  // Beneficiary info
+  const beneficiaryName = data?.beneficiaryName || "";
+  const relationToBeneficiary = data?.relationToBeneficiary || "";
 
-  // Function to truncate title to 13 characters
+  // Function to truncate title to 30 characters
   const truncateTitle = (text, maxLength = 30) => {
     if (!text) return "";
     if (text.length <= maxLength) return text;
     return text.substring(0, maxLength) + "...";
   };
 
-  const headerTitle = truncateTitle(data?.title);
+  const headerTitle = truncateTitle(title);
 
   const formatAED = (n) => {
     if (n === null || n === undefined || isNaN(Number(n))) return "0";
@@ -132,7 +281,6 @@ const DUMMY_POT_DATA = {
     setActiveImage(safeIdx);
   };
 
-  // Handle text layout to check if truncation is needed
   const handleDescriptionLayout = (e) => {
     if (!descExpanded) {
       const { lines } = e.nativeEvent;
@@ -140,54 +288,52 @@ const DUMMY_POT_DATA = {
     }
   };
 
-  // checks content
-  const checksData = [
-    {
-      header: "Supporting Document",
-      items: [
+  // ===================== CHECKS DATA =====================
+  // Build from documents if available
+  const buildChecksData = () => {
+    const documents = data?.globalPotDocumentResponses || [];
+    
+    if (documents.length === 0) {
+      // Default checks
+      return [
         {
-          text: "Verified Bills",
-          status: "Verified",
-          tone: "verified",
-          canView: true,
+          header: "Supporting Document",
+          items: [
+            { text: "Verified Bills", status: "Pending", tone: "pending", canView: true },
+          ],
         },
         {
-          text: "Diagnosis Report",
-          status: "Pending",
-          tone: "pending",
-          canView: true,
+          header: "KYC Documents",
+          items: [
+            { text: "Verified ID's", status: "Pending", tone: "pending", canView: true },
+          ],
         },
-      ],
-    },
-    {
-      header: "Medical Case Verification",
-      items: [
-        {
-          text: "Verified with hospital name",
-          status: "Verified",
-          tone: "verified",
-          canView: true,
-        },
-      ],
-    },
-    {
-      header: "KYC Documents",
-      items: [
-        {
-          text: "Verified ID's",
-          status: "Verified",
-          tone: "verified",
-          canView: true,
-        },
-        {
-          text: "Account details ",
-          status: "Pending",
-          tone: "pending",
-          canView: true,
-        },
-      ],
-    },
-  ];
+      ];
+    }
+
+    // Group documents by heading
+    const grouped = {};
+    documents.forEach(doc => {
+      const heading = doc.documentHeading || "Other Documents";
+      if (!grouped[heading]) {
+        grouped[heading] = [];
+      }
+      grouped[heading].push({
+        text: doc.documentTitle || "Document",
+        status: "Verified",
+        tone: "verified",
+        canView: !!doc.document,
+        document: doc.document,
+      });
+    });
+
+    return Object.entries(grouped).map(([header, items]) => ({
+      header,
+      items,
+    }));
+  };
+
+  const checksData = buildChecksData();
 
   const StatusChip = ({ tone, label }) => {
     const color = tone === "verified" ? VERIFIED_BLUE : PENDING_ORANGE;
@@ -203,10 +349,33 @@ const DUMMY_POT_DATA = {
     </View>
   );
 
+  // ===================== LOADING STATE =====================
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.screen}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={GOLD} />
+          <Text style={styles.loadingText}>Loading pot details...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
+  // ===================== ERROR STATE =====================
+  if (error && !data) {
+    return (
+      <SafeAreaView style={styles.screen}>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={fetchPotDetails}>
+            <Text style={styles.retryText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -216,6 +385,12 @@ const DUMMY_POT_DATA = {
           style={styles.heroWrap}
           onLayout={(e) => setHeroW(e.nativeEvent.layout.width)}
         >
+          {imagesLoading && (
+            <View style={styles.imageLoadingOverlay}>
+              <ActivityIndicator size="small" color={GOLD} />
+            </View>
+          )}
+          
           {images?.length > 0 ? (
             <ScrollView
               ref={imgScrollRef}
@@ -226,13 +401,21 @@ const DUMMY_POT_DATA = {
               bounces={false}
               overScrollMode="never"
             >
-              {images.map((img, idx) => (
-                <Image
-                  key={idx}
-                  source={img}
-                  style={[styles.heroImg, { width: heroW }]}
-                />
-              ))}
+              {images.map((img, idx) => {
+                const source = typeof img === "object" && img.uri 
+                  ? { uri: img.uri } 
+                  : img;
+                return (
+                  <Image
+                    key={idx}
+                    source={source}
+                    style={[styles.heroImg, { width: heroW }]}
+                    onError={(e) => {
+                      console.log(`Image load error:`, e.nativeEvent.error);
+                    }}
+                  />
+                );
+              })}
             </ScrollView>
           ) : (
             <View
@@ -255,12 +438,10 @@ const DUMMY_POT_DATA = {
                 style={styles.badgeBlur}
               >
                 <View style={[styles.badgeBase, styles.badgeCategory]}>
-                  <Text style={styles.badgeText}>
-                    {data?.category || "—"}
-                  </Text>
+                  <Text style={styles.badgeText}>{category}</Text>
                 </View>
               </BlurView>
-              {data?.urgent ? (
+              {urgent ? (
                 <BlurView
                   blurType="light"
                   blurAmount={20}
@@ -275,9 +456,9 @@ const DUMMY_POT_DATA = {
           ) : (
             <View style={styles.heroTopRow} pointerEvents="none">
               <View style={[styles.badgeBase, styles.badgeCategory]}>
-                <Text style={styles.badgeText}>{data?.category || "—"}</Text>
+                <Text style={styles.badgeText}>{category}</Text>
               </View>
-              {data?.urgent ? (
+              {urgent ? (
                 <View style={[styles.badgeBase, styles.badgeUrgent]}>
                   <Text style={styles.badgeText}>Urgent</Text>
                 </View>
@@ -300,9 +481,9 @@ const DUMMY_POT_DATA = {
             </View>
           ) : null}
 
-          {/*  BADGES ROW - Inside heroWrap for proper responsive positioning */}
+          {/* BADGES ROW */}
           <View style={styles.badgesRow} pointerEvents="none">
-            {data?.verified && (
+            {verified && (
               <View style={styles.verifiedBadge}>
                 <Image source={verifiedimg} style={styles.verifyimgBadge} />
                 <Text style={styles.vVerifiedText}>Verified</Text>
@@ -327,7 +508,7 @@ const DUMMY_POT_DATA = {
                   hasContributed && styles.peopleCountTextContributed,
                 ]}
               >
-                {data?.people ?? 0}
+                {peopleCount}
               </Text>
               {hasContributed && <Text style={styles.youText}> + You</Text>}
             </View>
@@ -336,11 +517,11 @@ const DUMMY_POT_DATA = {
 
         {/* Title */}
         <Text style={styles.title} numberOfLines={3}>
-          {data?.title || ""}
+          {title}
         </Text>
 
         {/* Location */}
-        {data?.location ? (
+        {location ? (
           <View style={styles.locationRow}>
             <HugeiconsIcon
               icon={Location01Icon}
@@ -348,7 +529,18 @@ const DUMMY_POT_DATA = {
               color={TEXT_MUTED}
               strokeWidth={2.5}
             />
-            <Text style={styles.locationText}>{data.location}</Text>
+            <Text style={styles.locationText}>{location}</Text>
+          </View>
+        ) : null}
+
+        {/* Beneficiary Info (if available) */}
+        {beneficiaryName ? (
+          <View style={styles.beneficiaryRow}>
+            <Text style={styles.beneficiaryLabel}>Beneficiary: </Text>
+            <Text style={styles.beneficiaryValue}>
+              {beneficiaryName}
+              {relationToBeneficiary ? ` (${relationToBeneficiary})` : ""}
+            </Text>
           </View>
         ) : null}
 
@@ -403,11 +595,9 @@ const DUMMY_POT_DATA = {
           <TouchableOpacity
             style={styles.contributeBtn}
             activeOpacity={0.9}
-            onPress={() => {
-              navigation.navigate("GlobalPotChatTransactionScreen", {
-                data: data,
-              })
-            }}
+            onPress={() =>
+              navigation.navigate("GlobalPotChatTransactionScreen")
+            }
           >
             <Text style={styles.contributeText}>Contribute</Text>
           </TouchableOpacity>
@@ -458,7 +648,7 @@ const DUMMY_POT_DATA = {
               ))}
 
               <Text style={styles.checkFootnote}>
-                Checklist must feel formal , creditble and transparent
+                Checklist must feel formal, credible and transparent
               </Text>
             </View>
           ) : null}
@@ -475,7 +665,7 @@ const DUMMY_POT_DATA = {
           {description}
         </Text>
 
-        {/* View More Button - Only shows when text is truncated */}
+        {/* View More Button */}
         {(showViewMore || descExpanded) && (
           <TouchableOpacity
             onPress={() => setDescExpanded((v) => !v)}
@@ -518,6 +708,55 @@ const styles = StyleSheet.create({
     paddingHorizontal: moderateScale(0),
   },
 
+  // Loading & Error states
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loadingText: {
+    marginTop: verticalScale(10),
+    fontSize: RFValue(12),
+    color: TEXT_MUTED,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: scale(20),
+  },
+  errorText: {
+    fontSize: RFValue(14),
+    color: "#E74C3C",
+    textAlign: "center",
+    marginBottom: verticalScale(20),
+  },
+  retryBtn: {
+    backgroundColor: GOLD,
+    paddingVertical: verticalScale(10),
+    paddingHorizontal: scale(30),
+    borderRadius: moderateScale(8),
+  },
+  retryText: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: RFValue(12),
+  },
+
+  // Image loading overlay
+  imageLoadingOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 5,
+    backgroundColor: "rgba(255,255,255,0.7)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: moderateScale(12),
+  },
+
   headerTitle: {
     fontSize: RFValue(14),
     fontWeight: "700",
@@ -526,7 +765,7 @@ const styles = StyleSheet.create({
     maxWidth: scale(300),
   },
 
-  // ===================== NEW TAB STYLES =====================
+  // TAB STYLES
   tabsWrap: {
     position: "relative",
   },
@@ -535,28 +774,22 @@ const styles = StyleSheet.create({
     paddingTop: verticalScale(6),
     alignItems: "center",
   },
-
   tabItem: {
     marginRight: scale(12),
     paddingBottom: verticalScale(10),
     position: "relative",
   },
-
   tabText: {
     fontSize: RFValue(10),
     fontWeight: "500",
   },
-
   tabTextActive: {
     color: GOLD,
     fontWeight: "600",
   },
-
   tabTextInactive: {
     color: "black",
   },
-
-  // Golden underline for active tab
   tabUnderline: {
     position: "absolute",
     bottom: 0,
@@ -566,14 +799,11 @@ const styles = StyleSheet.create({
     backgroundColor: GOLD,
     borderRadius: scale(2),
   },
-
-  // Bottom border line (light gray)
   tabsBottomBorder: {
     height: 1,
     backgroundColor: "rgba(193,153,69,0.25)",
     width: "100%",
   },
-  // ===================== END NEW TAB STYLES =====================
 
   content: { paddingHorizontal: scale(14), paddingBottom: verticalScale(40) },
 
@@ -641,14 +871,12 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
   },
-
   verifyimgBadge: {
     width: moderateScale(14),
     height: moderateScale(14),
     resizeMode: "contain",
     marginRight: scale(4),
   },
-
   vVerifiedText: {
     fontSize: RFValue(9),
     fontWeight: "500",
@@ -670,25 +898,21 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: "rgba(193, 153, 69, 0.3)",
   },
-
   peopleBadgeContributed: {
     backgroundColor: "rgba(193, 153, 69, 1)",
     borderColor: "rgba(193, 153, 69, 1)",
     shadowColor: "rgba(193, 153, 69, 0.5)",
     shadowOpacity: 0.3,
   },
-
   peopleCountText: {
     marginLeft: scale(4),
     fontSize: RFValue(10),
     color: "#333",
     fontWeight: "600",
   },
-
   peopleCountTextContributed: {
     color: "#FFFFFF",
   },
-
   youText: {
     marginLeft: scale(2),
     fontSize: RFValue(10),
@@ -724,6 +948,22 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(6),
   },
   locationText: { color: TEXT_MUTED, fontSize: RFValue(12) },
+
+  // Beneficiary row
+  beneficiaryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: verticalScale(6),
+  },
+  beneficiaryLabel: {
+    color: TEXT_MUTED,
+    fontSize: RFValue(11),
+  },
+  beneficiaryValue: {
+    color: TEXT,
+    fontSize: RFValue(11),
+    fontWeight: "500",
+  },
 
   balanceRow: {
     flexDirection: "row",

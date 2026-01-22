@@ -83,11 +83,8 @@ import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/Gl
 import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
 import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
-<<<<<<< HEAD
-=======
 import HelloCard from './Allcomponents/Demo/HelloCard';
 
->>>>>>> b55c385b1ccaf32205ad59520f0bf6fd186fdb49
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();

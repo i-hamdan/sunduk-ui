@@ -26,8 +26,8 @@ const SURFACE = "#FFFFFF";
 const BORDER = "rgba(193,153,69,0.25)";
 const TEXT_MUTED = "rgba(0, 0, 0, 0.46)";
 
-const TABS = ["Overview", "Document", "Members", "Transactions", "Chats"];
-const API_URL = "https://c0b8dee73d07.ngrok-free.app";
+
+const API_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
 
 const detectMime = (b64 = "") => {
   if (b64.startsWith("/9j/")) return "image/jpeg";
