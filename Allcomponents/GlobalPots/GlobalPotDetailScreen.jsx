@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   View,
-  Text,
+  Text, 
   StyleSheet,
   TouchableOpacity,
   Image,
@@ -62,30 +62,8 @@ const GlobalPotsDetailScreen = ({ route }) => {
   
   console.log(images, "this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
   
-const DUMMY_POT_DATA = {
-  title: "Help for Medical Treatment",
-  description:
-    "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals.\n\n• Supports families by giving clear guidance on medication and follow-ups.",
 
-  images: [
-    require("../../assets/GlobalScreenimages/BXBimg.png"),
-    require("../../assets/GlobalScreenimages/educationimg.png"),
-    require("../../assets/GlobalScreenimages/healthimg.png"),
-  ],
-
-  progress: 45,
-  goal: 500000,
-  raised: 225000,
-  contributedBalance: 25000,
-  hasContributed: true,
-  
-  goalDate: "25 July 2025",
-  
-  location: "Mumbai, India",
-  totalMembers: 128,
-};
-
-  const data = route?.params?.data ?? DUMMY_POT_DATA;
+  const data = route?.params?.data ?? {};
   const images = data?.images?.length ? data.images : [];
 
 

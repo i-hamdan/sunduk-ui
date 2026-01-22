@@ -87,6 +87,7 @@ const Login = () => {
 
       const user = { email, fullName, uuid, isMpinCreated ,phoneNumber };
 console.log(user,"details of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
+console.log(jsessionid,"jsessionid of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
 
       // Save in Context & AsyncStorage
       setUserData(user);
