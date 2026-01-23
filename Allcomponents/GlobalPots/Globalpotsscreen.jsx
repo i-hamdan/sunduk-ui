@@ -141,11 +141,11 @@ const fetchPotImages = async (potId, maxImages = 5) => {
         console.log(`  Image found: ${imageUrl}`);
       } else {
         // Image doesn't exist, stop checking further
-        console.log(`❌ Image not found: ${imageUrl}`);
+        console.log(`   Image not found: ${imageUrl}`);
         break;
       }
     } catch (error) {
-      console.log(`❌ Error checking image: ${imageUrl}`, error.message);
+      console.log(`   Error checking image: ${imageUrl}`, error.message);
       break;
     }
   }

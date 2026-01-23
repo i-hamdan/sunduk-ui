@@ -60,12 +60,12 @@ const DESC_MAX_LINES = 6;
 const GlobalPotsDetailScreen = ({ route }) => {
   const navigation = useNavigation();
   
-  console.log(images, "this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
   
-
+  
   const data = route?.params?.data ?? {};
   const images = data?.images?.length ? data.images : [];
-
+  
+  console.log(images, "this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
 
   const hasContributed = !!data?.hasContributed;
 

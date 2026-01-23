@@ -382,10 +382,10 @@ describe('GlobalPotsScreen Component', () => {
   });
 
   // ═══════════════════════════════════════════════════════════════
-  // ❌ NEGATIVE TEST CASES
+  //    NEGATIVE TEST CASES
   // ═══════════════════════════════════════════════════════════════
 
-  describe('❌ Negative Cases', () => {
+  describe('   Negative Cases', () => {
 
     // 1. Network Error
     test('should show error message on network failure', async () => {
