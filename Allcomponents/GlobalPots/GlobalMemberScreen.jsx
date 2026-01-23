@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ import Bilal from "../../assets/globalchatscreen/Bilal.jpg"
 import Model from "../../assets/globalchatscreen/Model1.jpg"
 import Model2 from "../../assets/globalchatscreen/Model2.jpg"
 import User from "../../assets/addpotimages/user.png"
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 
 const GOLD = "#C19945";
@@ -42,78 +43,93 @@ const SURFACE = "#FFFFFF";
 
 
 
-const members = [
-  {
-    id: "1",
-    name: "Muneeb ur Rahman",
-    contactNumber: "+91 9090909090",
-    isAdmin: true,
-    contributedBalance: 500,
+// const members = [
+//   {
+//     id: "1",
+//     name: "Muneeb ur Rahman",
+//     contactNumber: "+91 9090909090",
+//     isAdmin: true,
+//     contributedBalance: 500,
+//     isAnonymous: false,
+//     location: "Bhopal India",
+//     icon: Muneeb
+//   },
+//   {
+//     id: "2",
+//     name: "Abdullah Ahmed",
+//     contactNumber: "+971 555555",
+//     isAdmin: false,
+//     contributedBalance: 2600,
+//     isAnonymous: false,
+//     location: "Delhi India",
+//     icon: Abdullah
+//   },
+//   {
+//     id: "3",
+//     name: "Islam Sir",
+//     contactNumber: "+971 77778888",
+//     isAdmin: false,
+//     contributedBalance: 0,
+//     isAnonymous: false,
+//     location: "Abu Dhabi UAE",
+//     icon: IslamSir
+//   },
+//   {
+//     id: "4",
+//     name: "Mohammad Bilal",
+//     contactNumber: "+91 8080808080",
+//     isAdmin: false,
+//     contributedBalance: 2600,
+//     isAnonymous: false,
+//     location: "Dubai UAE",
+//     icon: Bilal
+//   },
+//   {
+//     id: "5",
+//     name: "Syed Atif Ali",
+//     contactNumber: "+91 7000000000",
+//     isAdmin: true,
+//     contributedBalance: 1200,
+//     isAnonymous: false,
+//     location: "Bhopal India",
+//     icon: null
+//   },
+//   {
+//     id: "6",
+//     name: "Mustafa Bhai",
+//     contactNumber: "+91 9898989898",
+//     isAdmin: false,
+//     contributedBalance: 1200,
+//     isAnonymous: true,
+//     location: "Bhopal India",
+//     icon: null
+//   },
+//   {
+//     id: "7",
+//     name: "Syed Zaid Ali",
+//     contactNumber: "+971 909090",
+//     isAdmin: false,
+//     contributedBalance: 0,
+//     isAnonymous: false,
+//     location: "Abu Dhabi UAE",
+//     icon: null
+//   }
+// ];
+
+
+const mapBackendMembers = (data = []) => {
+  return data.map(item => ({
+    id: item.uuid,
+    name: item.fullName,
+    contactNumber: "",
+    isAdmin: item.role === "GLOBALPOT_ADMIN",
+    contributedBalance: item.contributedAmount ?? 0,
     isAnonymous: false,
-    location: "Bhopal India",
-    icon: Muneeb
-  },
-  {
-    id: "2",
-    name: "Abdullah Ahmed",
-    contactNumber: "+971 555555",
-    isAdmin: false,
-    contributedBalance: 2600,
-    isAnonymous: false,
-    location: "Delhi India",
-    icon: Abdullah
-  },
-  {
-    id: "3",
-    name: "Islam Sir",
-    contactNumber: "+971 77778888",
-    isAdmin: false,
-    contributedBalance: 0,
-    isAnonymous: false,
-    location: "Abu Dhabi UAE",
-    icon: IslamSir
-  },
-  {
-    id: "4",
-    name: "Mohammad Bilal",
-    contactNumber: "+91 8080808080",
-    isAdmin: false,
-    contributedBalance: 2600,
-    isAnonymous: false,
-    location: "Dubai UAE",
-    icon: Bilal
-  },
-  {
-    id: "5",
-    name: "Syed Atif Ali",
-    contactNumber: "+91 7000000000",
-    isAdmin: true,
-    contributedBalance: 1200,
-    isAnonymous: false,
-    location: "Bhopal India",
-    icon: null
-  },
-  {
-    id: "6",
-    name: "Mustafa Bhai",
-    contactNumber: "+91 9898989898",
-    isAdmin: false,
-    contributedBalance: 1200,
-    isAnonymous: true,
-    location: "Bhopal India",
-    icon: null
-  },
-  {
-    id: "7",
-    name: "Syed Zaid Ali",
-    contactNumber: "+971 909090",
-    isAdmin: false,
-    contributedBalance: 0,
-    isAnonymous: false,
-    location: "Abu Dhabi UAE",
-    icon: null
-  }
-];
+    location: item.location ?? "—",
+    icon: item.profileImageUrl ? { uri: item.profileImageUrl } : null,
+  }));
+};
+
 
 const getInitials = (name) => {
   if (!name) return "";
@@ -124,11 +140,71 @@ const getInitials = (name) => {
 
 const GlobalMember = () => {
   const route = useRoute();
-
-  const pot = route?.params?.pot || {};
+  
+  const pot = route?.params?.data || {};
   const potFirstImage = pot?.images?.[0] || null; //  first image from detail screen
   const tagName = pot?.tagName || pot?.category || "—"; //  right side tag name
   const [filter, setFilter] = useState("ALL");
+  
+
+  
+  const [members, setMembers] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+
+  const { BACKEND_URL } = useContext(AppContext);
+
+const mapFilterToBackend = (filter) => {
+  switch (filter) {
+    case "ADMIN":
+      return "ADMIN_ONLY";
+    case "ALL":
+      return "ALL";
+    default:
+      return "MEMBER_ONLY";
+  }
+};
+
+  
+useEffect(() => {
+  const fetchMembers = async () => {
+    try {
+      setLoading(true);
+
+            const storedUser = await AsyncStorage.getItem("userData");
+            const userData = storedUser ? JSON.parse(storedUser) : null;
+            const uuid = userData?.uuid;
+      
+      const fd = new FormData();
+      fd.append("globalPotRequestType", "FETCH_GLOBAL_POT_MEMBERS");
+      fd.append("uuid", uuid); // logged-in user uuid
+      fd.append("globalPotId", pot?.id || pot?.globalPotId); 
+      fd.append("globalPotMemberFilter",mapFilterToBackend(filter));
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: fd,
+      });
+
+      const json = await res.json();
+
+      if (json?.status === "SUCCESS") {
+        const mapped = mapBackendMembers(json.fetchGlobalMembersDTOS);
+        setMembers(mapped);
+      }
+
+    } catch (err) {
+      console.log("Members fetch error:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchMembers();
+}, [pot?.id, pot?.globalPotId, BACKEND_URL]);
+
+console.log(members,"this is data of membersssssssssssssssssssssssss");
 
 
   const filteredMembers = useMemo(() => {
@@ -142,7 +218,7 @@ const GlobalMember = () => {
       default:
         return members;
     }
-  }, [filter]);
+  }, [filter,members]);
 
 
   const renderItem = ({ item }) => {
@@ -239,63 +315,59 @@ const GlobalMember = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView showsHorizontalScrollIndicator={false}>
-        <View style={{ flex: 1, paddingHorizontal: scale(10), paddingVertical: verticalScale(1) }}>
+<SafeAreaView style={styles.container}>
+  <View style={{ flex: 1, paddingHorizontal: scale(10), paddingVertical: verticalScale(1) }}>
 
-          {/* CSV BUTTON */}
-          <TouchableOpacity style={styles.csvBtn}>
-            <View style={{flexDirection:"row",justifyContent:"center",alignItems:"center",gap:scale(2)}}>
-            <HugeiconsIcon
-              icon={FileUploadIcon}
-              size={moderateScale(16)}
-              color="white"
-              />
-            <Text style={styles.csvText}>CSV</Text>
-              </View>
-          </TouchableOpacity>
+    {/* CSV BUTTON */}
+    <TouchableOpacity style={styles.csvBtn}>
+      <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: scale(2) }}>
+        <HugeiconsIcon
+          icon={FileUploadIcon}
+          size={moderateScale(16)}
+          color="white"
+        />
+        <Text style={styles.csvText}>CSV</Text>
+      </View>
+    </TouchableOpacity>
 
-          {/* FILTER + CSV BAR */}
-          <View style={styles.filterRow}>
-            {[
-              { key: "ALL", label: "All" },
-              { key: "ADMIN", label: "Admin" },
-              { key: "CONTRIBUTOR", label: "Contributor" },
-              { key: "ANONYMOUS", label: "Anonymous" },
-            ].map(btn => (
-              <TouchableOpacity
-                key={btn.key}
-                onPress={() => setFilter(btn.key)}
-                style={[
-                  styles.filterBtn,
-                  filter === btn.key && styles.filterBtnActive,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.filterText,
-                    filter === btn.key && styles.filterTextActive,
-                  ]}
-                >
-                  {btn.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
+    {/* FILTER BAR */}
+    <View style={styles.filterRow}>
+      {[
+        { key: "ALL", label: "All" },
+        { key: "ADMIN", label: "Admin" },
+        { key: "CONTRIBUTOR", label: "Contributor" },
+        { key: "ANONYMOUS", label: "Anonymous" },
+      ].map(btn => (
+        <TouchableOpacity
+          key={btn.key}
+          onPress={() => setFilter(btn.key)}
+          style={[
+            styles.filterBtn,
+            filter === btn.key && styles.filterBtnActive,
+          ]}
+        >
+          <Text
+            style={[
+              styles.filterText,
+              filter === btn.key && styles.filterTextActive,
+            ]}
+          >
+            {btn.label}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
 
+    {/* MEMBERS LIST */}
+    <FlatList
+      data={filteredMembers}
+      renderItem={renderItem}
+      keyExtractor={(item) => item.id}
+      showsVerticalScrollIndicator={false}
+    />
 
-          </View>
-
-
-          {/* List */}
-          <FlatList
-            data={filteredMembers}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.id}
-            showsVerticalScrollIndicator={false}
-          />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+  </View>
+</SafeAreaView>
   );
 };
 

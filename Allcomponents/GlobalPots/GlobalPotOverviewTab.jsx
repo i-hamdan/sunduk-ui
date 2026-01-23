@@ -36,8 +36,8 @@ const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
 
 // ===================== API CONFIG =====================
-const API_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
-const IMAGE_BASE_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
+const API_URL = "https://da9f8fd0d911.ngrok-free.app";
+const IMAGE_BASE_URL = "https://da9f8fd0d911.ngrok-free.app";
 
 // colors tuned to mock
 const GOLD = "#C19945";

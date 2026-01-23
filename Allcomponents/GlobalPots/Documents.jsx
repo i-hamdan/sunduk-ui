@@ -27,7 +27,7 @@ const BORDER = "rgba(193,153,69,0.25)";
 const TEXT_MUTED = "rgba(0, 0, 0, 0.46)";
 
 
-const API_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
+const API_URL = "https://da9f8fd0d911.ngrok-free.app";
 
 const detectMime = (b64 = "") => {
   if (b64.startsWith("/9j/")) return "image/jpeg";
@@ -64,7 +64,7 @@ const Documents = () => {
 
   const route = useRoute();
 
-  const pot = route?.params?.pot || {};
+  const pot = route?.params?.data || {};
   const potId = pot?.globalPotId || pot?.id;
 
   const initialDocs = Array.isArray(pot?.globalPotDocumentResponses)

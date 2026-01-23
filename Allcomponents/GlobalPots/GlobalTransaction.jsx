@@ -30,9 +30,8 @@ const SURFACE = "#FFFFFF";
 const TAB_INACTIVE = "#6E7D8A";
 const TEXT_MUTED = "rgba(0,0,0,0.46)";
 
-const TABS = ["Overview", "Document", "Members", "Transactions", "Chats"];
 
-const API_URL_FALLBACK = "https://wallet.sundukpay.com";
+
 const PAGE_SIZE = 10;
 
 const formatAED = (n) => {
@@ -140,7 +139,7 @@ const GlobalTransaction = () => {
         fd.append("sortBy", "dateTime");
         fd.append("sortDirection", "DESC");
 
-        const base = BACKEND_URL || API_URL_FALLBACK;
+        const base = BACKEND_URL ;
 
         const res = await fetch(`${base}/api/sunduk-service/global-pot`, {
           method: "POST",

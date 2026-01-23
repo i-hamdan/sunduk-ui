@@ -62,10 +62,10 @@ import { AppContext } from "../ContextApi";
 const { width } = Dimensions.get("window");
 
 // ===================== IMAGE SERVER URL =====================
-const IMAGE_BASE_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
+const IMAGE_BASE_URL = "https://da9f8fd0d911.ngrok-free.app";
 
 // ===================== API =====================
-const API_URL = "https://postfoetal-nonancestrally-viki.ngrok-free.dev";
+const API_URL = "https://da9f8fd0d911.ngrok-free.app";
 const PAGE_SIZE = 10;
 
 // Backend categories (enum)
@@ -543,7 +543,10 @@ const GlobalPotsScreen = () => {
           : [];
 
         const mapped = tiles.map(toCard);
-
+console.log(
+  "Received categories:",
+  tiles.map(t => t.caseCategory)
+);
         setPots((prev) => (mode === "append" ? [...prev, ...mapped] : mapped));
         setPage(pageToLoad);
         setHasMore(tiles.length === PAGE_SIZE);
