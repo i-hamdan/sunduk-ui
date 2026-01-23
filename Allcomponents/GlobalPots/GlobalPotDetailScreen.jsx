@@ -35,8 +35,8 @@ const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
 
 // ===================== API CONFIG =====================
-const API_URL = "https://c0b8dee73d07.ngrok-free.app";
-const IMAGE_BASE_URL = "https://c0b8dee73d07.ngrok-free.app/media";
+const API_URL = "https:// wallet.sundukpay.com";
+const IMAGE_BASE_URL = "https:// wallet.sundukpay.com/media";
 
 // colors tuned to mock
 const GOLD = "#C19945";
@@ -117,11 +117,11 @@ const fetchPotImages = async (potId, maxImages = 5) => {
         validImages.push({ uri: imageUrl });
         console.log(`  Image found: ${imageUrl}`);
       } else {
-        console.log(`❌ Image not found: ${imageUrl}`);
+        console.log(` Image not found: ${imageUrl}`);
         break;
       }
     } catch (error) {
-      console.log(`❌ Error checking image: ${imageUrl}`, error.message);
+      console.log(` Error checking image: ${imageUrl}`, error.message);
       break;
     }
   }
@@ -184,7 +184,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
 
       setPotDetails(json);
     } catch (e) {
-      console.error("❌ Fetch pot details error:", e?.message || e);
+      console.error("   Fetch pot details error:", e?.message || e);
       setError("Could not load pot details. Please try again.");
       // Use route data as fallback
       setPotDetails(null);

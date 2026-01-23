@@ -84,7 +84,9 @@ import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
 import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
 import HelloCard from './Allcomponents/Demo/HelloCard';
-
+import Signupscreen from './Allcomponents/Logininterface/Signupscreen'
+import Loginverifyotp from "./Allcomponents/Logininterface/Loginverifyotp"
+import Signuppassword from "./Allcomponents/Logininterface/Signuppassword"
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -103,7 +105,7 @@ const { width } = Dimensions.get('window')
 
 function App() {
 
-const BACKEND_URL = "https://c0b8dee73d07.ngrok-free.app"
+const BACKEND_URL = "https:// wallet.sundukpay.com"
 
   const keyboardVisibleRef = useRef(false);
 
@@ -397,7 +399,7 @@ function MainTabs() {
         })}
       />
       <Tab.Screen name="Invest" component={Investscreen} />
-      <Tab.Screen name="Community" component={Globalpotscreen} />
+      <Tab.Screen name="Community" component={GlobalPotDetailScreen} />
     </Tab.Navigator>
   );
 }
@@ -471,6 +473,14 @@ function MainTabs() {
   component={GlobalMember}
   options={{ headerShown: false }}
 />
+<Stack.Screen
+  name="Signupscreen"
+  component={Signupscreen}
+
+/>
+<Stack.Screen name='Loginverifyotp' component={Loginverifyotp}/>
+<Stack.Screen name='Signuppassword' component={Signuppassword}/>
+
 
           </Stack.Navigator>
         </NavigationContainer>

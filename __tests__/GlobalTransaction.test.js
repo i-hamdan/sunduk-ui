@@ -179,7 +179,7 @@ describe('GlobalTransaction - Core Logic', () => {
     });
   });
 
-  // ❌ NEGATIVE CASES
+  //    NEGATIVE CASES
 
   test('should show error on network failure', async () => {
     global.fetch.mockRejectedValueOnce(new Error('Network error'));

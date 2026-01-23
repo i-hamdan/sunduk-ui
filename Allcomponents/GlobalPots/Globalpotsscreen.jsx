@@ -62,10 +62,10 @@ import { AppContext } from "../ContextApi";
 const { width } = Dimensions.get("window");
 
 // ===================== IMAGE SERVER URL =====================
-const IMAGE_BASE_URL = "https://c0b8dee73d07.ngrok-free.app/media";
+const IMAGE_BASE_URL = "https:// wallet.sundukpay.com/media";
 
 // ===================== API =====================
-const API_URL = "https://c0b8dee73d07.ngrok-free.app";
+const API_URL = "https:// wallet.sundukpay.com";
 const PAGE_SIZE = 10;
 
 // Backend categories (enum)
@@ -141,11 +141,11 @@ const fetchPotImages = async (potId, maxImages = 5) => {
         console.log(`  Image found: ${imageUrl}`);
       } else {
         // Image doesn't exist, stop checking further
-        console.log(`❌ Image not found: ${imageUrl}`);
+        console.log(`   Image not found: ${imageUrl}`);
         break;
       }
     } catch (error) {
-      console.log(`❌ Error checking image: ${imageUrl}`, error.message);
+      console.log(`   Error checking image: ${imageUrl}`, error.message);
       break;
     }
   }

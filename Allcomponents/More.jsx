@@ -222,13 +222,13 @@ const PaymentsScreen = () => {
                 </TouchableOpacity>
               </View>
               <View style={styles.billsRow}>
-                <TouchableOpacity style={styles.billBox}>
+                <TouchableOpacity onPress={() => navigation.navigate('Signupscreen')} style={styles.billBox}>
                   <View style={styles.circleWrap}>
                     <Image source={rechargeimg} style={styles.billImage} />
                   </View>
                   <Text style={styles.billLabel}>Recharge</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.billBox}>
+                <TouchableOpacity onPress={() => navigation.navigate('Loginverifyotp')} style={styles.billBox}>
                   <View style={styles.circleWrap}>
                     <Image source={Electricityimg} style={styles.billImage} />
                   </View>
@@ -243,6 +243,7 @@ const PaymentsScreen = () => {
                   <Text style={styles.billLabel}>Broadband</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
+                onPress={() => navigation.navigate('Signuppassword')}
                   style={styles.billBox}>
                   <View style={styles.circleWrap}>
                     <Image source={Cardimg} style={styles.billImage} />
