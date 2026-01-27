@@ -34,6 +34,7 @@ const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
     documentHeading:'KYC',
     title: "",
     document: null,
+    error:'',
   },
 ]);
 
@@ -42,6 +43,7 @@ const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
     documentHeading:'Supporting Document',
     title: "",
     document: null,
+    error:'',
   },
 ]);
 
@@ -50,13 +52,14 @@ const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
     documentHeading:'Hospital/Institution',
     title: "",
     document: null,
+    error:'',
   },
 ]);
 
     const [showCustomDocs, setShowCustomDocs] = useState(false);
 
     const [customDocFields, setCustomDocFields] = useState([
-        { id: Date.now(), documentHeading: "", title: "", document: null, }
+        { id: Date.now(), documentHeading: "", title: "", document: null, error:'' }
     ]);
 
 
