@@ -141,6 +141,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const [originalAmount, setOriginalAmount] = useState(null);
   const [myUserId, setMyUserId] = useState(null);
   const [isSocketConnected, setIsSocketConnected] = useState(false);
+  const [uuid, setuuid] = useState(null);
 
   useEffect(() => {
     if (data?.id) {
@@ -207,11 +208,38 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     },
   ]);
 
-  // Mock wallet data for formatted pots (same as ChatTransactionScreen structure)
-  const [walletData] = useState({
-    mainWalletId: 'wallet-main',
-    balance: '5000',
-  });
+  const [walletData, setWalletData] = useState(null);
+
+
+  // Fetch wallet and pots data
+  const fetchWallet = async () => {
+    try {
+      
+      setPotsLoading(true);
+      const payload = { uuid, requestType: "FETCH_WALLET" };
+      const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+      console.log("Wallet fetch response:", res.data);
+
+      setWalletData(res.data);
+      setPots(res.data.subWallets);
+    } catch (error) {
+      console.error("Error fetching wallet:", error);
+    } finally {
+      setPotsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (uuid) {
+      fetchWallet();
+    }
+  }, [uuid]);
+
+
+
+
+
+
 
   // Format pots for display (same as ChatTransactionScreen)
   const formattedPots = useMemo(() => {
@@ -684,7 +712,7 @@ useFocusEffect(
       // 1️⃣ Fetch user first
       const stored = await AsyncStorage.getItem("userData");
       const user = stored ? JSON.parse(stored) : null;
-
+         setuuid(user?.uuid ? user.uuid : null )
       if (!user?.uuid) {
         console.log("❌ UserId not found, aborting");
         return;
