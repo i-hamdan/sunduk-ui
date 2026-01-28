@@ -297,8 +297,8 @@ export default function HomeScreen() {
   const carouselWidth = potCarouselWidth > 0 ? potCarouselWidth : getDefaultCarouselWidth();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
-      <ScrollView style={{ backgroundColor: "white", flexGrow: 1 }}>
+    <SafeAreaView style={{ backgroundColor: "white" }}>
+      {/* <ScrollView style={{ backgroundColor: "white",height:"50%"}}> */}
 
         {isNewUser ? (
           <ScrollView
@@ -1087,19 +1087,21 @@ export default function HomeScreen() {
           }}
         />
 
-      </ScrollView>
+      {/* </ScrollView> */}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   emptyContentContainer: {
+    // backgroundColor:"red",
     flexGrow: 1,
-    paddingBottom: verticalScale(18),
-    paddingTop: 0,
+    // paddingBottom: verticalScale(18),
+    // paddingTop: 0,
+    // height:"5%"
   },
   failedBadge: {
-    marginTop: 4,
+    marginTop: scale(4),
     color: "red",
     fontWeight: "700",
     fontSize: RFValue(10),
@@ -1248,7 +1250,7 @@ const styles = StyleSheet.create({
   },
   emptyTransactionsWrapper: {
     alignItems: 'center',
-    marginTop: verticalScale(70),
+    marginTop: verticalScale(30),
   },
   emptyTransactionsText: {
     fontSize: moderateScale(18),

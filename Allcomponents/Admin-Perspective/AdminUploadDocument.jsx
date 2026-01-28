@@ -25,6 +25,10 @@ const AdminUploadDocuments = ({value, onChange, backendAdmin=[]}) => {
 
 
    console.log('Backend Admin:',backendAdmin);
+
+   // CHANGE 1: Use two separate refs for the two editors
+    const descriptionRef = useRef(); 
+    const adminNoteRef = useRef();
   
       const [kycFields, setKycFields] = useState([
     {
@@ -178,25 +182,33 @@ useEffect(() => {
   }));
 }, [adminNote]);
   
+
   useEffect(() => {
-    const adminUuids = selectedAdmins.map(admin => admin.uuid);
+    if (!createdAsAdmin) return;
+  
+    const selfAdmin = {
+      uuid: userData.uuid,
+      fullName: userData.fullName,
+    };
+  
+    setSelectedAdmins(prev =>
+      prev.some(a => a.uuid === selfAdmin.uuid)
+        ? prev
+        : [...prev, selfAdmin]
+    );
+  }, [createdAsAdmin]);
+  
+  
+  useEffect(() => {
+    const adminUuids = selectedAdmins.map(a => a.uuid);
   
     onChange(prev => ({
       ...prev,
       admins: adminUuids,
+      createdAsAdmin,
+      createdForSelf,
     }));
-  
-    console.log("Admins sent to parent", adminUuids);
-  }, [selectedAdmins]);
-  
-  
-  useEffect(() => {
-    onChange(prev => ({
-      ...prev,
-      createdAsAdmin: createdAsAdmin,
-      createdForSelf: createdForSelf,
-    }));
-  }, [createdAsAdmin, createdForSelf,]);
+  }, [selectedAdmins, createdAsAdmin, createdForSelf]);
   
   
   useEffect(() => {
@@ -232,13 +244,13 @@ useEffect(() => {
   
   
     useEffect(() => {
-      onChange({
-        ...value,
+      onChange(prev => ({
+        ...prev,
         beneficiaryName,
         beneficiaryRelation,
         createdAsAdmin,
         createdForSelf,
-      });
+      }));
     }, [beneficiaryName, beneficiaryRelation, createdAsAdmin, createdForSelf]);
   
   
@@ -1413,36 +1425,44 @@ const pickProfileImage = async (testimonialId) => {
         </View>
 
         {/* ===== Description ===== */}
-        <Text style={styles.label}>Description</Text>
-        <View style={styles.descCard}>
-          <RichToolbar
-            editor={richText}
-            actions={[
-              actions.undo,
-              actions.redo,
-              actions.setBold,
-              actions.setItalic,
-              actions.setUnderline,
-              actions.insertOrderedList,
-              actions.insertBulletsList,
-              actions.alignLeft,
-              actions.alignCenter,
-              actions.alignRight,
-            ]}
-            style={styles.descToolbar}
-            iconTint="#000"
-            selectedIconTint="#C19945"
-          />
+        <Text style={styles.editorLabel}>Description</Text>
+        
+        {/* Container with Border */}
+        <View style={styles.editorContainer}>
+          
+          {/* Toolbar aligned to the right */}
+          <View style={styles.toolbarWrapper}>
+            <RichToolbar
+              editor={descriptionRef} // Use specific ref
+              actions={[
+                actions.undo,
+                actions.redo,
+                actions.setBold,
+                actions.setItalic,
+                actions.setUnderline,
+                actions.insertOrderedList,
+                actions.insertBulletsList,
+                actions.alignLeft,
+                actions.alignCenter,
+                actions.alignRight,
+              ]}
+              iconTint="#000000"
+              selectedIconTint="#C19945"
+              style={styles.toolbar}
+              flatContainerStyle={styles.flatToolbar} // improved spacing
+            />
+          </View>
 
           <RichEditor
-            ref={richText}
-            style={styles.descEditor}
+            ref={descriptionRef} // Use specific ref
+            style={styles.editor}
             placeholder="Add a short and clear description (5–120 characters) that explains the purpose of your request, such as medical assistance or urgent support."
             placeholderTextColor="#B5B5B5"
             onChange={setDescription}
+            initialHeight={100}
           />
 
-          <Text style={styles.descWordCount}>
+          <Text style={styles.wordCountText}>
             {description.replace(/<[^>]+>/g, "").trim()
               ? description.replace(/<[^>]+>/g, "").trim().split(/\s+/).length
               : 0}{" "}
@@ -1451,41 +1471,50 @@ const pickProfileImage = async (testimonialId) => {
         </View>
 
         {/* ===== Admin Note ===== */}
-        <Text style={styles.label}>Admin Note</Text>
-        <View style={styles.descCard}>
-          <RichToolbar
-            editor={richText}
-            actions={[
-              actions.undo,
-              actions.redo,
-              actions.setBold,
-              actions.setItalic,
-              actions.setUnderline,
-              actions.insertOrderedList,
-              actions.insertBulletsList,
-              actions.alignLeft,
-              actions.alignCenter,
-              actions.alignRight,
-            ]}
-            style={styles.descToolbar}
-            iconTint="#000"
-            selectedIconTint="#C19945"
-          />
+        <View style={{marginTop: verticalScale(16)}}>
+            <Text style={styles.editorLabel}>
+                Admin Note <Text style={styles.optionalText}>(Optional)</Text>
+            </Text>
+            
+            <View style={styles.editorContainer}>
+            <View style={styles.toolbarWrapper}>
+                <RichToolbar
+                editor={adminNoteRef} // Use specific ref
+                actions={[
+                  actions.undo,
+                  actions.redo,
+                  actions.setBold,
+                  actions.setItalic,
+                  actions.setUnderline,
+                  actions.insertOrderedList,
+                  actions.insertBulletsList,
+                  actions.alignLeft,
+                  actions.alignCenter,
+                  actions.alignRight,
+                ]}
+                iconTint="#000000"
+                selectedIconTint="#C19945"
+                style={styles.toolbar}
+                flatContainerStyle={styles.flatToolbar}
+                />
+            </View>
 
-          <RichEditor
-            ref={richText}
-            style={styles.descEditor}
-            placeholder="Add a short reminder note for internal tracking or pending actions related to this request."
-            placeholderTextColor="#B5B5B5"
-            onChange={setAdminNote}
-          />
+            <RichEditor
+                ref={adminNoteRef} // Use specific ref
+                style={styles.editor}
+                placeholder="Add a short reminder note for internal tracking or pending actions related to this request."
+                placeholderTextColor="#B5B5B5"
+                onChange={setAdminNote}
+                initialHeight={100}
+            />
 
-          <Text style={styles.descWordCount}>
-            {adminNote.replace(/<[^>]+>/g, "").trim()
-              ? adminNote.replace(/<[^>]+>/g, "").trim().split(/\s+/).length
-              : 0}{" "}
-            words
-          </Text>
+            <Text style={styles.wordCountText}>
+                {adminNote.replace(/<[^>]+>/g, "").trim()
+                ? adminNote.replace(/<[^>]+>/g, "").trim().split(/\s+/).length
+                : 0}{" "}
+                words
+            </Text>
+            </View>
         </View>
 
       </ScrollView>
@@ -1709,6 +1738,62 @@ const styles = StyleSheet.create({
 
   // Description Editor
   /* ===== Description Styles ===== */
+
+   editorContainer: {
+    borderWidth: 1,
+    borderColor: "#F1E6C8", // Light beige border
+    borderRadius: 16,
+    padding: 12,
+    backgroundColor: "#FFFFFF",
+    marginTop: 6,
+    minHeight: 160, // Ensure visual height matches
+  },
+
+  toolbarWrapper: {
+    alignItems: "flex-end", // Moves icons to the right
+    marginBottom: 4,
+    borderBottomWidth: 0,
+  },
+
+  toolbar: {
+    backgroundColor: "transparent", // Remove grey background
+    height: 30, // Compact height
+    width: "auto",
+  },
+  
+  flatToolbar: {
+    paddingHorizontal: 0,
+    marginHorizontal: 0,
+  },
+
+  editor: {
+    flex: 1,
+    backgroundColor: "transparent",
+    fontFamily: 'Poppins-Regular',
+    fontSize: RFValue(12),
+    minHeight: 80,
+  },
+
+  wordCountText: {
+    fontSize: RFValue(10),
+    color: "#9A9A9A",
+    marginTop: 8,
+    fontFamily: 'Poppins-Regular',
+  },
+
+  optionalText: {
+    color: "#9A9A9A",
+    fontWeight: "500",
+    fontSize: RFValue(12),
+  },
+  
+  // ... ensure label style exists
+  editorLabel: {
+    fontSize: RFValue(12),
+    fontWeight: "500",
+    color: "#000",
+    marginTop: 4,
+  },
 
   descCard: {
     borderWidth: moderateScale(1),
