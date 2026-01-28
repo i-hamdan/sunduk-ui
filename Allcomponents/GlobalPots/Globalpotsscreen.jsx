@@ -57,6 +57,7 @@ import {
 
 import CommonHeader from "../Reuseble componenets/CommonHeader";
 import { AppContext } from "../ContextApi";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 
 const { width } = Dimensions.get("window");
@@ -519,6 +520,9 @@ const GlobalPotsScreen = () => {
       if (inflightRef.current.has(reqKey)) return;
       inflightRef.current.add(reqKey);
 
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
       try {
         if (mode === "append") setLoadingMore(true);
         else setLoading(true);
@@ -533,6 +537,7 @@ const GlobalPotsScreen = () => {
         fd.append("caseCategory", cat);
         fd.append("pageNumber", String(pageToLoad));
         fd.append("pageSize", String(PAGE_SIZE));
+        fd.append("uuid", uuid);
 
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
           method: "POST",

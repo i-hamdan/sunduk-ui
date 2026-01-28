@@ -210,6 +210,8 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
   const [walletData, setWalletData] = useState(null);
 
+console.log(walletData,"this is walletData in gloablpotdetailsssssssssss");
+
 
   // Fetch wallet and pots data
   const fetchWallet = async () => {
@@ -230,10 +232,8 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   };
 
   useEffect(() => {
-    if (uuid) {
       fetchWallet();
-    }
-  }, [uuid]);
+  }, []);
 
 
 
