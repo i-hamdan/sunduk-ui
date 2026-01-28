@@ -122,8 +122,7 @@ const [activeTab, setActiveTab] = useState("Overview");
 //  wallet.sundukpay.com
   const Domain_URL = `wallet.sundukpay.com`
   const BACKEND_URL = `https://${Domain_URL}`
-
-  
+const IMAGE_BASE_URL = "https://wallet.sundukpay.com";
 
 
   //  Global modal states
@@ -1001,7 +1000,8 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
         checkgoalamountexceed, 
         setcheckgoalamountexceed,
         activeTab, 
-        setActiveTab
+        setActiveTab,
+        IMAGE_BASE_URL,
       }}
     >
       {props.children}

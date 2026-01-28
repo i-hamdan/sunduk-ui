@@ -228,7 +228,9 @@ const PaymentsScreen = () => {
                   </View>
                   <Text style={styles.billLabel}>Recharge</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate('Loginverifyotp')} style={styles.billBox}>
+                <TouchableOpacity style={styles.billBox}
+                onPress={()=>navigation.navigate('AdminCreateGlobalPot')}
+                >
                   <View style={styles.circleWrap}>
                     <Image source={Electricityimg} style={styles.billImage} />
                   </View>

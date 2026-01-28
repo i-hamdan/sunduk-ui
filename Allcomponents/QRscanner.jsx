@@ -197,27 +197,7 @@ export default function QRScannerScreen({ navigation }) {
     });
 
     return () => subscription.remove();
-  }, [appState, hasPermission, requestPermission, showPermissionAlert]);
-
-  // Function to handle the scanned data (e.g., open a URL)
-  const handleScannedData = async () => {
-    try {
-      if (scannedData && typeof scannedData === 'string' && scannedData.startsWith('http')) {
-        await Linking.openURL(scannedData);
-        console.log('Opening URL:', scannedData);
-      }
-    } catch (error) {
-      console.log('Error opening URL:', error);
-      Alert.alert('Error', 'Unable to open the link');
-    }
-  };
-
-  // Function to reset the scanner
-  const handleScanAgain = () => {
-    setScannedData(null);
-    setIsScanning(true);
-  };
-
+  }, [appState, hasPermission, requestPermission, showPermissionAlert]);  
 
   
   const handleUploadQR = async () => {
@@ -282,9 +262,6 @@ export default function QRScannerScreen({ navigation }) {
           isActive={isScanning && !scannedData}
           codeScanner={codeScanner}
           torch={torchOn ? "on" : "off"}
-          onError={(error) => {
-            console.log("Camera error:", error);
-          }}
         />
       )}
 
@@ -328,30 +305,6 @@ export default function QRScannerScreen({ navigation }) {
           </TouchableOpacity>
         </View>
       </View>
-
-      {/* Show the scanned result when a code is detected */}
-      {/* {scannedData && typeof scannedData === 'string' && (
-        <View style={styles.resultContainer}>
-          <Text style={styles.resultTitle}>Scanned Successfully!</Text> */}
-          {/* Extract and show Name */}
-          {/* <Text style={styles.resultText}>
-            Name: {decodeURIComponent(scannedData.split("pn=")[1]?.split("&")[0] || "Not found")}
-          </Text> */}
-
-          {/* Extract and show UPI ID */}
-          {/* <Text style={styles.resultText}>
-            UPI ID: {scannedData.split("pa=")[1]?.split("&")[0] || "Not found"}
-          </Text>
-          {scannedData.startsWith('http') && (
-            <TouchableOpacity style={styles.actionButton} onPress={handleScannedData}>
-              <Text style={styles.actionButtonText}>Open Link</Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity style={styles.actionButton} onPress={handleScanAgain}>
-            <Text style={styles.actionButtonText}>Scan Again</Text>
-          </TouchableOpacity>
-        </View>
-      )} */}
 
       {/* Custom Permission Screen */}
       {showPermissionScreen && (
