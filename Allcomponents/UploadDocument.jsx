@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { Add01Icon, Tick02Icon, Upload01Icon, Location01Icon, Add02Icon,ArrowLeftIcon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Tick02Icon, Upload01Icon, Location01Icon, Add02Icon, ArrowLeftIcon } from "@hugeicons/core-free-icons";
 import { scale } from "react-native-size-matters";
 import { RichEditor, RichToolbar, actions } from "react-native-pell-rich-editor";
 import { pick, types, isCancel } from "@react-native-documents/picker";
@@ -25,56 +25,56 @@ import IslamSir from "../assets/globalchatscreen/IslamSir.jpg"
 import Bilal from "../assets/globalchatscreen/Bilal.jpg"
 import User from "../assets/addpotimages/user.png"
 
-const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
+const UploadDocuments = ({ value, onChange, backendAdmin = [] }) => {
 
-  console.log('Backend Admin:',backendAdmin);
+  console.log('Backend Admin:', backendAdmin);
 
-    const [kycFields, setKycFields] = useState([
-  {
-    documentHeading:'KYC',
-    title: "",
-    document: null,
-    error:'',
-  },
-]);
+  const [kycFields, setKycFields] = useState([
+    {
+      documentHeading: 'KYC',
+      title: "",
+      document: null,
+      error: '',
+    },
+  ]);
 
-    const [supportingFields, setSupportingFields] = useState([
-  {
-    documentHeading:'Supporting Document',
-    title: "",
-    document: null,
-    error:'',
-  },
-]);
+  const [supportingFields, setSupportingFields] = useState([
+    {
+      documentHeading: 'Supporting Document',
+      title: "",
+      document: null,
+      error: '',
+    },
+  ]);
 
-    const [hospitalFields, setHospitalFields] = useState([
-  {
-    documentHeading:'Hospital/Institution',
-    title: "",
-    document: null,
-    error:'',
-  },
-]);
+  const [hospitalFields, setHospitalFields] = useState([
+    {
+      documentHeading: 'Hospital/Institution',
+      title: "",
+      document: null,
+      error: '',
+    },
+  ]);
 
-    const [showCustomDocs, setShowCustomDocs] = useState(false);
+  const [showCustomDocs, setShowCustomDocs] = useState(false);
 
-    const [customDocFields, setCustomDocFields] = useState([
-        { id: Date.now(), documentHeading: "", title: "", document: null, error:'' }
-    ]);
+  const [customDocFields, setCustomDocFields] = useState([
+    { id: Date.now(), documentHeading: "", title: "", document: null, error: '' }
+  ]);
 
 
 
-  
+
   // for search
   const [searchQuery, setSearchQuery] = useState("");
-  
+
   // Highlight matching letters/numbers in golden color
   const highlightText = (text, searchTerm) => {
     if (!searchTerm.trim()) return text;
-    
+
     const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
     const parts = text.split(regex);
-    
+
     return parts.map((part, index) => {
       if (part.toLowerCase() === searchTerm.toLowerCase()) {
         return (
@@ -86,7 +86,7 @@ const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
       return part;
     });
   };
-  
+
   const { userData } = useContext(AppContext);
   const [admin, setAdmin] = useState("");
   const [beneficiaryName, setBeneficiaryName] = useState("");
@@ -95,9 +95,9 @@ const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
   const [createdAsAdmin, setCreatedAsAdmin] = useState(false);
   const [checkCreatedAsAdmin, setcheckCreatedAsAdmin] = useState("");
   const [createdForSelf, setCreatedForSelf] = useState(false);
-    // Description Editor
-    const richText = useRef();
-    const [description, setDescription] = useState("");
+  // Description Editor
+  const richText = useRef();
+  const [description, setDescription] = useState("");
 
   // Admin
   const [selectedAdmins, setSelectedAdmins] = useState([]);
@@ -116,14 +116,14 @@ const UploadDocuments = ({value, onChange, backendAdmin=[]}) => {
   //   { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
   // ];
 
-const filteredAdmins =
-  admin.trim().length > 0
-    ? backendAdmin.filter(item =>
+  const filteredAdmins =
+    admin.trim().length > 0
+      ? backendAdmin.filter(item =>
         item.fullName
           ?.toLowerCase()
           .includes(admin.toLowerCase())
       )
-    : [];
+      : [];
 
 
   // createdBy
@@ -147,13 +147,13 @@ const filteredAdmins =
 
 
   const filteredcreatedBys =
-  createdBy.trim().length > 0
-    ? backendAdmin.filter(item =>
+    createdBy.trim().length > 0
+      ? backendAdmin.filter(item =>
         item.fullName
           ?.toLowerCase()
           .includes(createdBy.toLowerCase())
       )
-    : [];
+      : [];
 
 
 
@@ -163,7 +163,7 @@ const filteredAdmins =
   const [newUserName, setNewUserName] = useState("");
   const [newUserDesignation, setNewUserDesignation] = useState("");
 
-console.log("SupportingDocumentsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS:", supportingFields)
+  console.log("SupportingDocumentsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS:", supportingFields)
 
 
 
@@ -191,76 +191,7 @@ console.log("SupportingDocumentsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS:", supporti
   }, [description]);
 
 
-useEffect(() => {
-  const adminUuids = selectedAdmins.map(admin => admin.uuid);
-
-  onChange(prev => ({
-    ...prev,
-    admins: adminUuids,
-  }));
-
-  console.log("Admins sent to parent", adminUuids);
-}, [selectedAdmins]);
-
-
-
-useEffect(() => {
-  onChange(prev => ({
-    ...prev,
-    createdAsAdmin: createdAsAdmin,
-    createdForSelf: createdForSelf,
-  }));
-}, [createdAsAdmin, createdForSelf,]);
-
-
-useEffect(() => {
-  if (!selectedcreatedBy) {
-    onChange(prev => ({ ...prev, createdBy: null }));
-    return;
-  }
-
-  // Backend user
-  if (!selectedcreatedBy.isLocal) {
-    onChange(prev => ({
-      ...prev,
-      createdBy: {
-        type: "BACKEND_USER",
-        uuid: selectedcreatedBy.uuid,
-      },
-    }));
-    return;
-  }
-
-  // Manual user
-  onChange(prev => ({
-    ...prev,
-    createdBy: {
-      type: "MANUAL_USER",
-      name: selectedcreatedBy.fullName,
-      designation: selectedcreatedBy.location,
-    },
-  }));
-}, [selectedcreatedBy]);
-
-
-
-
   useEffect(() => {
-    onChange({
-      ...value,
-      beneficiaryName,
-      beneficiaryRelation,
-      createdAsAdmin,
-      createdForSelf,
-    });
-  }, [beneficiaryName, beneficiaryRelation, createdAsAdmin, createdForSelf]);
-
-
-
-  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-
-  
-useEffect(() => {
   if (!createdAsAdmin) return;
 
   const selfAdmin = {
@@ -277,24 +208,100 @@ useEffect(() => {
 
 
 useEffect(() => {
-  if (createdForSelf) {
-    setBeneficiaryName(userData.fullName);
-  } else {
-    setBeneficiaryName("");
-  }
-}, [createdForSelf]);
+  const adminUuids = selectedAdmins.map(a => a.uuid);
 
-useEffect(() => {
-  if (createdAsCreatedBy) {
-    setSelectedcreatedBy({
+  onChange(prev => ({
+    ...prev,
+    admins: adminUuids,
+    createdAsAdmin,
+    createdForSelf,
+  }));
+}, [selectedAdmins, createdAsAdmin, createdForSelf]);
+
+
+  useEffect(() => {
+    if (!selectedcreatedBy) {
+      onChange(prev => ({ ...prev, createdBy: null }));
+      return;
+    }
+
+    // Backend user
+    if (!selectedcreatedBy.isLocal) {
+      onChange(prev => ({
+        ...prev,
+        createdBy: {
+          type: "BACKEND_USER",
+          uuid: selectedcreatedBy.uuid,
+        },
+      }));
+      return;
+    }
+
+    // Manual user
+    onChange(prev => ({
+      ...prev,
+      createdBy: {
+        type: "MANUAL_USER",
+        name: selectedcreatedBy.fullName,
+        designation: selectedcreatedBy.location,
+      },
+    }));
+  }, [selectedcreatedBy]);
+
+
+
+
+  useEffect(() => {
+  onChange(prev => ({
+    ...prev,
+    beneficiaryName,
+    beneficiaryRelation,
+    createdAsAdmin,
+    createdForSelf,
+  }));
+}, [beneficiaryName, beneficiaryRelation, createdAsAdmin, createdForSelf]);
+
+
+
+
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+
+  useEffect(() => {
+    if (!createdAsAdmin) return;
+
+    const selfAdmin = {
       uuid: userData.uuid,
       fullName: userData.fullName,
-      isLocal: false, // backend user
-    });
-  } else {
-    setSelectedcreatedBy(null);
-  }
-}, [createdAsCreatedBy]);
+    };
+
+    setSelectedAdmins(prev =>
+      prev.some(a => a.uuid === selfAdmin.uuid)
+        ? prev
+        : [...prev, selfAdmin]
+    );
+  }, [createdAsAdmin]);
+
+
+  useEffect(() => {
+    if (createdForSelf) {
+      setBeneficiaryName(userData.fullName);
+    } else {
+      setBeneficiaryName("");
+    }
+  }, [createdForSelf]);
+
+  useEffect(() => {
+    if (createdAsCreatedBy) {
+      setSelectedcreatedBy({
+        uuid: userData.uuid,
+        fullName: userData.fullName,
+        isLocal: false, // backend user
+      });
+    } else {
+      setSelectedcreatedBy(null);
+    }
+  }, [createdAsCreatedBy]);
 
 
   const pickDocument = async ({ onSuccess, onError }) => {
@@ -343,582 +350,582 @@ useEffect(() => {
   };
 
 
-    // const addField = (setFields, index) => {
-    //     setFields(prev => {
-    //         const copy = [...prev];
-    //         copy.splice(index + 1, 0, {
-    //           id: Date.now() + Math.random(),
-    //           documentHeading: "Supporting Document",
-    //           title: "",
-    //           document: null,
-    //         });
-    //         return copy;
-    //     });
-    // };
+  // const addField = (setFields, index) => {
+  //     setFields(prev => {
+  //         const copy = [...prev];
+  //         copy.splice(index + 1, 0, {
+  //           id: Date.now() + Math.random(),
+  //           documentHeading: "Supporting Document",
+  //           title: "",
+  //           document: null,
+  //         });
+  //         return copy;
+  //     });
+  // };
 
-    const addSupportingField = (index) => {
-  setSupportingFields(prev => {
-    const copy = [...prev];
-    copy.splice(index + 1, 0, {
-      id: Date.now() + Math.random(),
-      documentHeading: "Supporting Document",
-      title: "",
-      document: null,
+  const addSupportingField = (index) => {
+    setSupportingFields(prev => {
+      const copy = [...prev];
+      copy.splice(index + 1, 0, {
+        id: Date.now() + Math.random(),
+        documentHeading: "Supporting Document",
+        title: "",
+        document: null,
+      });
+      return copy;
     });
-    return copy;
-  });
-};
+  };
 
-const addHospitalField = (index) => {
-  setHospitalFields(prev => {
-    const copy = [...prev];
-    copy.splice(index + 1, 0, {
-      id: Date.now() + Math.random(),
-      documentHeading: "Hospital/Institution",
-      title: "",
-      document: null,
+  const addHospitalField = (index) => {
+    setHospitalFields(prev => {
+      const copy = [...prev];
+      copy.splice(index + 1, 0, {
+        id: Date.now() + Math.random(),
+        documentHeading: "Hospital/Institution",
+        title: "",
+        document: null,
+      });
+      return copy;
     });
-    return copy;
-  });
-};
+  };
 
-const addKycField = (index) => {
-  setKycFields(prev => {
-    const copy = [...prev];
-    copy.splice(index + 1, 0, {
-      id: Date.now() + Math.random(),
-      documentHeading: "KYC",
-      title: "",
-      document: null,
+  const addKycField = (index) => {
+    setKycFields(prev => {
+      const copy = [...prev];
+      copy.splice(index + 1, 0, {
+        id: Date.now() + Math.random(),
+        documentHeading: "KYC",
+        title: "",
+        document: null,
+      });
+      return copy;
     });
-    return copy;
-  });
-};
+  };
 
   const removeField = (setFields, id) => {
     setFields(prev => prev.filter(item => item.id !== id));
   };
 
-    const handleRemoveCustomDoc = (id) => {
-        setCustomDocFields(prev => {
-            if (prev.length === 1) {
-                setShowCustomDocs(false);
-                return [
-                    { id: Date.now(), documentHeading: "", title: "", document: null, error: "" }
-                ];
-            }
-            return prev.filter(item => item.id !== id);
-        });
-    };
+  const handleRemoveCustomDoc = (id) => {
+    setCustomDocFields(prev => {
+      if (prev.length === 1) {
+        setShowCustomDocs(false);
+        return [
+          { id: Date.now(), documentHeading: "", title: "", document: null, error: "" }
+        ];
+      }
+      return prev.filter(item => item.id !== id);
+    });
+  };
 
-    return (
-        <SafeAreaView style={styles.container}>
-            <ScrollView contentContainerStyle={styles.content}>
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
 
-                {/* Header */}
-                <Text style={styles.pageTitle}>Document</Text>
-                {/* <Text style={styles.pageSubtitle}>Supporting Document</Text> */}
+        {/* Header */}
+        <Text style={styles.pageTitle}>Document</Text>
+        {/* <Text style={styles.pageSubtitle}>Supporting Document</Text> */}
 
-                {/* ===== Supporting Document ===== */}
-                <View style={styles.card}>
-                    <Text style={styles.sectionTitle}>Supporting Document</Text>
+        {/* ===== Supporting Document ===== */}
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Supporting Document</Text>
 
-                    {supportingFields.map((item, index) => (
-                        <View key={item.id}>
+          {supportingFields.map((item, index) => (
+            <View key={item.id}>
 
-                            <Text style={styles.label}>Title</Text>
-                            <TextInput
-                                style={styles.input}
-                                placeholder="Please enter a title"
-                                placeholderTextColor="#C7A34880"
-                                value={item.title}
-                                onChangeText={(text) =>
-                                    setSupportingFields(prev =>
-                                        prev.map(f =>
-                                            f.id === item.id ? { ...f, title: text } : f
-                                        )
-                                    )
-                                }
+              <Text style={styles.label}>Title</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Please enter a title"
+                placeholderTextColor="#C7A34880"
+                value={item.title}
+                onChangeText={(text) =>
+                  setSupportingFields(prev =>
+                    prev.map(f =>
+                      f.id === item.id ? { ...f, title: text } : f
+                    )
+                  )
+                }
 
-                            />
+              />
 
-<Text style={styles.label}>Document</Text>
+              <Text style={styles.label}>Document</Text>
 
-<TouchableOpacity
-  style={[
-    styles.uploadBox,
-    item.error && { borderColor: "red" },
-  ]}
-  onPress={() =>
-    pickDocument({
-      onSuccess: (file) => {
-        setSupportingFields(prev =>
-          prev.map(f =>
-            f.id === item.id
-              ? { ...f, document: file, error: "" }
-              : f
-          )
-        );
-      },
-      onError: (msg) => {
-        setSupportingFields(prev =>
-          prev.map(f =>
-            f.id === item.id
-              ? { ...f, error: msg }
-              : f
-          )
-        );
-      },
-    })
-  }
->
-  <Text
-    style={[
-      styles.uploadText,
-      item.document && { color: "#000" },
-    ]}
-    numberOfLines={1}
-  >
-    {item.document
-      ? item.document.name
-      : "Click here to upload document"}
-  </Text>
+              <TouchableOpacity
+                style={[
+                  styles.uploadBox,
+                  item.error && { borderColor: "red" },
+                ]}
+                onPress={() =>
+                  pickDocument({
+                    onSuccess: (file) => {
+                      setSupportingFields(prev =>
+                        prev.map(f =>
+                          f.id === item.id
+                            ? { ...f, document: file, error: "" }
+                            : f
+                        )
+                      );
+                    },
+                    onError: (msg) => {
+                      setSupportingFields(prev =>
+                        prev.map(f =>
+                          f.id === item.id
+                            ? { ...f, error: msg }
+                            : f
+                        )
+                      );
+                    },
+                  })
+                }
+              >
+                <Text
+                  style={[
+                    styles.uploadText,
+                    item.document && { color: "#000" },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {item.document
+                    ? item.document.name
+                    : "Click here to upload document"}
+                </Text>
 
-  <HugeiconsIcon
-    icon={Upload01Icon}
-    size={moderateScale(18)}
-    color="#C19945"
-  />
-</TouchableOpacity>
-
-
-                            <View
-                                style={{
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    marginTop: moderateScale(8),
-                                }}
-                            >
-                                {/* Remove field – LEFT */}
-                                {index !== 0 && (
-                                    <TouchableOpacity
-                                        onPress={() => removeField(setSupportingFields, item.id)}
-                                        style={styles.removeBtn}
-                                    >
-                                        <Text style={{ fontSize: RFValue(10), fontWeight: '400', color:'#000' }}>- Remove field</Text>
-                                    </TouchableOpacity>
-                                )}
-
-                                {/* Spacer pushes Add field to right */}
-                                <View style={{ flex: 1 }} />
-
-                                {/* Add field – RIGHT */}
-                                <TouchableOpacity
-                                    onPress={() => addSupportingField(index)}
-                                    style={styles.addFieldBtn}
-                                >
-                                    <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                        <HugeiconsIcon icon={Add01Icon} size={14} color="#C19945" />
-                                        <Text style={styles.addFieldText}>Add field</Text>
-                                    </View>
-                                </TouchableOpacity>
-                            </View>
+                <HugeiconsIcon
+                  icon={Upload01Icon}
+                  size={moderateScale(18)}
+                  color="#C19945"
+                />
+              </TouchableOpacity>
 
 
-                        </View>
-                    ))}
-                </View>
-
-                {/* ===== Hospital / Institution ===== */}
-                <View style={styles.card}>
-                    <Text style={styles.sectionTitle}>Hospital / Institution</Text>
-
-                    {hospitalFields.map((item, index) => (
-                        <View key={item.id}>
-
-                            <Text style={styles.label}>Title</Text>
-                            <TextInput
-                                style={styles.input}
-                                placeholder="Please enter a title"
-                                placeholderTextColor="#C7A34880"
-                                value={item.title}
-                                onChangeText={(text) =>
-                                    setHospitalFields(prev =>
-                                        prev.map(f =>
-                                            f.id === item.id ? { ...f, title: text } : f
-                                        )
-                                    )
-                                }
-
-                            />
-
-                            <Text style={styles.label}>Document</Text>
-
-<TouchableOpacity
-  style={[
-    styles.uploadBox,
-    item.error && { borderColor: "red" },
-  ]}
-  onPress={() =>
-    pickDocument({
-      onSuccess: (file) => {
-        setHospitalFields(prev =>
-          prev.map(f =>
-            f.id === item.id
-              ? { ...f, document: file, error: "" }
-              : f
-          )
-        );
-      },
-      onError: (msg) => {
-        setHospitalFields(prev =>
-          prev.map(f =>
-            f.id === item.id
-              ? { ...f, error: msg }
-              : f
-          )
-        );
-      },
-    })
-  }
->
-  <Text
-    style={[
-      styles.uploadText,
-      item.document && { color: "#000" },
-    ]}
-    numberOfLines={1}
-  >
-    {item.document
-      ? item.document.name
-      : "Click here to upload document"}
-  </Text>
-
-  <HugeiconsIcon
-    icon={Upload01Icon}
-    size={moderateScale(18)}
-    color="#C19945"
-  />
-</TouchableOpacity>
-
-                            <View
-                                style={{
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    marginTop: moderateScale(8),
-                                }}
-                            >
-                                {/* Remove field – LEFT */}
-                                {index !== 0 && (
-                                    <TouchableOpacity
-                                        onPress={() => removeField(setHospitalFields, item.id)}
-                                        style={styles.removeBtn}
-                                    >
-                                        <Text style={{ fontSize: RFValue(10), fontWeight: '400', color:'#000' }}>- Remove field</Text>
-                                    </TouchableOpacity>
-                                )}
-
-                                {/* Spacer pushes Add field to right */}
-                                <View style={{ flex: 1 }} />
-
-                                {/* Add field – RIGHT */}
-                                <TouchableOpacity
-                                    onPress={() => addHospitalField(index)}
-                                    style={styles.addFieldBtn}
-                                >
-                                    <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                        <HugeiconsIcon icon={Add01Icon} size={14} color="#C19945" />
-                                        <Text style={styles.addFieldText}>Add field</Text>
-                                    </View>
-                                </TouchableOpacity>
-                            </View>
-
-                        </View>
-                    ))}
-                </View>
-
-                {/* ===== KYC ===== */}
-                <View style={styles.card}>
-
-                    <Text style={styles.sectionTitle}>KYC</Text>
-
-                    {kycFields.map((item, index) => (
-                        <View key={item.id}>
-
-                            {/* Title */}
-                            <Text style={styles.label}>Title</Text>
-                            <TextInput
-                                placeholder="Please enter a title"
-                                placeholderTextColor="#C7A34880"
-                                style={styles.input}
-                                value={item.title}
-                                onChangeText={(text) =>
-                                    setKycFields(prev =>
-                                        prev.map(f =>
-                                            f.id === item.id ? { ...f, title: text } : f
-                                        )
-                                    )
-                                }
-
-                            />
-
-                            {/* Document */}
-                            <Text style={styles.label}>Document</Text>
-
-<TouchableOpacity
-  style={[
-    styles.uploadBox,
-    item.error && { borderColor: "red" },
-  ]}
-  onPress={() =>
-    pickDocument({
-      onSuccess: (file) => {
-        setKycFields(prev =>
-          prev.map(f =>
-            f.id === item.id
-              ? { ...f, document: file, error: "" }
-              : f
-          )
-        );
-      },
-      onError: (msg) => {
-        setKycFields(prev =>
-          prev.map(f =>
-            f.id === item.id
-              ? { ...f, error: msg }
-              : f
-          )
-        );
-      },
-    })
-  }
->
-  <Text
-    style={[
-      styles.uploadText,
-      item.document && { color: "#000" },
-    ]}
-    numberOfLines={1}
-  >
-    {item.document
-      ? item.document.name
-      : "Click here to upload document"}
-  </Text>
-
-  <HugeiconsIcon
-    icon={Upload01Icon}
-    size={moderateScale(18)}
-    color="#C19945"
-  />
-</TouchableOpacity>
-
-                            {/* Buttons */}
-                            <View
-                                style={{
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    marginTop: moderateScale(8),
-                                }}
-                            >
-                                {/* Remove field – LEFT */}
-                                {index !== 0 && (
-                                    <TouchableOpacity
-                                        onPress={() => removeField(setKycFields, item.id)}
-                                        style={styles.removeBtn}
-                                    >
-                                        <Text style={{ fontSize: RFValue(10), fontWeight: '400', color:'#000' }}>- Remove field</Text>
-                                    </TouchableOpacity>
-                                )}
-
-                                {/* Spacer pushes Add field to right */}
-                                <View style={{ flex: 1 }} />
-
-                                {/* Add field – RIGHT */}
-                                <TouchableOpacity
-                                    onPress={() => addKycField(index)}
-                                    style={styles.addFieldBtn}
-                                >
-                                    <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                        <HugeiconsIcon icon={Add01Icon} size={14} color="#C19945" />
-                                        <Text style={styles.addFieldText}>Add field</Text>
-                                    </View>
-                                </TouchableOpacity>
-                            </View>
-
-                        </View>
-                    ))}
-
-                </View>
-
-                {/* Add Custom Documents */}
-                <View style={styles.customDocBtn}>
-
-                    <TouchableOpacity style={styles.buttonWrapper}>
-                        <View style={styles.buttonBase}>
-                            <TouchableOpacity style={styles.button}
-                                onPress={() => setShowCustomDocs(true)}
-                                activeOpacity={0.7}
-                            >
-                                <Text style={styles.buttonText}>Add Custom Documents List</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </TouchableOpacity>
-
-                    <Text style={styles.customDocDesc}>
-                        Customize the list to add and manage additional documents.
-                    </Text>
-                </View>
-
-                {showCustomDocs && (
-                    <View style={styles.card}>
-
-                        {/* Header */}
-                        <View style={styles.rowBetween}>
-                            <Text style={styles.sectionTitle}>Others</Text>
-
-                            <TouchableOpacity
-                                onPress={() =>
-                                    setCustomDocFields(prev => [
-                                        ...prev,
-                                        { id: Date.now() + Math.random(), documentHeading: "", title: "" }
-                                    ])
-                                }
-                            >
-                                <Text style={{ color: "#C19945", fontSize: RFValue(10) }}>
-                                    Add Custom
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-
-                        {customDocFields.map((item, index) => (
-                            <View key={item.id} style={{ marginBottom: moderateScale(8) }}>
-
-                                {/* Main Heading */}
-                                <Text style={styles.label}>Main Heading</Text>
-                                <TextInput
-                                    style={styles.input}
-                                    placeholder="Please enter a Heading"
-                                    placeholderTextColor="#C7A34880"
-                                    value={item.documentHeading}
-                                    onChangeText={(text) =>
-                                        setCustomDocFields(prev =>
-                                            prev.map(f =>
-                                                f.id === item.id ? { ...f, documentHeading: text } : f
-                                            )
-                                        )
-                                    }
-                                />
-
-                                {/* Title */}
-                                <Text style={styles.label}>Title</Text>
-                                <TextInput
-                                    style={styles.input}
-                                    placeholder="Please enter a title"
-                                    placeholderTextColor="#C7A34880"
-                                    value={item.title}
-                                    onChangeText={(text) =>
-                                        setCustomDocFields(prev =>
-                                            prev.map(f =>
-                                                f.id === item.id ? { ...f, title: text } : f
-                                            )
-                                        )
-                                    }
-                                />
-
-                                {/* Document */}
-                                <Text style={styles.label}>Document</Text>
-
-<TouchableOpacity
-  style={[
-    styles.uploadBox,
-    item.error && { borderColor: "red" },
-  ]}
-  onPress={() =>
-    pickDocument({
-      onSuccess: (file) => {
-        setCustomDocFields(prev =>
-          prev.map(f =>
-            f.id === item.id
-              ? { ...f, document: file, error: "" }
-              : f
-          )
-        );
-      },
-      onError: (msg) => {
-        setCustomDocFields(prev =>
-          prev.map(f =>
-            f.id === item.id
-              ? { ...f, error: msg }
-              : f
-          )
-        );
-      },
-    })
-  }
->
-  <Text
-    style={[
-      styles.uploadText,
-      item.document && { color: "#000" },
-    ]}
-    numberOfLines={1}
-  >
-    {item.document
-      ? item.document.name
-      : "Click here to upload document"}
-  </Text>
-
-  <HugeiconsIcon
-    icon={Upload01Icon}
-    size={moderateScale(18)}
-    color="#C19945"
-  />
-</TouchableOpacity>
-
-                                {/* Buttons */}
-                                <View
-                                    style={{
-                                        flexDirection: "row",
-                                        alignItems: "center",
-                                        marginTop: moderateScale(8),
-                                    }}
-                                >
-                                    {/* {index !== 0 && ( */}
-                                    <TouchableOpacity
-                                        style={styles.removeBtn}
-                                        onPress={() =>
-                                            handleRemoveCustomDoc(item.id)
-                                        }
-                                    >
-                                        <Text style={{ fontSize: RFValue(10), color:'#000' }}>- Remove Field</Text>
-                                    </TouchableOpacity>
-                                    {/* )} */}
-
-                                    <View style={{ flex: 1 }} />
-
-                                    <TouchableOpacity
-                                        style={styles.addFieldBtn}
-                                        onPress={() =>
-                                            setCustomDocFields(prev => {
-                                                const copy = [...prev];
-                                                copy.splice(index + 1, 0, {
-                                                    id: Date.now() + Math.random(),
-                                                    documentHeading: "",
-                                                    title: "",
-                                                });
-                                                return copy;
-                                            })
-                                        }
-                                    >
-                                        <HugeiconsIcon icon={Add01Icon} size={14} color="#C19945" />
-                                        <Text style={styles.addFieldText}>Add Field</Text>
-                                    </TouchableOpacity>
-                                </View>
-
-                            </View>
-                        ))}
-                    </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  marginTop: moderateScale(8),
+                }}
+              >
+                {/* Remove field – LEFT */}
+                {index !== 0 && (
+                  <TouchableOpacity
+                    onPress={() => removeField(setSupportingFields, item.id)}
+                    style={styles.removeBtn}
+                  >
+                    <Text style={{ fontSize: RFValue(10), fontWeight: '400', color: '#000' }}>- Remove field</Text>
+                  </TouchableOpacity>
                 )}
+
+                {/* Spacer pushes Add field to right */}
+                <View style={{ flex: 1 }} />
+
+                {/* Add field – RIGHT */}
+                <TouchableOpacity
+                  onPress={() => addSupportingField(index)}
+                  style={styles.addFieldBtn}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <HugeiconsIcon icon={Add01Icon} size={14} color="#C19945" />
+                    <Text style={styles.addFieldText}>Add field</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+
+
+            </View>
+          ))}
+        </View>
+
+        {/* ===== Hospital / Institution ===== */}
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Hospital / Institution</Text>
+
+          {hospitalFields.map((item, index) => (
+            <View key={item.id}>
+
+              <Text style={styles.label}>Title</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Please enter a title"
+                placeholderTextColor="#C7A34880"
+                value={item.title}
+                onChangeText={(text) =>
+                  setHospitalFields(prev =>
+                    prev.map(f =>
+                      f.id === item.id ? { ...f, title: text } : f
+                    )
+                  )
+                }
+
+              />
+
+              <Text style={styles.label}>Document</Text>
+
+              <TouchableOpacity
+                style={[
+                  styles.uploadBox,
+                  item.error && { borderColor: "red" },
+                ]}
+                onPress={() =>
+                  pickDocument({
+                    onSuccess: (file) => {
+                      setHospitalFields(prev =>
+                        prev.map(f =>
+                          f.id === item.id
+                            ? { ...f, document: file, error: "" }
+                            : f
+                        )
+                      );
+                    },
+                    onError: (msg) => {
+                      setHospitalFields(prev =>
+                        prev.map(f =>
+                          f.id === item.id
+                            ? { ...f, error: msg }
+                            : f
+                        )
+                      );
+                    },
+                  })
+                }
+              >
+                <Text
+                  style={[
+                    styles.uploadText,
+                    item.document && { color: "#000" },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {item.document
+                    ? item.document.name
+                    : "Click here to upload document"}
+                </Text>
+
+                <HugeiconsIcon
+                  icon={Upload01Icon}
+                  size={moderateScale(18)}
+                  color="#C19945"
+                />
+              </TouchableOpacity>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  marginTop: moderateScale(8),
+                }}
+              >
+                {/* Remove field – LEFT */}
+                {index !== 0 && (
+                  <TouchableOpacity
+                    onPress={() => removeField(setHospitalFields, item.id)}
+                    style={styles.removeBtn}
+                  >
+                    <Text style={{ fontSize: RFValue(10), fontWeight: '400', color: '#000' }}>- Remove field</Text>
+                  </TouchableOpacity>
+                )}
+
+                {/* Spacer pushes Add field to right */}
+                <View style={{ flex: 1 }} />
+
+                {/* Add field – RIGHT */}
+                <TouchableOpacity
+                  onPress={() => addHospitalField(index)}
+                  style={styles.addFieldBtn}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <HugeiconsIcon icon={Add01Icon} size={14} color="#C19945" />
+                    <Text style={styles.addFieldText}>Add field</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+
+            </View>
+          ))}
+        </View>
+
+        {/* ===== KYC ===== */}
+        <View style={styles.card}>
+
+          <Text style={styles.sectionTitle}>KYC</Text>
+
+          {kycFields.map((item, index) => (
+            <View key={item.id}>
+
+              {/* Title */}
+              <Text style={styles.label}>Title</Text>
+              <TextInput
+                placeholder="Please enter a title"
+                placeholderTextColor="#C7A34880"
+                style={styles.input}
+                value={item.title}
+                onChangeText={(text) =>
+                  setKycFields(prev =>
+                    prev.map(f =>
+                      f.id === item.id ? { ...f, title: text } : f
+                    )
+                  )
+                }
+
+              />
+
+              {/* Document */}
+              <Text style={styles.label}>Document</Text>
+
+              <TouchableOpacity
+                style={[
+                  styles.uploadBox,
+                  item.error && { borderColor: "red" },
+                ]}
+                onPress={() =>
+                  pickDocument({
+                    onSuccess: (file) => {
+                      setKycFields(prev =>
+                        prev.map(f =>
+                          f.id === item.id
+                            ? { ...f, document: file, error: "" }
+                            : f
+                        )
+                      );
+                    },
+                    onError: (msg) => {
+                      setKycFields(prev =>
+                        prev.map(f =>
+                          f.id === item.id
+                            ? { ...f, error: msg }
+                            : f
+                        )
+                      );
+                    },
+                  })
+                }
+              >
+                <Text
+                  style={[
+                    styles.uploadText,
+                    item.document && { color: "#000" },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {item.document
+                    ? item.document.name
+                    : "Click here to upload document"}
+                </Text>
+
+                <HugeiconsIcon
+                  icon={Upload01Icon}
+                  size={moderateScale(18)}
+                  color="#C19945"
+                />
+              </TouchableOpacity>
+
+              {/* Buttons */}
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  marginTop: moderateScale(8),
+                }}
+              >
+                {/* Remove field – LEFT */}
+                {index !== 0 && (
+                  <TouchableOpacity
+                    onPress={() => removeField(setKycFields, item.id)}
+                    style={styles.removeBtn}
+                  >
+                    <Text style={{ fontSize: RFValue(10), fontWeight: '400', color: '#000' }}>- Remove field</Text>
+                  </TouchableOpacity>
+                )}
+
+                {/* Spacer pushes Add field to right */}
+                <View style={{ flex: 1 }} />
+
+                {/* Add field – RIGHT */}
+                <TouchableOpacity
+                  onPress={() => addKycField(index)}
+                  style={styles.addFieldBtn}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <HugeiconsIcon icon={Add01Icon} size={14} color="#C19945" />
+                    <Text style={styles.addFieldText}>Add field</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+
+            </View>
+          ))}
+
+        </View>
+
+        {/* Add Custom Documents */}
+        <View style={styles.customDocBtn}>
+
+          <TouchableOpacity style={styles.buttonWrapper}>
+            <View style={styles.buttonBase}>
+              <TouchableOpacity style={styles.button}
+                onPress={() => setShowCustomDocs(true)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.buttonText}>Add Custom Documents List</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+
+          <Text style={styles.customDocDesc}>
+            Customize the list to add and manage additional documents.
+          </Text>
+        </View>
+
+        {showCustomDocs && (
+          <View style={styles.card}>
+
+            {/* Header */}
+            <View style={styles.rowBetween}>
+              <Text style={styles.sectionTitle}>Others</Text>
+
+              <TouchableOpacity
+                onPress={() =>
+                  setCustomDocFields(prev => [
+                    ...prev,
+                    { id: Date.now() + Math.random(), documentHeading: "", title: "" }
+                  ])
+                }
+              >
+                <Text style={{ color: "#C19945", fontSize: RFValue(10) }}>
+                  Add Custom
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {customDocFields.map((item, index) => (
+              <View key={item.id} style={{ marginBottom: moderateScale(8) }}>
+
+                {/* Main Heading */}
+                <Text style={styles.label}>Main Heading</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Please enter a Heading"
+                  placeholderTextColor="#C7A34880"
+                  value={item.documentHeading}
+                  onChangeText={(text) =>
+                    setCustomDocFields(prev =>
+                      prev.map(f =>
+                        f.id === item.id ? { ...f, documentHeading: text } : f
+                      )
+                    )
+                  }
+                />
+
+                {/* Title */}
+                <Text style={styles.label}>Title</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Please enter a title"
+                  placeholderTextColor="#C7A34880"
+                  value={item.title}
+                  onChangeText={(text) =>
+                    setCustomDocFields(prev =>
+                      prev.map(f =>
+                        f.id === item.id ? { ...f, title: text } : f
+                      )
+                    )
+                  }
+                />
+
+                {/* Document */}
+                <Text style={styles.label}>Document</Text>
+
+                <TouchableOpacity
+                  style={[
+                    styles.uploadBox,
+                    item.error && { borderColor: "red" },
+                  ]}
+                  onPress={() =>
+                    pickDocument({
+                      onSuccess: (file) => {
+                        setCustomDocFields(prev =>
+                          prev.map(f =>
+                            f.id === item.id
+                              ? { ...f, document: file, error: "" }
+                              : f
+                          )
+                        );
+                      },
+                      onError: (msg) => {
+                        setCustomDocFields(prev =>
+                          prev.map(f =>
+                            f.id === item.id
+                              ? { ...f, error: msg }
+                              : f
+                          )
+                        );
+                      },
+                    })
+                  }
+                >
+                  <Text
+                    style={[
+                      styles.uploadText,
+                      item.document && { color: "#000" },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {item.document
+                      ? item.document.name
+                      : "Click here to upload document"}
+                  </Text>
+
+                  <HugeiconsIcon
+                    icon={Upload01Icon}
+                    size={moderateScale(18)}
+                    color="#C19945"
+                  />
+                </TouchableOpacity>
+
+                {/* Buttons */}
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    marginTop: moderateScale(8),
+                  }}
+                >
+                  {/* {index !== 0 && ( */}
+                  <TouchableOpacity
+                    style={styles.removeBtn}
+                    onPress={() =>
+                      handleRemoveCustomDoc(item.id)
+                    }
+                  >
+                    <Text style={{ fontSize: RFValue(10), color: '#000' }}>- Remove Field</Text>
+                  </TouchableOpacity>
+                  {/* )} */}
+
+                  <View style={{ flex: 1 }} />
+
+                  <TouchableOpacity
+                    style={styles.addFieldBtn}
+                    onPress={() =>
+                      setCustomDocFields(prev => {
+                        const copy = [...prev];
+                        copy.splice(index + 1, 0, {
+                          id: Date.now() + Math.random(),
+                          documentHeading: "",
+                          title: "",
+                        });
+                        return copy;
+                      })
+                    }
+                  >
+                    <HugeiconsIcon icon={Add01Icon} size={14} color="#C19945" />
+                    <Text style={styles.addFieldText}>Add Field</Text>
+                  </TouchableOpacity>
+                </View>
+
+              </View>
+            ))}
+          </View>
+        )}
 
         {/* ===== Admin ===== */}
         <View style={styles.card}>
@@ -974,8 +981,8 @@ const addKycField = (index) => {
               placeholder="Choose an Admin"
               placeholderTextColor="#C1994566"
               value={admin}
-              onChangeText={(text)=>{
-              setSearchQuery(text)
+              onChangeText={(text) => {
+                setSearchQuery(text)
                 setAdmin(text)
               }}
             />
@@ -1037,16 +1044,16 @@ const addKycField = (index) => {
                   /> */}
 
                   {/* Avatar (initials) */}
-                <View style={styles.avatar2}>
-                  <Text style={styles.avatar2Text}>
-                    {adminItem.fullName
-                      .split(" ")
-                      .map(n => n[0])
-                      .join("")
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </Text>
-                </View>
+                  <View style={styles.avatar2}>
+                    <Text style={styles.avatar2Text}>
+                      {adminItem.fullName
+                        .split(" ")
+                        .map(n => n[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </Text>
+                  </View>
 
                   <View style={{ flex: 1 }}>
                     <Text style={styles.name}>{adminItem.fullName}</Text>
@@ -1135,12 +1142,12 @@ const addKycField = (index) => {
             <TouchableOpacity
               style={{ flexDirection: "row", alignItems: "center" }}
               onPress={() => {
-                   if (isAddingNewUser) return;
+                if (isAddingNewUser) return;
 
                 if (createdAsCreatedBy == false) {
-                  let item = { 
-                    uuid: userData.uuid, 
-                    fullName: userData.fullName, 
+                  let item = {
+                    uuid: userData.uuid,
+                    fullName: userData.fullName,
                     isLocal: false
                   }
                   setSelectedcreatedBy(item); // store selection
@@ -1210,10 +1217,10 @@ const addKycField = (index) => {
                     style={styles.addBtn}
                     onPress={() => {
 
-                       if(newUserName == "" || newUserDesignation == ""){
+                      if (newUserName == "" || newUserDesignation == "") {
                         Alert.alert("Please enter name and designation before Add");
                         return
-                       }
+                      }
 
                       const newUser = {
                         uuid: Date.now(),
@@ -1266,7 +1273,7 @@ const addKycField = (index) => {
                       setNewUserDesignation("")
                     }}
                   >
-                    <Text style={{color:'#C19945',fontSize:RFValue(10)}}><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
+                    <Text style={{ color: '#C19945', fontSize: RFValue(10) }}><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
                   </TouchableOpacity>
                 </View>
               )
@@ -1277,10 +1284,10 @@ const addKycField = (index) => {
                 placeholder="Choose an Creater"
                 placeholderTextColor="#C1994566"
                 value={createdBy}
-                onChangeText={(text)=>{
-                setSearchQuery(text)
-                setcreatedBy(text)
-                 }}                
+                onChangeText={(text) => {
+                  setSearchQuery(text)
+                  setcreatedBy(text)
+                }}
                 editable={!selectedcreatedBy}   // disable when admin selected
                 onPress={() => {
                   setcheckcreatedByForBorder(true)
@@ -1339,17 +1346,17 @@ const addKycField = (index) => {
                   />
                     } */}
 
-                      {/* Avatar instead of image  */}
-                      <View style={styles.avatar2}>
-                        <Text style={styles.avatar2Text}>
-                          {selectedcreatedBy.fullName
-                            .split(" ")
-                            .map(n => n[0])
-                            .join("")
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </Text>
-                      </View>
+                  {/* Avatar instead of image  */}
+                  <View style={styles.avatar2}>
+                    <Text style={styles.avatar2Text}>
+                      {selectedcreatedBy.fullName
+                        .split(" ")
+                        .map(n => n[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </Text>
+                  </View>
 
                   <View style={{ flex: 1 }}>
                     <Text style={styles.name}>{selectedcreatedBy.fullName}</Text>
@@ -1384,46 +1391,50 @@ const addKycField = (index) => {
 
 
         {/* ===== Description ===== */}
+        <Text style={styles.editorLabel}>Description</Text>
 
-        <Text style={styles.label}>Description</Text>
-        <View style={styles.descCard}>
-          {/* <View style={styles.editorWrapper}> */}
-          <RichToolbar
-            editor={richText}
-            actions={[
-              actions.undo,
-              actions.redo,
-              actions.setBold,
-              actions.setItalic,
-              actions.setUnderline,
-              actions.insertOrderedList,
-              actions.insertBulletsList,
-              actions.alignLeft,
-              actions.alignCenter,
-              actions.alignRight,
-            ]}
-            style={styles.descToolbar}
-            iconTint="#000"
-            selectedIconTint="#C19945"
-          />
+        {/* Container with Border */}
+        <View style={styles.editorContainer}>
+
+          {/* Toolbar aligned to the right */}
+          <View style={styles.toolbarWrapper}>
+            <RichToolbar
+              editor={richText} // Use specific ref
+              actions={[
+                actions.undo,
+                actions.redo,
+                actions.setBold,
+                actions.setItalic,
+                actions.setUnderline,
+                actions.insertOrderedList,
+                actions.insertBulletsList,
+                actions.alignLeft,
+                actions.alignCenter,
+                actions.alignRight,
+              ]}
+              iconTint="#000000"
+              selectedIconTint="#C19945"
+              style={styles.toolbar}
+              flatContainerStyle={styles.flatToolbar} // improved spacing
+            />
+          </View>
 
           <RichEditor
             ref={richText}
-            style={styles.descEditor}
+            style={styles.editor}
             placeholder="Add a short and clear description (5–120 characters) that explains the purpose of your request, such as medical assistance or urgent support."
             placeholderTextColor="#B5B5B5"
             onChange={setDescription}
+            initialHeight={100}
           />
-          {/* </View> */}
 
-          <Text style={styles.descWordCount}>
+          <Text style={styles.wordCountText}>
             {description.replace(/<[^>]+>/g, "").trim()
               ? description.replace(/<[^>]+>/g, "").trim().split(/\s+/).length
               : 0}{" "}
             words
           </Text>
         </View>
-
 
       </ScrollView>
     </SafeAreaView>
@@ -1647,46 +1658,60 @@ const styles = StyleSheet.create({
   // Description Editor
   /* ===== Description Styles ===== */
 
-  descCard: {
-    borderWidth: moderateScale(1),
-    borderColor: "#F1E6C8",
+  editorContainer: {
+    borderWidth: 1,
+    borderColor: "#F1E6C8", // Light beige border
     borderRadius: 16,
-    padding: 16,
-    backgroundColor: "#FFF",
-    //   marginTop: moderateScale(12),
+    padding: 12,
+    backgroundColor: "#FFFFFF",
+    marginTop: 6,
+    minHeight: 160, // Ensure visual height matches
   },
 
-  // descLabel: {
-  //   fontSize: RFValue(12),
-  //   fontWeight: "500",
-  //   color: "#000",
-  //   marginBottom: 8,
-  // },
-
-  editorWrapper: {
-    borderWidth: moderateScale(1),
-    borderColor: "#F1E6C8",
-    borderRadius: 12,
-    overflow: "hidden",
+  toolbarWrapper: {
+    alignItems: "flex-end", // Moves icons to the right
+    marginBottom: 4,
+    borderBottomWidth: 0,
   },
 
-  descToolbar: {
-    backgroundColor: "#FFF",
-    //   borderBottomWidth: 1,
-    //   borderColor: "#F1E6C8",
-    //   paddingHorizontal: 6,
+  toolbar: {
+    backgroundColor: "transparent", // Remove grey background
+    height: 30, // Compact height
+    width: "auto",
   },
 
-  descEditor: {
-    minHeight: moderateScale(100),
-    padding: moderateScale(8),
-    backgroundColor: "#FFF",
+  flatToolbar: {
+    paddingHorizontal: 0,
+    marginHorizontal: 0,
   },
 
-  descWordCount: {
-    fontSize: RFValue(9),
+  editor: {
+    flex: 1,
+    backgroundColor: "transparent",
+    fontFamily: 'Poppins-Regular',
+    fontSize: RFValue(12),
+    minHeight: 80,
+  },
+
+  wordCountText: {
+    fontSize: RFValue(10),
     color: "#9A9A9A",
     marginTop: 8,
+    fontFamily: 'Poppins-Regular',
+  },
+
+  optionalText: {
+    color: "#9A9A9A",
+    fontWeight: "500",
+    fontSize: RFValue(12),
+  },
+
+  // ... ensure label style exists
+  editorLabel: {
+    fontSize: RFValue(12),
+    fontWeight: "500",
+    color: "#000",
+    marginTop: 4,
   },
 
 
@@ -1714,7 +1739,7 @@ const styles = StyleSheet.create({
   location: { fontSize: 12, color: "#777" },
 
 
-    backBtn: {
+  backBtn: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
@@ -1768,7 +1793,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(10),
   },
-  avatar2Text: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },  
+  avatar2Text: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },
   goldenText: {
     color: '#C19945',
     fontWeight: '600',

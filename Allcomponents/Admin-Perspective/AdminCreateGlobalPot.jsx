@@ -376,7 +376,7 @@ if (documentsData.testimonials?.length > 0) {
       const fileName = `${i + 1}.jpg`;
 
       const uploadUrl =
-        `https://wallet.sundukpay.com/upload/pots/${potId}/images/${fileName}`;
+        `https://cb81aaf816ca.ngrok-free.app/upload/pots/${potId}/images/${fileName}`;
 
       console.log("UPLOADING TO:", uploadUrl);
 
@@ -392,7 +392,7 @@ if (documentsData.testimonials?.length > 0) {
     }
 
     const serverImageUrls = uploadedPaths.map((path) => ({
-      uri: `https://wallet.sundukpay.com/media/${path}`,
+      uri: `https://cb81aaf816ca.ngrok-free.app/media/${path}`,
     }));
 
     console.log("SERVER IMAGE URLS:", serverImageUrls);
@@ -610,7 +610,7 @@ if (documentsData.testimonials?.length > 0) {
                                     style={[
                                         styles.filterPill,
                                         styles.statusPillNew,
-                                        { borderColor: getStatusColor(selectedStatus) + "40" }
+                                        // { borderColor: getStatusColor(selectedStatus) + "40" }
                                     ]}
                                     onPress={() => {
                                         closeAllDropdowns();
@@ -881,7 +881,7 @@ Request for Medical Assistance"
 export default AdminCreateGlobalPotScreen;
 
 const PRIMARY = "#C19945";
-const BORDER = "#EADDC7";
+const BORDER = "#C199454D";
 const PLACEHOLDER = "#9E9E9E";
 const BG_LIGHT = "#FFF9F0";
 

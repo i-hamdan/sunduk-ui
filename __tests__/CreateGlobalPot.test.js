@@ -164,3 +164,18 @@ describe("CreateGlobalPotScreen", () => {
     expect(callArgs.get("globalPotRequestType")).toBe("CREATE_POT");
   });
 });
+
+// import React from "react";
+// import { render, screen } from "@testing-library/react-native";
+// import CreateGlobalPot from "../Allcomponents/CreateGlobalPot";
+
+// test("render create global pot screen", () => {
+//   render(<CreateGlobalPot />);
+//   expect(screen.getByText("CreateGlobalPots")).toBeTruthy();
+//   expect(screen.getByText("Title")).toBeTruthy();
+//   expect(screen.getByText("Address")).toBeTruthy();
+//   expect(screen.getByText("Goal")).toBeTruthy();
+//   expect(screen.getByText("Goal Date")).toBeTruthy();
+//   expect(screen.getByText("Save Draft")).toBeTruthy();
+//   expect(screen.getByText("Publish")).toBeTruthy();
+// });

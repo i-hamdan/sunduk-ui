@@ -47,8 +47,8 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         beneficiaryRelation: "",
         createdAsAdmin: false,
         createdForSelf: false,
-        admins:[],
-        createdBy:null,
+        admins: [],
+        createdBy: null,
     });
 
     console.log("Documents Data in Create Pot:", documentsData);
@@ -87,8 +87,8 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         "Medical",
         "Education",
         "Emergency",
-        "Charity",
-        "Personal Help",
+        "Community",
+        "Personal",
     ];
 
     const TYPE_DATA = [
@@ -122,11 +122,11 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
             const response = await axios.post(
                 `${BACKEND_URL}/api/sunduk-service/global-pot`, formData,
-            {
-                headers:{
-                    "Content-Type": "multipart/form-data"
-                }
-            });
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data"
+                    }
+                });
 
             console.log("ADMIN RESPONSE DATA:", response.data.adminList);
             setAdminsFromBackend(response.data.adminList);
@@ -322,175 +322,177 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
 
     const submitGlobalPot = async (requestType) => {
-  try {
-    const formData = new FormData();
+        try {
+            const formData = new FormData();
 
-    // ================= BASIC POT DATA =================
-    formData.append("globalPotRequestType", requestType); 
-    // "CREATE_POT"  OR  "SAVE_DRAFT"
+            // ================= BASIC POT DATA =================
+            formData.append("globalPotRequestType", requestType);
+            // "CREATE_POT"  OR  "SAVE_DRAFT"
 
-    formData.append("caseTitle", title.trim());
-    formData.append("caseCategory", selectedCategory?.toUpperCase());
-    formData.append("potScope", "PUBLIC");
-    formData.append("caseRequirementType", selectedType?.toUpperCase());
+            formData.append("caseTitle", title.trim());
+            formData.append("caseCategory", selectedCategory?.toUpperCase());
+            formData.append("potScope", "PUBLIC");
+            formData.append("caseRequirementType", selectedType?.toUpperCase());
 
-    // status different for draft
-    formData.append(
-      "potStatus",
-      requestType === "DRAFT_POT"
-        ? "DRAFT"
-        : "PENDING_VERIFICATION"
-    );
+            // status different for draft
+            formData.append(
+                "potStatus",
+                requestType === "DRAFT_POT"
+                    ? "DRAFT"
+                    : "PENDING_VERIFICATION"
+            );
 
-    formData.append("address", address.trim());
-    formData.append("city", selectedCity?.toUpperCase());
-    formData.append("country", selectedCountry?.toUpperCase());
+            formData.append("address", address.trim());
+            formData.append("city", selectedCity?.toUpperCase());
+            formData.append("country", selectedCountry?.toUpperCase());
 
-    formData.append("goalAmount", goalAmount ? String(goalAmount) : "0");
-    formData.append(
-      "goalDate",
-      goalDate ? goalDate.toISOString().split("T")[0] : ""
-    );
+            formData.append("goalAmount", goalAmount ? String(goalAmount) : "0");
+            formData.append(
+                "goalDate",
+                goalDate ? goalDate.toISOString().split("T")[0] : ""
+            );
 
-    // ================= ADMINS =================
-    if (documentsData.admins?.length > 0) {
-      documentsData.admins.forEach((uuid, index) => {
-        formData.append(`administrators[${index}].uuid`, uuid);
-      });
-    }
+            // ================= ADMINS =================
+            if (documentsData.admins?.length > 0) {
+                documentsData.admins.forEach((uuid, index) => {
+                    formData.append(`administrators[${index}].uuid`, uuid);
+                });
+            }
 
-    // ================= CREATED BY =================
-    if (documentsData.createdBy) {
-      if (documentsData.createdBy.type === "BACKEND_USER") {
-        formData.append("creator.createdBy", documentsData.createdBy.uuid);
-      }
+            // ================= CREATED BY =================
+            if (documentsData.createdBy) {
+                if (documentsData.createdBy.type === "BACKEND_USER") {
+                    formData.append("creator.createdBy", documentsData.createdBy.uuid);
+                }
 
-      if (documentsData.createdBy.type === "MANUAL_USER") {
-        formData.append("creator.createdBy", documentsData.createdBy.name);
-        formData.append(
-          "creator.designation",
-          documentsData.createdBy.designation
-        );
-      }
-    }
+                if (documentsData.createdBy.type === "MANUAL_USER") {
+                    formData.append("creator.createdBy", documentsData.createdBy.name);
+                    formData.append(
+                        "creator.designation",
+                        documentsData.createdBy.designation
+                    );
+                }
+            }
 
-    // ================= FLAGS =================
-    formData.append("createdByAdmin", documentsData.createdAsAdmin);
-    formData.append("createdForSelf", documentsData.createdForSelf);
+            // ================= FLAGS =================
+            formData.append("createdByAdmin", documentsData.createdAsAdmin);
+            formData.append("createdForSelf", documentsData.createdForSelf);
 
-    formData.append("description", documentsData.description || "");
-    formData.append("beneficiaryName", documentsData.beneficiaryName || "");
-    formData.append(
-      "relationToBeneficiary",
-      documentsData.beneficiaryRelation || ""
-    );
+            formData.append("description", documentsData.description || "");
+            formData.append("beneficiaryName", documentsData.beneficiaryName || "");
+            formData.append(
+                "relationToBeneficiary",
+                documentsData.beneficiaryRelation || ""
+            );
 
-    // ================= DOCUMENT FILES =================
-    let docIndex = 0;
+            // ================= DOCUMENT FILES =================
+            let docIndex = 0;
 
-    const appendDocuments = (docs) => {
-      docs.forEach((item) => {
-        if (
-          !item.document ||
-          !item.documentHeading?.trim() ||
-          !item.title?.trim()
-        ) {
-          return;
+            const appendDocuments = (docs) => {
+                docs.forEach((item) => {
+                    if (
+                        !item.document ||
+                        !item.documentHeading?.trim() ||
+                        !item.title?.trim()
+                    ) {
+                        return;
+                    }
+
+                    formData.append(
+                        `documentFiles[${docIndex}].documentHeading`,
+                        item.documentHeading
+                    );
+
+                    formData.append(
+                        `documentFiles[${docIndex}].documentTitle`,
+                        item.title
+                    );
+
+                    formData.append(
+                        `documentFiles[${docIndex}].documentFile`,
+                        {
+                            uri: item.document.uri,
+                            name: item.document.name || `doc_${docIndex}.jpg`,
+                            type: item.document.type || "image/jpeg",
+                        }
+                    );
+
+                    docIndex++;
+                });
+            };
+
+            appendDocuments(documentsData.kyc);
+            appendDocuments(documentsData.supporting);
+            appendDocuments(documentsData.hospital);
+            appendDocuments(documentsData.custom);
+
+            console.log("FormData:",formData);
+
+            // ================= API CALL =================
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/global-pot`,
+                formData,
+                {
+                    headers: { "Content-Type": "multipart/form-data" },
+                    timeout: 120000,
+                }
+            );
+
+            console.log(`${requestType} SUCCESS:`, response.data);
+
+            // Draft ke liye image upload nahi
+            if (
+                requestType === "CREATE_POT" &&
+                images.length > 0 &&
+                response.data?.globalPotId
+            ) {
+                await uploadImagesToServer(response.data.globalPotId);
+            }
+
+        } catch (error) {
+            console.log(`${requestType} ERROR:`, {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
         }
-
-        formData.append(
-          `documentFiles[${docIndex}].documentHeading`,
-          item.documentHeading
-        );
-
-        formData.append(
-          `documentFiles[${docIndex}].documentTitle`,
-          item.title
-        );
-
-        formData.append(
-          `documentFiles[${docIndex}].documentFile`,
-          {
-            uri: item.document.uri,
-            name: item.document.name || `doc_${docIndex}.jpg`,
-            type: item.document.type || "image/jpeg",
-          }
-        );
-
-        docIndex++;
-      });
     };
 
-    appendDocuments(documentsData.kyc);
-    appendDocuments(documentsData.supporting);
-    appendDocuments(documentsData.hospital);
-    appendDocuments(documentsData.custom);
+    const uploadImagesToServer = async (potId) => {
+        try {
+            const uploadedPaths = [];
 
-    // ================= API CALL =================
-    const response = await axios.post(
-      `${BACKEND_URL}/api/sunduk-service/global-pot`,
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-        timeout: 120000,
-      }
-    );
+            for (let i = 0; i < images.length; i++) {
+                const img = images[i];
+                const fileName = `${i + 1}.jpg`;
 
-    console.log(`${requestType} SUCCESS:`, response.data);
+                const uploadUrl =
+                    `https://wallet.sundukpay.com/upload/pots/${potId}/images/${fileName}`;
 
-    // Draft ke liye image upload nahi
-    if (
-      requestType === "CREATE_POT" &&
-      images.length > 0 &&
-      response.data?.globalPotId
-    ) {
-      await uploadImagesToServer(response.data.globalPotId);
-    }
+                console.log("UPLOADING TO:", uploadUrl);
 
-  } catch (error) {
-    console.log(`${requestType} ERROR:`, {
-      message: error.message,
-      status: error.response?.status,
-      data: error.response?.data,
-    });
-  }
-};
+                await fetch(uploadUrl, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": img.type || "image/jpeg",
+                    },
+                    body: await fetch(img.uri).then(res => res.blob()),
+                });
 
-  const uploadImagesToServer = async (potId) => {
-  try {
-    const uploadedPaths = [];
+                uploadedPaths.push(`pots/${potId}/images/${fileName}`);
+            }
 
-    for (let i = 0; i < images.length; i++) {
-      const img = images[i];
-      const fileName = `${i + 1}.jpg`;
+            const serverImageUrls = uploadedPaths.map((path) => ({
+                uri: `https://wallet.sundukpay.com/media/${path}`,
+            }));
 
-      const uploadUrl =
-        `https://wallet.sundukpay.com/upload/pots/${potId}/images/${fileName}`;
+            console.log("SERVER IMAGE URLS:", serverImageUrls);
+            setServerImages(serverImageUrls);
 
-      console.log("UPLOADING TO:", uploadUrl);
-
-      await fetch(uploadUrl, {
-        method: "PUT",
-        headers: {
-          "Content-Type": img.type || "image/jpeg",
-        },
-        body: await fetch(img.uri).then(res => res.blob()),
-      });
-
-      uploadedPaths.push(`pots/${potId}/images/${fileName}`);
-    }
-
-    const serverImageUrls = uploadedPaths.map((path) => ({
-      uri: `https://wallet.sundukpay.com/media/${path}`,
-    }));
-
-    console.log("SERVER IMAGE URLS:", serverImageUrls);
-    setServerImages(serverImageUrls);
-
-  } catch (error) {
-    console.error("Images Upload Error:", error);
-  }
-};
+        } catch (error) {
+            console.error("Images Upload Error:", error);
+        }
+    };
 
     const markAsPrimary = (index) => {
         setImages(prev =>
@@ -880,11 +882,11 @@ Request for Medical Assistance"
                         {/* ===== Bottom Actions ===== */}
                         <View style={styles.bottomActions}>
                             <TouchableOpacity style={styles.buttonWrapper}
-                            
+
                             >
                                 <View style={styles.buttonBase}>
                                     <TouchableOpacity style={styles.button}
-                                    onPress={()=> submitGlobalPot('DRAFT_POT')}
+                                        onPress={() => submitGlobalPot('DRAFT_POT')}
                                         activeOpacity={0.7}
                                     >
                                         <Text style={styles.saveDraft}>Save Draft</Text>
@@ -907,7 +909,7 @@ Request for Medical Assistance"
 
                     </View>
 
-{/* {serverImages.length > 0 && (
+                    {/* {serverImages.length > 0 && (
   <ScrollView horizontal showsHorizontalScrollIndicator={false}>
     {serverImages.map((img, index) => (
       <View key={index} style={styles.uploadBox}>
@@ -948,11 +950,11 @@ const styles = StyleSheet.create({
     },
 
     uploadedImage: {
-  width: "100%",
-  height: "100%",
-  borderRadius: 16,
-  resizeMode: "cover", // 👈 IMPORTANT
-},
+        width: "100%",
+        height: "100%",
+        borderRadius: 16,
+        resizeMode: "cover", // 👈 IMPORTANT
+    },
 
 
     uploadBox: {
