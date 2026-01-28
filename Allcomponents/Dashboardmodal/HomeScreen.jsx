@@ -1159,7 +1159,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: verticalScale(8),
   },
-  welcome: { fontSize: moderateScale(24), fontWeight: "500", color: "#000" },
+  welcome: { fontSize: moderateScale(20), fontWeight: "500", color: "#000" },
   addMoneyBtn: {
     backgroundColor: "#C19945",
     paddingVertical: verticalScale(8),
