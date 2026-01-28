@@ -87,7 +87,7 @@ export default function GlobalPotTopTabs({ pot }) {
           style={styles.chatBtn}
           activeOpacity={0.85}
           onPress={() =>
-            navigation.navigate('GlobalPotChatTransactionScreen', { pot })
+            navigation.navigate('GlobalPotChatTransactionScreen', { data:pot })
           }
         >
           <View style={{ flexDirection: "row", justifyContent: 'center', alignItems: "center", gap: scale(4) }}>

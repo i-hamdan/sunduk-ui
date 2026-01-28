@@ -968,7 +968,17 @@ const handleSend = async () => {
   };
 
   // ================== STATIC (TEMP) DATA ==================
-  const progressPct = 45.8; // <-- static percentage
+// ================== DYNAMIC PROGRESS DATA ==================
+const progressPct = useMemo(() => {
+  if (!data?.goal || data.goal === 0) return 0;
+  return (data.raised / data.goal) * 100;
+}, [data]);
+
+const amountLeft = useMemo(() => {
+  if (!data?.goal) return 0;
+  return Math.max(data.goal - data.raised, 0);
+}, [data]);
+
 
   //  RENDER CHAT ITEM
   //  ONLY senderName ADDED
@@ -1560,7 +1570,7 @@ const handleSend = async () => {
               numberOfLines={1}
               ellipsizeMode="tail"
             >
-              My 4 years old is battling with...
+              {data?.title? data.title : "My 4 years old is battling with..."}
             </Text>
 
             {/* ===== PROGRESS BAR ===== */}
@@ -1584,7 +1594,7 @@ const handleSend = async () => {
                   fontSize: RFValue(10),
                   color: "#C19945",
                   fontWeight: "500",
-                }}>45,000 left</Text>
+                }}>{amountLeft.toLocaleString("en-IN")} left</Text>
               </Text>
             </View>
 
