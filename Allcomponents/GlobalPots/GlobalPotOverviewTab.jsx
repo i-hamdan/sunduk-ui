@@ -36,8 +36,8 @@ const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
 
 // ===================== API CONFIG =====================
-const API_URL = "https://cb81aaf816ca.ngrok-free.app";
-const IMAGE_BASE_URL = "https://cb81aaf816ca.ngrok-free.app";
+const API_URL = "https://wallet.sundukpay.com";
+const IMAGE_BASE_URL = "https://wallet.sundukpay.com";
 
 // colors tuned to mock
 const GOLD = "#C19945";

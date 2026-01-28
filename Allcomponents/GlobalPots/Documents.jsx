@@ -27,7 +27,7 @@ const BORDER = "rgba(193,153,69,0.25)";
 const TEXT_MUTED = "rgba(0, 0, 0, 0.46)";
 
 
-const API_URL = "https://cb81aaf816ca.ngrok-free.app";
+const API_URL = "https://wallet.sundukpay.com";
 
 const detectMime = (b64 = "") => {
   if (b64.startsWith("/9j/")) return "image/jpeg";

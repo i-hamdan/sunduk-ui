@@ -62,10 +62,10 @@ import { AppContext } from "../ContextApi";
 const { width } = Dimensions.get("window");
 
 // ===================== IMAGE SERVER URL =====================
-const IMAGE_BASE_URL = "https://cb81aaf816ca.ngrok-free.app";
+const IMAGE_BASE_URL = "https://wallet.sundukpay.com";
 
 // ===================== API =====================
-const API_URL = "https://cb81aaf816ca.ngrok-free.app";
+const API_URL = "https://wallet.sundukpay.com";
 const PAGE_SIZE = 10;
 
 // Backend categories (enum)
