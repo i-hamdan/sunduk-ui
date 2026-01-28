@@ -27,7 +27,6 @@ const BORDER = "rgba(193,153,69,0.25)";
 const TEXT_MUTED = "rgba(0, 0, 0, 0.46)";
 
 
-const API_URL = "https://cb81aaf816ca.ngrok-free.app";
 
 const detectMime = (b64 = "") => {
   if (b64.startsWith("/9j/")) return "image/jpeg";
@@ -61,6 +60,7 @@ const mapDocs = (docs = []) =>
     });
 
 const Documents = () => {
+  const { BACKEND_URL } = useContext(AppContext);
 
   const route = useRoute();
 
@@ -89,7 +89,7 @@ const Documents = () => {
         fd.append("globalPotId", potId);
         fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
 
-        const res = await fetch(`${API_URL}/api/sunduk-service/global-pot`, {
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
           method: "POST",
           headers: { Accept: "application/json" },
           body: fd,

@@ -62,10 +62,13 @@ import { AppContext } from "../ContextApi";
 const { width } = Dimensions.get("window");
 
 // ===================== IMAGE SERVER URL =====================
-const IMAGE_BASE_URL = "https://cb81aaf816ca.ngrok-free.app";
+const IMAGE_BASE_URL = "https://wallet.sundukpay.com";
+      
 
 // ===================== API =====================
-const API_URL = "https://cb81aaf816ca.ngrok-free.app";
+// const API_URL = "https://cb81aaf816ca.ngrok-free.app";
+  // const {IMAGE_BASE_URL} = useContext(AppContext);
+
 const PAGE_SIZE = 10;
 
 // Backend categories (enum)
@@ -128,10 +131,11 @@ const categoryImages = (serverCatRaw) => {
 
 // ===================== FETCH POT IMAGES FROM SERVER =====================
 const fetchPotImages = async (potId, maxImages = 5) => {
+  
   const validImages = [];
   
   for (let i = 1; i <= maxImages; i++) {
-    const imageUrl = `${IMAGE_BASE_URL}/pots/${potId}/images/${i}.jpg`;
+    const imageUrl = `${IMAGE_BASE_URL}/media/pots/${potId}/images/${i}.jpg`;
     
     try {
       const response = await fetch(imageUrl, { method: "HEAD" });
@@ -141,11 +145,11 @@ const fetchPotImages = async (potId, maxImages = 5) => {
         console.log(`  Image found: ${imageUrl}`);
       } else {
         // Image doesn't exist, stop checking further
-        console.log(`❌ Image not found: ${imageUrl}`);
+        console.log(` Image not found: ${imageUrl}`);
         break;
       }
     } catch (error) {
-      console.log(`❌ Error checking image: ${imageUrl}`, error.message);
+      console.log(` Error checking image: ${imageUrl}`, error.message);
       break;
     }
   }
@@ -445,7 +449,6 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
 const GlobalPotsScreen = () => {
   // backend category code
   const [selectedCategory, setSelectedCategory] = useState("ALL");
-  const { BACKEND_URL } = useContext(AppContext);
 
   const [pots, setPots] = useState([]);
   const [page, setPage] = useState(0);
@@ -505,8 +508,10 @@ const GlobalPotsScreen = () => {
     },
     [selectedCategory]
   );
+  const { BACKEND_URL, } = useContext(AppContext);
 
   const fetchGlobalPots = useCallback(
+    
     async (pageToLoad = 0, mode = "replace") => {
       const cat = selectedCategory || "ALL";
       const reqKey = `${cat}:${pageToLoad}:${mode}`;
@@ -529,7 +534,7 @@ const GlobalPotsScreen = () => {
         fd.append("pageNumber", String(pageToLoad));
         fd.append("pageSize", String(PAGE_SIZE));
 
-        const res = await fetch(`${API_URL}/api/sunduk-service/global-pot`, {
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
           method: "POST",
           headers: { Accept: "application/json" },
           body: fd,

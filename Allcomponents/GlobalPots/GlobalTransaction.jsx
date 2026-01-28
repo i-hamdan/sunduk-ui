@@ -139,9 +139,9 @@ const GlobalTransaction = () => {
         fd.append("sortBy", "dateTime");
         fd.append("sortDirection", "DESC");
 
-        const base = BACKEND_URL ;
+        // const base = BACKEND_URL ;
 
-        const res = await fetch(`${base}/api/sunduk-service/global-pot`, {
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
           method: "POST",
           headers: { Accept: "application/json" },
           body: fd,

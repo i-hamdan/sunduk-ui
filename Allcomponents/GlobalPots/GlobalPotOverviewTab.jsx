@@ -1,4 +1,4 @@
-// GlobalPotOverviewTab
+// GlobalPotOverviewTab.jsx
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   View,
@@ -10,59 +10,53 @@ import {
   Dimensions,
   Platform,
   ActivityIndicator,
+  FlatList,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
-  MessageQuestionIcon,
   Location01Icon,
   UserIcon,
-  MoreVerticalCircle01Icon,
   ArrowDown01Icon,
   ArrowUp01Icon,
 } from "@hugeicons/core-free-icons";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { BlurView } from "@react-native-community/blur";
-import CommonHeader from "../Reuseble componenets/CommonHeader";
 import verifiedimg from "../../assets/GlobalScreenimages/verifiedimg.png";
 import Testimonial from "../Testimonials/Testimonial";
 import FAQs from "../FAQs/FAQs";
 import badgeglobalimg from "../../assets/GlobalScreenimages/badgeglobalimg.png";
 import { AppContext } from "../ContextApi";
 
+
 const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
 
 // ===================== API CONFIG =====================
-const API_URL = "https://cb81aaf816ca.ngrok-free.app";
-const IMAGE_BASE_URL = "https://cb81aaf816ca.ngrok-free.app";
 
-// colors tuned to mock
+// const API_URL = "https://cb81aaf816ca.ngrok-free.app";
+// const IMAGE_BASE_URL = "https://cb81aaf816ca.ngrok-free.app";
+
+// Colors
 const GOLD = "#C19945";
 const GREEN = "#2DAA38";
 const TEXT = "black";
 const TEXT_MUTED = "rgba(0,0,0,0.46)";
-const TAB_INACTIVE = "#6E7D8A";
 const BORDER = "#EDE7E4";
 const SURFACE = "#FFFFFF";
 const CATEGORY_BG = "rgba(0,0,0,0.38)";
-// status colors
 const VERIFIED_BLUE = "#20A4FF";
 const PENDING_ORANGE = "#F2994A";
 
-
-// Default description
 const DEFAULT_DESCRIPTION =
-  "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals.";
+  "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions.";
 
-// Max lines before truncation
 const DESC_MAX_LINES = 6;
+const AUTO_SLIDE_INTERVAL = 2000; // 2 seconds
 
 // ===================== HELPER FUNCTIONS =====================
-
-// Map backend category to UI label
 const SERVER_TO_UI_CATEGORY = {
   ALL: "All",
   MEDICAL: "Medical",
@@ -73,7 +67,6 @@ const SERVER_TO_UI_CATEGORY = {
   FOOD_AND_HUNGER: "Food & Hunger",
 };
 
-// Calculate progress percentage
 const safePercent = (cur, goal) => {
   const c = Number(cur || 0);
   const g = Number(goal || 0);
@@ -81,7 +74,6 @@ const safePercent = (cur, goal) => {
   return Math.min(100, Math.round((c / g) * 100));
 };
 
-// Format date
 const formatGoalDate = (dateString) => {
   if (!dateString) return "N/A";
   try {
@@ -93,7 +85,6 @@ const formatGoalDate = (dateString) => {
   }
 };
 
-// Strip HTML tags from description
 const stripHtml = (html) => {
   if (!html) return "";
   return html
@@ -103,33 +94,207 @@ const stripHtml = (html) => {
     .trim();
 };
 
-// Fetch pot images from server
 const fetchPotImages = async (potId, maxImages = 5) => {
+    const {BACKEND_URL } = useContext(AppContext);
+
   const validImages = [];
-  
   for (let i = 1; i <= maxImages; i++) {
-    const imageUrl = `${IMAGE_BASE_URL}/pots/${potId}/images/${i}.jpg`;
-    
+    const imageUrl = `${BACKEND_URL}/pots/${potId}/images/${i}.jpg`;
     try {
       const response = await fetch(imageUrl, { method: "HEAD" });
-      
       if (response.ok) {
-        validImages.push({ uri: imageUrl });
-        console.log(`  Image found: ${imageUrl}`);
+        validImages.push({ uri: imageUrl, id: `img_${i}` });
       } else {
-        console.log(`❌ Image not found: ${imageUrl}`);
         break;
       }
     } catch (error) {
-      console.log(`❌ Error checking image: ${imageUrl}`, error.message);
       break;
     }
   }
-  
   return validImages;
 };
 
+// ===================== IMAGE CAROUSEL COMPONENT =====================
+const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const flatListRef = useRef(null);
+  const autoSlideTimer = useRef(null);
+
+  // Calculate carousel width (account for padding)
+  const carouselWidth = heroWidth || width - scale(28);
+
+  // Auto-slide effect
+  useEffect(() => {
+    if (images.length <= 1) return;
+
+    const startAutoSlide = () => {
+      autoSlideTimer.current = setInterval(() => {
+        setActiveIndex((prevIndex) => {
+          const nextIndex = (prevIndex + 1) % images.length;
+          
+          // Scroll to next image
+          if (flatListRef.current) {
+            flatListRef.current.scrollToIndex({
+              index: nextIndex,
+              animated: true,
+            });
+          }
+          
+          return nextIndex;
+        });
+      }, AUTO_SLIDE_INTERVAL);
+    };
+
+    startAutoSlide();
+
+    return () => {
+      if (autoSlideTimer.current) {
+        clearInterval(autoSlideTimer.current);
+      }
+    };
+  }, [images.length]);
+
+  // Handle manual scroll
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      const newIndex = viewableItems[0].index;
+      setActiveIndex(newIndex);
+      
+      // Reset auto-slide timer on manual interaction
+      if (autoSlideTimer.current) {
+        clearInterval(autoSlideTimer.current);
+        autoSlideTimer.current = setInterval(() => {
+          setActiveIndex((prevIndex) => {
+            const nextIndex = (prevIndex + 1) % images.length;
+            if (flatListRef.current) {
+              flatListRef.current.scrollToIndex({
+                index: nextIndex,
+                animated: true,
+              });
+            }
+            return nextIndex;
+          });
+        }, AUTO_SLIDE_INTERVAL);
+      }
+    }
+  }).current;
+
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 50,
+  }).current;
+
+  const renderItem = ({ item, index }) => {
+    const source = typeof item === "object" && item.uri ? { uri: item.uri } : item;
+    return (
+      <Image
+        source={source}
+        style={[styles.heroImg, { width: carouselWidth }]}
+        resizeMode="cover"
+        onError={(e) => console.log(`Image load error:`, e.nativeEvent.error)}
+      />
+    );
+  };
+
+  const getItemLayout = (data, index) => ({
+    length: carouselWidth,
+    offset: carouselWidth * index,
+    index,
+  });
+
+  const onScrollToIndexFailed = (info) => {
+    const wait = new Promise((resolve) => setTimeout(resolve, 500));
+    wait.then(() => {
+      if (flatListRef.current) {
+        flatListRef.current.scrollToIndex({
+          index: info.index,
+          animated: true,
+        });
+      }
+    });
+  };
+
+  return (
+    <View style={[styles.heroWrap, { width: carouselWidth }]}>
+      {images.length > 0 ? (
+        <FlatList
+          ref={flatListRef}
+          data={images}
+          renderItem={renderItem}
+          keyExtractor={(item, index) => item.id || `image_${index}`}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          bounces={false}
+          overScrollMode="never"
+          onViewableItemsChanged={onViewableItemsChanged}
+          viewabilityConfig={viewabilityConfig}
+          getItemLayout={getItemLayout}
+          onScrollToIndexFailed={onScrollToIndexFailed}
+          decelerationRate="fast"
+          snapToInterval={carouselWidth}
+          snapToAlignment="start"
+          // IMPORTANT: These prevent parent scroll interference
+          nestedScrollEnabled={true}
+          scrollEventThrottle={16}
+        />
+      ) : (
+        <View style={[styles.heroImg, { width: carouselWidth }, styles.heroImgPlaceholder]}>
+          <Text style={{ color: "#777" }}>No Image</Text>
+        </View>
+      )}
+
+      {/* Category + Urgent badges */}
+      {Platform.OS === "ios" ? (
+        <View style={styles.heroTopRow} pointerEvents="none">
+          <BlurView blurType="light" blurAmount={20} style={styles.badgeBlur}>
+            <View style={[styles.badgeBase, styles.badgeCategory]}>
+              <Text style={styles.badgeText}>{category}</Text>
+            </View>
+          </BlurView>
+          {urgent && (
+            <BlurView blurType="light" blurAmount={20} style={styles.badgeBlur}>
+              <View style={[styles.badgeBase, styles.badgeUrgent]}>
+                <Text style={styles.badgeText}>Urgent</Text>
+              </View>
+            </BlurView>
+          )}
+        </View>
+      ) : (
+        <View style={styles.heroTopRow} pointerEvents="none">
+          <View style={[styles.badgeBase, styles.badgeCategory]}>
+            <Text style={styles.badgeText}>{category}</Text>
+          </View>
+          {urgent && (
+            <View style={[styles.badgeBase, styles.badgeUrgent]}>
+              <Text style={styles.badgeText}>Urgent</Text>
+            </View>
+          )}
+        </View>
+      )}
+
+      {/* Dots */}
+      {images.length > 1 && (
+        <View style={styles.dotsWrap} pointerEvents="none">
+          {images.map((_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.dot,
+                activeIndex === i ? styles.dotActive : styles.dotInactive,
+              ]}
+            />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+};
+
+// ===================== MAIN COMPONENT =====================
 const GlobalPotOverviewTab = ({ route }) => {
+    const {BACKEND_URL } = useContext(AppContext);
+
   const navigation = useNavigation();
   const routeData = route?.params?.data || {};
   const potId = routeData?.id || routeData?.globalPotId;
@@ -138,20 +303,24 @@ const GlobalPotOverviewTab = ({ route }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [potDetails, setPotDetails] = useState(null);
-  const [images, setImages] = useState(routeData?.images || []);
+  const [images, setImages] = useState(
+    routeData?.images?.map((img, idx) => ({
+      ...img,
+      id: `route_img_${idx}`,
+    })) || []
+  );
   const [imagesLoading, setImagesLoading] = useState(true);
+  const [heroW, setHeroW] = useState(width - scale(28));
 
   const hasContributed = !!potDetails?.hasContributed || !!routeData?.hasContributed;
 
-  const [activeImage, setActiveImage] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
   const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
-  const imgScrollRef = useRef(null);
-  const [heroW, setHeroW] = useState(width);
 
   // ===================== FETCH POT DETAILS =====================
   const fetchPotDetails = useCallback(async () => {
+
     if (!potId) {
       setError("No pot ID provided");
       setLoading(false);
@@ -166,9 +335,7 @@ const GlobalPotOverviewTab = ({ route }) => {
       fd.append("globalPotId", potId);
       fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
 
-      console.log("📡 Fetching pot details for:", potId);
-
-      const res = await fetch(`${API_URL}/api/sunduk-service/global-pot`, {
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
         method: "POST",
         headers: { Accept: "application/json" },
         body: fd,
@@ -179,13 +346,10 @@ const GlobalPotOverviewTab = ({ route }) => {
       }
 
       const json = await res.json();
-      console.log("  Pot details received:", json);
-
       setPotDetails(json);
     } catch (e) {
-      console.error("❌ Fetch pot details error:", e?.message || e);
+      console.error(" Fetch pot details error:", e?.message || e);
       setError("Could not load pot details. Please try again.");
-      // Use route data as fallback
       setPotDetails(null);
     } finally {
       setLoading(false);
@@ -199,13 +363,9 @@ const GlobalPotOverviewTab = ({ route }) => {
     try {
       setImagesLoading(true);
       const serverImages = await fetchPotImages(potId);
-      
+
       if (serverImages.length > 0) {
         setImages(serverImages);
-        console.log(`🖼️ Loaded ${serverImages.length} images for pot: ${potId}`);
-      } else {
-        // Keep fallback images from route
-        console.log(`📷 Using fallback images for pot: ${potId}`);
       }
     } catch (error) {
       console.log(`Error loading images for pot ${potId}:`, error);
@@ -220,65 +380,36 @@ const GlobalPotOverviewTab = ({ route }) => {
     loadImages();
   }, [fetchPotDetails, loadImages]);
 
-
   // ===================== COMPUTED VALUES =====================
-  // Use backend data if available, otherwise fallback to route data
   const data = potDetails || routeData;
-  
+
   const goal = Number(data?.goalAmount || data?.goal || 0);
   const raised = Number(data?.currentBalance || data?.raised || 0);
   const currentBalance = raised;
   const contributedBalance = Number(data?.contributedBalance || raised);
   const progress = safePercent(raised, goal);
   const goalDate = formatGoalDate(data?.goalDate);
-  
-  // Category
+
   const serverCategory = String(data?.caseCategory || "").toUpperCase();
   const category = SERVER_TO_UI_CATEGORY[serverCategory] || data?.category || "Other";
-  
-  // Location
-  const location = data?.location || 
-    [data?.city, data?.country].filter(Boolean).join(", ") || "";
-  
-  // Title
-  const title = data?.caseTitle || data?.title || "";
-  
-  // Description - strip HTML
-  const description = stripHtml(data?.description) || DEFAULT_DESCRIPTION;
-  
-  // Urgent
-  const urgent = String(data?.caseRequirementType || "").toUpperCase() === "URGENT" || 
-    !!data?.urgent;
-  
-  // Verified
-  const verified = !!data?.isVerified || !!data?.verified;
-  
-  // People count
-  const peopleCount = Number(data?.contributorCount || data?.people || 0);
 
-  // Beneficiary info
+  const location =
+    data?.location || [data?.city, data?.country].filter(Boolean).join(", ") || "";
+
+  const title = data?.caseTitle || data?.title || "";
+  const description = stripHtml(data?.description) || DEFAULT_DESCRIPTION;
+
+  const urgent =
+    String(data?.caseRequirementType || "").toUpperCase() === "URGENT" || !!data?.urgent;
+
+  const verified = !!data?.isVerified || !!data?.verified;
+  const peopleCount = Number(data?.contributorCount || data?.people || 0);
   const beneficiaryName = data?.beneficiaryName || "";
   const relationToBeneficiary = data?.relationToBeneficiary || "";
-
-  // Function to truncate title to 30 characters
-  const truncateTitle = (text, maxLength = 30) => {
-    if (!text) return "";
-    if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength) + "...";
-  };
-
-  const headerTitle = truncateTitle(title);
 
   const formatAED = (n) => {
     if (n === null || n === undefined || isNaN(Number(n))) return "0";
     return Number(n).toLocaleString("en-IN");
-  };
-
-  const onMomentumEnd = (e) => {
-    const w = heroW || width;
-    const idx = Math.round(e.nativeEvent.contentOffset.x / w);
-    const safeIdx = Math.max(0, Math.min(idx, Math.max(images.length - 1, 0)));
-    setActiveImage(safeIdx);
   };
 
   const handleDescriptionLayout = (e) => {
@@ -289,31 +420,24 @@ const GlobalPotOverviewTab = ({ route }) => {
   };
 
   // ===================== CHECKS DATA =====================
-  // Build from documents if available
   const buildChecksData = () => {
     const documents = data?.globalPotDocumentResponses || [];
-    
+
     if (documents.length === 0) {
-      // Default checks
       return [
         {
           header: "Supporting Document",
-          items: [
-            { text: "Verified Bills", status: "Pending", tone: "pending", canView: true },
-          ],
+          items: [{ text: "Verified Bills", status: "Pending", tone: "pending", canView: true }],
         },
         {
           header: "KYC Documents",
-          items: [
-            { text: "Verified ID's", status: "Pending", tone: "pending", canView: true },
-          ],
+          items: [{ text: "Verified ID's", status: "Pending", tone: "pending", canView: true }],
         },
       ];
     }
 
-    // Group documents by heading
     const grouped = {};
-    documents.forEach(doc => {
+    documents.forEach((doc) => {
       const heading = doc.documentHeading || "Other Documents";
       if (!grouped[heading]) {
         grouped[heading] = [];
@@ -376,326 +500,239 @@ const GlobalPotOverviewTab = ({ route }) => {
   }
 
   return (
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.content}
+      nestedScrollEnabled={true}
+    >
+      {/* Image Carousel */}
+      <View
+        style={styles.carouselContainer}
+        onLayout={(e) => setHeroW(e.nativeEvent.layout.width)}
       >
-        {/* Image area */}
-        <View
-          style={styles.heroWrap}
-          onLayout={(e) => setHeroW(e.nativeEvent.layout.width)}
-        >
-          {imagesLoading && (
-            <View style={styles.imageLoadingOverlay}>
-              <ActivityIndicator size="small" color={GOLD} />
-            </View>
-          )}
-          
-          {images?.length > 0 ? (
-            <ScrollView
-              ref={imgScrollRef}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={onMomentumEnd}
-              bounces={false}
-              overScrollMode="never"
-            >
-              {images.map((img, idx) => {
-                const source = typeof img === "object" && img.uri 
-                  ? { uri: img.uri } 
-                  : img;
-                return (
-                  <Image
-                    key={idx}
-                    source={source}
-                    style={[styles.heroImg, { width: heroW }]}
-                    onError={(e) => {
-                      console.log(`Image load error:`, e.nativeEvent.error);
-                    }}
-                  />
-                );
-              })}
-            </ScrollView>
-          ) : (
-            <View
-              style={[
-                styles.heroImg,
-                { width: heroW },
-                styles.heroImgPlaceholder,
-              ]}
-            >
-              <Text style={{ color: "#777" }}>No Image</Text>
+        {imagesLoading && (
+          <View style={styles.imageLoadingOverlay}>
+            <ActivityIndicator size="small" color={GOLD} />
+          </View>
+        )}
+
+        <ImageCarousel
+          images={images}
+          heroWidth={heroW}
+          category={category}
+          urgent={urgent}
+        />
+
+        {/* BADGES ROW */}
+        <View style={styles.badgesRow} pointerEvents="none">
+          {verified && (
+            <View style={styles.verifiedBadge}>
+              <Image source={verifiedimg} style={styles.verifyimgBadge} />
+              <Text style={styles.vVerifiedText}>Verified</Text>
             </View>
           )}
 
-          {/* Category + Urgent badges */}
-          {Platform.OS === "ios" ? (
-            <View style={styles.heroTopRow} pointerEvents="none">
-              <BlurView
-                blurType="light"
-                blurAmount={20}
-                style={styles.badgeBlur}
-              >
-                <View style={[styles.badgeBase, styles.badgeCategory]}>
-                  <Text style={styles.badgeText}>{category}</Text>
-                </View>
-              </BlurView>
-              {urgent ? (
-                <BlurView
-                  blurType="light"
-                  blurAmount={20}
-                  style={styles.badgeBlur}
-                >
-                  <View style={[styles.badgeBase, styles.badgeUrgent]}>
-                    <Text style={styles.badgeText}>Urgent</Text>
-                  </View>
-                </BlurView>
-              ) : null}
-            </View>
-          ) : (
-            <View style={styles.heroTopRow} pointerEvents="none">
-              <View style={[styles.badgeBase, styles.badgeCategory]}>
-                <Text style={styles.badgeText}>{category}</Text>
-              </View>
-              {urgent ? (
-                <View style={[styles.badgeBase, styles.badgeUrgent]}>
-                  <Text style={styles.badgeText}>Urgent</Text>
-                </View>
-              ) : null}
-            </View>
-          )}
-
-          {/* Dots */}
-          {images?.length > 1 ? (
-            <View style={styles.dotsWrap} pointerEvents="none">
-              {images.map((_, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.dot,
-                    activeImage === i ? styles.dotActive : styles.dotInactive,
-                  ]}
-                />
-              ))}
-            </View>
-          ) : null}
-
-          {/* BADGES ROW */}
-          <View style={styles.badgesRow} pointerEvents="none">
-            {verified && (
-              <View style={styles.verifiedBadge}>
-                <Image source={verifiedimg} style={styles.verifyimgBadge} />
-                <Text style={styles.vVerifiedText}>Verified</Text>
-              </View>
-            )}
-
-            <View
-              style={[
-                styles.peopleBadge,
-                hasContributed && styles.peopleBadgeContributed,
-              ]}
-            >
-              <HugeiconsIcon
-                icon={UserIcon}
-                size={moderateScale(16)}
-                color={hasContributed ? "#FFFFFF" : "#000000"}
-                strokeWidth={1.5}
-              />
-              <Text
-                style={[
-                  styles.peopleCountText,
-                  hasContributed && styles.peopleCountTextContributed,
-                ]}
-              >
-                {peopleCount}
-              </Text>
-              {hasContributed && <Text style={styles.youText}> + You</Text>}
-            </View>
-          </View>
-        </View>
-
-        {/* Title */}
-        <Text style={styles.title} numberOfLines={3}>
-          {title}
-        </Text>
-
-        {/* Location */}
-        {location ? (
-          <View style={styles.locationRow}>
-            <HugeiconsIcon
-              icon={Location01Icon}
-              size={18}
-              color={TEXT_MUTED}
-              strokeWidth={2.5}
-            />
-            <Text style={styles.locationText}>{location}</Text>
-          </View>
-        ) : null}
-
-        {/* Beneficiary Info (if available) */}
-        {beneficiaryName ? (
-          <View style={styles.beneficiaryRow}>
-            <Text style={styles.beneficiaryLabel}>Beneficiary: </Text>
-            <Text style={styles.beneficiaryValue}>
-              {beneficiaryName}
-              {relationToBeneficiary ? ` (${relationToBeneficiary})` : ""}
-            </Text>
-          </View>
-        ) : null}
-
-        {/* Balances row */}
-        <View style={styles.balanceRow}>
-          <View style={styles.balanceBox}>
-            <Text style={styles.balanceLabel}>Current Balance</Text>
-            <Text style={styles.balanceValue} numberOfLines={1}>
-              <Text style={styles.balanceAED}>AED </Text>
-              {formatAED(currentBalance)}
-            </Text>
-          </View>
-
-          <View style={[styles.balanceBox, styles.balanceBoxRight]}>
-            <Text style={styles.balanceLabel}>Contributed Balance</Text>
-            <Text style={styles.balanceValue} numberOfLines={1}>
-              <Text style={styles.balanceAED}>AED </Text>
-              {formatAED(contributedBalance)}
-            </Text>
-          </View>
-        </View>
-
-        {/* Progress + Goal */}
-        <View style={styles.progressBarOuter}>
           <View
             style={[
-              styles.progressBarInner,
-              { width: `${Math.min(Math.max(progress, 0), 100)}%` },
+              styles.peopleBadge,
+              hasContributed && styles.peopleBadgeContributed,
             ]}
-          />
-        </View>
-
-        <View style={styles.progressRow}>
-          <Text style={styles.progressLeft}>{progress}% Complete</Text>
-
-          <Text style={styles.goalRight}>
-            <Text style={styles.goalRightMuted}>Goal </Text>
-            <Text style={styles.goalRightBold}>
-              <Text style={styles.goalRightAED}>AED </Text>
-              {formatAED(goal)}
+          >
+            <HugeiconsIcon
+              icon={UserIcon}
+              size={moderateScale(16)}
+              color={hasContributed ? "#FFFFFF" : "#000000"}
+              strokeWidth={1.5}
+            />
+            <Text
+              style={[
+                styles.peopleCountText,
+                hasContributed && styles.peopleCountTextContributed,
+              ]}
+            >
+              {peopleCount}
             </Text>
+            {hasContributed && <Text style={styles.youText}> + You</Text>}
+          </View>
+        </View>
+      </View>
+
+      {/* Title */}
+      <Text style={styles.title} numberOfLines={3}>
+        {title}
+      </Text>
+
+      {/* Location */}
+      {location ? (
+        <View style={styles.locationRow}>
+          <HugeiconsIcon
+            icon={Location01Icon}
+            size={18}
+            color={TEXT_MUTED}
+            strokeWidth={2.5}
+          />
+          <Text style={styles.locationText}>{location}</Text>
+        </View>
+      ) : null}
+
+      {/* Beneficiary Info */}
+      {beneficiaryName ? (
+        <View style={styles.beneficiaryRow}>
+          <Text style={styles.beneficiaryLabel}>Beneficiary: </Text>
+          <Text style={styles.beneficiaryValue}>
+            {beneficiaryName}
+            {relationToBeneficiary ? ` (${relationToBeneficiary})` : ""}
+          </Text>
+        </View>
+      ) : null}
+
+      {/* Balances row */}
+      <View style={styles.balanceRow}>
+        <View style={styles.balanceBox}>
+          <Text style={styles.balanceLabel}>Current Balance</Text>
+          <Text style={styles.balanceValue} numberOfLines={1}>
+            <Text style={styles.balanceAED}>AED </Text>
+            {formatAED(currentBalance)}
           </Text>
         </View>
 
-        {/* Goal date + Contribute */}
-        <View style={styles.goalRow}>
-          <View>
-            <Text style={styles.goalDateLabel}>Goal Date</Text>
-            <Text style={styles.goalDateValue}>{goalDate}</Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.contributeBtn}
-            activeOpacity={0.9}
-            onPress={() =>
-              navigation.navigate("GlobalPotChatTransactionScreen")
-            }
-          >
-            <Text style={styles.contributeText}>Contribute</Text>
-          </TouchableOpacity>
+        <View style={[styles.balanceBox, styles.balanceBoxRight]}>
+          <Text style={styles.balanceLabel}>Contributed Balance</Text>
+          <Text style={styles.balanceValue} numberOfLines={1}>
+            <Text style={styles.balanceAED}>AED </Text>
+            {formatAED(contributedBalance)}
+          </Text>
         </View>
+      </View>
 
-        {/* Checks accordion */}
-        <View style={styles.accordionWrap}>
-          <TouchableOpacity
-            onPress={() => setChecksOpen((v) => !v)}
-            style={styles.accordionHeader}
-            activeOpacity={0.9}
-          >
-            <Image source={badgeglobalimg} style={styles.badgeimg} />
-            <Text style={styles.accordionHeaderText}>
-              Sunduk Team has done by the following checks
-            </Text>
-            <View style={styles.viewMoreIconWrap}>
-              <HugeiconsIcon
-                icon={checksOpen ? ArrowUp01Icon : ArrowDown01Icon}
-                size={moderateScale(16)}
-                color={GOLD}
-                strokeWidth={3}
-              />
-            </View>
-          </TouchableOpacity>
+      {/* Progress + Goal */}
+      <View style={styles.progressBarOuter}>
+        <View
+          style={[
+            styles.progressBarInner,
+            { width: `${Math.min(Math.max(progress, 0), 100)}%` },
+          ]}
+        />
+      </View>
 
-          {checksOpen ? (
-            <View style={styles.accordionBody}>
-              {checksData.map((group, gi) => (
-                <View key={gi} style={styles.checkGroup}>
-                  <GroupHeader title={group.header} />
+      <View style={styles.progressRow}>
+        <Text style={styles.progressLeft}>{progress}% Complete</Text>
 
-                  {group.items.map((it, ii) => (
-                    <View key={ii} style={styles.checkItemRow}>
-                      <Text style={styles.bullet}>•</Text>
-                      <View style={{ flex: 1, flexWrap: "wrap" }}>
-                        <Text style={styles.checkItemText}>
-                          {it.text}{" "}
-                          <StatusChip tone={it.tone} label={it.status} />
-                        </Text>
-                      </View>
-                      {it.canView ? (
-                        <Text style={styles.viewLink}>View</Text>
-                      ) : null}
-                    </View>
-                  ))}
-                </View>
-              ))}
-
-              <Text style={styles.checkFootnote}>
-                Checklist must feel formal, credible and transparent
-              </Text>
-            </View>
-          ) : null}
-        </View>
-
-        {/* Description Section */}
-        <Text style={styles.sectionTitle}>Description</Text>
-
-        <Text
-          numberOfLines={descExpanded ? undefined : DESC_MAX_LINES}
-          style={styles.description}
-          onTextLayout={handleDescriptionLayout}
-        >
-          {description}
+        <Text style={styles.goalRight}>
+          <Text style={styles.goalRightMuted}>Goal </Text>
+          <Text style={styles.goalRightBold}>
+            <Text style={styles.goalRightAED}>AED </Text>
+            {formatAED(goal)}
+          </Text>
         </Text>
+      </View>
 
-        {/* View More Button */}
-        {(showViewMore || descExpanded) && (
-          <TouchableOpacity
-            onPress={() => setDescExpanded((v) => !v)}
-            style={styles.viewMoreBtn}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.viewMoreText}>
-              {descExpanded ? "View Less" : "View More"}
+      {/* Goal date + Contribute */}
+      <View style={styles.goalRow}>
+        <View>
+          <Text style={styles.goalDateLabel}>Goal Date</Text>
+          <Text style={styles.goalDateValue}>{goalDate}</Text>
+        </View>
+
+        <TouchableOpacity
+          style={styles.contributeBtn}
+          activeOpacity={0.9}
+          onPress={() => navigation.navigate("GlobalPotChatTransactionScreen")}
+        >
+          <Text style={styles.contributeText}>Contribute</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Checks accordion */}
+      <View style={styles.accordionWrap}>
+        <TouchableOpacity
+          onPress={() => setChecksOpen((v) => !v)}
+          style={styles.accordionHeader}
+          activeOpacity={0.9}
+        >
+          <Image source={badgeglobalimg} style={styles.badgeimg} />
+          <Text style={styles.accordionHeaderText}>
+            Sunduk Team has done by the following checks
+          </Text>
+          <View style={styles.viewMoreIconWrap}>
+            <HugeiconsIcon
+              icon={checksOpen ? ArrowUp01Icon : ArrowDown01Icon}
+              size={moderateScale(16)}
+              color={GOLD}
+              strokeWidth={3}
+            />
+          </View>
+        </TouchableOpacity>
+
+        {checksOpen && (
+          <View style={styles.accordionBody}>
+            {checksData.map((group, gi) => (
+              <View key={gi} style={styles.checkGroup}>
+                <GroupHeader title={group.header} />
+
+                {group.items.map((it, ii) => (
+                  <View key={ii} style={styles.checkItemRow}>
+                    <Text style={styles.bullet}>•</Text>
+                    <View style={{ flex: 1, flexWrap: "wrap" }}>
+                      <Text style={styles.checkItemText}>
+                        {it.text} <StatusChip tone={it.tone} label={it.status} />
+                      </Text>
+                    </View>
+                    {it.canView && <Text style={styles.viewLink}>View</Text>}
+                  </View>
+                ))}
+              </View>
+            ))}
+
+            <Text style={styles.checkFootnote}>
+              Checklist must feel formal, credible and transparent
             </Text>
-            <View style={styles.viewMoreIconWrap}>
-              <HugeiconsIcon
-                icon={descExpanded ? ArrowUp01Icon : ArrowDown01Icon}
-                size={moderateScale(16)}
-                color={GOLD}
-                strokeWidth={3}
-              />
-            </View>
-          </TouchableOpacity>
+          </View>
         )}
+      </View>
 
-        {/* Testimonials */}
-        <View style={{ paddingVertical: moderateScale(18) }}>
-          <Testimonial />
-        </View>
+      {/* Description Section */}
+      <Text style={styles.sectionTitle}>Description</Text>
 
-        {/* FAQs */}
-        <View style={{ marginTop: moderateScale(20) }}>
-          <FAQs />
-        </View>
-      </ScrollView>
+      <Text
+        numberOfLines={descExpanded ? undefined : DESC_MAX_LINES}
+        style={styles.description}
+        onTextLayout={handleDescriptionLayout}
+      >
+        {description}
+      </Text>
+
+      {/* View More Button */}
+      {(showViewMore || descExpanded) && (
+        <TouchableOpacity
+          onPress={() => setDescExpanded((v) => !v)}
+          style={styles.viewMoreBtn}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.viewMoreText}>
+            {descExpanded ? "View Less" : "View More"}
+          </Text>
+          <View style={styles.viewMoreIconWrap}>
+            <HugeiconsIcon
+              icon={descExpanded ? ArrowUp01Icon : ArrowDown01Icon}
+              size={moderateScale(16)}
+              color={GOLD}
+              strokeWidth={3}
+            />
+          </View>
+        </TouchableOpacity>
+      )}
+
+      {/* Testimonials */}
+      <View style={{ paddingVertical: moderateScale(18) }}>
+        <Testimonial />
+      </View>
+
+      {/* FAQs */}
+      <View style={{ marginTop: moderateScale(20) }}>
+        <FAQs />
+      </View>
+    </ScrollView>
   );
 };
 
@@ -708,7 +745,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: moderateScale(0),
   },
 
-  // Loading & Error states
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
@@ -743,7 +779,6 @@ const styles = StyleSheet.create({
     fontSize: RFValue(12),
   },
 
-  // Image loading overlay
   imageLoadingOverlay: {
     position: "absolute",
     top: 0,
@@ -757,72 +792,33 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(12),
   },
 
-  headerTitle: {
-    fontSize: RFValue(14),
-    fontWeight: "700",
-    color: GOLD,
-    textAlign: "center",
-    maxWidth: scale(300),
-  },
-
-  // TAB STYLES
-  tabsWrap: {
-    position: "relative",
-  },
-  tabsRow: {
+  content: {
     paddingHorizontal: scale(14),
-    paddingTop: verticalScale(6),
-    alignItems: "center",
-  },
-  tabItem: {
-    marginRight: scale(12),
-    paddingBottom: verticalScale(10),
-    position: "relative",
-  },
-  tabText: {
-    fontSize: RFValue(10),
-    fontWeight: "500",
-  },
-  tabTextActive: {
-    color: GOLD,
-    fontWeight: "600",
-  },
-  tabTextInactive: {
-    color: "black",
-  },
-  tabUnderline: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: scale(3),
-    backgroundColor: GOLD,
-    borderRadius: scale(2),
-  },
-  tabsBottomBorder: {
-    height: 1,
-    backgroundColor: "rgba(193,153,69,0.25)",
-    width: "100%",
+    paddingBottom: verticalScale(40),
   },
 
-  content: { paddingHorizontal: scale(14), paddingBottom: verticalScale(40) },
-
-  heroWrap: {
+  carouselContainer: {
     width: "100%",
-    height: IMG_H,
-    borderRadius: moderateScale(12),
-    overflow: "visible",
-    backgroundColor: "#EEE",
     marginTop: verticalScale(10),
     marginBottom: verticalScale(20),
+    position: "relative",
+  },
+
+  heroWrap: {
+    height: IMG_H,
+    borderRadius: moderateScale(12),
+    overflow: "hidden",
+    backgroundColor: "#EEE",
     position: "relative",
   },
   heroImg: {
     height: IMG_H,
     resizeMode: "cover",
-    borderRadius: moderateScale(12),
   },
-  heroImgPlaceholder: { alignItems: "center", justifyContent: "center" },
+  heroImgPlaceholder: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
 
   heroTopRow: {
     position: "absolute",
@@ -833,7 +829,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     zIndex: 10,
   },
-  badgeBlur: { borderRadius: moderateScale(12), overflow: "hidden" },
+  badgeBlur: {
+    borderRadius: moderateScale(12),
+    overflow: "hidden",
+  },
   badgeBase: {
     paddingVertical: verticalScale(3),
     paddingHorizontal: scale(12),
@@ -841,9 +840,17 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderColor: "rgba(255,255,255,0.35)",
   },
-  badgeCategory: { backgroundColor: CATEGORY_BG },
-  badgeUrgent: { backgroundColor: "rgba(213,18,18,0.41)" },
-  badgeText: { color: "#fff", fontWeight: "700", fontSize: RFValue(10) },
+  badgeCategory: {
+    backgroundColor: CATEGORY_BG,
+  },
+  badgeUrgent: {
+    backgroundColor: "rgba(213,18,18,0.41)",
+  },
+  badgeText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: RFValue(10),
+  },
 
   badgesRow: {
     flexDirection: "row",
@@ -932,8 +939,12 @@ const styles = StyleSheet.create({
     height: moderateScale(6),
     borderRadius: moderateScale(3),
   },
-  dotActive: { backgroundColor: "rgba(193, 153, 69, 1)" },
-  dotInactive: { backgroundColor: "black" },
+  dotActive: {
+    backgroundColor: "rgba(193, 153, 69, 1)",
+  },
+  dotInactive: {
+    backgroundColor: "black",
+  },
 
   title: {
     fontSize: RFValue(14),
@@ -947,9 +958,11 @@ const styles = StyleSheet.create({
     gap: scale(6),
     marginTop: verticalScale(6),
   },
-  locationText: { color: TEXT_MUTED, fontSize: RFValue(12) },
+  locationText: {
+    color: TEXT_MUTED,
+    fontSize: RFValue(12),
+  },
 
-  // Beneficiary row
   beneficiaryRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -973,8 +986,12 @@ const styles = StyleSheet.create({
     marginTop: moderateScale(10),
     gap: scale(12),
   },
-  balanceBox: { flex: 1 },
-  balanceBoxRight: { alignItems: "flex-end" },
+  balanceBox: {
+    flex: 1,
+  },
+  balanceBoxRight: {
+    alignItems: "flex-end",
+  },
   balanceLabel: {
     color: TEXT_MUTED,
     fontSize: RFValue(12),
@@ -987,7 +1004,10 @@ const styles = StyleSheet.create({
     lineHeight: verticalScale(18),
     letterSpacing: 0.2,
   },
-  balanceAED: { color: "black", fontSize: RFValue(10) },
+  balanceAED: {
+    color: "black",
+    fontSize: RFValue(10),
+  },
 
   progressRow: {
     flexDirection: "row",
@@ -995,11 +1015,26 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     marginTop: verticalScale(1),
   },
-  progressLeft: { color: GOLD, fontSize: RFValue(11), fontWeight: "700" },
-  goalRight: { fontSize: RFValue(12), color: GOLD },
-  goalRightMuted: { color: TEXT_MUTED, fontSize: RFValue(10) },
-  goalRightBold: { fontWeight: "500" },
-  goalRightAED: { color: TEXT, fontSize: RFValue(10) },
+  progressLeft: {
+    color: GOLD,
+    fontSize: RFValue(11),
+    fontWeight: "700",
+  },
+  goalRight: {
+    fontSize: RFValue(12),
+    color: GOLD,
+  },
+  goalRightMuted: {
+    color: TEXT_MUTED,
+    fontSize: RFValue(10),
+  },
+  goalRightBold: {
+    fontWeight: "500",
+  },
+  goalRightAED: {
+    color: TEXT,
+    fontSize: RFValue(10),
+  },
   progressBarOuter: {
     width: "100%",
     height: verticalScale(6),
@@ -1019,7 +1054,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  goalDateLabel: { color: TEXT_MUTED, fontSize: RFValue(10) },
+  goalDateLabel: {
+    color: TEXT_MUTED,
+    fontSize: RFValue(10),
+  },
   goalDateValue: {
     color: TEXT,
     fontWeight: "700",
@@ -1032,7 +1070,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(18),
     borderRadius: moderateScale(12),
   },
-  contributeText: { color: "#fff", fontWeight: "800", fontSize: RFValue(11) },
+  contributeText: {
+    color: "#fff",
+    fontWeight: "800",
+    fontSize: RFValue(11),
+  },
 
   accordionWrap: {
     marginTop: verticalScale(14),
@@ -1055,22 +1097,31 @@ const styles = StyleSheet.create({
     color: GOLD,
     fontSize: RFValue(10),
   },
-  accordionCaret: { fontSize: RFValue(16), color: "#E2CFA3" },
   accordionBody: {
     paddingHorizontal: scale(12),
     paddingBottom: verticalScale(12),
   },
 
-  badgeimg: { width: scale(22), height: scale(20), resizeMode: "contain" },
+  badgeimg: {
+    width: scale(22),
+    height: scale(20),
+    resizeMode: "contain",
+  },
 
-  checkGroup: { marginTop: verticalScale(5) },
+  checkGroup: {
+    marginTop: verticalScale(5),
+  },
   checkGroupHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: scale(10),
     marginBottom: verticalScale(0),
   },
-  groupBadge: { width: scale(17), height: scale(20), resizeMode: "contain" },
+  groupBadge: {
+    width: scale(17),
+    height: scale(20),
+    resizeMode: "contain",
+  },
   checkGroupTitle: {
     fontWeight: "600",
     color: "rgba(0, 0, 0, 0.46)",
@@ -1082,9 +1133,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: verticalScale(1),
   },
-  bullet: { color: TEXT, fontSize: RFValue(16), marginRight: scale(10) },
-  checkItemText: { color: TEXT, fontSize: RFValue(12), fontWeight: "500" },
-  statusChip: { fontSize: RFValue(8), fontWeight: "500" },
+  bullet: {
+    color: TEXT,
+    fontSize: RFValue(16),
+    marginRight: scale(10),
+  },
+  checkItemText: {
+    color: TEXT,
+    fontSize: RFValue(12),
+    fontWeight: "500",
+  },
+  statusChip: {
+    fontSize: RFValue(8),
+    fontWeight: "500",
+  },
   viewLink: {
     color: GOLD,
     fontWeight: "600",
@@ -1099,7 +1161,6 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
 
-  // Description section
   sectionTitle: {
     marginTop: verticalScale(14),
     fontSize: RFValue(12),
@@ -1113,7 +1174,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
 
-  // View More Button
   viewMoreBtn: {
     flexDirection: "row",
     alignItems: "center",
