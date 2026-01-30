@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useContext } from "react";
+import React, { useEffect, useState, useRef, useContext, forwardRef, useImperativeHandle } from "react";
 import {
   View,
   Text,
@@ -25,9 +25,19 @@ import IslamSir from "../assets/globalchatscreen/IslamSir.jpg"
 import Bilal from "../assets/globalchatscreen/Bilal.jpg"
 import User from "../assets/addpotimages/user.png"
 
-const UploadDocuments = ({ value, onChange, backendAdmin = [] }) => {
+const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onValidationError, scrollToSection }, ref) => {
+
+  // Error states for validations
+  const [errors, setErrors] = useState({});
+  const [sectionErrors, setSectionErrors] = useState({});
 
   console.log('Backend Admin:', backendAdmin);
+  console.log('Validation Errors:', errors);
+
+  // Expose validation function to parent component
+  useImperativeHandle(ref, () => ({
+    validateAllFields
+  }));
 
   const [kycFields, setKycFields] = useState([
     {
@@ -265,6 +275,80 @@ useEffect(() => {
 
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+  const SUPPORTED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+  // Validation functions
+  const validateDocumentTitle = (title) => {
+    if (!title || title.trim().length === 0) {
+      return "Document title is required.";
+    }
+    return null;
+  };
+
+  const validateFileFormat = (file) => {
+    if (file && !SUPPORTED_FILE_TYPES.includes(file.type)) {
+      return "Unsupported file format.";
+    }
+    return null;
+  };
+
+  const validateFileSize = (file) => {
+    if (file && file.size > MAX_FILE_SIZE) {
+      return "File size must not exceed 10 MB.";
+    }
+    return null;
+  };
+
+  // Main validation function
+  const validateAllFields = () => {
+    console.log('🔍 Document validation called!');
+    const newErrors = {};
+    const newSectionErrors = {};
+
+    // Document validations - validate if user has uploaded a document or entered a title
+    const validateDocumentFields = (fields, sectionName) => {
+      let hasSectionError = false;
+      fields.forEach((field, index) => {
+        // Validate if user has uploaded a document OR entered a title
+        const hasDocument = field.document !== null;
+        const hasTitle = field.title.trim() !== '';
+        
+        console.log(`📋 ${sectionName}[${index}] - hasDocument: ${hasDocument}, hasTitle: ${hasTitle}, title: "${field.title}", document: ${field.document ? field.document.name : 'null'}`);
+        
+        // If user has uploaded a document OR entered a title, validate both fields
+        if (hasDocument || hasTitle) {
+          const titleError = validateDocumentTitle(field.title);
+          const fileError = field.document ? validateFileFormat(field.document) || validateFileSize(field.document) : null;
+          
+          if (titleError || fileError) {
+            newErrors[`${sectionName}_${index}_title`] = titleError;
+            newErrors[`${sectionName}_${index}_file`] = fileError;
+            hasSectionError = true;
+          }
+        }
+      });
+      if (hasSectionError) {
+        newSectionErrors[sectionName] = true;
+      }
+    };
+
+    validateDocumentFields(supportingFields, 'supporting');
+    validateDocumentFields(hospitalFields, 'hospital');
+    validateDocumentFields(kycFields, 'kyc');
+    validateDocumentFields(customDocFields, 'custom');
+
+    setErrors(newErrors);
+    setSectionErrors(newSectionErrors);
+
+    const hasErrors = Object.keys(newErrors).length > 0;
+    console.log('🚨 Document validation result:', { hasErrors, errorCount: Object.keys(newErrors).length, errors: newErrors });
+    
+    if (hasErrors && onValidationError) {
+      onValidationError("Please complete all required fields before submitting.");
+    }
+
+    return !hasErrors;
+  };
 
 
   useEffect(() => {
@@ -428,33 +512,51 @@ useEffect(() => {
 
         {/* ===== Supporting Document ===== */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Supporting Document</Text>
+          <View style={styles.rowBetween}>
+            <Text style={styles.sectionTitle}>
+              Supporting Document
+              {sectionErrors.supporting && <Text style={styles.errorDot}> *</Text>}
+            </Text>
+          </View>
 
           {supportingFields.map((item, index) => (
             <View key={item.id}>
 
               <Text style={styles.label}>Title</Text>
               <TextInput
-                style={styles.input}
+                style={[
+                  styles.input,
+                  errors[`supporting_${index}_title`] && styles.errorBorder
+                ]}
                 placeholder="Please enter a title"
                 placeholderTextColor="#C7A34880"
                 value={item.title}
-                onChangeText={(text) =>
+                onChangeText={(text) => {
                   setSupportingFields(prev =>
                     prev.map(f =>
                       f.id === item.id ? { ...f, title: text } : f
                     )
-                  )
-                }
-
+                  );
+                  // Clear error when user starts typing
+                  if (errors[`supporting_${index}_title`]) {
+                    setErrors(prev => {
+                      const newErrors = { ...prev };
+                      delete newErrors[`supporting_${index}_title`];
+                      return newErrors;
+                    });
+                  }
+                }}
               />
+              {errors[`supporting_${index}_title`] && (
+                <Text style={styles.errorText}>{errors[`supporting_${index}_title`]}</Text>
+              )}
 
               <Text style={styles.label}>Document</Text>
 
               <TouchableOpacity
                 style={[
                   styles.uploadBox,
-                  item.error && { borderColor: "red" },
+                  (item.error || errors[`supporting_${index}_file`]) && styles.errorBorder
                 ]}
                 onPress={() =>
                   pickDocument({
@@ -466,6 +568,14 @@ useEffect(() => {
                             : f
                         )
                       );
+                      // Clear file error when new file is uploaded
+                      if (errors[`supporting_${index}_file`]) {
+                        setErrors(prev => {
+                          const newErrors = { ...prev };
+                          delete newErrors[`supporting_${index}_file`];
+                          return newErrors;
+                        });
+                      }
                     },
                     onError: (msg) => {
                       setSupportingFields(prev =>
@@ -497,6 +607,9 @@ useEffect(() => {
                   color="#C19945"
                 />
               </TouchableOpacity>
+              {errors[`supporting_${index}_file`] && (
+                <Text style={styles.errorText}>{errors[`supporting_${index}_file`]}</Text>
+              )}
 
 
               <View
@@ -1439,7 +1552,7 @@ useEffect(() => {
       </ScrollView>
     </SafeAreaView>
   );
-};
+});
 
 export default UploadDocuments;
 
@@ -1797,6 +1910,31 @@ const styles = StyleSheet.create({
   goldenText: {
     color: '#C19945',
     fontWeight: '600',
+  },
+
+  // Error styles
+  errorBorder: {
+    borderColor: "#FF0000",
+    borderWidth: moderateScale(2),
+  },
+  
+  errorText: {
+    fontSize: RFValue(10),
+    color: "#FF0000",
+    marginTop: moderateScale(4),
+    marginBottom: moderateScale(8),
+  },
+  
+  errorDot: {
+    color: "#FF0000",
+    fontSize: RFValue(16),
+    marginLeft: moderateScale(4),
+  },
+
+  rowBetween: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
 
 

@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useCallback } from "react";
+import React, { useState, useContext, useEffect, useCallback, useRef } from "react";
 import {
     View,
     Text,
@@ -7,6 +7,7 @@ import {
     TextInput,
     TouchableOpacity,
     Image,
+    Alert,
 } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -37,6 +38,8 @@ import UploadDocuments from "./UploadDocument";
 
 const CreateGlobalPotScreen = ({ route, navigation }) => {
 
+    const uploadDocumentsRef = useRef(null);
+
     const [documentsData, setDocumentsData] = useState({
         kyc: [],
         hospital: [],
@@ -65,6 +68,12 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     const [address, setAddress] = useState("");
     const [potId, setPotId] = useState(null);
     const [adminsFromBackend, setAdminsFromBackend] = useState([]);
+
+    const [errors, setErrors] = useState({});
+    const [documentValidationError, setDocumentValidationError] = useState("");
+
+    const scrollViewRef = useRef(null);
+    const sectionPositionsRef = useRef({});
     // Dropdown states
     const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
     const [showTypeDropdown, setShowTypeDropdown] = useState(false);
@@ -104,6 +113,11 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         UAE: ["Dubai", "Abu Dhabi", "Sharjah"],
         USA: ["New York", "Los Angeles", "Chicago"],
     };
+
+    useEffect(() => {
+        setSelectedType((prev) => prev ?? "Normal");
+        setSelectedCountry((prev) => prev ?? "India");
+    }, []);
 
     useFocusEffect(
         useCallback(() => {
@@ -184,6 +198,75 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         const year = date.getFullYear();
 
         return `${day} ${month} ${year}`;
+    };
+
+    const validatePublish = () => {
+        const nextErrors = {};
+
+        const trimmedTitle = title.trim();
+        if (trimmedTitle.length < 5 || trimmedTitle.length > 120) {
+            nextErrors.title = "Case title must be between 5 and 120 characters.";
+        }
+
+        if (!selectedCategory) {
+            nextErrors.selectedCategory = "Please select a category.";
+        }
+
+        if (!address.trim()) {
+            nextErrors.address = "Address is required.";
+        }
+
+        if (!selectedCity) {
+            nextErrors.selectedCity = "City is required.";
+        }
+
+        const parsedGoalAmount = Number(String(goalAmount).replace(/,/g, "").trim());
+        if (!goalAmount || Number.isNaN(parsedGoalAmount) || parsedGoalAmount <= 1000) {
+            nextErrors.goalAmount = "Goal amount must be greater than ₹1,000.";
+        }
+
+        if (!goalDate) {
+            nextErrors.goalDate = "Please select a future date.";
+        } else {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const selected = new Date(goalDate);
+            selected.setHours(0, 0, 0, 0);
+            if (selected <= today) {
+                nextErrors.goalDate = "Please select a future date.";
+            }
+        }
+
+        return nextErrors;
+    };
+
+    const scrollToFirstError = (nextErrors) => {
+        const keyOrder = [
+            "selectedCategory",
+            "title",
+            "address",
+            "selectedCity",
+            "goalAmount",
+            "goalDate",
+        ];
+
+        const firstKey = keyOrder.find((k) => nextErrors[k]);
+        if (!firstKey) return;
+
+        const sectionKeyMap = {
+            selectedCategory: "caseOverview",
+            title: "caseOverview",
+            address: "location",
+            selectedCity: "location",
+            goalAmount: "goal",
+            goalDate: "goal",
+        };
+
+        const sectionKey = sectionKeyMap[firstKey];
+        const y = sectionPositionsRef.current[sectionKey];
+        if (typeof y === "number") {
+            scrollViewRef.current?.scrollTo({ y: Math.max(0, y - 20), animated: true });
+        }
     };
 
 
@@ -323,6 +406,35 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
     const submitGlobalPot = async (requestType) => {
         try {
+            if (requestType === "CREATE_POT") {
+                console.log('🎯 Submit called with CREATE_POT');
+                const nextErrors = validatePublish();
+                console.log('📝 CreateGlobalPot validation errors:', nextErrors);
+                setErrors(nextErrors);
+                if (Object.keys(nextErrors).length > 0) {
+                    console.log('🚫 CreateGlobalPot validation failed, stopping before document validation');
+                    scrollToFirstError(nextErrors);
+                    return;
+                }
+                console.log('✅ CreateGlobalPot validation passed, proceeding to document validation...');
+
+                // Validate document fields
+                console.log('🚀 About to call document validation...');
+                setDocumentValidationError("");
+                if (uploadDocumentsRef.current) {
+                    console.log('✅ uploadDocumentsRef.current exists');
+                    const isValid = uploadDocumentsRef.current.validateAllFields();
+                    console.log('📊 Document validation result:', isValid);
+                    if (!isValid) {
+                        // Document validation failed, error will be shown by UploadDocuments component
+                        console.log('❌ Document validation failed, stopping submission');
+                        return;
+                    }
+                } else {
+                    console.log('❌ uploadDocumentsRef.current is null');
+                }
+            }
+
             const formData = new FormData();
 
             // ================= BASIC POT DATA =================
@@ -506,7 +618,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     return (
         <>
             <SafeAreaView style={styles.container}>
-                <ScrollView >
+                <ScrollView ref={scrollViewRef} keyboardShouldPersistTaps="handled">
 
                     {/* Header */}
                     <CommonHeader
@@ -615,14 +727,11 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
                         </ScrollView>
 
-
-                        {/* Category & Type */}
-                        {/* Category / Type / Status / Add User */}
                         <View style={styles.filterRow}>
                             {/* Select Category */}
                             <View style={{ flex: 1 }}>
                                 <TouchableOpacity
-                                    style={styles.filterPill}
+                                    style={[styles.filterPill, errors.selectedCategory && styles.errorBorder]}
                                     onPress={() => {
                                         setShowCategoryDropdown(!showCategoryDropdown);
                                         setShowTypeDropdown(false);
@@ -642,6 +751,11 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                                                 style={styles.dropdownItem}
                                                 onPress={() => {
                                                     setSelectedCategory(item);
+                                                    setErrors((prev) => {
+                                                        if (!prev.selectedCategory) return prev;
+                                                        const { selectedCategory: _removed, ...rest } = prev;
+                                                        return rest;
+                                                    });
                                                     setShowCategoryDropdown(false);
                                                 }}
                                             >
@@ -649,6 +763,10 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                                             </TouchableOpacity>
                                         ))}
                                     </View>
+                                )}
+
+                                {!!errors.selectedCategory && (
+                                    <Text style={styles.errorText}>{errors.selectedCategory}</Text>
                                 )}
                             </View>
 
@@ -676,6 +794,12 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                                                 style={styles.dropdownItem}
                                                 onPress={() => {
                                                     setSelectedType(item);
+                                                    if (item === "Urgent" || item === "Critical") {
+                                                        Alert.alert(
+                                                            "",
+                                                            "Admin review required for urgent cases."
+                                                        );
+                                                    }
                                                     setShowTypeDropdown(false);
                                                 }}
                                             >
@@ -701,25 +825,33 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
                         {/* Title */}
 
-                        <View style={styles.textArea}>
+                        <View style={[styles.textArea, errors.title && styles.errorBorder]}>
                             <Text style={styles.label}>Title</Text>
                             <TextInput
                                 multiline
                                 maxLength={120}
                                 value={title}
-                                onChangeText={setTitle}
+                                onChangeText={(v) => {
+                                    setTitle(v);
+                                    setErrors((prev) => {
+                                        if (!prev.title) return prev;
+                                        const { title: _removed, ...rest } = prev;
+                                        return rest;
+                                    });
+                                }}
                                 placeholder="Title should be between 5 and 120 characters.
 Keep it short and clear. For Example
 Request for Medical Assistance"
                                 placeholderTextColor="#9E9E9E"
                                 style={styles.textAreaInput}
                             />
+                            {!!errors.title && <Text style={styles.errorText}>{errors.title}</Text>}
                         </View>
+                        
 
-                        {/* Address */}
                         <View style={styles.textArea}>
                             <Text style={styles.label}>Address</Text>
-                            <View style={styles.iconInput}>
+                            <View style={[styles.iconInput, errors.address && styles.errorBorder]}>
                                 <HugeiconsIcon
                                     icon={Location01Icon}
                                     strokeWidth={2}
@@ -728,12 +860,21 @@ Request for Medical Assistance"
                                 />
                                 <TextInput
                                     value={address}
-                                    onChangeText={setAddress}
+                                    onChangeText={(v) => {
+                                        setAddress(v);
+                                        setErrors((prev) => {
+                                            if (!prev.address) return prev;
+                                            const { address: _removed, ...rest } = prev;
+                                            return rest;
+                                        });
+                                    }}
                                     placeholder="Flat 12B, ABC Apartments, MG Road"
                                     placeholderTextColor="#9E9E9E"
                                     style={styles.iconTextInput}
                                 />
                             </View>
+
+                            {!!errors.address && <Text style={styles.errorText}>{errors.address}</Text>}
 
                             {/* Country & City */}
                             <View style={styles.row}>
@@ -778,7 +919,7 @@ Request for Medical Assistance"
                                     <Text style={[styles.label, { marginLeft: moderateScale(100) }]}>City</Text>
 
                                     <TouchableOpacity
-                                        style={[styles.selectBox, { marginLeft: moderateScale(20) }]}
+                                        style={[styles.selectBox, { marginLeft: moderateScale(20) }, errors.selectedCity && styles.errorBorder]}
                                         disabled={!selectedCountry}
                                         onPress={() => {
                                             if (!selectedCountry) return;
@@ -800,6 +941,11 @@ Request for Medical Assistance"
                                                     style={styles.dropdownItem}
                                                     onPress={() => {
                                                         setSelectedCity(city);
+                                                        setErrors((prev) => {
+                                                            if (!prev.selectedCity) return prev;
+                                                            const { selectedCity: _removed, ...rest } = prev;
+                                                            return rest;
+                                                        });
                                                         setShowCityDropdown(false);
                                                     }}
                                                 >
@@ -811,32 +957,45 @@ Request for Medical Assistance"
                                 </View>
 
                             </View>
+
+                            {!!errors.selectedCity && (
+                                <Text style={styles.errorText}>{errors.selectedCity}</Text>
+                            )}
                         </View>
 
-
-                        {/* Goal Section */}
                         <View style={styles.goalRow}>
                             {/* Goal Amount */}
                             <View>
                                 <Text style={styles.goalLabel}>Goal</Text>
-                                <View style={styles.goalBox}>
+                                <View style={[styles.goalBox, errors.goalAmount && styles.errorBorder]}>
                                     <Text style={styles.currency}>AED</Text>
                                     <TextInput
                                         placeholder="0.00"
                                         keyboardType="numeric"
                                         value={goalAmount}
-                                        onChangeText={setGoalAmount}
+                                        onChangeText={(v) => {
+                                            setGoalAmount(v);
+                                            setErrors((prev) => {
+                                                if (!prev.goalAmount) return prev;
+                                                const { goalAmount: _removed, ...rest } = prev;
+                                                return rest;
+                                            });
+                                        }}
                                         style={styles.goalInput}
                                         placeholderTextColor="#C19945"
                                     />
                                 </View>
+
+                                {!!errors.goalAmount && (
+                                    <Text style={styles.errorText}>{errors.goalAmount}</Text>
+                                )}
                             </View>
 
                             {/* Goal Date */}
                             <View>
                                 <Text style={[styles.goalLabel, { marginLeft: moderateScale(40) }]}>Goal Date</Text>
                                 <TouchableOpacity
-                                    style={styles.goalBox}
+                                    style={[styles.goalBox, errors.goalDate && styles.errorBorder]}
                                     onPress={() => setShowDatePicker(true)}
                                 >
                                     <Text style={styles.goalDateText}>
@@ -851,6 +1010,12 @@ Request for Medical Assistance"
                                         color="#C19945"
                                     />
                                 </TouchableOpacity>
+
+                                {!!errors.goalDate && (
+                                    <Text style={[styles.errorText, { marginLeft: moderateScale(40) }]}>
+                                        {errors.goalDate}
+                                    </Text>
+                                )}
                             </View>
                         </View>
 
@@ -860,11 +1025,21 @@ Request for Medical Assistance"
                                 value={goalDate || new Date()}
                                 mode="date"
                                 display="default"
-                                minimumDate={new Date()}
+                                minimumDate={(() => {
+                                    const d = new Date();
+                                    d.setHours(0, 0, 0, 0);
+                                    d.setDate(d.getDate() + 1);
+                                    return d;
+                                })()}
                                 onChange={(event, selectedDate) => {
                                     setShowDatePicker(false);
                                     if (selectedDate) {
                                         setGoalDate(selectedDate);
+                                        setErrors((prev) => {
+                                            if (!prev.goalDate) return prev;
+                                            const { goalDate: _removed, ...rest } = prev;
+                                            return rest;
+                                        });
                                     }
                                 }}
                             />
@@ -873,9 +1048,26 @@ Request for Medical Assistance"
                         {/* Documents section */}
                         <View style={{ marginTop: moderateScale(20) }}>
                             <UploadDocuments
+                                ref={uploadDocumentsRef}
                                 value={documentsData}
                                 onChange={setDocumentsData}
                                 backendAdmin={adminsFromBackend}
+                                onValidationError={setDocumentValidationError}
+                                scrollToSection={(section) => {
+                                    // Scroll to specific section if needed
+                                    const sectionKeyMap = {
+                                        'supporting': 'documents',
+                                        'hospital': 'documents', 
+                                        'kyc': 'documents',
+                                        'custom': 'documents',
+                                        'description': 'documents',
+                                        'beneficiaryRelation': 'documents'
+                                    };
+                                    const y = sectionPositionsRef.current[sectionKeyMap[section]];
+                                    if (typeof y === "number") {
+                                        scrollViewRef.current?.scrollTo({ y: Math.max(0, y - 20), animated: true });
+                                    }
+                                }}
                             />
                         </View>
 
@@ -947,6 +1139,43 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: "#fff",
+    },
+
+    sectionHeaderRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginBottom: verticalScale(10),
+    },
+
+    sectionHeaderText: {
+        fontSize: moderateScale(14),
+        fontWeight: "600",
+        color: "#000",
+    },
+
+    sectionErrorDot: {
+        width: moderateScale(8),
+        height: moderateScale(8),
+        borderRadius: moderateScale(4),
+        backgroundColor: "red",
+    },
+
+    errorBorder: {
+        borderColor: "red",
+    },
+
+    errorText: {
+        color: "red",
+        fontSize: moderateScale(11),
+        // marginTop: verticalScale(6),
+    },
+
+    helperText: {
+        color: "#6C7278",
+        fontSize: moderateScale(10),
+        marginTop: verticalScale(6),
+        maxWidth: moderateScale(180),
     },
 
     uploadedImage: {

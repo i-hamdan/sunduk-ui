@@ -376,7 +376,7 @@ if (documentsData.testimonials?.length > 0) {
       const fileName = `${i + 1}.jpg`;
 
       const uploadUrl =
-        `https://cb81aaf816ca.ngrok-free.app/upload/pots/${potId}/images/${fileName}`;
+        `https://wallet.sundukpay.com/upload/pots/${potId}/images/${fileName}`;
 
       console.log("UPLOADING TO:", uploadUrl);
 
@@ -392,7 +392,7 @@ if (documentsData.testimonials?.length > 0) {
     }
 
     const serverImageUrls = uploadedPaths.map((path) => ({
-      uri: `https://cb81aaf816ca.ngrok-free.app/media/${path}`,
+      uri: `https://wallet.sundukpay.com/media/${path}`,
     }));
 
     console.log("SERVER IMAGE URLS:", serverImageUrls);
