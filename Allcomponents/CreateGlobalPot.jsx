@@ -407,31 +407,31 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     const submitGlobalPot = async (requestType) => {
         try {
             if (requestType === "CREATE_POT") {
-                console.log('🎯 Submit called with CREATE_POT');
+                console.log('Submit called with CREATE_POT');
                 const nextErrors = validatePublish();
-                console.log('📝 CreateGlobalPot validation errors:', nextErrors);
+                console.log('CreateGlobalPot validation errors:', nextErrors);
                 setErrors(nextErrors);
                 if (Object.keys(nextErrors).length > 0) {
-                    console.log('🚫 CreateGlobalPot validation failed, stopping before document validation');
+                    console.log('CreateGlobalPot validation failed, stopping before document validation');
                     scrollToFirstError(nextErrors);
                     return;
                 }
-                console.log('✅ CreateGlobalPot validation passed, proceeding to document validation...');
+                console.log('CreateGlobalPot validation passed, proceeding to document validation...');
 
                 // Validate document fields
-                console.log('🚀 About to call document validation...');
+                console.log('About to call document validation...');
                 setDocumentValidationError("");
                 if (uploadDocumentsRef.current) {
-                    console.log('✅ uploadDocumentsRef.current exists');
+                    console.log('uploadDocumentsRef.current exists');
                     const isValid = uploadDocumentsRef.current.validateAllFields();
-                    console.log('📊 Document validation result:', isValid);
+                    console.log('Document validation result:', isValid);
                     if (!isValid) {
                         // Document validation failed, error will be shown by UploadDocuments component
-                        console.log('❌ Document validation failed, stopping submission');
+                        console.log('Document validation failed, stopping submission');
                         return;
                     }
                 } else {
-                    console.log('❌ uploadDocumentsRef.current is null');
+                    console.log('uploadDocumentsRef.current is null');
                 }
             }
 
@@ -965,7 +965,7 @@ Request for Medical Assistance"
 
                         <View style={styles.goalRow}>
                             {/* Goal Amount */}
-                            <View>
+                            <View style={{zIndex: -1 }}>
                                 <Text style={styles.goalLabel}>Goal</Text>
                                 <View style={[styles.goalBox, errors.goalAmount && styles.errorBorder]}>
                                     <Text style={styles.currency}>AED</Text>
@@ -992,7 +992,7 @@ Request for Medical Assistance"
                             </View>
 
                             {/* Goal Date */}
-                            <View>
+                            <View style={{zIndex: -1 }}>
                                 <Text style={[styles.goalLabel, { marginLeft: moderateScale(40) }]}>Goal Date</Text>
                                 <TouchableOpacity
                                     style={[styles.goalBox, errors.goalDate && styles.errorBorder]}
@@ -1333,7 +1333,7 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: "row",
         gap: moderateScale(14),
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
     },
 
     selectBox: {

@@ -27,24 +27,17 @@ import User from "../assets/addpotimages/user.png"
 
 const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onValidationError, scrollToSection }, ref) => {
 
-  // Error states for validations
-  const [errors, setErrors] = useState({});
-  const [sectionErrors, setSectionErrors] = useState({});
+  // Error states removed
 
   console.log('Backend Admin:', backendAdmin);
-  console.log('Validation Errors:', errors);
 
-  // Expose validation function to parent component
-  useImperativeHandle(ref, () => ({
-    validateAllFields
-  }));
+  // Validation function removed
 
   const [kycFields, setKycFields] = useState([
     {
       documentHeading: 'KYC',
       title: "",
       document: null,
-      error: '',
     },
   ]);
 
@@ -53,7 +46,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
       documentHeading: 'Supporting Document',
       title: "",
       document: null,
-      error: '',
     },
   ]);
 
@@ -62,14 +54,13 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
       documentHeading: 'Hospital/Institution',
       title: "",
       document: null,
-      error: '',
     },
   ]);
 
   const [showCustomDocs, setShowCustomDocs] = useState(false);
 
   const [customDocFields, setCustomDocFields] = useState([
-    { id: Date.now(), documentHeading: "", title: "", document: null, error: '' }
+    { id: Date.now(), documentHeading: "", title: "", document: null }
   ]);
 
 
@@ -275,80 +266,9 @@ useEffect(() => {
 
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-  const SUPPORTED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+  const SUPPORTED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'application/pdf', 'application/msword',];
 
-  // Validation functions
-  const validateDocumentTitle = (title) => {
-    if (!title || title.trim().length === 0) {
-      return "Document title is required.";
-    }
-    return null;
-  };
-
-  const validateFileFormat = (file) => {
-    if (file && !SUPPORTED_FILE_TYPES.includes(file.type)) {
-      return "Unsupported file format.";
-    }
-    return null;
-  };
-
-  const validateFileSize = (file) => {
-    if (file && file.size > MAX_FILE_SIZE) {
-      return "File size must not exceed 10 MB.";
-    }
-    return null;
-  };
-
-  // Main validation function
-  const validateAllFields = () => {
-    console.log('🔍 Document validation called!');
-    const newErrors = {};
-    const newSectionErrors = {};
-
-    // Document validations - validate if user has uploaded a document or entered a title
-    const validateDocumentFields = (fields, sectionName) => {
-      let hasSectionError = false;
-      fields.forEach((field, index) => {
-        // Validate if user has uploaded a document OR entered a title
-        const hasDocument = field.document !== null;
-        const hasTitle = field.title.trim() !== '';
-        
-        console.log(`📋 ${sectionName}[${index}] - hasDocument: ${hasDocument}, hasTitle: ${hasTitle}, title: "${field.title}", document: ${field.document ? field.document.name : 'null'}`);
-        
-        // If user has uploaded a document OR entered a title, validate both fields
-        if (hasDocument || hasTitle) {
-          const titleError = validateDocumentTitle(field.title);
-          const fileError = field.document ? validateFileFormat(field.document) || validateFileSize(field.document) : null;
-          
-          if (titleError || fileError) {
-            newErrors[`${sectionName}_${index}_title`] = titleError;
-            newErrors[`${sectionName}_${index}_file`] = fileError;
-            hasSectionError = true;
-          }
-        }
-      });
-      if (hasSectionError) {
-        newSectionErrors[sectionName] = true;
-      }
-    };
-
-    validateDocumentFields(supportingFields, 'supporting');
-    validateDocumentFields(hospitalFields, 'hospital');
-    validateDocumentFields(kycFields, 'kyc');
-    validateDocumentFields(customDocFields, 'custom');
-
-    setErrors(newErrors);
-    setSectionErrors(newSectionErrors);
-
-    const hasErrors = Object.keys(newErrors).length > 0;
-    console.log('🚨 Document validation result:', { hasErrors, errorCount: Object.keys(newErrors).length, errors: newErrors });
-    
-    if (hasErrors && onValidationError) {
-      onValidationError("Please complete all required fields before submitting.");
-    }
-
-    return !hasErrors;
-  };
+  // Validation functions removed
 
 
   useEffect(() => {
@@ -495,7 +415,7 @@ useEffect(() => {
       if (prev.length === 1) {
         setShowCustomDocs(false);
         return [
-          { id: Date.now(), documentHeading: "", title: "", document: null, error: "" }
+          { id: Date.now(), documentHeading: "", title: "", document: null }
         ];
       }
       return prev.filter(item => item.id !== id);
@@ -515,7 +435,6 @@ useEffect(() => {
           <View style={styles.rowBetween}>
             <Text style={styles.sectionTitle}>
               Supporting Document
-              {sectionErrors.supporting && <Text style={styles.errorDot}> *</Text>}
             </Text>
           </View>
 
@@ -524,10 +443,7 @@ useEffect(() => {
 
               <Text style={styles.label}>Title</Text>
               <TextInput
-                style={[
-                  styles.input,
-                  errors[`supporting_${index}_title`] && styles.errorBorder
-                ]}
+                style={styles.input}
                 placeholder="Please enter a title"
                 placeholderTextColor="#C7A34880"
                 value={item.title}
@@ -537,54 +453,26 @@ useEffect(() => {
                       f.id === item.id ? { ...f, title: text } : f
                     )
                   );
-                  // Clear error when user starts typing
-                  if (errors[`supporting_${index}_title`]) {
-                    setErrors(prev => {
-                      const newErrors = { ...prev };
-                      delete newErrors[`supporting_${index}_title`];
-                      return newErrors;
-                    });
-                  }
                 }}
               />
-              {errors[`supporting_${index}_title`] && (
-                <Text style={styles.errorText}>{errors[`supporting_${index}_title`]}</Text>
-              )}
 
               <Text style={styles.label}>Document</Text>
 
               <TouchableOpacity
-                style={[
-                  styles.uploadBox,
-                  (item.error || errors[`supporting_${index}_file`]) && styles.errorBorder
-                ]}
+                style={styles.uploadBox}
                 onPress={() =>
                   pickDocument({
                     onSuccess: (file) => {
                       setSupportingFields(prev =>
                         prev.map(f =>
                           f.id === item.id
-                            ? { ...f, document: file, error: "" }
+                            ? { ...f, document: file }
                             : f
                         )
                       );
-                      // Clear file error when new file is uploaded
-                      if (errors[`supporting_${index}_file`]) {
-                        setErrors(prev => {
-                          const newErrors = { ...prev };
-                          delete newErrors[`supporting_${index}_file`];
-                          return newErrors;
-                        });
-                      }
                     },
                     onError: (msg) => {
-                      setSupportingFields(prev =>
-                        prev.map(f =>
-                          f.id === item.id
-                            ? { ...f, error: msg }
-                            : f
-                        )
-                      );
+                      console.log(msg);
                     },
                   })
                 }
@@ -607,9 +495,6 @@ useEffect(() => {
                   color="#C19945"
                 />
               </TouchableOpacity>
-              {errors[`supporting_${index}_file`] && (
-                <Text style={styles.errorText}>{errors[`supporting_${index}_file`]}</Text>
-              )}
 
 
               <View
@@ -675,29 +560,20 @@ useEffect(() => {
               <Text style={styles.label}>Document</Text>
 
               <TouchableOpacity
-                style={[
-                  styles.uploadBox,
-                  item.error && { borderColor: "red" },
-                ]}
+                style={styles.uploadBox}
                 onPress={() =>
                   pickDocument({
                     onSuccess: (file) => {
                       setHospitalFields(prev =>
                         prev.map(f =>
                           f.id === item.id
-                            ? { ...f, document: file, error: "" }
+                            ? { ...f, document: file }
                             : f
                         )
                       );
                     },
                     onError: (msg) => {
-                      setHospitalFields(prev =>
-                        prev.map(f =>
-                          f.id === item.id
-                            ? { ...f, error: msg }
-                            : f
-                        )
-                      );
+                      console.log(msg);
                     },
                   })
                 }
@@ -786,29 +662,20 @@ useEffect(() => {
               <Text style={styles.label}>Document</Text>
 
               <TouchableOpacity
-                style={[
-                  styles.uploadBox,
-                  item.error && { borderColor: "red" },
-                ]}
+                style={styles.uploadBox}
                 onPress={() =>
                   pickDocument({
                     onSuccess: (file) => {
                       setKycFields(prev =>
                         prev.map(f =>
                           f.id === item.id
-                            ? { ...f, document: file, error: "" }
+                            ? { ...f, document: file }
                             : f
                         )
                       );
                     },
                     onError: (msg) => {
-                      setKycFields(prev =>
-                        prev.map(f =>
-                          f.id === item.id
-                            ? { ...f, error: msg }
-                            : f
-                        )
-                      );
+                      console.log(msg);
                     },
                   })
                 }
@@ -949,29 +816,20 @@ useEffect(() => {
                 <Text style={styles.label}>Document</Text>
 
                 <TouchableOpacity
-                  style={[
-                    styles.uploadBox,
-                    item.error && { borderColor: "red" },
-                  ]}
+                  style={styles.uploadBox}
                   onPress={() =>
                     pickDocument({
                       onSuccess: (file) => {
                         setCustomDocFields(prev =>
                           prev.map(f =>
                             f.id === item.id
-                              ? { ...f, document: file, error: "" }
+                              ? { ...f, document: file }
                               : f
                           )
                         );
                       },
                       onError: (msg) => {
-                        setCustomDocFields(prev =>
-                          prev.map(f =>
-                            f.id === item.id
-                              ? { ...f, error: msg }
-                              : f
-                          )
-                        );
+                        console.log(msg);
                       },
                     })
                   }
@@ -1910,25 +1768,6 @@ const styles = StyleSheet.create({
   goldenText: {
     color: '#C19945',
     fontWeight: '600',
-  },
-
-  // Error styles
-  errorBorder: {
-    borderColor: "#FF0000",
-    borderWidth: moderateScale(2),
-  },
-  
-  errorText: {
-    fontSize: RFValue(10),
-    color: "#FF0000",
-    marginTop: moderateScale(4),
-    marginBottom: moderateScale(8),
-  },
-  
-  errorDot: {
-    color: "#FF0000",
-    fontSize: RFValue(16),
-    marginLeft: moderateScale(4),
   },
 
   rowBetween: {
