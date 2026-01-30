@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -7,6 +7,8 @@ import {
   FlatList,
   Image,
   ScrollView,
+  ActivityIndicator,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
@@ -20,7 +22,6 @@ import {
   ArrowUp02Icon,
 } from "@hugeicons/core-free-icons";
 
-import CommonHeader from "../Reuseble componenets/CommonHeader"; // adjust path
 import { AppContext } from "../ContextApi";
 
 const GOLD = "#C19945";
@@ -29,11 +30,26 @@ const SURFACE = "#FFFFFF";
 const TAB_INACTIVE = "#6E7D8A";
 const TEXT_MUTED = "rgba(0,0,0,0.46)";
 
-const TABS = ["Overview", "Document", "Members", "Transactions", "Chats"];
+
+
+const PAGE_SIZE = 10;
 
 const formatAED = (n) => {
   if (n === null || n === undefined || isNaN(Number(n))) return "0";
   return Number(n).toLocaleString("en-IN");
+};
+
+const formatDate = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
 const getInitials = (name = "") => {
@@ -43,62 +59,138 @@ const getInitials = (name = "") => {
   return (a + b).toUpperCase() || "U";
 };
 
-// dummy data (pot-specific)
-const makeDummyTransactions = () => [
-  {
-    id: "t1",
-    transactionType: "CREDIT",
-    name: "Muneeb ur Rehman",
-    date: "22 July 2025",
-    amount: 2500,
-    paymentMethod: "CARD",
-  },
-  {
-    id: "t2",
-    transactionType: "CREDIT",
-    name: "You",
-    date: "22 July 2025",
-    amount: 500,
-    paymentMethod: "INTERNAL",
-  },
-  {
-    id: "t3",
-    transactionType: "DEBIT",
-    name: "Mustufa BXB",
-    date: "22 July 2025",
-    amount: 280,
-    paymentMethod: "UPI",
-  },
-  {
-    id: "t4",
-    transactionType: "CREDIT",
-    name: "~Anonymous",
-    date: "22 July 2025",
-    amount: 500,
-    paymentMethod: "CARD",
-  },
-];
+// backend txn -> ui txn
+const mapTxn = (t) => {
+  const desc = t?.description || "";
+  const name = desc.toLowerCase().includes("admin") ? "Admin" : "Contributor";
+
+  return {
+    id: t?.transactionId || String(Math.random()),
+    transactionType: (t?.transactionType || "CREDIT").toUpperCase(),
+    name,
+    date: formatDate(t?.createdAt),
+    amount: Number(t?.amount || 0),
+    // backend me paymentMethod nahi, so we show description
+    paymentMethod: desc || "—",
+    raw: t,
+  };
+};
 
 const GlobalTransaction = () => {
   const navigation = useNavigation();
   const route = useRoute();
 
-  const pot = route?.params?.pot || {};
-  const potFirstImage = pot?.images?.[0] || null; // ✅ first image from detail screen
-  const tagName = pot?.tagName || pot?.category || "—"; // ✅ right side tag name
+  const { BACKEND_URL,} = useContext(AppContext);
 
-const {activeTab, setActiveTab } = useContext(AppContext);
-  
+  // pot payload (aapke navigation ke hisaab se kabhi pot, kabhi data)
+  const pot = route?.params?.pot || route?.params?.data || {};
+  const potId = pot?.id || pot?.globalPotId; // safe
 
+  const potFirstImage = pot?.images?.[0] || null;
+  const tagName = pot?.tagName || pot?.category || "—";
+
+  // UI filter -> backend fetchTransactionType
   const [filter, setFilter] = useState("All");
 
-  const allTxns = useMemo(() => makeDummyTransactions(), []);
-  const filteredTxns = useMemo(() => {
-    if (filter === "All") return allTxns;
-    if (filter === "Credit") return allTxns.filter((t) => t.transactionType === "CREDIT");
-    if (filter === "Debit") return allTxns.filter((t) => t.transactionType === "DEBIT");
-    return allTxns;
-  }, [filter, allTxns]);
+  const fetchType = useMemo(() => {
+    if (filter === "Credit") return "CREDIT";
+    if (filter === "Debit") return "DEBIT";
+    return "ALL";
+  }, [filter]);
+
+  const [txns, setTxns] = useState([]);
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [error, setError] = useState("");
+
+  const inflightRef = useRef(new Set());
+
+  const fetchTransactions = useCallback(
+    async (pageToLoad = 0, mode = "replace") => {
+      if (!potId) {
+        setError("Pot id missing.");
+        setTxns([]);
+        return;
+      }
+
+      const reqKey = `${potId}:${fetchType}:${pageToLoad}:${mode}`;
+      if (inflightRef.current.has(reqKey)) return;
+      inflightRef.current.add(reqKey);
+
+      try {
+        if (mode === "append") setLoadingMore(true);
+        else setLoading(true);
+
+        const fd = new FormData();
+        fd.append("globalPotRequestType", "FETCH_TRANSACTIONS");
+        // fallback key (agar backend kisi aur key ko read kar raha ho)
+        fd.append("requestType", "FETCH_TRANSACTIONS");
+
+        fd.append("globalPotId", String(potId));
+        fd.append("fetchTransactionType", fetchType);
+
+        fd.append("page", String(pageToLoad));
+        fd.append("size", String(PAGE_SIZE));
+
+        // optional sorting
+        fd.append("sortBy", "dateTime");
+        fd.append("sortDirection", "DESC");
+
+        // const base = BACKEND_URL ;
+
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: fd,
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+        const list = Array.isArray(json?.transactionResponses)
+          ? json.transactionResponses
+          : [];
+
+        const mapped = list.map(mapTxn);
+
+        setTxns((prev) => (mode === "append" ? [...prev, ...mapped] : mapped));
+        setPage(pageToLoad);
+        setHasMore(list.length === PAGE_SIZE);
+        setError("");
+      } catch (e) {
+        setError("Could not load transactions. Please try again.");
+        if (mode !== "append") setTxns([]);
+      } finally {
+        inflightRef.current.delete(reqKey);
+        setLoading(false);
+        setLoadingMore(false);
+        setRefreshing(false);
+      }
+    },
+    [potId, fetchType, BACKEND_URL]
+  );
+
+  // initial + when filter changes
+  useEffect(() => {
+    setHasMore(true);
+    setPage(0);
+    setTxns([]);
+    fetchTransactions(0, "replace");
+  }, [fetchTransactions]);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setHasMore(true);
+    fetchTransactions(0, "replace");
+  }, [fetchTransactions]);
+
+  const onEndReached = () => {
+    if (loading || loadingMore || !hasMore) return;
+    fetchTransactions(page + 1, "append");
+  };
 
   const renderItem = ({ item }) => {
     const isCredit = item.transactionType === "CREDIT";
@@ -106,19 +198,16 @@ const {activeTab, setActiveTab } = useContext(AppContext);
 
     return (
       <View style={styles.card}>
-        {/* Left avatar circle */}
         <View style={styles.leftAvatar}>
           <Text style={styles.leftAvatarText}>{getInitials(item.name)}</Text>
         </View>
 
-        {/* Middle */}
         <View style={{ flex: 1 }}>
           <Text style={styles.topLine}>{topLine}</Text>
           <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
           <Text style={styles.date}>{item.date}</Text>
         </View>
 
-        {/* Right */}
         <View style={styles.rightWrap}>
           <View style={styles.amountRow}>
             <Text style={styles.amount}>
@@ -133,7 +222,6 @@ const {activeTab, setActiveTab } = useContext(AppContext);
             />
           </View>
 
-          {/* Tag + right image (same as screenshot right side) */}
           <View style={styles.tagRow}>
             <Text style={styles.tagText}>{tagName}</Text>
 
@@ -145,7 +233,9 @@ const {activeTab, setActiveTab } = useContext(AppContext);
           </View>
 
           <View style={styles.methodPill}>
-            <Text style={styles.methodText}>{item.paymentMethod}</Text>
+            <Text style={styles.methodText} numberOfLines={1}>
+              {item.paymentMethod}
+            </Text>
           </View>
         </View>
       </View>
@@ -154,51 +244,7 @@ const {activeTab, setActiveTab } = useContext(AppContext);
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header (same vibe) */}
-      <CommonHeader
-        navigation={navigation}
-         title="Transactions"
-        rightComponent={
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <TouchableOpacity style={{ marginRight: scale(10) }}>
-              <HugeiconsIcon icon={MessageQuestionIcon} size={22} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <HugeiconsIcon icon={MoreVerticalCircle01Icon} size={24} color="#000" />
-            </TouchableOpacity>
-          </View>
-        }
-      />
 
-      {/* Tabs row (with active underline on Transactions) */}
-      <View style={styles.tabsWrap}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsRow}>
-          {TABS.map((tab) => {
-            const active = tab === "Transactions";
-            return (
-              <TouchableOpacity
-                key={tab}
-                activeOpacity={0.85}
-                style={styles.tabItem}
-                onPress={() => {
-                  if (tab === "Transactions") return;
-                  // other tabs -> back to detail screen, and open that tab
-                  setActiveTab(tab)
-                  navigation.goBack()
-                }}
-              >
-                <Text style={[styles.tabText, active ? styles.tabTextActive : styles.tabTextInactive]}>
-                  {tab}
-                </Text>
-                {active && <View style={styles.tabUnderline} />}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-        <View style={styles.tabsBottomBorder} />
-      </View>
-
-      {/* Filters centered (All / Credit / Debit) */}
       <View style={styles.filtersRow}>
         {["All", "Credit", "Debit"].map((f) => {
           const active = filter === f;
@@ -220,13 +266,47 @@ const {activeTab, setActiveTab } = useContext(AppContext);
         })}
       </View>
 
-      {/* List */}
+      {loading && txns.length === 0 ? (
+        <View style={{ paddingVertical: 16 }}>
+          <ActivityIndicator color={GOLD} />
+        </View>
+      ) : null}
+
+      {error && txns.length === 0 ? (
+        <View style={{ paddingVertical: 16, paddingHorizontal: 16 }}>
+          <Text style={{ color: "red" }}>{error}</Text>
+        </View>
+      ) : null}
+
       <FlatList
-        data={filteredTxns}
+        data={txns}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
-        contentContainerStyle={{ paddingHorizontal: scale(14), paddingTop: verticalScale(10), paddingBottom: scale(30) }}
+        contentContainerStyle={{
+          paddingHorizontal: scale(14),
+          paddingTop: verticalScale(10),
+          paddingBottom: scale(30),
+        }}
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        onEndReachedThreshold={0.4}
+        onEndReached={onEndReached}
+        ListFooterComponent={
+          loadingMore ? (
+            <View style={{ paddingVertical: 14 }}>
+              <ActivityIndicator color={GOLD} />
+            </View>
+          ) : null
+        }
+        ListEmptyComponent={
+          !loading && !error ? (
+            <View style={{ paddingVertical: 16 }}>
+              <Text style={{ color: "rgba(0,0,0,0.6)", textAlign: "center" }}>
+                No transactions found
+              </Text>
+            </View>
+          ) : null
+        }
       />
     </SafeAreaView>
   );
@@ -237,14 +317,11 @@ export default GlobalTransaction;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: SURFACE },
 
-
-
-  // Tabs (same as your detail screen)
   tabsWrap: { position: "relative" },
   tabsRow: {
     paddingHorizontal: scale(14),
     paddingTop: verticalScale(6),
-    alignItems: "center", 
+    alignItems: "center",
   },
   tabItem: {
     marginRight: scale(12),
@@ -269,7 +346,6 @@ const styles = StyleSheet.create({
     width: "100%",
   },
 
-  // Filters (centered like screenshot)
   filtersRow: {
     flexDirection: "row",
     justifyContent: "center",
@@ -291,7 +367,6 @@ const styles = StyleSheet.create({
   filterTextActive: { color: "#fff" },
   filterTextInactive: { color: TAB_INACTIVE },
 
-  // Card (same vibe as screenshot)
   card: {
     flexDirection: "row",
     backgroundColor: "#fff",
@@ -317,14 +392,14 @@ const styles = StyleSheet.create({
   leftAvatarText: {
     fontSize: RFValue(13),
     fontWeight: "500",
-    color:"white",
+    color: "white",
   },
 
   topLine: { fontSize: RFValue(10), color: TEXT_MUTED, fontWeight: "500" },
   name: { fontSize: RFValue(12), fontWeight: "700", color: "#333", marginTop: 1 },
   date: { fontSize: RFValue(10), color: "gray", marginTop: 2 },
 
-  rightWrap: { alignItems: "flex-end" },
+  rightWrap: { alignItems: "flex-end", maxWidth: scale(150) },
   amountRow: { flexDirection: "row", alignItems: "center" },
   amount: { fontSize: RFValue(13), fontWeight: "700", color: "#000", marginRight: scale(6) },
 
@@ -342,8 +417,6 @@ const styles = StyleSheet.create({
     height: scale(27),
     borderRadius: scale(26),
     resizeMode: "cover",
-    // borderWidth: 1,
-    // borderColor: "rgba(193, 153, 69, 0.35)",
   },
   rightThumbFallback: {
     backgroundColor: "rgba(193, 153, 69, 0.2)",
@@ -351,8 +424,6 @@ const styles = StyleSheet.create({
 
   methodPill: {
     marginTop: verticalScale(0),
-    // paddingHorizontal: scale(10),
-    // paddingVertical: verticalScale(4),
     backgroundColor: "#fff",
   },
   methodText: { fontSize: RFValue(9), fontWeight: "500", color: "black" },

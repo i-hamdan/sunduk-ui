@@ -97,6 +97,9 @@ const Navigation = useNavigation()
 
                     </View>
                 )}
+                // IMPORTANT: These prevent parent scroll interference
+                    nestedScrollEnabled={true}
+                    scrollEventThrottle={16}
             />
         </View>
         </>

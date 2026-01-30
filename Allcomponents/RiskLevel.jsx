@@ -151,7 +151,7 @@ const handlePot = async () => {
       return;
     }
 
-    // ✅ FIX - Use pot.id OR pot.subWalletId
+    //   FIX - Use pot.id OR pot.subWalletId
     const potId = pot?.id || pot?.subWalletId;
     
     console.log("Creating investment for pot:", potId);
@@ -167,7 +167,7 @@ const handlePot = async () => {
       credentials: "include",
       body: JSON.stringify({
         uuid: uuid,
-        subWalletId: potId,  // ✅ Use potId
+        subWalletId: potId,  //   Use potId
         riskLevel: potential.level,
         requestType: "CREATE_INVESTMENT"
       }),
@@ -181,7 +181,7 @@ const handlePot = async () => {
       navigation.replace("PotInvestScreen", {
         pot: {
           ...pot,
-          id: potId,  // ✅ Ensure id is set
+          id: potId,  //   Ensure id is set
         },
         selectedRisk: LEVELS[selectedLevel]?.label,
         riskId: selectedLevel,
@@ -550,10 +550,10 @@ console.log(res,"ye he resssssssssssssssssssssdataaaaaaaaaaaaaaaaaaaaaaa");
         style={styles.confirmBtn}
         onPress={() => {
             if (fromPotInvest && !isReInvest) {
-                // ✅ Change Risk - UPDATE API
+                //   Change Risk - UPDATE API
                 handleUpdateRiskLevel();
             } else {
-                // ✅ Create Investment (First time OR Re-invest after cancel)
+                //   Create Investment (First time OR Re-invest after cancel)
                 handlePot();
             }
         }}

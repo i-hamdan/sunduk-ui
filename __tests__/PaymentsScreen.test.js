@@ -2,9 +2,10 @@ import React from "react";
 import { render, waitFor, screen } from "@testing-library/react-native";
 import PaymentsScreen from "../Allcomponents/More";
 
-global.fetch = jest.fn();
 
 // ===== MOCKS =====
+global.fetch = jest.fn();
+
 jest.mock("@react-navigation/native", () => ({
   useNavigation: () => ({ navigate: jest.fn() }),
 }));

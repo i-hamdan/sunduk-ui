@@ -528,7 +528,7 @@ if (nextDue === 0) {
 
     return next;
   };
-
+0
 
   // fetch reminders for this contact
   const loadChatReminders = async () => {
@@ -987,52 +987,6 @@ if (nextDue === 0) {
 };
 
 
-  // const handleUpiSendAmount = async ()=>{
-  //   try{
-  //     const input = inputText.trim()
-  //     const isAmount = /^[0-9]*\.?[0-9]+$/.test(input);
-
-  //     if (!isAmount) {
-
-  //       if (!isSocketConnected) {
-  //         Alert.alert("Connection Error", "Please wait, connecting to chat server...");
-  //         return;
-  //       }
-  //     }else if (isAmount && parseFloat(input) <= 0) {
-  //       Alert.alert("Invalid Amount", "Please enter an amount greater than zero.");
-  //       return;
-  //     }else{
-  //       const amount = parseFloat(input);
-  //     const sendUpiAmount = {
-  //       uuid,
-  //       recipientUpiId: recipientUpiId,
-  //       amount,
-  //       paymentMethod: "UPI",
-  //       requestType: 'TRANSFER_MONEY',
-  //     }
-
-  //     console.log("SendUpiAmount:",sendUpiAmount)
-
-  //     navigation.navigate('AuthMpin',sendUpiAmount)
-
-  //     const res = axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`,{
-  //       sendUpiAmount,
-  //       withCredentials:true
-  //     })
-
-  //     if(res){
-  //       console.log(res.data);
-  //     }
-  //   }
-  //   }catch(error){
-  //     console.log(error.message);
-  //     Alert.alert(error.message);
-  //   }
-  // }
-
-
-
-
   // ---------------------- handleSend ----------------------
   const handleSend = async (overrideInput, value) => {
     try {
@@ -1372,14 +1326,6 @@ if (nextDue === 0) {
     eventBus.on("CHAT_TX_UPDATE", handleTxUpdate);
     return () => eventBus.removeListener("CHAT_TX_UPDATE", handleTxUpdate);
   }, []);
-
-
-  //   Scroll to bottom when a new message arrives
-  // useEffect(() => {
-  //   if (flatListRef.current && chatData.length > 0) {
-  //     flatListRef.current.scrollToOffset({ offset: 0, animated: true });
-  //   }
-  // }, [chatData]);
 
 
   // 💬 Render chat items

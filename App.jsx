@@ -1,4 +1,4 @@
-import React, { useEffect,useState, useRef } from 'react';
+import React, { useEffect,useState, useRef,useContext } from 'react';
 import { View, Text, Keyboard, StatusBar, Dimensions, Image, StyleSheet, Alert,ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -83,12 +83,16 @@ import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/Gl
 import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
 import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
 import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
+import HelloCard from './Allcomponents/Demo/HelloCard';
+import Signupscreen from './Allcomponents/Logininterface/Signupscreen'
+import Loginverifyotp from "./Allcomponents/Logininterface/Loginverifyotp"
+import Signuppassword from "./Allcomponents/Logininterface/Signuppassword"
 import AdminCreateGlobalPot from './Allcomponents/Admin-Perspective/AdminCreateGlobalPot';
-
+import { AppContext } from './Allcomponents/ContextApi';
+import Loginscreennew from './Allcomponents/Logininterface/Loginscreennew';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
-
 
 
 
@@ -101,8 +105,8 @@ if (typeof global.TextDecoder === "undefined") {
 const { width } = Dimensions.get('window')
 
 function App() {
+  const { BACKEND_URL } = useContext(AppContext);
 
-const BACKEND_URL = "https://4b609c2d1c8a.ngrok-free.app"
 
   const keyboardVisibleRef = useRef(false);
 
@@ -121,7 +125,7 @@ const BACKEND_URL = "https://4b609c2d1c8a.ngrok-free.app"
           authStatus === messaging.AuthorizationStatus.PROVISIONAL;
 
         if (!enabled) {
-          console.log("🚫 Notification permission not granted");
+          console.log(" Notification permission not granted");
           return;
         }
 
@@ -129,7 +133,7 @@ const BACKEND_URL = "https://4b609c2d1c8a.ngrok-free.app"
         const token = await messaging().getToken();
         console.log("     FCM TOKEN:", token);
         if (!token) {
-          console.warn("⚠️ No FCM token received");
+          console.warn("No FCM token received");
           return;
         }
 
@@ -140,11 +144,11 @@ const BACKEND_URL = "https://4b609c2d1c8a.ngrok-free.app"
         const userDataRaw = await AsyncStorage.getItem("userData");
         const userData = userDataRaw ? JSON.parse(userDataRaw) : null;
         if (!userData?.uuid) {
-          console.warn("⚠️ Missing userData or UUID");
+          console.warn(" Missing userData or UUID");
           return;
         }
 
-        console.log("📤 Sending token to backend...");
+        console.log("Sending token to backend...");
         const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -157,11 +161,11 @@ const BACKEND_URL = "https://4b609c2d1c8a.ngrok-free.app"
 
         console.log("  Token sent to backend:", response.status);
         const text = await response.text();
-        console.log("📦 Backend response:", text);
+        console.log(" Backend response:", text);
 
         //   Step 5 — Foreground notifications
         unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
-          console.log("📩 Foreground notification:", remoteMessage);
+          console.log(" Foreground notification:", remoteMessage);
           Alert.alert(
             remoteMessage.notification?.title || "New Notification",
             remoteMessage.notification?.body || "You have a new message."
@@ -170,13 +174,13 @@ const BACKEND_URL = "https://4b609c2d1c8a.ngrok-free.app"
 
         //   Step 6 — When user taps a notification (background → foreground)
         unsubscribeOnOpen = messaging().onNotificationOpenedApp((remoteMessage) => {
-          console.log("🔔 Notification opened:", remoteMessage);
+          console.log(" Notification opened:", remoteMessage);
         });
 
         //   Step 7 — When app is launched by tapping a notification (quit state)
         const initialMessage = await messaging().getInitialNotification();
         if (initialMessage) {
-          console.log("🚀 App opened by notification:", initialMessage);
+          console.log(" App opened by notification:", initialMessage);
         }
 
       } catch (err) {
@@ -456,6 +460,8 @@ function MainTabs() {
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
             <Stack.Screen  name="FAQs"  component={FAQs}/>
             <Stack.Screen name='Documents' component={Documents}/>
+            <Stack.Screen name='HelloCard' component={HelloCard}/>
+
 
             <Stack.Screen name='AdminCreateGlobalPot' component={AdminCreateGlobalPot}/>
 
@@ -470,6 +476,16 @@ function MainTabs() {
   component={GlobalMember}
   options={{ headerShown: false }}
 />
+<Stack.Screen
+  name="Signupscreen"
+  component={Signupscreen}
+
+/>
+<Stack.Screen name='Loginverifyotp' component={Loginverifyotp}/>
+<Stack.Screen name='Signuppassword' component={Signuppassword}/>
+<Stack.Screen name='Loginscreennew' component={Loginscreennew}/>
+
+
 
           </Stack.Navigator>
          </NavigationContainer>

@@ -119,14 +119,13 @@ const AppProvider = (props) => {
 
  // For tab stack in globaldetailscreen
 const [activeTab, setActiveTab] = useState("Overview");
-
-  // 4b609c2d1c8a.ngrok-free.app
+//  wallet.sundukpay.com
   const Domain_URL = `7522f2261e54.ngrok-free.app`
   const BACKEND_URL = `https://${Domain_URL}`
+const IMAGE_BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/global-pot";
 
 
-
-  //     Global modal states
+  //  Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
   const [successMPINVisible, setSuccessMPINVisible] = useState(false);
 
@@ -455,7 +454,7 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
                             },
                           });
                         }
-
+                                
                       } else {
                         RootNavigation.navigate('MainTabs', {
                           screen: 'Pots',
@@ -1001,7 +1000,8 @@ const refreshUser = async (opts = { fetchFromServer: false }) => {
         checkgoalamountexceed, 
         setcheckgoalamountexceed,
         activeTab, 
-        setActiveTab
+        setActiveTab,
+        IMAGE_BASE_URL,
       }}
     >
       {props.children}

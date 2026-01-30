@@ -15,6 +15,10 @@ module.exports = {
   moduleNameMapper: {
     "\\.(jpg|jpeg|png|gif|webp|svg)$": "<rootDir>/__mocks__/fileMock.js",
   },
-  
+   moduleNameMapper: {
+    "^@react-navigation/native$": "<rootDir>/__mocks__/react-navigation-native.js",
+    "\\.(jpg|jpeg|png|gif|webp|svg)$": "<rootDir>/__mocks__/fileMock.js",
+  },
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
 };
+
