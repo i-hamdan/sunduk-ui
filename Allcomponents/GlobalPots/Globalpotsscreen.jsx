@@ -164,6 +164,9 @@ const toCard = (tile) => {
   const raised = Number(tile?.currentBalance || 0);
   const goal = Number(tile?.goalAmount || 0);
 
+console.log(tile,'tileeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee');
+
+
   return {
     id: tile?.globalPotId || String(Math.random()),
     images: categoryImages(serverCategory), // Initially use fallback images
@@ -195,6 +198,10 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
 
   const imageHeight = cardWidth * 0.45;
   const hasMultipleImages = displayImages.length > 1;
+
+console.log(card,"ye data he saare gloabalpots kaaaaaaaaaaaaaaaaaa");
+
+
 
   useEffect(() => {
     const loadServerImages = async () => {
@@ -257,6 +264,7 @@ const toDetailPayload = (raw) => ({
   });
 
   const handleContributePress = (raw) => {
+    console.log(raw,"ye data he GlobalPotChatTransactionScreen jane se phele kaaaaaaaaaaaaaaaaaaa");
         navigation.navigate("GlobalPotChatTransactionScreen", {
       data: toDetailPayload(raw),
     });

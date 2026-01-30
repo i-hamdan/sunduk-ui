@@ -1041,7 +1041,7 @@ useEffect(() => {
             <View style={{ flexDirection: "row", alignItems: "center", gap: scale(6) }}>
               <Text
                 style={[
-                  styles.senderName,
+                  {color:"gray"},
                   item.isAnonymous && {
                     color: color,
                     fontWeight: "600",
@@ -1395,7 +1395,7 @@ useEffect(() => {
 
               {/* CONTENT */}
               <View style={[styles.row, { justifyContent: "space-between" }]}>
-                <Text style={styles.senderName}>
+                <Text style={{color:"gray"}}>
                   {item.senderName}
                 </Text>
                 <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="gray" />
