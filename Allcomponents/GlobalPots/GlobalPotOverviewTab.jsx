@@ -1,5 +1,11 @@
 // GlobalPotOverviewTab.jsx
-import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   View,
   Text,
@@ -11,6 +17,7 @@ import {
   Platform,
   ActivityIndicator,
   FlatList,
+  AppState,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -22,7 +29,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { BlurView } from "@react-native-community/blur";
 import verifiedimg from "../../assets/GlobalScreenimages/verifiedimg.png";
 import Testimonial from "../Testimonials/Testimonial";
@@ -30,14 +37,8 @@ import FAQs from "../FAQs/FAQs";
 import badgeglobalimg from "../../assets/GlobalScreenimages/badgeglobalimg.png";
 import { AppContext } from "../ContextApi";
 
-
 const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
-
-// ===================== API CONFIG =====================
-
-// const API_URL = "https://cb81aaf816ca.ngrok-free.app";
-// const IMAGE_BASE_URL = "https://cb81aaf816ca.ngrok-free.app";
 
 // Colors
 const GOLD = "#C19945";
@@ -94,10 +95,11 @@ const stripHtml = (html) => {
     .trim();
 };
 
-const fetchPotImages = async (potId, maxImages = 5) => {
-    const {BACKEND_URL } = useContext(AppContext);
-
+//  FIXED: removed useContext from helper, BACKEND_URL is passed in
+const fetchPotImages = async (BACKEND_URL, potId, maxImages = 5) => {
+  if (!BACKEND_URL || !potId) return [];
   const validImages = [];
+
   for (let i = 1; i <= maxImages; i++) {
     const imageUrl = `${BACKEND_URL}/pots/${potId}/images/${i}.jpg`;
     try {
@@ -107,7 +109,7 @@ const fetchPotImages = async (potId, maxImages = 5) => {
       } else {
         break;
       }
-    } catch (error) {
+    } catch {
       break;
     }
   }
@@ -116,52 +118,39 @@ const fetchPotImages = async (potId, maxImages = 5) => {
 
 // ===================== IMAGE CAROUSEL COMPONENT =====================
 const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
-
   const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef(null);
   const autoSlideTimer = useRef(null);
 
-  // Calculate carousel width (account for padding)
   const carouselWidth = heroWidth || width - scale(28);
 
-  // Auto-slide effect
   useEffect(() => {
     if (images.length <= 1) return;
 
-    const startAutoSlide = () => {
-      autoSlideTimer.current = setInterval(() => {
-        setActiveIndex((prevIndex) => {
-          const nextIndex = (prevIndex + 1) % images.length;
-          
-          // Scroll to next image
-          if (flatListRef.current) {
-            flatListRef.current.scrollToIndex({
-              index: nextIndex,
-              animated: true,
-            });
-          }
-          
-          return nextIndex;
-        });
-      }, AUTO_SLIDE_INTERVAL);
-    };
+    autoSlideTimer.current = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        const nextIndex = (prevIndex + 1) % images.length;
 
-    startAutoSlide();
+        if (flatListRef.current) {
+          flatListRef.current.scrollToIndex({
+            index: nextIndex,
+            animated: true,
+          });
+        }
+        return nextIndex;
+      });
+    }, AUTO_SLIDE_INTERVAL);
 
     return () => {
-      if (autoSlideTimer.current) {
-        clearInterval(autoSlideTimer.current);
-      }
+      if (autoSlideTimer.current) clearInterval(autoSlideTimer.current);
     };
   }, [images.length]);
 
-  // Handle manual scroll
   const onViewableItemsChanged = useRef(({ viewableItems }) => {
     if (viewableItems.length > 0) {
       const newIndex = viewableItems[0].index;
       setActiveIndex(newIndex);
-      
-      // Reset auto-slide timer on manual interaction
+
       if (autoSlideTimer.current) {
         clearInterval(autoSlideTimer.current);
         autoSlideTimer.current = setInterval(() => {
@@ -184,34 +173,31 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
     itemVisiblePercentThreshold: 50,
   }).current;
 
-  const renderItem = ({ item, index }) => {
-    const source = typeof item === "object" && item.uri ? { uri: item.uri } : item;
+  const renderItem = ({ item }) => {
+    const source =
+      typeof item === "object" && item.uri ? { uri: item.uri } : item;
     return (
       <Image
         source={source}
         style={[styles.heroImg, { width: carouselWidth }]}
         resizeMode="cover"
-        onError={(e) => console.log(`Image load error:`, e.nativeEvent.error)}
       />
     );
   };
 
-  const getItemLayout = (data, index) => ({
+  const getItemLayout = (_data, index) => ({
     length: carouselWidth,
     offset: carouselWidth * index,
     index,
   });
 
   const onScrollToIndexFailed = (info) => {
-    const wait = new Promise((resolve) => setTimeout(resolve, 500));
-    wait.then(() => {
-      if (flatListRef.current) {
-        flatListRef.current.scrollToIndex({
-          index: info.index,
-          animated: true,
-        });
-      }
-    });
+    setTimeout(() => {
+      flatListRef.current?.scrollToIndex({
+        index: info.index,
+        animated: true,
+      });
+    }, 500);
   };
 
   return (
@@ -234,12 +220,17 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
           decelerationRate="fast"
           snapToInterval={carouselWidth}
           snapToAlignment="start"
-          // IMPORTANT: These prevent parent scroll interference
           nestedScrollEnabled={true}
           scrollEventThrottle={16}
         />
       ) : (
-        <View style={[styles.heroImg, { width: carouselWidth }, styles.heroImgPlaceholder]}>
+        <View
+          style={[
+            styles.heroImg,
+            { width: carouselWidth },
+            styles.heroImgPlaceholder,
+          ]}
+        >
           <Text style={{ color: "#777" }}>No Image</Text>
         </View>
       )}
@@ -293,11 +284,15 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
 
 // ===================== MAIN COMPONENT =====================
 const GlobalPotOverviewTab = ({ route }) => {
-    const {BACKEND_URL } = useContext(AppContext);
+ const { userData, BACKEND_URL } = useContext(AppContext);
+const uuid = userData?.uuid;  // ✅ same pattern as HomeScreen
 
   const navigation = useNavigation();
   const routeData = route?.params?.data || {};
   const potId = routeData?.id || routeData?.globalPotId;
+
+  // uuid: apne app me jis jagah stored ho wahan se use karo
+  // const uuid = routeData?.uuid || user?.uuid || user?.id;
 
   // ===================== STATE =====================
   const [loading, setLoading] = useState(true);
@@ -312,15 +307,132 @@ const GlobalPotOverviewTab = ({ route }) => {
   const [imagesLoading, setImagesLoading] = useState(true);
   const [heroW, setHeroW] = useState(width - scale(28));
 
-  const hasContributed = !!potDetails?.hasContributed || !!routeData?.hasContributed;
+  const hasContributed =
+    !!potDetails?.hasContributed || !!routeData?.hasContributed;
 
   const [descExpanded, setDescExpanded] = useState(false);
   const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
 
+  // ===================== SCREEN TIME TRACKING (>= 15 sec) =====================
+const startTimeRef = useRef(null);
+const accumulatedMsRef = useRef(0);
+
+const startTimer = useCallback(() => {
+  if (!startTimeRef.current) {
+    startTimeRef.current = Date.now();
+    console.log("[POT_INTERACTION] Timer START @", startTimeRef.current);
+  }
+}, []);
+
+const stopTimerAndAccumulate = useCallback(() => {
+  if (startTimeRef.current) {
+    const now = Date.now();
+    const delta = now - startTimeRef.current;
+    accumulatedMsRef.current += delta;
+
+    console.log(
+      "[POT_INTERACTION] Timer STOP @",
+      now,
+      "| +ms:",
+      delta,
+      "| totalMs:",
+      accumulatedMsRef.current
+    );
+
+    startTimeRef.current = null;
+  }
+}, []);
+
+const sendPotInteraction = useCallback(
+  async (seconds) => {
+    console.log("[POT_INTERACTION] sendPotInteraction called =>", {
+      seconds,
+      BACKEND_URL,
+      potId,
+      uuid,
+    });
+
+    if (!BACKEND_URL || !potId || !uuid) {
+      console.log("[POT_INTERACTION] SKIP: Missing BACKEND_URL/potId/uuid");
+      return;
+    }
+
+    if (seconds < 15) {
+      console.log("[POT_INTERACTION] SKIP: seconds < 15");
+      return;
+    }
+
+    try {
+      const fd = new FormData();
+      fd.append("globalPotRequestType", "POT_INTERACTION");
+      fd.append("uuid", uuid);
+      fd.append("globalPotId", potId);
+      fd.append("timeStampInSeconds", String(seconds));
+
+      console.log("[POT_INTERACTION] POST payload =>", {
+        globalPotRequestType: "POT_INTERACTION",
+        uuid,
+        globalPotId: potId,
+        timeStampInSeconds: seconds,
+      });
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: fd,
+      });
+
+      console.log("[POT_INTERACTION] Response status:", res.status);
+    } catch (e) {
+      console.log("[POT_INTERACTION] ERROR:", e?.message || e);
+    }
+  },
+  [BACKEND_URL, potId, uuid]
+);
+
+useFocusEffect(
+  useCallback(() => {
+    console.log("[POT_INTERACTION] Screen FOCUS", { uuid, potId });
+
+    accumulatedMsRef.current = 0;
+    startTimer();
+
+    const sub = AppState.addEventListener("change", (nextState) => {
+      console.log("[POT_INTERACTION] AppState =>", nextState);
+
+      if (nextState === "background" || nextState === "inactive") {
+        stopTimerAndAccumulate();
+      } else if (nextState === "active") {
+        startTimer();
+      }
+    });
+
+    return () => {
+      console.log("[POT_INTERACTION] Screen BLUR / UNMOUNT");
+
+      stopTimerAndAccumulate();
+      const seconds = Math.floor(accumulatedMsRef.current / 1000);
+
+      console.log("[POT_INTERACTION] Final total =>", {
+        totalMs: accumulatedMsRef.current,
+        seconds,
+        uuid,
+        potId,
+      });
+
+      sendPotInteraction(seconds);
+
+      accumulatedMsRef.current = 0;
+      startTimeRef.current = null;
+      sub?.remove?.();
+
+      console.log("[POT_INTERACTION] Cleanup done");
+    };
+  }, [startTimer, stopTimerAndAccumulate, sendPotInteraction, uuid, potId])
+);
   // ===================== FETCH POT DETAILS =====================
   const fetchPotDetails = useCallback(async () => {
-
     if (!potId) {
       setError("No pot ID provided");
       setLoading(false);
@@ -341,20 +453,18 @@ const GlobalPotOverviewTab = ({ route }) => {
         body: fd,
       });
 
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const json = await res.json();
       setPotDetails(json);
     } catch (e) {
-      console.error(" Fetch pot details error:", e?.message || e);
+      console.error("Fetch pot details error:", e?.message || e);
       setError("Could not load pot details. Please try again.");
       setPotDetails(null);
     } finally {
       setLoading(false);
     }
-  }, [potId]);
+  }, [potId, BACKEND_URL]);
 
   // ===================== FETCH IMAGES =====================
   const loadImages = useCallback(async () => {
@@ -362,17 +472,15 @@ const GlobalPotOverviewTab = ({ route }) => {
 
     try {
       setImagesLoading(true);
-      const serverImages = await fetchPotImages(potId);
+      const serverImages = await fetchPotImages(BACKEND_URL, potId);
 
-      if (serverImages.length > 0) {
-        setImages(serverImages);
-      }
+      if (serverImages.length > 0) setImages(serverImages);
     } catch (error) {
       console.log(`Error loading images for pot ${potId}:`, error);
     } finally {
       setImagesLoading(false);
     }
-  }, [potId]);
+  }, [potId, BACKEND_URL]);
 
   // ===================== EFFECTS =====================
   useEffect(() => {
@@ -391,16 +499,20 @@ const GlobalPotOverviewTab = ({ route }) => {
   const goalDate = formatGoalDate(data?.goalDate);
 
   const serverCategory = String(data?.caseCategory || "").toUpperCase();
-  const category = SERVER_TO_UI_CATEGORY[serverCategory] || data?.category || "Other";
+  const category =
+    SERVER_TO_UI_CATEGORY[serverCategory] || data?.category || "Other";
 
   const location =
-    data?.location || [data?.city, data?.country].filter(Boolean).join(", ") || "";
+    data?.location ||
+    [data?.city, data?.country].filter(Boolean).join(", ") ||
+    "";
 
   const title = data?.caseTitle || data?.title || "";
   const description = stripHtml(data?.description) || DEFAULT_DESCRIPTION;
 
   const urgent =
-    String(data?.caseRequirementType || "").toUpperCase() === "URGENT" || !!data?.urgent;
+    String(data?.caseRequirementType || "").toUpperCase() === "URGENT" ||
+    !!data?.urgent;
 
   const verified = !!data?.isVerified || !!data?.verified;
   const peopleCount = Number(data?.contributorCount || data?.people || 0);
@@ -427,11 +539,25 @@ const GlobalPotOverviewTab = ({ route }) => {
       return [
         {
           header: "Supporting Document",
-          items: [{ text: "Verified Bills", status: "Pending", tone: "pending", canView: true }],
+          items: [
+            {
+              text: "Verified Bills",
+              status: "Pending",
+              tone: "pending",
+              canView: true,
+            },
+          ],
         },
         {
           header: "KYC Documents",
-          items: [{ text: "Verified ID's", status: "Pending", tone: "pending", canView: true }],
+          items: [
+            {
+              text: "Verified ID's",
+              status: "Pending",
+              tone: "pending",
+              canView: true,
+            },
+          ],
         },
       ];
     }
@@ -439,9 +565,7 @@ const GlobalPotOverviewTab = ({ route }) => {
     const grouped = {};
     documents.forEach((doc) => {
       const heading = doc.documentHeading || "Other Documents";
-      if (!grouped[heading]) {
-        grouped[heading] = [];
-      }
+      if (!grouped[heading]) grouped[heading] = [];
       grouped[heading].push({
         text: doc.documentTitle || "Document",
         status: "Verified",
@@ -637,7 +761,9 @@ const GlobalPotOverviewTab = ({ route }) => {
         <TouchableOpacity
           style={styles.contributeBtn}
           activeOpacity={0.9}
-          onPress={() => navigation.navigate("GlobalPotChatTransactionScreen")}
+          onPress={() =>
+            navigation.navigate("GlobalPotChatTransactionScreen",{data:routeData})
+          }
         >
           <Text style={styles.contributeText}>Contribute</Text>
         </TouchableOpacity>
@@ -675,7 +801,8 @@ const GlobalPotOverviewTab = ({ route }) => {
                     <Text style={styles.bullet}>•</Text>
                     <View style={{ flex: 1, flexWrap: "wrap" }}>
                       <Text style={styles.checkItemText}>
-                        {it.text} <StatusChip tone={it.tone} label={it.status} />
+                        {it.text}{" "}
+                        <StatusChip tone={it.tone} label={it.status} />
                       </Text>
                     </View>
                     {it.canView && <Text style={styles.viewLink}>View</Text>}
@@ -702,7 +829,6 @@ const GlobalPotOverviewTab = ({ route }) => {
         {description}
       </Text>
 
-      {/* View More Button */}
       {(showViewMore || descExpanded) && (
         <TouchableOpacity
           onPress={() => setDescExpanded((v) => !v)}
