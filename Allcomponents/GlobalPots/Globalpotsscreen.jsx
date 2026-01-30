@@ -19,6 +19,8 @@ import { useNavigation } from "@react-navigation/native";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import BXBimg from "../../assets/GlobalScreenimages/BXBimg.png";
 import Saving1img from "../../assets/GlobalCrouselImg/Savings1.png";
 import Travel1img from "../../assets/GlobalCrouselImg/Travel1.png";
@@ -57,18 +59,13 @@ import {
 
 import CommonHeader from "../Reuseble componenets/CommonHeader";
 import { AppContext } from "../ContextApi";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
+//  CommonHeader removed, AvatarHomeHeader added
+import AvatarHomeHeader from "../Reuseble componenets/AvatarHomeHeader";
 
 const { width } = Dimensions.get("window");
 
 // ===================== IMAGE SERVER URL =====================
 const IMAGE_BASE_URL = "https://wallet.sundukpay.com";
-      
-
-// ===================== API =====================
-// const API_URL = "https://cb81aaf816ca.ngrok-free.app";
-  // const {IMAGE_BASE_URL} = useContext(AppContext);
 
 const PAGE_SIZE = 10;
 
@@ -132,20 +129,18 @@ const categoryImages = (serverCatRaw) => {
 
 // ===================== FETCH POT IMAGES FROM SERVER =====================
 const fetchPotImages = async (potId, maxImages = 5) => {
-  
   const validImages = [];
-  
+
   for (let i = 1; i <= maxImages; i++) {
     const imageUrl = `${IMAGE_BASE_URL}/media/pots/${potId}/images/${i}.jpg`;
-    
+
     try {
       const response = await fetch(imageUrl, { method: "HEAD" });
-      
+
       if (response.ok) {
         validImages.push({ uri: imageUrl });
         console.log(`  Image found: ${imageUrl}`);
       } else {
-        // Image doesn't exist, stop checking further
         console.log(` Image not found: ${imageUrl}`);
         break;
       }
@@ -154,7 +149,7 @@ const fetchPotImages = async (potId, maxImages = 5) => {
       break;
     }
   }
-  
+
   return validImages;
 };
 
@@ -172,10 +167,10 @@ const toCard = (tile) => {
   return {
     id: tile?.globalPotId || String(Math.random()),
     images: categoryImages(serverCategory), // Initially use fallback images
-    serverImages: [], // Will be populated after fetching
-    imagesLoaded: false, // Flag to track if server images are loaded
+    serverImages: [],
+    imagesLoaded: false,
     category: uiCategory,
-    serverCategory, // keep backend value for filtering
+    serverCategory,
     urgent: String(tile?.caseRequirementType || "").toUpperCase() === "URGENT",
     verified: !!tile?.isVerified,
     people: Number(tile?.contributorCount || 0),
@@ -201,23 +196,14 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
   const imageHeight = cardWidth * 0.45;
   const hasMultipleImages = displayImages.length > 1;
 
-  // Fetch server images when card mounts
   useEffect(() => {
     const loadServerImages = async () => {
       try {
         const serverImages = await fetchPotImages(card.id);
-        
+
         if (serverImages.length > 0) {
           setDisplayImages(serverImages);
-          console.log(`🖼️ Loaded ${serverImages.length} images for pot: ${card.id}`);
-          
-          // Notify parent about loaded images
-          if (onImagesLoaded) {
-            onImagesLoaded(card.id, serverImages);
-          }
-        } else {
-          // Keep fallback images
-          console.log(`📷 Using fallback images for pot: ${card.id}`);
+          if (onImagesLoaded) onImagesLoaded(card.id, serverImages);
         }
       } catch (error) {
         console.log(`Error loading images for pot ${card.id}:`, error);
@@ -227,15 +213,14 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
     };
 
     loadServerImages();
-  }, [card.id]);
+  }, [card.id, onImagesLoaded]);
 
   // Auto-scroll carousel
   useEffect(() => {
     if (!hasMultipleImages) return;
 
     const timer = setInterval(() => {
-      const nextIndex =
-        activeIndex === displayImages.length - 1 ? 0 : activeIndex + 1;
+      const nextIndex = activeIndex === displayImages.length - 1 ? 0 : activeIndex + 1;
 
       scrollRef.current?.scrollTo({
         x: nextIndex * cardWidth,
@@ -253,8 +238,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
     setActiveIndex(index);
   };
 
-
-  const toDetailPayload = (raw) => ({
+const toDetailPayload = (raw) => ({
     id: raw.id,
     title: raw.title,
     category: raw.category,
@@ -285,11 +269,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
   };
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      onPress={onOpenDetails}
-      style={[styles.card, { width: cardWidth }]}
-    >
+    <TouchableOpacity activeOpacity={0.9} onPress={onOpenDetails} style={[styles.card, { width: cardWidth }]}>
       {/* IMAGE SECTION */}
       <View style={[styles.imageWrap, { height: imageHeight }]}>
         {imagesLoading && (
@@ -297,7 +277,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
             <ActivityIndicator size="small" color="#C19945" />
           </View>
         )}
-        
+
         <ScrollView
           ref={scrollRef}
           horizontal
@@ -308,35 +288,23 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
           scrollEnabled={hasMultipleImages}
         >
           {displayImages.map((img, idx) => {
-            // Handle both local images (require) and remote images (uri)
-            const source = typeof img === "object" && img.uri 
-              ? { uri: img.uri } 
-              : img;
-            
+            const source = typeof img === "object" && img.uri ? { uri: img.uri } : img;
+
             return (
               <Image
                 key={idx}
                 source={source}
-                style={[
-                  styles.cardImage,
-                  { width: cardWidth, height: imageHeight },
-                ]}
-                onError={(e) => {
-                  console.log(`Image load error for ${card.id}:`, e.nativeEvent.error);
-                }}
+                style={[styles.cardImage, { width: cardWidth, height: imageHeight }]}
+                onError={(e) => console.log(`Image load error for ${card.id}:`, e.nativeEvent.error)}
               />
             );
           })}
         </ScrollView>
 
-        {/* TOP TAGS - Category (tap to filter) & Urgent */}
+        {/* TOP TAGS */}
         <View style={styles.topTags}>
           {Platform.OS === "ios" ? (
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handleCategoryTap}
-              onPressIn={(e) => e.stopPropagation?.()}
-            >
+            <TouchableOpacity activeOpacity={0.8} onPress={handleCategoryTap}>
               <BlurView blurType="light" blurAmount={20} style={styles.badgeBlur}>
                 <View style={styles.categoryBadge}>
                   <Text style={styles.categoryBadgeText}>{card.category}</Text>
@@ -344,11 +312,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
               </BlurView>
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handleCategoryTap}
-              onPressIn={(e) => e.stopPropagation?.()}
-            >
+            <TouchableOpacity activeOpacity={0.8} onPress={handleCategoryTap}>
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryBadgeText}>{card.category}</Text>
               </View>
@@ -369,16 +333,13 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
             ))}
         </View>
 
-        {/* DOTS - Only show if multiple images */}
+        {/* DOTS */}
         {hasMultipleImages && (
           <View style={styles.dotsWrap} pointerEvents="none">
             {displayImages.map((_, i) => (
               <View
                 key={i}
-                style={[
-                  styles.dot,
-                  activeIndex === i ? styles.dotActive : styles.dotInactive,
-                ]}
+                style={[styles.dot, activeIndex === i ? styles.dotActive : styles.dotInactive]}
               />
             ))}
           </View>
@@ -393,24 +354,14 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
             </View>
           )}
 
-          <View
-            style={[
-              styles.peopleBadge,
-              card.hasContributed && styles.peopleBadgeContributed,
-            ]}
-          >
+          <View style={[styles.peopleBadge, card.hasContributed && styles.peopleBadgeContributed]}>
             <HugeiconsIcon
               icon={UserIcon}
               size={moderateScale(16)}
               color={card.hasContributed ? "#FFFFFF" : "#000000"}
               strokeWidth={2}
             />
-            <Text
-              style={[
-                styles.peopleCountText,
-                card.hasContributed && styles.peopleCountTextContributed,
-              ]}
-            >
+            <Text style={[styles.peopleCountText, card.hasContributed && styles.peopleCountTextContributed]}>
               {card.people}
             </Text>
             {card.hasContributed && <Text style={styles.youText}> + You</Text>}
@@ -423,13 +374,9 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
         <Text numberOfLines={2} style={styles.title}>
           {card.title}
         </Text>
+
         <View style={styles.locationwraper}>
-          <HugeiconsIcon
-            icon={Location01Icon}
-            size={moderateScale(18)}
-            color="rgba(0, 0, 0, 0.46)"
-            strokeWidth={3}
-          />
+          <HugeiconsIcon icon={Location01Icon} size={moderateScale(18)} color="rgba(0, 0, 0, 0.46)" strokeWidth={3} />
           <Text style={styles.location}>{card.location}</Text>
         </View>
 
@@ -446,13 +393,9 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
           <View style={styles.rowBetween}>
             <View style={styles.progressSection}>
               <View style={styles.progressOuter}>
-                <View
-                  style={[styles.progressInner, { width: `${card.progress}%` }]}
-                />
+                <View style={[styles.progressInner, { width: `${card.progress}%` }]} />
               </View>
-              <Text style={styles.progressLabel}>
-                {card.progress}% Complete
-              </Text>
+              <Text style={styles.progressLabel}>{card.progress}% Complete</Text>
             </View>
 
             <TouchableOpacity
@@ -471,7 +414,8 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
 
 // ===================== MAIN SCREEN =====================
 const GlobalPotsScreen = () => {
-  // backend category code
+  const { BACKEND_URL } = useContext(AppContext);
+
   const [selectedCategory, setSelectedCategory] = useState("ALL");
 
   const [pots, setPots] = useState([]);
@@ -482,18 +426,28 @@ const GlobalPotsScreen = () => {
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState("");
 
+  //  user for AvatarHomeHeader
+  const [headerUserData, setHeaderUserData] = useState(null);
+
   const cardWidth = width - scale(32);
   const navigation = useNavigation();
   const listRef = useRef(null);
   const inflightRef = useRef(new Set());
 
+  //  load header user once
+  useEffect(() => {
+    (async () => {
+      const stored = await AsyncStorage.getItem("userData");
+      const parsed = stored ? JSON.parse(stored) : null;
+      setHeaderUserData(parsed);
+    })();
+  }, []);
+
   // Handle when images are loaded for a pot (update state if needed)
   const handleImagesLoaded = useCallback((potId, serverImages) => {
-    setPots(prevPots => 
-      prevPots.map(pot => 
-        pot.id === potId 
-          ? { ...pot, serverImages, imagesLoaded: true }
-          : pot
+    setPots((prevPots) =>
+      prevPots.map((pot) =>
+        pot.id === potId ? { ...pot, serverImages, imagesLoaded: true } : pot
       )
     );
   }, []);
@@ -511,7 +465,6 @@ const GlobalPotsScreen = () => {
     contributedBalance: raw.contributedBalance ?? raw.raised ?? 0,
     goal: raw.goal ?? 0,
     progress: raw.progress ?? 0,
-    // Use server images if loaded, otherwise fallback
     images: raw.serverImages?.length > 0 ? raw.serverImages : raw.images,
     description: raw.description ?? "",
   });
@@ -532,10 +485,8 @@ const GlobalPotsScreen = () => {
     },
     [selectedCategory]
   );
-  const { BACKEND_URL, } = useContext(AppContext);
 
   const fetchGlobalPots = useCallback(
-    
     async (pageToLoad = 0, mode = "replace") => {
       const cat = selectedCategory || "ALL";
       const reqKey = `${cat}:${pageToLoad}:${mode}`;
@@ -543,24 +494,22 @@ const GlobalPotsScreen = () => {
       if (inflightRef.current.has(reqKey)) return;
       inflightRef.current.add(reqKey);
 
-    const storedUser = await AsyncStorage.getItem("userData");
-    const userData = storedUser ? JSON.parse(storedUser) : null;
-    const uuid = userData?.uuid;
+      // uuid (optional)
+      const storedUser = await AsyncStorage.getItem("userData");
+      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+      const uuid = parsedUser?.uuid;
+
       try {
         if (mode === "append") setLoadingMore(true);
         else setLoading(true);
 
         const fd = new FormData();
-
-        // Important: backend reads these form fields
         fd.append("globalPotRequestType", "FETCH_GLOBAL_POT");
-        // fallback if backend expects 'requestType'
         fd.append("requestType", "FETCH_GLOBAL_POT");
-
         fd.append("caseCategory", cat);
         fd.append("pageNumber", String(pageToLoad));
         fd.append("pageSize", String(PAGE_SIZE));
-        fd.append("uuid", uuid);
+        if (uuid) fd.append("uuid", uuid);
 
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
           method: "POST",
@@ -571,15 +520,9 @@ const GlobalPotsScreen = () => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const json = await res.json();
-        const tiles = Array.isArray(json?.globalPotsTiles)
-          ? json.globalPotsTiles
-          : [];
-
+        const tiles = Array.isArray(json?.globalPotsTiles) ? json.globalPotsTiles : [];
         const mapped = tiles.map(toCard);
-console.log(
-  "Received categories:",
-  tiles.map(t => t.caseCategory)
-);
+
         setPots((prev) => (mode === "append" ? [...prev, ...mapped] : mapped));
         setPage(pageToLoad);
         setHasMore(tiles.length === PAGE_SIZE);
@@ -595,10 +538,9 @@ console.log(
         setRefreshing(false);
       }
     },
-    [selectedCategory]
+    [selectedCategory, BACKEND_URL]
   );
 
-  // Fetch on category change / first mount
   useEffect(() => {
     setHasMore(true);
     setPage(0);
@@ -617,7 +559,6 @@ console.log(
     fetchGlobalPots(page + 1, "append");
   };
 
-  // Label util
   const labelFor = (cat) =>
     SERVER_TO_UI_CATEGORY[cat] || toTitle(cat.replace(/_/g, " "));
 
@@ -629,32 +570,25 @@ console.log(
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         onEndReachedThreshold={0.4}
         onEndReached={onEndReached}
         ListHeaderComponent={
           <>
-            {/* HEADER */}
-            <CommonHeader
+            {/*  HEADER (AvatarHomeHeader) */}
+            <AvatarHomeHeader
+              navigation={navigation}
+              userData={headerUserData}
               title="Global Pots"
-              hideBack={true}
+              onAvatarPress={() => navigation.navigate("UserProfile")}
               rightComponent={
                 <View style={styles.headerRight}>
-                  <TouchableOpacity>
-                    <HugeiconsIcon
-                      icon={Settings01Icon}
-                      size={moderateScale(20)}
-                      color="black"
-                    />
+                  <TouchableOpacity activeOpacity={0.85}>
+                    <HugeiconsIcon icon={Settings01Icon} size={moderateScale(20)} color="black" />
                   </TouchableOpacity>
-                  <TouchableOpacity>
-                    <HugeiconsIcon
-                      icon={MessageQuestionIcon}
-                      size={moderateScale(20)}
-                      color="#C19945"
-                    />
+
+                  <TouchableOpacity activeOpacity={0.85}>
+                    <HugeiconsIcon icon={MessageQuestionIcon} size={moderateScale(20)} color="#C19945" />
                   </TouchableOpacity>
                 </View>
               }
@@ -674,9 +608,7 @@ console.log(
                     style={[styles.filterChip, active && styles.filterChipActive]}
                     onPress={() => handleSelectCategory(cat)}
                   >
-                    <Text
-                      style={[styles.filterText, active && styles.filterTextActive]}
-                    >
+                    <Text style={[styles.filterText, active && styles.filterTextActive]}>
                       {labelFor(cat)}
                     </Text>
                   </TouchableOpacity>
@@ -689,6 +621,7 @@ console.log(
                 <ActivityIndicator color="#C19945" />
               </View>
             ) : null}
+
             {error && pots.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>{error}</Text>
@@ -715,9 +648,7 @@ console.log(
         ListEmptyComponent={
           !loading && !error ? (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>
-                No pots found for this category
-              </Text>
+              <Text style={styles.emptyText}>No pots found for this category</Text>
             </View>
           ) : null
         }
@@ -745,7 +676,7 @@ const styles = StyleSheet.create({
   headerRight: {
     flexDirection: "row",
     alignItems: "center",
-    gap: scale(15),
+    columnGap: verticalScale(16),
   },
 
   // ===================== FILTERS (backend-driven) =====================
@@ -809,7 +740,6 @@ const styles = StyleSheet.create({
     resizeMode: "cover",
   },
 
-  // NEW: Image loading overlay
   imageLoadingOverlay: {
     position: "absolute",
     top: 0,

@@ -89,7 +89,7 @@ import Loginverifyotp from "./Allcomponents/Logininterface/Loginverifyotp"
 import Signuppassword from "./Allcomponents/Logininterface/Signuppassword"
 import AdminCreateGlobalPot from './Allcomponents/Admin-Perspective/AdminCreateGlobalPot';
 import { AppContext } from './Allcomponents/ContextApi';
-
+import Loginscreennew from './Allcomponents/Logininterface/Loginscreennew';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
@@ -483,6 +483,8 @@ function MainTabs() {
 />
 <Stack.Screen name='Loginverifyotp' component={Loginverifyotp}/>
 <Stack.Screen name='Signuppassword' component={Signuppassword}/>
+<Stack.Screen name='Loginscreennew' component={Loginscreennew}/>
+
 
 
           </Stack.Navigator>

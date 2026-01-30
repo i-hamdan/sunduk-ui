@@ -122,7 +122,7 @@ const [activeTab, setActiveTab] = useState("Overview");
 //  wallet.sundukpay.com
   const Domain_URL = `wallet.sundukpay.com`
   const BACKEND_URL = `https://${Domain_URL}`
-const IMAGE_BASE_URL = "https://wallet.sundukpay.com";
+const IMAGE_BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/global-pot";
 
 
   //  Global modal states
