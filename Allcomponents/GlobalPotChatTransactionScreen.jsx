@@ -73,27 +73,27 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
 
   const data = route?.params?.data || {
-  title: "Help for Medical Treatment",
-  description:
-    "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals.\n\n• Supports families by giving clear guidance on medication and follow-ups.",
+    // title: "Help for Medical Treatment",
+    // description:
+    //   "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals.\n\n• Supports families by giving clear guidance on medication and follow-ups.",
 
-  images: [
-    require("../assets/GlobalScreenimages/BXBimg.png"),
-    require("../assets/GlobalScreenimages/educationimg.png"),
-    require("../assets/GlobalScreenimages/healthimg.png"),
-  ],
+    // images: [
+    //   require("../assets/GlobalScreenimages/BXBimg.png"),
+    //   require("../assets/GlobalScreenimages/educationimg.png"),
+    //   require("../assets/GlobalScreenimages/healthimg.png"),
+    // ],
 
-  progress: 45,
-  goal: 500000,
-  raised: 225000,
-  contributedBalance: 25000,
-  hasContributed: true,
-  
-  goalDate: "25 July 2025",
-  
-  location: "Mumbai, India",
-  totalMembers: 128,
-};
+    // progress: 45,
+    // goal: 500000,
+    // raised: 225000,
+    // contributedBalance: 25000,
+    // hasContributed: true,
+
+    // goalDate: "25 July 2025",
+
+    // location: "Mumbai, India",
+    // totalMembers: 128,
+  };
 
   console.log(data, "ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeeeeeeeee")
 
@@ -141,6 +141,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const [originalAmount, setOriginalAmount] = useState(null);
   const [myUserId, setMyUserId] = useState(null);
   const [isSocketConnected, setIsSocketConnected] = useState(false);
+  const [uuid, setuuid] = useState(null);
 
   useEffect(() => {
     if (data?.id) {
@@ -207,11 +208,36 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     },
   ]);
 
-  // Mock wallet data for formatted pots (same as ChatTransactionScreen structure)
-  const [walletData] = useState({
-    mainWalletId: 'wallet-main',
-    balance: '5000',
-  });
+  const [walletData, setWalletData] = useState(null);
+
+  console.log(walletData?.mainWalletId, "this is walletData in gloablpotdetailsssssssssss");
+
+
+  // Fetch wallet and pots data
+  const fetchWallet = async () => {
+    try {
+      const payload = { uuid, requestType: "FETCH_WALLET" };
+      const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+      if (res.data?.mainWalletId) {
+        setWalletData(res.data);
+      }
+    } catch (error) {
+      console.error("Error fetching wallet:", error);
+    }
+  }
+
+
+useEffect(() => {
+  if (uuid) {
+    fetchWallet();
+  }
+}, [uuid]);
+
+
+
+
+
+
 
   // Format pots for display (same as ChatTransactionScreen)
   const formattedPots = useMemo(() => {
@@ -476,265 +502,265 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   };
 
 
-const padZero = (num) => (num < 10 ? `0${num}` : num);
+  const padZero = (num) => (num < 10 ? `0${num}` : num);
 
-const formatChatTime = (dateInput) => {
-  const d = new Date(dateInput);
+  const formatChatTime = (dateInput) => {
+    const d = new Date(dateInput);
 
-  if (!(d instanceof Date) || isNaN(d.getTime())) return "";
+    if (!(d instanceof Date) || isNaN(d.getTime())) return "";
 
-  let hours = d.getHours();      // local time (auto UTC → local)
-  const minutes = d.getMinutes();
+    let hours = d.getHours();      // local time (auto UTC → local)
+    const minutes = d.getMinutes();
 
-  const ampm = hours >= 12 ? "pm" : "am";
-  hours = hours % 12;
-  hours = hours === 0 ? 12 : hours;
+    const ampm = hours >= 12 ? "pm" : "am";
+    hours = hours % 12;
+    hours = hours === 0 ? 12 : hours;
 
-  return `${hours}:${padZero(minutes)} ${ampm}`;
-};
+    return `${hours}:${padZero(minutes)} ${ampm}`;
+  };
 
 
-const addContributorToGlobalPot = async ({
-  userContributorId,
-  globalPotId,
-  amountContributed,
-  sourceWalletId,
-  isAnonymous,
-  BACKEND_URL,
-}) => {
-  try {
-    const formData = new FormData();
+  const addContributorToGlobalPot = async ({
+    userContributorId,
+    globalPotId,
+    amountContributed,
+    sourceWalletId,
+    isAnonymous,
+    BACKEND_URL,
+  }) => {
+    try {
+      const formData = new FormData();
 
-    formData.append("userContributorId", userContributorId);
-    formData.append("globalPotRequestType", "ADD_CONTRIBUTOR");
-    formData.append("globalPotId", globalPotId);
-    formData.append("amountContributed", String(amountContributed));
-    formData.append("sourceWalletId", sourceWalletId);
-    formData.append("isAnonymous", String(isAnonymous));
-    formData.append("paymentTag", String(tagText || ""));
+      formData.append("userContributorId", userContributorId);
+      formData.append("globalPotRequestType", "ADD_CONTRIBUTOR");
+      formData.append("globalPotId", globalPotId);
+      formData.append("amountContributed", String(amountContributed));
+      formData.append("sourceWalletId", sourceWalletId);
+      formData.append("isAnonymous", String(isAnonymous));
+      formData.append("paymentTag", String(tagText || ""));
 
-    // 🔍 Debug (RN-safe)
-    console.log("📦 ADD_CONTRIBUTOR FormData:");
-    formData._parts.forEach((p) => {
-      console.log(` → ${p[0]} :`, p[1]);
-    });
+      // 🔍 Debug (RN-safe)
+      console.log("📦 ADD_CONTRIBUTOR FormData:");
+      formData._parts.forEach((p) => {
+        console.log(` → ${p[0]} :`, p[1]);
+      });
 
-    const response = await axios.post(
-      `${BACKEND_URL}/api/sunduk-service/global-pot`,
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+      const response = await axios.post(
+        `${BACKEND_URL}/api/sunduk-service/global-pot`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      console.log("✅ ADD_CONTRIBUTOR SUCCESS:", response.data);
+      return response.data;
+    } catch (error) {
+      console.log("❌ ADD_CONTRIBUTOR ERROR");
+
+      if (error.response) {
+        console.log("Status:", error.response.status);
+        console.log("Data:", error.response.data);
+      } else {
+        console.log("Error:", error.message);
       }
-    );
 
-    console.log("✅ ADD_CONTRIBUTOR SUCCESS:", response.data);
-    return response.data;
-  } catch (error) {
-    console.log("❌ ADD_CONTRIBUTOR ERROR");
-
-    if (error.response) {
-      console.log("Status:", error.response.status);
-      console.log("Data:", error.response.data);
-    } else {
-      console.log("Error:", error.message);
+      throw error;
     }
-
-    throw error;
-  }
-};
+  };
 
 
 
 
 
-const fetchGroupChatHistory = async ({
-  uuid,
-  globalPotId,
-  BACKEND_URL,
-}) => {
-  try {
-    console.log("🚀 fetchGroupChatHistory CALLED");
-    console.log("uuid:", uuid);
-    console.log("globalPotId:", globalPotId);
-    console.log("BACKEND_URL:", BACKEND_URL);
+  const fetchGroupChatHistory = async ({
+    uuid,
+    globalPotId,
+    BACKEND_URL,
+  }) => {
+    try {
+      console.log("🚀 fetchGroupChatHistory CALLED");
+      console.log("uuid:", uuid);
+      console.log("globalPotId:", globalPotId);
+      console.log("BACKEND_URL:", BACKEND_URL);
 
-    const formData = new FormData();
+      const formData = new FormData();
 
-    formData.append("uuid", uuid);
-    formData.append("globalPotRequestType", "FETCH_GROUP_CHAT_HISTORY");
-    formData.append("globalPotId", globalPotId);
+      formData.append("uuid", uuid);
+      formData.append("globalPotRequestType", "FETCH_GROUP_CHAT_HISTORY");
+      formData.append("globalPotId", globalPotId);
 
-    // 🔍 LOG FORMDATA (React Native way)
-    console.log("📦 FormData contents:");
-    formData._parts.forEach((part) => {
-      console.log(` → ${part[0]} :`, part[1]);
-    });
+      // 🔍 LOG FORMDATA (React Native way)
+      console.log("📦 FormData contents:");
+      formData._parts.forEach((part) => {
+        console.log(` → ${part[0]} :`, part[1]);
+      });
 
-    const response = await axios.post(
-      `${BACKEND_URL}/api/sunduk-service/global-pot`,
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+      const response = await axios.post(
+        `${BACKEND_URL}/api/sunduk-service/global-pot`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      console.log(" API RESPONSE STATUSSSSSSSSSSSS:", response.status);
+      console.log(" API RESPONSE DATAAAAAAAAAAAAAAA:", response.data);
+
+      return response.data;
+    } catch (error) {
+      console.log("❌ fetchGroupChatHistory ERROR");
+
+      if (error.response) {
+        console.log("Status:", error.response.status);
+        console.log("Data:", error.response.data);
+      } else {
+        console.log("Error:", error.message);
       }
-    );
 
-    console.log(" API RESPONSE STATUSSSSSSSSSSSS:", response.status);
-    console.log(" API RESPONSE DATAAAAAAAAAAAAAAA:", response.data);
-
-    return response.data;
-  } catch (error) {
-    console.log("❌ fetchGroupChatHistory ERROR");
-
-    if (error.response) {
-      console.log("Status:", error.response.status);
-      console.log("Data:", error.response.data);
-    } else {
-      console.log("Error:", error.message);
+      throw error;
     }
-
-    throw error;
-  }
-};
+  };
 
 
 
 
   const mapHistoryToChatData = (historyArray, myUserId) => {
 
-console.log(historyArray,"this is a  data inside mapHistoryToChatDataAAAAAAAAAAAAAA");
+    console.log(historyArray, "this is a  data inside mapHistoryToChatDataAAAAAAAAAAAAAA");
 
 
-  return historyArray.map((item) => {
-    const { dataType, timestamp } = item;
-    const data = item.data;
+    return historyArray.map((item) => {
+      const { dataType, timestamp } = item;
+      const data = item.data;
 
-    /* ================= CHAT MESSAGE ================= */
-    if (dataType === "CHAT_MESSAGE") {
-      const senderId = data.sender?.uuid;
-      const isMine = senderId === myUserId;
+      /* ================= CHAT MESSAGE ================= */
+      if (dataType === "CHAT_MESSAGE") {
+        const senderId = data.sender?.uuid;
+        const isMine = senderId === myUserId;
 
-      return {
-        id: data.messageId,
-        type: isMine ? "senderMessage" : "receiverMessage",
-        text: data.content,
-        time: formatChatTime(timestamp),
-        dateTime: timestamp,
+        return {
+          id: data.messageId,
+          type: isMine ? "senderMessage" : "receiverMessage",
+          text: data.content,
+          time: formatChatTime(timestamp),
+          dateTime: timestamp,
 
-        senderId,
-        senderName: data.isAnonymous
-          ? "~Anonymous"
-          : data.sender?.fullName,
+          senderId,
+          senderName: data.isAnonymous
+            ? "~Anonymous"
+            : data.sender?.fullName,
 
-        isAnonymous: data.isAnonymous,
-        anonymousId: data.anonymousId || null,
-        anonymousColor: data.anonymousColor || null,
-      };
-    }
-
-    /* ================= TRANSACTION MESSAGE ================= */
-    if (dataType === "TRANSACTION_MESSAGE") {
-      const senderId = data.uuid;
-      const isMine = senderId === myUserId;
-
-      return {
-        id: data.transactionId,
-        type: isMine ? "senderAmount" : "receiverAmount",
-        amount: String(data.amount),
-        time: formatChatTime(timestamp),
-        dateTime: timestamp,
-
-        senderId,
-        senderName: data.isAnonymous
-          ? "~Anonymous"
-          : data.fullName,
-isAnonymous: data.isAnonymous,
-    anonymousId: data.isAnonymous ? senderId : null,
-    anonymousColor: data.anonymousColor || "#C19945",
-
-        transactionType: data.transactionType,
-        status: data.status,
-        success: data.status === "SUCCESS",
-
-        fromWallet: data.fromWallet,
-        fromWalletId: data.fromWalletId,
-        toWallet: "Global Pot",
-        toWalletId: data.toGlobalPotId,
-        paymentMethod: "UPI",
-        icon: User,
-      };
-    }
-
-    return null;
-  }).filter(Boolean); // ⛔ remove nulls
-};
-
-
-
-useFocusEffect(
-  useCallback(() => {
-    let active = true;
-
-    const init = async () => {
-      if (!selectedPot?.id) return;
-
-      // 1️⃣ Fetch user first
-      const stored = await AsyncStorage.getItem("userData");
-      const user = stored ? JSON.parse(stored) : null;
-
-      if (!user?.uuid) {
-        console.log("❌ UserId not found, aborting");
-        return;
+          isAnonymous: data.isAnonymous,
+          anonymousId: data.anonymousId || null,
+          anonymousColor: data.anonymousColor || null,
+        };
       }
 
-      if (!active) return;
+      /* ================= TRANSACTION MESSAGE ================= */
+      if (dataType === "TRANSACTION_MESSAGE") {
+        const senderId = data.uuid;
+        const isMine = senderId === myUserId;
 
-      // 2️⃣ Set userId immediately (WS depends on this)
-      setMyUserId(user.uuid);
+        return {
+          id: data.transactionId,
+          type: isMine ? "senderAmount" : "receiverAmount",
+          amount: String(data.amount),
+          time: formatChatTime(timestamp),
+          dateTime: timestamp,
 
-      // 3️⃣ Fetch history
-      const historyResponse = await fetchGroupChatHistory({
-        uuid: user.uuid,
-        globalPotId: selectedPot.id,
-        BACKEND_URL,
-      });
+          senderId,
+          senderName: data.isAnonymous
+            ? "~Anonymous"
+            : data.fullName,
+          isAnonymous: data.isAnonymous,
+          anonymousId: data.isAnonymous ? senderId : null,
+          anonymousColor: data.anonymousColor || "#C19945",
 
-      if (!active) return;
+          transactionType: data.transactionType,
+          status: data.status,
+          success: data.status === "SUCCESS",
 
-      const historyList = historyResponse?.groupChatHistory || [];
+          fromWallet: data.fromWallet,
+          fromWalletId: data.fromWalletId,
+          toWallet: "Global Pot",
+          toWalletId: data.toGlobalPotId,
+          paymentMethod: "UPI",
+          icon: User,
+        };
+      }
 
-      const mappedHistory = mapHistoryToChatData(
-        historyList,
-        user.uuid
-      )
+      return null;
+    }).filter(Boolean); // ⛔ remove nulls
+  };
 
-      setChatData(mappedHistory);
 
-      console.log("🟢 History loaded:", mappedHistory.length);
 
-      // 4️⃣ Connect WS last
-      connectGroupWebSocket(
-        onGroupMessageReceived,
-        user.uuid,
-        BACKEND_SOCKET_URL,
-        () => active && setIsSocketConnected(true),
-        () => active && setIsSocketConnected(false),
-        selectedPot.id
-      );
-    };
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
 
-    init();
+      const init = async () => {
+        if (!selectedPot?.id) return;
 
-    return () => {
-      active = false;
-      disconnectGroupWebSocket();
-      setChatData([]); // ephemeral as required
-    };
-  }, [selectedPot?.id])
-);
+        // 1️⃣ Fetch user first
+        const stored = await AsyncStorage.getItem("userData");
+        const user = stored ? JSON.parse(stored) : null;
+        setuuid(user?.uuid ? user.uuid : null)
+        if (!user?.uuid) {
+          console.log("❌ UserId not found, aborting");
+          return;
+        }
+
+        if (!active) return;
+
+        // 2️⃣ Set userId immediately (WS depends on this)
+        setMyUserId(user.uuid);
+
+        // 3️⃣ Fetch history
+        const historyResponse = await fetchGroupChatHistory({
+          uuid: user.uuid,
+          globalPotId: selectedPot.id,
+          BACKEND_URL,
+        });
+
+        if (!active) return;
+
+        const historyList = historyResponse?.groupChatHistory || [];
+
+        const mappedHistory = mapHistoryToChatData(
+          historyList,
+          user.uuid
+        )
+
+        setChatData(mappedHistory);
+
+        console.log("🟢 History loaded:", mappedHistory.length);
+
+        // 4️⃣ Connect WS last
+        connectGroupWebSocket(
+          onGroupMessageReceived,
+          user.uuid,
+          BACKEND_SOCKET_URL,
+          () => active && setIsSocketConnected(true),
+          () => active && setIsSocketConnected(false),
+          selectedPot.id
+        );
+      };
+
+      init();
+
+      return () => {
+        active = false;
+        disconnectGroupWebSocket();
+        setChatData([]); // ephemeral as required
+      };
+    }, [selectedPot?.id])
+  );
 
 
 
@@ -773,41 +799,41 @@ useFocusEffect(
       }
 
       /* ================= TRANSACTION MESSAGE ================= */
-if (dataType === "TRANSACTION_MESSAGE") {
-  const tx = data?.data || data;
-  const isMine = myUserId && tx.uuid === myUserId;
+      if (dataType === "TRANSACTION_MESSAGE") {
+        const tx = data?.data || data;
+        const isMine = myUserId && tx.uuid === myUserId;
 
-  message = {
-    id: tx.transactionId || `${Date.now()}`,
-    type: isMine ? "senderAmount" : "receiverAmount",
-    amount: String(tx.amount),
-    time: getCurrentTime(),
-    dateTime: tx.chatDateTime,
+        message = {
+          id: tx.transactionId || `${Date.now()}`,
+          type: isMine ? "senderAmount" : "receiverAmount",
+          amount: String(tx.amount),
+          time: getCurrentTime(),
+          dateTime: tx.chatDateTime,
 
-    status: tx.status,
-    success: tx.status === "SUCCESS",
-    transactionType: tx.transactionType,
+          status: tx.status,
+          success: tx.status === "SUCCESS",
+          transactionType: tx.transactionType,
 
-    senderId: tx.uuid,
-    senderName: tx.isAnonymous ? "~Anonymous" : tx.fullName,
+          senderId: tx.uuid,
+          senderName: tx.isAnonymous ? "~Anonymous" : tx.fullName,
 
-    isAnonymous: tx.isAnonymous,
+          isAnonymous: tx.isAnonymous,
 
-    // THIS IS THE KEY FIX
-    anonymousId: tx.anonymousId || null,
-    anonymousColor: tx.anonymousColor || "#C19945",
+          // THIS IS THE KEY FIX
+          anonymousId: tx.anonymousId || null,
+          anonymousColor: tx.anonymousColor || "#C19945",
 
-    fromWallet: tx.fromWallet || "",
-    fromWalletId: tx.fromWalletId || "",
-    toWallet: selectedPot?.name,
-    toWalletId: tx.toGlobalPotId,
+          fromWallet: tx.fromWallet || "",
+          fromWalletId: tx.fromWalletId || "",
+          toWallet: selectedPot?.name,
+          toWalletId: tx.toGlobalPotId,
 
-    paymentMethod: "UPI",
-    transactionId: tx.transactionId,
-    paymentTag: tx.paymentTag || "",
-    icon: User,
-  };
-}
+          paymentMethod: "UPI",
+          transactionId: tx.transactionId,
+          paymentTag: tx.paymentTag || "",
+          icon: User,
+        };
+      }
 
 
       if (!message) return prev;
@@ -820,60 +846,60 @@ if (dataType === "TRANSACTION_MESSAGE") {
 
 
 
-const handleSend = async () => {
-  if (!inputText.trim()) return;
-  if (!myUserId || !selectedPot?.id) return;
+  const handleSend = async () => {
+    if (!inputText.trim()) return;
+    if (!myUserId || !selectedPot?.id) return;
 
-  // 🔍 Detect numeric input
-  const isAmount = isNumericInput && !isNaN(Number(originalAmount));
+    // 🔍 Detect numeric input
+    const isAmount = isNumericInput && !isNaN(Number(originalAmount));
 
-  /* ===================== MONEY (TRANSACTION) ===================== */
-  if (isAmount) {
-    const amount = Number(originalAmount);
+    /* ===================== MONEY (TRANSACTION) ===================== */
+    if (isAmount) {
+      const amount = Number(originalAmount);
 
-    if (amount <= 0) {
-      Alert.alert("Invalid Amount", "Please enter a valid amount");
+      if (amount <= 0) {
+        Alert.alert("Invalid Amount", "Please enter a valid amount");
+        return;
+      }
+
+      try {
+        await addContributorToGlobalPot({
+          userContributorId: myUserId,
+          globalPotId: selectedPot.id,
+          amountContributed: amount,
+          sourceWalletId: walletData.mainWalletId,
+          isAnonymous: makeAnonymous,
+          BACKEND_URL,
+        });
+
+        // ✅ Clear input after success
+        setInputText("");
+        setOriginalAmount(null);
+        setTipPercentage(0);
+
+        return; // 🔴 IMPORTANT: stop here
+      } catch (error) {
+        Alert.alert("Error", "Failed to send money. Try again.");
+        return;
+      }
+    }
+
+    /* ===================== CHAT MESSAGE ===================== */
+    if (!isSocketConnected) {
+      Alert.alert("Connection error", "Chat is not connected");
       return;
     }
 
-    try {
-      await addContributorToGlobalPot({
-        userContributorId: myUserId,
-        globalPotId: selectedPot.id,
-        amountContributed: amount,
-        sourceWalletId: walletData.mainWalletId,
-        isAnonymous: makeAnonymous,
-        BACKEND_URL,
-      });
+    const payload = {
+      senderId: myUserId,
+      globalPotId: selectedPot.id,
+      content: inputText.trim(),
+      isAnonymous,
+    };
 
-      // ✅ Clear input after success
-      setInputText("");
-      setOriginalAmount(null);
-      setTipPercentage(0);
-
-      return; // 🔴 IMPORTANT: stop here
-    } catch (error) {
-      Alert.alert("Error", "Failed to send money. Try again.");
-      return;
-    }
-  }
-
-  /* ===================== CHAT MESSAGE ===================== */
-  if (!isSocketConnected) {
-    Alert.alert("Connection error", "Chat is not connected");
-    return;
-  }
-
-  const payload = {
-    senderId: myUserId,
-    globalPotId: selectedPot.id,
-    content: inputText.trim(),
-    isAnonymous,
+    sendGroupMessageWS(payload);
+    setInputText("");
   };
-
-  sendGroupMessageWS(payload);
-  setInputText("");
-};
 
   // for Anonymous
   const getDisplayName = (item) => {
@@ -968,7 +994,17 @@ const handleSend = async () => {
   };
 
   // ================== STATIC (TEMP) DATA ==================
-  const progressPct = 45.8; // <-- static percentage
+  // ================== DYNAMIC PROGRESS DATA ==================
+  const progressPct = useMemo(() => {
+    if (!data?.goal || data.goal === 0) return 0;
+    return (data.raised / data.goal) * 100;
+  }, [data]);
+
+  const amountLeft = useMemo(() => {
+    if (!data?.goal) return 0;
+    return Math.max(data.goal - data.raised, 0);
+  }, [data]);
+
 
   //  RENDER CHAT ITEM
   //  ONLY senderName ADDED
@@ -1560,7 +1596,7 @@ const handleSend = async () => {
               numberOfLines={1}
               ellipsizeMode="tail"
             >
-              My 4 years old is battling with...
+              {data?.title ? data.title : "My 4 years old is battling with..."}
             </Text>
 
             {/* ===== PROGRESS BAR ===== */}
@@ -1584,7 +1620,7 @@ const handleSend = async () => {
                   fontSize: RFValue(10),
                   color: "#C19945",
                   fontWeight: "500",
-                }}>45,000 left</Text>
+                }}>{amountLeft.toLocaleString("en-IN")} left</Text>
               </Text>
             </View>
 

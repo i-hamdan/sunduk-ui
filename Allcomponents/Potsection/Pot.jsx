@@ -11,7 +11,7 @@ import {
   FlatList,
   StatusBar,
   RefreshControl,
-  Platform
+  Platform,
 } from "react-native";
 import { ProgressBar } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -24,7 +24,7 @@ import {
   ArrowLeft02Icon,
   Settings01Icon,
   ArrowRight02Icon,
-  CancelCircleIcon
+  CancelCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { useNavigation, useIsFocused, useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -43,13 +43,16 @@ import aeroplaneimg from "../../assets/addpotimages/aeroplaneimg.png";
 import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
 import hajjimg from "../../assets/addpotimages/hajjimg.png";
 import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
-import Walletimg from "../../assets/addpotimages/Wallet.png"
-import userimg from "../../assets/addpotimages/user.png"
+import Walletimg from "../../assets/addpotimages/Wallet.png";
+import userimg from "../../assets/addpotimages/user.png";
 import WalletImg from "../../assets/addpotimages/Wallet.png";
 import PotsImg from "../../assets/addpotimages/potimg.png";
-import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
+
+//  use AvatarHomeHeader (CommonHeader removed)
+import AvatarHomeHeader from "../../Allcomponents/Reuseble componenets/AvatarHomeHeader";
 
 import { AppContext } from "../ContextApi";
+
 const { width } = Dimensions.get("window");
 
 const Pot = () => {
@@ -59,11 +62,14 @@ const Pot = () => {
   const [txnLoading, setTxnLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
+
+  //  NEW: userData for AvatarHomeHeader
+  const [userData, setUserData] = useState(null);
+
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const { BACKEND_URL, cameFromHome, setCameFromHome } = useContext(AppContext);
-
 
   // Mapping of icon keys to images
   const normalizeIcon = (iconName) => {
@@ -91,8 +97,8 @@ const Pot = () => {
   useFocusEffect(
     useCallback(() => {
       const timeout = setTimeout(() => {
-        StatusBar.setBarStyle('dark-content', true);
-        StatusBar.setBackgroundColor('#ffffff', true);
+        StatusBar.setBarStyle("dark-content", true);
+        StatusBar.setBackgroundColor("#ffffff", true);
       }, 50);
 
       return () => clearTimeout(timeout);
@@ -106,11 +112,13 @@ const Pot = () => {
       if (!refreshing) setLoading(true);
 
       const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
-      const uuid = userData?.uuid;
+      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
 
+      //  set userData for header
+      setUserData(parsedUser);
+
+      const uuid = parsedUser?.uuid;
       if (!uuid) return;
-
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
@@ -120,20 +128,23 @@ const Pot = () => {
       });
 
       const data = await res.json();
-console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
+      console.log(
+        data.subWallets,
+        "ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      );
 
-        const potIcons = {
-          car: carimg,
-          home: Homeimg,
-          aeroplane: aeroplaneimg,
-          vacation: aeroplaneimg,
-          emergency: emergencyimg,
-          hajj: hajjimg,
-          education: eduactionimg,
-          wallet: WalletImg,
-          mainwallet: WalletImg,
-          default: PotsImg,
-        };
+      const potIcons = {
+        car: carimg,
+        home: Homeimg,
+        aeroplane: aeroplaneimg,
+        vacation: aeroplaneimg,
+        emergency: emergencyimg,
+        hajj: hajjimg,
+        education: eduactionimg,
+        wallet: WalletImg,
+        mainwallet: WalletImg,
+        default: PotsImg,
+      };
 
       const getIcon = (keyOrName) => {
         if (!keyOrName) return potIcons.default;
@@ -149,7 +160,10 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
           saved: Math.floor(Number(String(w.balance).replace(/,/g, ""))),
           goal: w.targetBalance,
           goalDate: w.targetDate,
-          progress: w.targetBalance > 0 ? Math.floor(Number(String(w.balance).replace(/,/g, ""))) / w.targetBalance : 0,
+          progress:
+            w.targetBalance > 0
+              ? Math.floor(Number(String(w.balance).replace(/,/g, ""))) / w.targetBalance
+              : 0,
           created: w.createdAt,
           img: getIcon(w.subWalletIcon || w.icon || w.walletIcon || w.subWalletName),
           icon: w.subWalletName,
@@ -164,18 +178,19 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
       if (!refreshing) setLoading(false);
     }
   };
-  
-  
+
   const fetchTransactions = async () => {
     try {
       if (!refreshing) setTxnLoading(true);
 
       const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
-      const uuid = userData?.uuid;
+      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
 
+      //  set userData for header
+      setUserData(parsedUser);
+
+      const uuid = parsedUser?.uuid;
       if (!uuid) return;
-
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
@@ -205,7 +220,6 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    // Fetch both wallets and transactions
     await Promise.all([fetchWallets(), fetchTransactions()]);
     setRefreshing(false);
   }, []);
@@ -218,8 +232,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
     }
   }, [isFocused]);
 
-
-  // --- Helper Logic (Same as before) ---
+  // --- Helper Logic ---
   const groupPots = (arr) => {
     const pages = [];
     for (let i = 0; i < arr.length; i += 3) {
@@ -248,45 +261,57 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
     });
   };
 
-  if (loading) return <ActivityIndicator size="large" style={{ flex: 1, justifyContent: "center" }} color="#C7A348" />;
+  if (loading)
+    return (
+      <ActivityIndicator
+        size="large"
+        style={{ flex: 1, justifyContent: "center" }}
+        color="#C7A348"
+      />
+    );
 
-  const combinedBalance = pots.reduce((acc, p) => acc + Number(String(p.balance).replace(/,/g, "")), 0);
+  const combinedBalance = pots.reduce(
+    (acc, p) => acc + Number(String(p.balance).replace(/,/g, "")),
+    0
+  );
   const combinedGoal = pots.reduce((acc, p) => acc + p.goal, 0);
-
-  // --- Render ---
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} color={["#C7A348"]} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            color={["#C7A348"]}
+          />
         }
       >
-        {/* Header */}
-<CommonHeader
-  title="Pots"
-  hideBack={true}
-  alignLeft={true}
-  rightComponent={
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
-      <TouchableOpacity>
-        <HugeiconsIcon icon={Settings01Icon} size={20} />
-      </TouchableOpacity>
-      <TouchableOpacity>
-        <HugeiconsIcon icon={MessageQuestionIcon} size={20} color="rgba(193,153,69,0.8)" />
-      </TouchableOpacity>
-    </View>
-  }
-/>
-
-
-
+        {/*  Header (AvatarHomeHeader) */}
+        <AvatarHomeHeader
+          navigation={navigation}
+          userData={userData}
+          title="Pots"
+          onAvatarPress={() => navigation.navigate("UserProfile")}
+          rightComponent={
+            <View style={{ flexDirection: "row", alignItems: "center", columnGap: verticalScale(16) }}>
+              {/* <TouchableOpacity activeOpacity={0.85}>
+                <HugeiconsIcon icon={Settings01Icon} size={20} color="#000" />
+              </TouchableOpacity> */}
+              <TouchableOpacity activeOpacity={0.85}>
+                <HugeiconsIcon
+                  icon={MessageQuestionIcon}
+                  size={25}
+                  color="rgba(193,153,69,0.8)"
+                />
+              </TouchableOpacity>
+            </View>
+          }
+        />
 
         <View style={{ paddingHorizontal: scale(12) }}>
-          {/* ======================================= */}
-          {/* 1. BALANCE CARD (Always visible) */}
-          {/* ======================================= */}
+          {/* 1. BALANCE CARD */}
           <View style={styles.balanceCard}>
             <View
               style={{
@@ -298,6 +323,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
               <Text style={styles.balanceTitle}>Combined Pot Balance</Text>
               <Image source={potimg} style={{ width: scale(50), height: scale(50) }} />
             </View>
+
             <View>
               <View
                 style={{
@@ -312,25 +338,31 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                   </Text>
                   {Number(combinedBalance.toFixed(2)).toLocaleString("en-US")}
                 </Text>
+
                 <Text style={styles.balanceGoal}>
-                  <Text style={{ fontSize: RFValue(12), fontWeight: "500", color: "gray" }} >of AED</Text>{" "}
+                  <Text style={{ fontSize: RFValue(12), fontWeight: "500", color: "gray" }}>
+                    of AED
+                  </Text>{" "}
                   {combinedGoal.toLocaleString("en-US")}
                 </Text>
               </View>
+
               <ProgressBar
                 progress={combinedGoal ? combinedBalance / combinedGoal : 0}
                 color="#C7A348"
-                style={{ borderRadius: 5, height: scale(6), marginTop: 0, backgroundColor: 'rgba(193, 153, 69, 0.3)', }}
+                style={{
+                  borderRadius: 5,
+                  height: scale(6),
+                  marginTop: 0,
+                  backgroundColor: "rgba(193, 153, 69, 0.3)",
+                }}
               />
             </View>
           </View>
 
-          {/* ======================================= */}
-          {/* 2. POTS SECTION (Conditional based on pots.length) */}
-          {/* ======================================= */}
+          {/* 2. POTS SECTION */}
           {pots.length === 0 ? (
             <>
-              {/* Total Pots (Empty State) */}
               <View style={styles.chooseHeader}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: scale(9) }}>
                   <Text style={styles.sectionTitle}>Total Savings Pots</Text>
@@ -341,7 +373,6 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                 </View>
               </View>
 
-              {/* Empty Pots Cards */}
               <View
                 style={{
                   flexDirection: "row",
@@ -349,7 +380,12 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                   marginBottom: verticalScale(15),
                 }}
               >
-                <View style={[styles.potnotyetCard, { alignItems: "center", justifyContent: "center" }]}>
+                <View
+                  style={[
+                    styles.potnotyetCard,
+                    { alignItems: "center", justifyContent: "center" },
+                  ]}
+                >
                   <View style={styles.iconWrapper}>
                     <Image source={potimg} style={styles.potImage} />
                   </View>
@@ -363,26 +399,43 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                   <View style={styles.iconWrapper}>
                     <Image source={plusimg} style={styles.plusimg} />
                   </View>
-                  <Text style={{ fontWeight: "800", color: "black", fontSize: scale(13) }}>Add Pot</Text>
+                  <Text style={{ fontWeight: "800", color: "black", fontSize: scale(13) }}>
+                    Add Pot
+                  </Text>
                 </TouchableOpacity>
               </View>
             </>
           ) : (
             <>
-              {/* Total Pots & Arrows (Data Exists) */}
               <View style={styles.chooseHeader}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: scale(9) }}>
-                  <Text style={{ fontSize: moderateScale(14), fontWeight: "500", color: "#000", letterSpacing: -0.5, marginLeft: scale(8) }}>Total Savings Pots</Text>
-                  <View style={{ flexDirection: "row", alignItems: "center", }}>
-                    <Text style={styles.sectionCount}>{pots.length}</Text><Text style={styles.sectionTotal}>/ 20</Text>
+                  <Text
+                    style={{
+                      fontSize: moderateScale(14),
+                      fontWeight: "500",
+                      color: "#000",
+                      letterSpacing: -0.5,
+                      marginLeft: scale(8),
+                    }}
+                  >
+                    Total Savings Pots
+                  </Text>
+
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <Text style={styles.sectionCount}>{pots.length}</Text>
+                    <Text style={styles.sectionTotal}>/ 20</Text>
                   </View>
                 </View>
+
                 {pages.length > 1 && (
                   <View style={{ flexDirection: "row" }}>
                     <TouchableOpacity
                       onPress={() => handleArrowPress(-1)}
                       disabled={currentPage === 0}
-                      style={{ marginRight: scale(10), opacity: currentPage === 0 ? 0.3 : 1 }}
+                      style={{
+                        marginRight: scale(10),
+                        opacity: currentPage === 0 ? 0.3 : 1,
+                      }}
                     >
                       <HugeiconsIcon
                         icon={ArrowLeft02Icon}
@@ -391,6 +444,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                         strokeWidth={2.5}
                       />
                     </TouchableOpacity>
+
                     <TouchableOpacity
                       onPress={() => handleArrowPress(1)}
                       disabled={currentPage === pages.length - 1}
@@ -407,7 +461,6 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                 )}
               </View>
 
-              {/* Pots List (Carousel) */}
               <ScrollView
                 horizontal
                 pagingEnabled
@@ -423,7 +476,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                       flexDirection: "row",
                       flexWrap: "wrap",
                       justifyContent: "space-between",
-                      alignContent: 'flex-start',
+                      alignContent: "flex-start",
                     }}
                   >
                     {page.map((item, index) => {
@@ -441,17 +494,18 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                           </TouchableOpacity>
                         );
                       }
+
                       return (
                         <TouchableOpacity
                           key={item.id}
                           style={styles.potCard}
-                          onPress={() =>{ 
-                            setCameFromHome(false)
-                            navigation.navigate("PotsDetails", { pot1:item,pots })
-                            console.log(item,"item in Pot")
+                          onPress={() => {
+                            setCameFromHome(false);
+                            navigation.navigate("PotsDetails", { pot1: item, pots });
+                            console.log(item, "item in Pot");
                           }}
                         >
-                          <View style={{ gap: scale(9) }} >
+                          <View style={{ gap: scale(9) }}>
                             <View
                               style={{
                                 flexDirection: "row",
@@ -470,14 +524,11 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                                 <View style={styles.iconWrapper}>
                                   <Image source={item.img} style={styles.potImage} />
                                 </View>
-                                <Text
-                                  style={styles.potTitle}
-                                  numberOfLines={1}
-                                  ellipsizeMode="tail"
-                                >
+                                <Text style={styles.potTitle} numberOfLines={1} ellipsizeMode="tail">
                                   {item.name}
                                 </Text>
                               </View>
+
                               <HugeiconsIcon
                                 icon={ArrowUpRight03Icon}
                                 size={scale(25)}
@@ -487,24 +538,23 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
 
                             <View className="flex-row items-center justify-between">
                               <Text style={styles.potAmount}>
-                                <Text style={{ fontSize: 9, color: 'grey', fontWeight: '400' }}>AED</Text>{" "}
+                                <Text style={{ fontSize: 9, color: "grey", fontWeight: "400" }}>
+                                  AED
+                                </Text>{" "}
                                 {item.saved}
                               </Text>
+
                               <Text style={styles.potAmount}>
-                                {" "}
-                                <Text style={{ fontSize: 9, color: 'grey', fontWeight: '400' }}>of AED</Text>{" "}
+                                <Text style={{ fontSize: 9, color: "grey", fontWeight: "400" }}>
+                                  of AED
+                                </Text>{" "}
                                 {item.goal}
                               </Text>
                             </View>
                           </View>
-                          <ProgressBar
-                            progress={item.progress}
-                            color="#C7A348"
-                            style={styles.progress}
-                          />
-                          <Text style={styles.progressText}>
-                            {(item.progress * 100).toFixed(1)}% Complete
-                          </Text>
+
+                          <ProgressBar progress={item.progress} color="#C7A348" style={styles.progress} />
+                          <Text style={styles.progressText}>{(item.progress * 100).toFixed(1)}% Complete</Text>
                         </TouchableOpacity>
                       );
                     })}
@@ -514,15 +564,10 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
             </>
           )}
 
-          {/* ======================================= */}
-          {/* 3. TRANSACTIONS SECTION (Always visible, checks transactions.length) */}
-          {/* ======================================= */}
-
+          {/* 3. TRANSACTIONS SECTION */}
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Transactions</Text>
-            <TouchableOpacity onPress={() => {
-              navigation.navigate("TransactionsHistory")
-            }}>
+            <TouchableOpacity onPress={() => navigation.navigate("TransactionsHistory")}>
               <Text style={styles.viewAll}>View All</Text>
             </TouchableOpacity>
           </View>
@@ -545,8 +590,9 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
 
                 const externalLabel = isCredit ? item.fromWallet : item.toWallet;
                 const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-                  if(item.transactionLevel === "INVESTED") return
-                  
+
+                if (item.transactionLevel === "INVESTED") return null;
+
                 const potIcons = {
                   car: carimg,
                   home: Homeimg,
@@ -559,6 +605,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                   wallet: Walletimg,
                   external: userimg,
                   pot: potimg,
+                  default: potimg,
                 };
 
                 const getIcon = (keyOrName) => {
@@ -567,31 +614,34 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                   return potIcons[key] || potIcons.default;
                 };
 
-                const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
-                const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
+                const externalIcon = getIcon(
+                  isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet
+                );
+                const selfIcon = getIcon(
+                  isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet
+                );
+
                 const isFailed = item.status === "FAILED";
 
-                let paymentText = null
-
+                let paymentText = null;
                 if (item.transactionLevel === "EXTERNAL") {
                   if (item.paymentMethod == "PHONE_NUMBER") {
-                    paymentText = "Mobile"
+                    paymentText = "Mobile";
                   } else if (item.paymentMethod == "CARD") {
-                    paymentText = "Card"
+                    paymentText = "Card";
                   } else {
-                    paymentText = item.paymentMethod
+                    paymentText = item.paymentMethod;
                   }
                 } else {
-                  paymentText = "Internal"
+                  paymentText = "Internal";
                 }
-
 
                 return (
                   <TouchableOpacity
                     style={styles.txnCard}
                     onPress={() => {
-                      navigation.navigate('Pots', {
-                        screen: 'TransactionDetailsScreen',
+                      navigation.navigate("Pots", {
+                        screen: "TransactionDetailsScreen",
                         params: {
                           data: {
                             name: externalLabel || "Unknown",
@@ -611,16 +661,14 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                           pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
                           status: item.status === "FAILED" ? "failed" : "success",
                           cameFromHome: null,
-                        }
+                        },
                       });
                     }}
                   >
-                    {/* Left Icon */}
                     <View style={styles.txnLeftIconWrapper}>
                       <Image source={externalIcon} style={styles.txnIconBig} />
                     </View>
 
-                    {/* Middle */}
                     <View style={{ flex: 1 }}>
                       <Text style={styles.txnDescription}>{topLine}</Text>
                       <Text style={{ fontWeight: "500", fontSize: RFValue(12), color: "#333" }}>
@@ -629,13 +677,13 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                       <Text style={styles.txnDate}>{item.date}</Text>
                     </View>
 
-                    {/* Right */}
                     <View style={{ alignItems: "flex-end" }}>
                       <View style={{ flexDirection: "row", alignItems: "center" }}>
                         <Text style={styles.txnAmount}>
                           <Text style={{ fontWeight: "500", fontSize: 9 }}>AED</Text>{" "}
                           {Number(item.amount || 0).toLocaleString()}
                         </Text>
+
                         {!isFailed && (
                           <HugeiconsIcon
                             icon={isCredit ? ArrowDown02Icon : ArrowUp02Icon}
@@ -644,16 +692,25 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                           />
                         )}
                       </View>
+
                       {selfLabel && (
                         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-                          <Text style={{ fontSize: RFValue(10), color: "rgba(0, 0, 0, 0.46)", fontWeight: "400", marginRight: 4 }}>
+                          <Text
+                            style={{
+                              fontSize: RFValue(10),
+                              color: "rgba(0, 0, 0, 0.46)",
+                              fontWeight: "400",
+                              marginRight: 4,
+                            }}
+                          >
                             {selfLabel}
                           </Text>
                           <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
                         </View>
                       )}
-                      {!isFailed &&
-                        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+
+                      {!isFailed && (
+                        <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
                           <Text
                             style={{
                               fontSize: RFValue(10),
@@ -666,10 +723,18 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                             {paymentText}
                           </Text>
                         </View>
-                      }
+                      )}
+
                       {isFailed && (
                         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-                          <Text style={{ color: "red", fontSize: RFValue(10), fontWeight: "700", marginRight: 4 }}>
+                          <Text
+                            style={{
+                              color: "red",
+                              fontSize: RFValue(10),
+                              fontWeight: "700",
+                              marginRight: 4,
+                            }}
+                          >
                             Failed
                           </Text>
                           <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
@@ -679,10 +744,7 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
                   </TouchableOpacity>
                 );
               }}
-
-
             />
-
           )}
         </View>
       </ScrollView>
@@ -692,9 +754,10 @@ console.log(data.subWallets,"ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeee
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1, backgroundColor: "#fff",
+    flex: 1,
+    backgroundColor: "#fff",
   },
- 
+
   balanceCard: {
     marginTop: moderateScale(12),
     paddingLeft: moderateScale(15),
@@ -706,6 +769,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(199, 163, 72, 0.5)",
     gap: verticalScale(1),
   },
+
   txnCard: {
     flexDirection: "row",
     backgroundColor: "white",
@@ -717,6 +781,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     shadowRadius: 4,
   },
+
   txnLeftIconWrapper: {
     width: scale(50),
     height: scale(50),
@@ -728,30 +793,42 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(12),
   },
+
   txnIconBig: {
     width: scale(34),
     height: scale(34),
     resizeMode: "contain",
   },
+
   txnDescription: {
     fontSize: RFValue(12),
     color: "rgba(0, 0, 0, 0.46)",
   },
 
   balanceTitle: { fontSize: RFValue(14), color: "black", fontWeight: "500" },
+
   balanceAmount: {
     fontSize: RFValue(18),
     fontWeight: "500",
     color: "black",
   },
+
   balanceGoal: {
     fontSize: moderateScale(18),
     fontWeight: "400",
     color: "#000",
   },
-  sectionTitle: { fontSize: moderateScale(16), fontWeight: "500", color: "#000", letterSpacing: -0.5 },
+
+  sectionTitle: {
+    fontSize: moderateScale(16),
+    fontWeight: "500",
+    color: "#000",
+    letterSpacing: -0.5,
+  },
+
   sectionCount: { fontSize: RFValue(20), color: "#C7A348", fontWeight: "600" },
   sectionTotal: { fontSize: RFValue(20), color: "#C7A348", opacity: 0.4, fontWeight: "600" },
+
   potCard: {
     width: "48%",
     padding: moderateScale(12),
@@ -760,8 +837,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(199, 163, 72, 0.5)",
     gap: 2,
-    minHeight: verticalScale(120)
+    minHeight: verticalScale(120),
   },
+
   potnotyetCard: {
     backgroundColor: "#fff",
     width: "48%",
@@ -770,13 +848,22 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(12),
     borderWidth: 1,
     borderColor: "rgba(199, 163, 72, 0.5)",
-    gap: 2
+    gap: 2,
   },
+
   potImage: { width: scale(40), height: scale(40), marginBottom: verticalScale(2) },
   potTitle: { fontSize: RFValue(12), fontWeight: "500", color: "black", flexShrink: 1 },
   potAmount: { fontSize: RFValue(12), fontWeight: "400", color: "#000" },
-  progress: { borderRadius: 5, height: scale(4), marginTop: verticalScale(6), backgroundColor: 'rgba(193, 153, 69, 0.3)', },
+
+  progress: {
+    borderRadius: 5,
+    height: scale(4),
+    marginTop: verticalScale(6),
+    backgroundColor: "rgba(193, 153, 69, 0.3)",
+  },
+
   progressText: { fontSize: RFValue(9), color: "#C7A348", marginTop: verticalScale(4) },
+
   iconWrapper: {
     width: width / 6 - scale(14),
     height: width / 6 - scale(14),
@@ -786,6 +873,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(199, 163, 72, 0.5)",
   },
+
   chooseHeader: {
     width: "100%",
     flexDirection: "row",
@@ -797,11 +885,21 @@ const styles = StyleSheet.create({
 
   addPot: { alignItems: "center", justifyContent: "center" },
   plusimg: { height: scale(40), width: scale(40) },
+
   viewAll: { fontSize: moderateScale(12), fontWeight: "400", color: "black" },
 
-  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: verticalScale(1), marginBottom: verticalScale(10), marginLeft: verticalScale(6) },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: verticalScale(1),
+    marginBottom: verticalScale(10),
+    marginLeft: verticalScale(6),
+  },
+
   txnDate: { fontSize: RFValue(11), color: "#888", marginTop: verticalScale(2) },
   txnAmount: { fontSize: RFValue(14), fontWeight: "500", color: "black" },
+
   notyetimg: {
     width: scale(50),
     height: scale(50),
@@ -809,10 +907,11 @@ const styles = StyleSheet.create({
   },
 
   emptyTransactionsWrapper: {
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: verticalScale(70),
-    marginBottom: verticalScale(50), // Thoda space niche bhi chahiye
+    marginBottom: verticalScale(50),
   },
+
   emptyTransactionsText: {
     fontSize: moderateScale(18),
     fontWeight: "600",
