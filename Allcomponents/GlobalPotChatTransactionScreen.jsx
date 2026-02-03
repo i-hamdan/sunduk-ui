@@ -1,4 +1,11 @@
-import React, { useState, useRef, useContext, useCallback, useEffect, useMemo } from "react";
+import React, {
+  useState,
+  useRef,
+  useContext,
+  useCallback,
+  useEffect,
+  useMemo,
+} from "react";
 import {
   View,
   Text,
@@ -17,7 +24,8 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  ActivityIndicator
+  ActivityIndicator,
+  AppState,
 } from "react-native";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -41,9 +49,12 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import LinearGradient from "react-native-linear-gradient";
-import HealthCareImage from "../assets/GlobalScreenimages/healthimg.png"
-import { connectGroupWebSocket, sendGroupMessageWS, disconnectGroupWebSocket } from "../src/utils/groupSocket"
-
+import HealthCareImage from "../assets/GlobalScreenimages/healthimg.png";
+import {
+  connectGroupWebSocket,
+  sendGroupMessageWS,
+  disconnectGroupWebSocket,
+} from "../src/utils/groupSocket";
 
 // Payment tag images (same as ChatTransactionScreen)
 import fuel from "../assets/chatImages/fuel.png";
@@ -60,44 +71,22 @@ import userimg from "../assets/addpotimages/user.png";
 import potimg from "../assets/addpotimages/potimg.png";
 
 // Images
-import Muneeb from "../assets/globalchatscreen/Muneeb.jpg"
-import Abdullah from "../assets/globalchatscreen/Abdullah.jpg"
-import IslamSir from "../assets/globalchatscreen/IslamSir.jpg"
-import Bilal from "../assets/globalchatscreen/Bilal.jpg"
-import Model from "../assets/globalchatscreen/Model1.jpg"
-import Model2 from "../assets/globalchatscreen/Model2.jpg"
-import User from "../assets/addpotimages/user.png"
+import Muneeb from "../assets/globalchatscreen/Muneeb.jpg";
+import Abdullah from "../assets/globalchatscreen/Abdullah.jpg";
+import IslamSir from "../assets/globalchatscreen/IslamSir.jpg";
+import Bilal from "../assets/globalchatscreen/Bilal.jpg";
+import Model from "../assets/globalchatscreen/Model1.jpg";
+import Model2 from "../assets/globalchatscreen/Model2.jpg";
+import User from "../assets/addpotimages/user.png";
 import { useFocusEffect } from "@react-navigation/native";
 
 const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
+  const data = route?.params?.data || {};
 
-
-  const data = route?.params?.data || {
-    // title: "Help for Medical Treatment",
-    // description:
-    //   "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions. It includes diagnosis, treatment, advice, and monitoring by qualified professionals.\n\n• Supports families by giving clear guidance on medication and follow-ups.",
-
-    // images: [
-    //   require("../assets/GlobalScreenimages/BXBimg.png"),
-    //   require("../assets/GlobalScreenimages/educationimg.png"),
-    //   require("../assets/GlobalScreenimages/healthimg.png"),
-    // ],
-
-    // progress: 45,
-    // goal: 500000,
-    // raised: 225000,
-    // contributedBalance: 25000,
-    // hasContributed: true,
-
-    // goalDate: "25 July 2025",
-
-    // location: "Mumbai, India",
-    // totalMembers: 128,
-  };
-
-  console.log(data, "ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeeeeeeeee")
-
-
+  console.log(
+    data,
+    "ye GlobalPotChatTransactionScreen ka data heeeeeeeeeeeeeeeeeeeeeeeee"
+  );
 
   // SIMPLE GROUP HEADER DATA
   const groupMeta = {
@@ -105,26 +94,28 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     subtitle: "AED 45000 left",
   };
 
-
-  //  CONTEXT (SAME AS BEFORE)
-
-  const {
-    userData,
-    BACKEND_URL,
-    Domain_URL,
-    ChatReminder,
-    setChatReminder,
-  } = useContext(AppContext);
+  // CONTEXT
+  const { userData, BACKEND_URL, Domain_URL, ChatReminder, setChatReminder } =
+    useContext(AppContext);
 
   const BACKEND_SOCKET_URL = `wss://${Domain_URL}/api/sunduk-service/ws`;
 
-  //  REFS & BASIC STATE (SAME AS BEFORE)
+  //  FIX: define these 3 vars (trackingPotId, trackingUuid, isFromGlobalPot)
+  const isFromGlobalPot = route?.params?.fromGlobalPot === true;
 
+  const trackingPotId =
+    route?.params?.globalPotId || route?.params?.data?.id || data?.id;
+
+  // uuid for tracking (same style as HomeScreen)
+  // fallback: local state uuid (AsyncStorage) if context not ready
+  const trackingUuid = userData?.uuid;
+
+  // REFS
   const flatListRef = useRef(null);
   const inputRef = useRef(null);
 
-
-  const [isAnonymous, setIsAnonymous] = useState(false); // default = NOT anonymous
+  // STATE
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [inputText, setInputText] = useState("");
   const [isNumericInput, setIsNumericInput] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -143,6 +134,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const [isSocketConnected, setIsSocketConnected] = useState(false);
   const [uuid, setuuid] = useState(null);
 
+  // if data came, set selectedPot
   useEffect(() => {
     if (data?.id) {
       setSelectedPot({
@@ -150,17 +142,19 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         name: data.title,
       });
     }
-  }, [data]);
+  }, [data?.id, data?.title]);
 
+  //  FIX: if data not present but we have trackingPotId, set selectedPot
+  useEffect(() => {
+    if (!selectedPot?.id && trackingPotId) {
+      setSelectedPot({
+        id: trackingPotId,
+        name: data?.title || "Global Pot",
+      });
+    }
+  }, [trackingPotId, selectedPot?.id, data?.title]);
 
-  //  GROUP CONFIG (NEW – REQUIRED)
-  // In a group chat, every message usually comes like this from backend:
-  // {
-  // "senderId": "u3",
-  // "content": "I paid",
-  // "dateTime": "2025-12-14T10:30:00Z"
-  // }
-  // But UI needs = senderName: "Mustafa"
+  // GROUP USERS
   const GROUP_USERS = [
     { id: "u1", name: "Rehan" },
     { id: "u2", name: "Abdul" },
@@ -169,8 +163,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     { id: "u5", name: "Ayaan" },
   ];
 
-
-  // Icon mapping for pots (same as ChatTransactionScreen)
+  // Icon mapping
   const iconMap = {
     car: carimg,
     home: Homeimg,
@@ -183,63 +176,60 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     mainwallet: Walletimg,
     external: userimg,
     pot: potimg,
-    // Default fallback
     default: potimg,
   };
 
-  // Payment tags data (same as ChatTransactionScreen)
+  // Payment tags data
   const Tags = [
-    { id: '1', label: '#Fuel', img: fuel },
-    { id: '2', label: '#Scholarship', img: scholarship },
-    { id: '3', label: '#Groceries', img: groceries },
-    { id: '4', label: '#Rent', img: Homeimg },
-    { id: '5', label: '#Travel', img: aeroplaneimg },
-    { id: '6', label: '#Car', img: carimg },
-    { id: '7', label: '#Emergency', img: emergencyimg },
+    { id: "1", label: "#Fuel", img: fuel },
+    { id: "2", label: "#Scholarship", img: scholarship },
+    { id: "3", label: "#Groceries", img: groceries },
+    { id: "4", label: "#Rent", img: Homeimg },
+    { id: "5", label: "#Travel", img: aeroplaneimg },
+    { id: "6", label: "#Car", img: carimg },
+    { id: "7", label: "#Emergency", img: emergencyimg },
   ];
 
-  // Mock pots data (same as ChatTransactionScreen structure)
   const [pots, setPots] = useState([
     {
-      id: 'pot-medical',
-      name: 'Medical Fund',
-      balance: '45000',
+      id: "pot-medical",
+      name: "Medical Fund",
+      balance: "45000",
       img: iconMap.emergency,
     },
   ]);
 
   const [walletData, setWalletData] = useState(null);
 
-  console.log(walletData?.mainWalletId, "this is walletData in gloablpotdetailsssssssssss");
-
+  console.log(
+    walletData?.mainWalletId,
+    "this is walletData in gloablpotdetailsssssssssss"
+  );
 
   // Fetch wallet and pots data
   const fetchWallet = async () => {
     try {
       const payload = { uuid, requestType: "FETCH_WALLET" };
-      const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+      const res = await axios.post(
+        `${BACKEND_URL}/api/sunduk-service/wallet`,
+        payload,
+        { withCredentials: true }
+      );
       if (res.data?.mainWalletId) {
         setWalletData(res.data);
       }
     } catch (error) {
       console.error("Error fetching wallet:", error);
     }
-  }
+  };
 
+  useEffect(() => {
+    if (uuid) {
+      fetchWallet();
+    }
+  }, [uuid]);
 
-useEffect(() => {
-  if (uuid) {
-    fetchWallet();
-  }
-}, [uuid]);
-
-
-
-
-
-
-
-  // Format pots for display (same as ChatTransactionScreen)
+  // Format pots for display
   const formattedPots = useMemo(() => {
     if (!walletData) return [];
 
@@ -250,18 +240,14 @@ useEffect(() => {
         name: "Wallet",
         balance: `${Number(walletData.balance || 0).toLocaleString("en-US")}`,
       },
-      ...(
-        pots?.map(pot => ({
-          id: pot.id,
-          img: pot.img || iconMap.default,
-          name: pot.name?.trim(),
-          balance: `${Number(pot.balance || 0).toLocaleString("en-US")}`,
-        })) || []
-      ),
+      ...(pots?.map((pot) => ({
+        id: pot.id,
+        img: pot.img || iconMap.default,
+        name: pot.name?.trim(),
+        balance: `${Number(pot.balance || 0).toLocaleString("en-US")}`,
+      })) || []),
     ];
   }, [walletData, pots]);
-
-
 
   // Update input text when tip percentage changes
   useEffect(() => {
@@ -272,21 +258,162 @@ useEffect(() => {
     }
   }, [tipPercentage, isNumericInput, originalAmount]);
 
-  // Handle input change with numeric detection (same as ChatTransactionScreen)
+
+
+  
+  // ===================== CHAT SCREEN TIME TRACKING (ONLY if fromGlobalPot) =====================
+  const startTimeRef = useRef(null);
+  const accumulatedMsRef = useRef(0);
+  const sentRef = useRef(false);
+
+  const startTimer = useCallback(() => {
+    if (!startTimeRef.current) {
+      startTimeRef.current = Date.now();
+      console.log("[CHAT_POT_INTERACTION] Timer START @", startTimeRef.current);
+    }
+  }, []);
+
+  const stopTimerAndAccumulate = useCallback(() => {
+    if (startTimeRef.current) {
+      const now = Date.now();
+      const delta = now - startTimeRef.current;
+      accumulatedMsRef.current += delta;
+      startTimeRef.current = null;
+
+      console.log(
+        "[CHAT_POT_INTERACTION] Timer STOP @",
+        now,
+        "| +ms:",
+        delta,
+        "| totalMs:",
+        accumulatedMsRef.current
+      );
+    }
+  }, []);
+
+  const sendChatPotInteraction = useCallback(
+    async (seconds) => {
+      console.log("[CHAT_POT_INTERACTION] send called =>", {
+        seconds,
+        BACKEND_URL,
+        trackingPotId,
+        trackingUuid,
+        isFromGlobalPot,
+      });
+
+      //  ONLY when came from GlobalPot contribute flow
+      if (!isFromGlobalPot) return;
+
+      if (!BACKEND_URL || !trackingPotId || !trackingUuid) {
+        console.log("[CHAT_POT_INTERACTION] SKIP missing data");
+        return;
+      }
+
+      if (seconds < 15) {
+        console.log("[CHAT_POT_INTERACTION] SKIP seconds < 15");
+        return;
+      }
+
+      try {
+        const fd = new FormData();
+        fd.append("globalPotRequestType", "POT_INTERACTION");
+        fd.append("uuid", trackingUuid);
+        fd.append("globalPotId", trackingPotId);
+        fd.append("timeStampInSeconds", String(seconds));
+
+        console.log("[CHAT_POT_INTERACTION] POST payload =>", {
+          globalPotRequestType: "POT_INTERACTION",
+          uuid: trackingUuid,
+          globalPotId: trackingPotId,
+          timeStampInSeconds: seconds,
+        });
+
+        const res = await fetch(
+          `${BACKEND_URL}/api/sunduk-service/global-pot`,
+          {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: fd,
+          }
+        );
+
+        console.log("[CHAT_POT_INTERACTION] Response status:", res.status);
+      } catch (e) {
+        console.log("[CHAT_POT_INTERACTION] ERROR:", e?.message || e);
+      }
+    },
+    [BACKEND_URL, trackingPotId, trackingUuid, isFromGlobalPot]
+  );
+
+
+
+  const finalizeAndSend = useCallback(
+    (reason) => {
+      if (sentRef.current) {
+        console.log(
+          "[CHAT_POT_INTERACTION] Already sent, skip. reason:",
+          reason
+        );
+        return;
+      }
+
+      stopTimerAndAccumulate();
+      const seconds = Math.floor(accumulatedMsRef.current / 1000);
+
+      console.log("[CHAT_POT_INTERACTION] FINALIZE =>", {
+        reason,
+        totalMs: accumulatedMsRef.current,
+        seconds,
+      });
+
+      sentRef.current = true;
+      sendChatPotInteraction(seconds);
+    },
+    [stopTimerAndAccumulate, sendChatPotInteraction]
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!isFromGlobalPot) {
+        console.log("[CHAT_POT_INTERACTION] Not from global pot, tracking OFF");
+        return;
+      }
+
+      console.log("[CHAT_POT_INTERACTION] Screen FOCUS");
+      accumulatedMsRef.current = 0;
+      sentRef.current = false;
+      startTimer();
+
+      const sub = AppState.addEventListener("change", (nextState) => {
+        console.log("[CHAT_POT_INTERACTION] AppState =>", nextState);
+
+        if (nextState === "background" || nextState === "inactive") {
+          stopTimerAndAccumulate();
+        } else if (nextState === "active") {
+          startTimer();
+        }
+      });
+
+      return () => {
+        console.log("[CHAT_POT_INTERACTION] Screen BLUR/LEAVE");
+        finalizeAndSend("CHAT_BLUR_OR_LEAVE");
+        sub?.remove?.();
+      };
+    }, [isFromGlobalPot, startTimer, stopTimerAndAccumulate, finalizeAndSend])
+  );
+
+  // Handle input change with numeric detection
   const handleInputChange = (text) => {
-    // Early return if text hasn't changed
     if (text === inputText) return;
 
-    // Check if input is numeric (including decimal numbers)
     const numericRegex = /^\d*\.?\d*$/;
-    const newIsNumericInput = numericRegex.test(text.trim()) && text.trim() !== "";
+    const newIsNumericInput =
+      numericRegex.test(text.trim()) && text.trim() !== "";
 
-    // Only update state if isNumericInput actually changed to prevent unnecessary re-renders
     if (newIsNumericInput !== isNumericInput) {
       setIsNumericInput(newIsNumericInput);
     }
 
-    // Store original amount and update input with total if numeric input
     if (newIsNumericInput) {
       const amount = parseFloat(text) || 0;
       setOriginalAmount(amount);
@@ -298,15 +425,12 @@ useEffect(() => {
       setInputText(text);
     }
 
-    // Clear error message first
     setErrorMessage("");
 
-    // Check if character limit reached
     if (text.length >= 230) {
       setErrorMessage("Character limit reached (230 characters maximum)");
     }
 
-    // Validate amount limits using the original value
     if (newIsNumericInput && originalAmount) {
       if (originalAmount > 200000) {
         setErrorMessage(" Amount cannot exceed AED 2,00,000");
@@ -314,184 +438,7 @@ useEffect(() => {
     }
   };
 
-  const [chatData, setChatData] = useState([
-    // {
-    //   id: "m1",
-    //   type: "receiverMessage",
-    //   text: "Guys, did anyone pay the electricity bill?",
-    //   time: "1:01 pm",
-    //   dateTime: "2025-09-02T13:01:00Z",
-    //   senderId: "u2",
-    //   senderName: "Abdul",
-    // },
-    // {
-    //   id: "m2",
-    //   type: "senderMessage",
-    //   text: "Yes, I paid it.",
-    //   time: "1:03 pm",
-    //   dateTime: "2025-09-02T13:03:00Z",
-    //   senderId: "u1",
-    //   senderName: "Rehan",
-    // },
-    // {
-    //   id: "m3",
-    //   type: "receiverAmount",
-    //   amount: "500",
-    //   time: "1:05 pm",
-    //   dateTime: "2025-09-02T13:05:00Z",
-    //   status: "Received",
-    //   success: true,
-    //   transactionType: "CREDIT",
-    //   senderId: "u3",
-    //   senderName: "~Bilal",
-    //   isAnonymous: false,
-    //   fromWallet: "Bilal",
-    //   fromWalletId: "snfj24683434sdsd",
-    //   toWallet: "Medical",
-    //   toWalletId: "AEB72468MUEE123434",
-    //   paymentMethod: "UPI",
-    //   transactionId: "TXN_GP_001",
-    //   paymentTag: "#Zakat this payment is for zakat",
-    //   icon: Bilal,
-    // },
-    // {
-    //   id: "m4",
-    //   type: "senderAmount",
-    //   amount: "200",
-    //   desc: "Electricity bill payment Sept",
-    //   time: "2:15 pm",
-    //   dateTime: "2025-09-03T14:15:00Z",
-    //   status: "Paid",
-    //   success: true,
-    //   transactionType: "DEBIT",
-    //   senderId: "u1",
-    //   senderName: "Rehan",
-    //   isAnonymous: false,
-    //   fromWallet: "Rehan Wallet",
-    //   fromWalletId: "2323dcfdfw3232323",
-    //   toWallet: "Medical",
-    //   toWalletId: "AEB72468MUEE123434",
-    //   paymentMethod: "Card",
-    //   transactionId: "TXN_GP_002",
-    //   paymentTag: "#Fuel fuel payment",
-    //   icon: Muneeb,
-    // },
-    // {
-    //   id: "m7",
-    //   type: "receiverAmount",
-    //   amount: "150",
-    //   time: "4:10 pm",
-    //   dateTime: "2025-12-14T16:10:00Z",
-    //   status: "Received",
-    //   success: true,
-    //   transactionType: "CREDIT",
-    //   senderId: "u7",
-    //   senderName: "Islam Mansuri",
-    //   isAnonymous: true,
-    //   fromWallet: "Islam Wallet",
-    //   fromWalletId: "W232321212DDE",
-    //   toWallet: "Medical",
-    //   toWalletId: "AEB72468MUEE123434",
-    //   paymentMethod: "UPI",
-    //   transactionId: "TXN_GP_004",
-    //   paymentTag: "#Hospital contribution",
-    //   icon: IslamSir,
-    // },
-    // {
-    //   id: "m8",
-    //   type: "receiverAmount",
-    //   amount: "300",
-    //   time: "4:30 pm",
-    //   dateTime: "2025-12-14T16:30:00Z",
-    //   status: "Received",
-    //   success: true,
-    //   transactionType: "CREDIT",
-    //   senderId: "u5",
-    //   senderName: "Ayaan",
-    //   isAnonymous: false,
-    //   fromWallet: "Ayaan Wallet",
-    //   fromWalletId: "WAL34342321FD32323",
-    //   toWallet: "Medical",
-    //   toWalletId: "AEB72468MUEE123434",
-    //   paymentMethod: "UPI",
-    //   transactionId: "TXN_GP_005",
-    //   paymentTag: "#Donation",
-    //   icon: Bilal
-    // },
-    // // PAID FROM POT — NO isAnonymous (unchanged)
-    // {
-    //   id: "m6",
-    //   type: "senderAmount",
-    //   amount: "245",
-    //   time: "3:30 pm",
-    //   dateTime: "2025-12-14T15:30:00Z",
-    //   status: "Paid",
-    //   success: true,
-    //   transactionType: "DEBIT",
-    //   senderId: "u19",
-    //   senderName: "Abdullah",
-    //   paidFromPot: true,
-    //   fromWallet: "Medical",
-    //   fromWalletId: "AEB72468MFHTUEE123434",
-    //   toWallet: "Ibrahim",
-    //   toWalletId: "1212323232323232323dsdsdsd",
-    //   paymentMethod: "Card",
-    //   transactionId: "TXN_GP_003",
-    //   paymentTag: "#Zakat payment for Typhoid",
-    //   icon: Model,
-    // },
-    // {
-    //   id: "m61",
-    //   type: "senderAmount",
-    //   amount: "245",
-    //   time: "3:30 pm",
-    //   dateTime: "2025-12-14T15:30:00Z",
-    //   status: "Paid",
-    //   success: true,
-    //   transactionType: "DEBIT",
-    //   senderId: "u1",
-    //   senderName: "Rehan",
-    //   paidFromPot: true,
-    //   fromWallet: "Medical",
-    //   fromWalletId: "AEB72468MUEEFGTG123434",
-    //   toWallet: "Samy",
-    //   toWalletId: "1212323232323232323dsdsdsd",
-    //   paymentMethod: "Card",
-    //   transactionId: "TXN_GP_003",
-    //   paymentTag: "#Hospital payment for Typhoid",
-    //   icon: Model2,
-    // },
-    // {
-    //   id: "m5",
-    //   type: "receiverMessage",
-    //   text: "Thanks Rehan 👍",
-    //   time: "2:17 pm",
-    //   dateTime: "2025-12-14T14:17:00Z",
-    //   senderId: "u4",
-    //   senderName: "Faizan",
-    // },
-    // {
-    //   id: "m88",
-    //   type: "receiverAmount",
-    //   amount: "280",
-    //   time: "4:30 pm",
-    //   dateTime: "2025-12-17T16:30:00Z",
-    //   status: "Received",
-    //   success: true,
-    //   transactionType: "DEBIT",
-    //   senderId: "u51",
-    //   senderName: "Rehman",
-    //   isAnonymous: true,
-    //   fromWallet: "Rehman Wallet",
-    //   fromWalletId: "CVCV23234545FVDFSDSD",
-    //   toWallet: "Medical",
-    //   toWalletId: "AEB72468MUEE123434",
-    //   paymentMethod: "UPI",
-    //   transactionId: "TXN_GP_005",
-    //   paymentTag: "#Donation",
-    //   icon: Muneeb
-    // },
-  ]);
+  const [chatData, setChatData] = useState([]);
 
   const getCurrentTime = () => {
     const now = new Date();
@@ -501,15 +448,13 @@ useEffect(() => {
     return `${hours}:${minutes} ${ampm}`;
   };
 
-
   const padZero = (num) => (num < 10 ? `0${num}` : num);
 
   const formatChatTime = (dateInput) => {
     const d = new Date(dateInput);
-
     if (!(d instanceof Date) || isNaN(d.getTime())) return "";
 
-    let hours = d.getHours();      // local time (auto UTC → local)
+    let hours = d.getHours();
     const minutes = d.getMinutes();
 
     const ampm = hours >= 12 ? "pm" : "am";
@@ -518,7 +463,6 @@ useEffect(() => {
 
     return `${hours}:${padZero(minutes)} ${ampm}`;
   };
-
 
   const addContributorToGlobalPot = async ({
     userContributorId,
@@ -539,7 +483,6 @@ useEffect(() => {
       formData.append("isAnonymous", String(isAnonymous));
       formData.append("paymentTag", String(tagText || ""));
 
-      // 🔍 Debug (RN-safe)
       console.log("📦 ADD_CONTRIBUTOR FormData:");
       formData._parts.forEach((p) => {
         console.log(` → ${p[0]} :`, p[1]);
@@ -555,10 +498,10 @@ useEffect(() => {
         }
       );
 
-      console.log("✅ ADD_CONTRIBUTOR SUCCESS:", response.data);
+      console.log(" ADD_CONTRIBUTOR SUCCESS:", response.data);
       return response.data;
     } catch (error) {
-      console.log("❌ ADD_CONTRIBUTOR ERROR");
+      console.log(" ADD_CONTRIBUTOR ERROR");
 
       if (error.response) {
         console.log("Status:", error.response.status);
@@ -574,14 +517,13 @@ useEffect(() => {
 
 
 
-
   const fetchGroupChatHistory = async ({
     uuid,
     globalPotId,
     BACKEND_URL,
   }) => {
     try {
-      console.log("🚀 fetchGroupChatHistory CALLED");
+      console.log(" fetchGroupChatHistory CALLED");
       console.log("uuid:", uuid);
       console.log("globalPotId:", globalPotId);
       console.log("BACKEND_URL:", BACKEND_URL);
@@ -592,8 +534,8 @@ useEffect(() => {
       formData.append("globalPotRequestType", "FETCH_GROUP_CHAT_HISTORY");
       formData.append("globalPotId", globalPotId);
 
-      // 🔍 LOG FORMDATA (React Native way)
-      console.log("📦 FormData contents:");
+      // LOG FORMDATA (React Native way)
+      console.log(" FormData contents:");
       formData._parts.forEach((part) => {
         console.log(` → ${part[0]} :`, part[1]);
       });
@@ -613,7 +555,7 @@ useEffect(() => {
 
       return response.data;
     } catch (error) {
-      console.log("❌ fetchGroupChatHistory ERROR");
+      console.log(" fetchGroupChatHistory ERROR");
 
       if (error.response) {
         console.log("Status:", error.response.status);
@@ -707,21 +649,21 @@ useEffect(() => {
       const init = async () => {
         if (!selectedPot?.id) return;
 
-        // 1️⃣ Fetch user first
+        //  Fetch user first
         const stored = await AsyncStorage.getItem("userData");
         const user = stored ? JSON.parse(stored) : null;
         setuuid(user?.uuid ? user.uuid : null)
         if (!user?.uuid) {
-          console.log("❌ UserId not found, aborting");
+          console.log(" UserId not found, aborting");
           return;
         }
 
         if (!active) return;
 
-        // 2️⃣ Set userId immediately (WS depends on this)
+        // 2️ Set userId immediately (WS depends on this)
         setMyUserId(user.uuid);
 
-        // 3️⃣ Fetch history
+        // 3️ Fetch history
         const historyResponse = await fetchGroupChatHistory({
           uuid: user.uuid,
           globalPotId: selectedPot.id,
@@ -739,9 +681,9 @@ useEffect(() => {
 
         setChatData(mappedHistory);
 
-        console.log("🟢 History loaded:", mappedHistory.length);
+        console.log(" History loaded:", mappedHistory.length);
 
-        // 4️⃣ Connect WS last
+        // 4️ Connect WS last
         connectGroupWebSocket(
           onGroupMessageReceived,
           user.uuid,
@@ -872,7 +814,7 @@ useEffect(() => {
           BACKEND_URL,
         });
 
-        // ✅ Clear input after success
+        //  Clear input after success
         setInputText("");
         setOriginalAmount(null);
         setTipPercentage(0);
