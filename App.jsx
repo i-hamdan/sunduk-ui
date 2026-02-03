@@ -87,6 +87,7 @@ import HelloCard from './Allcomponents/Demo/HelloCard';
 import Signupscreen from './Allcomponents/Logininterface/Signupscreen'
 import Loginverifyotp from "./Allcomponents/Logininterface/Loginverifyotp"
 import Signuppassword from "./Allcomponents/Logininterface/Signuppassword"
+import ChangePasswordScreen from './Allcomponents/Logininterface/ChangePasswordScreen';
 import AdminCreateGlobalPot from './Allcomponents/Admin-Perspective/AdminCreateGlobalPot';
 import { AppContext } from './Allcomponents/ContextApi';
 import Loginscreennew from './Allcomponents/Logininterface/Loginscreennew';
@@ -484,6 +485,7 @@ function MainTabs() {
 <Stack.Screen name='Loginverifyotp' component={Loginverifyotp}/>
 <Stack.Screen name='Signuppassword' component={Signuppassword}/>
 <Stack.Screen name='Loginscreennew' component={Loginscreennew}/>
+<Stack.Screen name='ChangePasswordScreen' component={ChangePasswordScreen}/>
 
 
 
