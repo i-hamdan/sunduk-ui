@@ -32,7 +32,7 @@ const Reminderpage = () => {
 
   //   Receive contact data safely from ChatTransactionScreen
   const { contactName: passedName, contactNumber: passedNumber } = route.params || {};
-
+ 
   const { BACKEND_URL } = useContext(AppContext);
   const [contactName, setContactName] = useState(passedName || "");
   const [contactNumber, setContactNumber] = useState(passedNumber || "");
