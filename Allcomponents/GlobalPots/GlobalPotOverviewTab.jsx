@@ -31,12 +31,10 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { BlurView } from "@react-native-community/blur";
-import verifiedimg from "../../assets/GlobalScreenimages/verifiedimg.png";
 import Testimonial from "../Testimonials/Testimonial";
 import FAQs from "../FAQs/FAQs";
-import badgeglobalimg from "../../assets/GlobalScreenimages/badgeglobalimg.png";
 import { AppContext } from "../ContextApi";
-
+import { IMAGES } from '../../src/utils/constants/images';
 const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
 
@@ -551,7 +549,7 @@ useEffect(() => {
 
   const GroupHeader = ({ title }) => (
     <View style={styles.checkGroupHeader}>
-      <Image source={verifiedimg} style={styles.groupBadge} />
+      <Image source={{uri:IMAGES.globalScreenimages.verifiedimg}} style={styles.groupBadge} />
       <Text numberOfLines={2} style={styles.checkGroupTitle}>
         {title}
       </Text>
@@ -612,7 +610,7 @@ useEffect(() => {
         <View style={styles.badgesRow} pointerEvents="none">
           {verified && (
             <View style={styles.verifiedBadge}>
-              <Image source={verifiedimg} style={styles.verifyimgBadge} />
+             <Image source={{uri:IMAGES.globalScreenimages.verifiedimg}} style={styles.verifyimgBadge} />
               <Text style={styles.vVerifiedText}>Verified</Text>
             </View>
           )}
@@ -737,7 +735,7 @@ useEffect(() => {
           style={styles.accordionHeader}
           activeOpacity={0.9}
         >
-          <Image source={badgeglobalimg} style={styles.badgeimg} />
+          <Image source={{uri:IMAGES.globalScreenimages.badgeglobalimg}} style={styles.badgeimg} />
           <Text style={styles.accordionHeaderText}>
             Sunduk Team has done by the following checks
           </Text>

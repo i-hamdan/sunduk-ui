@@ -12,9 +12,8 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import CookieManager from '@react-native-cookies/cookies';
-import sunduklogo from "../../assets/sunduqlogo.png";
 import { AppContext } from '../ContextApi';
-
+import { IMAGES } from '../../src/utils/constants/images';
 const { width, height } = Dimensions.get('window');
 
 //  CHANGE THIS TO YOUR ENV URL
@@ -97,7 +96,7 @@ console.log(response,"this is response in splash screennnnnnnnnnnnnnnnnnnnnnnnnn
         <StatusBar barStyle="light-content" backgroundColor="#C19945" />
         <View style={styles.splashContent}>
           <View style={styles.logoContainer}>
-            <Image source={sunduklogo} style={styles.logo} resizeMode="contain" />
+            <Image source={{uri: IMAGES.sunduqlogo}} style={styles.logo} resizeMode="contain" />
           </View>
 
           <Text style={styles.brandName}>SUNDUK</Text>

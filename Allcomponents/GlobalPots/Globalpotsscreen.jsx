@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, useContext } from "react";
+import React, {useEffect, useRef, useState, useCallback, useContext} from "react";
 import {
   View,
   Text,
@@ -13,43 +13,14 @@ import {
   RefreshControl,
 } from "react-native";
 
-import { SafeAreaView } from "react-native-safe-area-context";
-import { BlurView } from "@react-native-community/blur";
-import { useNavigation } from "@react-navigation/native";
-import { scale, verticalScale, moderateScale } from "react-native-size-matters";
-import { RFValue } from "react-native-responsive-fontsize";
-
+import {SafeAreaView} from "react-native-safe-area-context";
+import {BlurView} from "@react-native-community/blur";
+import {useNavigation} from "@react-navigation/native";
+import {scale, verticalScale, moderateScale} from "react-native-size-matters";
+import {RFValue} from "react-native-responsive-fontsize";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import BXBimg from "../../assets/GlobalScreenimages/BXBimg.png";
-import Saving1img from "../../assets/GlobalCrouselImg/Savings1.png";
-import Travel1img from "../../assets/GlobalCrouselImg/Travel1.png";
-import Travel2img from "../../assets/GlobalCrouselImg/Travel2.png";
-import Travel3img from "../../assets/GlobalCrouselImg/Travel3.png";
-import Travel4img from "../../assets/GlobalCrouselImg/Travel4.png";
-import Travel5img from "../../assets/GlobalCrouselImg/Travel5.png";
-import Household1img from "../../assets/GlobalCrouselImg/Household1.png";
-import Household2img from "../../assets/GlobalCrouselImg/Household2.png";
-import Household3img from "../../assets/GlobalCrouselImg/Household3.png";
-import Household4img from "../../assets/GlobalCrouselImg/Household4.png";
-import FamilyEducation1img from "../../assets/GlobalCrouselImg/FamilyEducation1.png";
-import FamilyEducation2img from "../../assets/GlobalCrouselImg/FamilyEducation2.png";
-import FamilyEducation3img from "../../assets/GlobalCrouselImg/FamilyEducation3.png";
-import FamilyEducation4img from "../../assets/GlobalCrouselImg/FamilyEducation4.png";
-import FamilyEducation5img from "../../assets/GlobalCrouselImg/FamilyEducation5.png";
-import Sadaqah1img from "../../assets/GlobalCrouselImg/Sadaqah1.png";
-import Sadaqah2img from "../../assets/GlobalCrouselImg/Sadaqah2.png";
-import Sadaqah3img from "../../assets/GlobalCrouselImg/Sadaqah3.png";
-import Sadaqah4img from "../../assets/GlobalCrouselImg/Sadaqah4.png";
-import Sadaqah5img from "../../assets/GlobalCrouselImg/Sadaqah5.png";
-import DisasterRelief1img from "../../assets/GlobalCrouselImg/Relief1.png";
-import mosqueimg from "../../assets/GlobalScreenimages/mosqueimg.jpg";
-import verifiedimg from "../../assets/GlobalScreenimages/verifiedimg.png";
-import operationimg from "../../assets/GlobalScreenimages/operationimg.png";
-import educationimg from "../../assets/GlobalScreenimages/educationimg.png";
-import foodhungerimg from "../../assets/GlobalScreenimages/Foodhunger.jpg";
-
-import { HugeiconsIcon } from "@hugeicons/react-native";
+import {HugeiconsIcon} from "@hugeicons/react-native";
 import {
   MessageQuestionIcon,
   Settings01Icon,
@@ -57,15 +28,18 @@ import {
   UserIcon,
 } from "@hugeicons/core-free-icons";
 
-//  CommonHeader removed, AvatarHomeHeader added
+//  Remote Images (Nginx / VPS)
+// NOTE: agar import path mismatch ho to isko apne project structure ke mutabiq adjust kar lena
+import { IMAGES } from '../../src/utils/constants/images';
+
+// Common header
 import AvatarHomeHeader from "../Reuseble componenets/AvatarHomeHeader";
+import {AppContext} from "../ContextApi";
 
-import { AppContext } from "../ContextApi";
+const {width} = Dimensions.get("window");
 
-const { width } = Dimensions.get("window");
-
-// ===================== IMAGE SERVER URL =====================
-const IMAGE_BASE_URL = "https://wallet.sundukpay.com";
+// ===================== MEDIA BASE URL (real server images for each pot) =====================
+const MEDIA_BASE_URL = "https://wallet.sundukpay.com"; // yahan se pots ki real images load hoti hain
 
 const PAGE_SIZE = 10;
 
@@ -106,46 +80,72 @@ const safePercent = (cur, goal) => {
   return Math.min(100, Math.round((c / g) * 100));
 };
 
-// Placeholder images per backend category (fallback)
+const asUri = (u) => ({uri: u});
+
+//  Fallback images (ab local dummy imports nahi; VPS assets use ho rahe hain)
 const categoryImages = (serverCatRaw) => {
-  const cat = (serverCatRaw || "").toUpperCase();
+  const cat = String(serverCatRaw || "").toUpperCase();
+
   switch (cat) {
     case "MEDICAL":
-      return [operationimg];
+      return [asUri(IMAGES.globalScreenimages.operationimg)];
+
     case "EDUCATION":
-      return [educationimg, FamilyEducation1img, FamilyEducation3img];
+      return [
+        asUri(IMAGES.globalScreenimages.educationimg),
+        asUri(IMAGES.globalCrouselImg.familyEducation1),
+        asUri(IMAGES.globalCrouselImg.familyEducation3),
+      ];
+
     case "EMERGENCY":
-      return [DisasterRelief1img];
+      return [asUri(IMAGES.globalCrouselImg.relief1)];
+
     case "COMMUNITY":
-      return [mosqueimg, Sadaqah1img, Sadaqah2img];
+      return [
+        asUri(IMAGES.globalScreenimages.mosqueimg),
+        asUri(IMAGES.globalCrouselImg.sadaqah1),
+        asUri(IMAGES.globalCrouselImg.sadaqah2),
+      ];
+
     case "PERSONAL":
-      return [BXBimg, Household1img];
+      return [
+        asUri(IMAGES.globalScreenimages.bxbimg),
+        asUri(IMAGES.globalCrouselImg.household1),
+      ];
+
     case "FOOD_AND_HUNGER":
-      return [foodhungerimg, Sadaqah3img, Sadaqah4img, Sadaqah5img];
+      return [
+        asUri(IMAGES.globalScreenimages.foodhunger),
+        asUri(IMAGES.globalCrouselImg.sadaqah3),
+        asUri(IMAGES.globalCrouselImg.sadaqah4),
+        asUri(IMAGES.globalCrouselImg.sadaqah5),
+      ];
+
     default:
-      return [BXBimg, Saving1img, Travel1img];
+      return [
+        asUri(IMAGES.globalScreenimages.bxbimg),
+        asUri(IMAGES.globalCrouselImg.savings1),
+        asUri(IMAGES.globalCrouselImg.travel1),
+      ];
   }
 };
 
-// ===================== FETCH POT IMAGES FROM SERVER =====================
+// ===================== FETCH REAL POT IMAGES FROM SERVER =====================
 const fetchPotImages = async (potId, maxImages = 5) => {
   const validImages = [];
 
   for (let i = 1; i <= maxImages; i++) {
-    const imageUrl = `${IMAGE_BASE_URL}/media/pots/${potId}/images/${i}.jpg`;
+    const imageUrl = `${MEDIA_BASE_URL}/media/pots/${potId}/images/${i}.jpg`;
 
     try {
-      const response = await fetch(imageUrl, { method: "HEAD" });
+      const response = await fetch(imageUrl, {method: "HEAD"});
 
       if (response.ok) {
-        validImages.push({ uri: imageUrl });
-        console.log(`  Image found: ${imageUrl}`);
+        validImages.push({uri: imageUrl});
       } else {
-        console.log(` Image not found: ${imageUrl}`);
         break;
       }
     } catch (error) {
-      console.log(` Error checking image: ${imageUrl}`, error.message);
       break;
     }
   }
@@ -157,38 +157,41 @@ const fetchPotImages = async (potId, maxImages = 5) => {
 const toCard = (tile) => {
   const serverCategory = String(tile?.caseCategory || "ALL").toUpperCase();
   const uiCategory =
-    SERVER_TO_UI_CATEGORY[serverCategory] ||
-    toTitle(tile?.caseCategory) ||
-    "Other";
+    SERVER_TO_UI_CATEGORY[serverCategory] || toTitle(tile?.caseCategory) || "Other";
 
   const raised = Number(tile?.currentBalance || 0);
   const goal = Number(tile?.goalAmount || 0);
 
   return {
     id: tile?.globalPotId || String(Math.random()),
-    images: categoryImages(serverCategory), // Initially use fallback images
-    serverImages: [],
+    images: categoryImages(serverCategory), //  fallback VPS images
+    serverImages: [], //  real images (loaded from /media/..)
     imagesLoaded: false,
+
     category: uiCategory,
     serverCategory,
+
     urgent: String(tile?.caseRequirementType || "").toUpperCase() === "URGENT",
     verified: !!tile?.isVerified,
     people: Number(tile?.contributorCount || 0),
     hasContributed: false,
+
     title: tile?.caseTitle || "",
     location: [tile?.city, tile?.country].filter(Boolean).join(", "),
+
     raised,
     goal,
     contributedBalance: raised,
     progress: safePercent(raised, goal),
+
     description: tile?.description || "",
   };
 };
 
 // ===================== POT CARD COMPONENT =====================
-const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoaded }) => {
+const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoaded}) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [displayImages, setDisplayImages] = useState(card.images);
+  const [displayImages, setDisplayImages] = useState(card.images || []);
   const [imagesLoading, setImagesLoading] = useState(true);
   const scrollRef = useRef(null);
   const navigation = useNavigation();
@@ -203,17 +206,20 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
 
         if (serverImages.length > 0) {
           setDisplayImages(serverImages);
-          if (onImagesLoaded) onImagesLoaded(card.id, serverImages);
+          onImagesLoaded?.(card.id, serverImages);
+        } else {
+          // fallback (already set)
+          setDisplayImages(card.images || []);
         }
       } catch (error) {
-        console.log(`Error loading images for pot ${card.id}:`, error);
+        setDisplayImages(card.images || []);
       } finally {
         setImagesLoading(false);
       }
     };
 
     loadServerImages();
-  }, [card.id, onImagesLoaded]);
+  }, [card.id, card.images, onImagesLoaded]);
 
   // Auto-scroll carousel
   useEffect(() => {
@@ -238,7 +244,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
     setActiveIndex(index);
   };
 
-const toDetailPayload = (raw) => ({
+  const toDetailPayload = (raw) => ({
     id: raw.id,
     title: raw.title,
     category: raw.category,
@@ -251,30 +257,33 @@ const toDetailPayload = (raw) => ({
     contributedBalance: raw.contributedBalance ?? raw.raised ?? 0,
     goal: raw.goal ?? 0,
     progress: raw.progress ?? 0,
-    // Use server images if loaded, otherwise fallback
     images: raw.serverImages?.length > 0 ? raw.serverImages : raw.images,
     description: raw.description ?? "",
   });
 
- const handleContributePress = (raw) => {
-  navigation.navigate("GlobalPotChatTransactionScreen", {
-    fromGlobalPot: true,          
-    globalPotId: raw?.id,          
-    entryPoint: "GLOBAL_POTS_LIST_CONTRIBUTE", 
-    data: toDetailPayload(raw),     
-  });
-};
+  const handleContributePress = (raw) => {
+    navigation.navigate("GlobalPotChatTransactionScreen", {
+      fromGlobalPot: true,
+      globalPotId: raw?.id,
+      entryPoint: "GLOBAL_POTS_LIST_CONTRIBUTE",
+      data: toDetailPayload(raw),
+    });
+  };
 
   const handleCategoryTap = () => {
     onSelectCategory?.(card.serverCategory);
   };
 
   return (
-    <TouchableOpacity activeOpacity={0.9} onPress={onOpenDetails} style={[styles.card, { width: cardWidth }]}>
+    <TouchableOpacity
+      activeOpacity={0.9}
+      onPress={onOpenDetails}
+      style={[styles.card, {width: cardWidth}]}
+    >
       {/* IMAGE SECTION */}
-      <View style={[styles.imageWrap, { height: imageHeight }]}>
+      <View style={[styles.imageWrap, {height: imageHeight}]}>
         {imagesLoading && (
-          <View style={[styles.imageLoadingOverlay, { height: imageHeight }]}>
+          <View style={[styles.imageLoadingOverlay, {height: imageHeight}]}>
             <ActivityIndicator size="small" color="#C19945" />
           </View>
         )}
@@ -289,14 +298,22 @@ const toDetailPayload = (raw) => ({
           scrollEnabled={hasMultipleImages}
         >
           {displayImages.map((img, idx) => {
-            const source = typeof img === "object" && img.uri ? { uri: img.uri } : img;
+            // img mostly {uri: ...}
+            const source =
+              typeof img === "string"
+                ? {uri: img}
+                : img?.uri
+                  ? {uri: img.uri}
+                  : img;
 
             return (
               <Image
                 key={idx}
                 source={source}
-                style={[styles.cardImage, { width: cardWidth, height: imageHeight }]}
-                onError={(e) => console.log(`Image load error for ${card.id}:`, e.nativeEvent.error)}
+                style={[styles.cardImage, {width: cardWidth, height: imageHeight}]}
+                onError={(e) =>
+                  console.log(`Image load error for ${card.id}:`, e.nativeEvent?.error)
+                }
               />
             );
           })}
@@ -350,7 +367,11 @@ const toDetailPayload = (raw) => ({
         <View style={styles.badgesRow} pointerEvents="none">
           {card.verified && (
             <View style={styles.verifiedBadge}>
-              <Image source={verifiedimg} style={styles.verifyimg} />
+              {/*  Verified badge image from VPS assets */}
+              <Image
+                source={{uri: IMAGES.globalScreenimages.verifiedimg}}
+                style={styles.verifyimg}
+              />
               <Text style={styles.vVerifiedText}>Verified</Text>
             </View>
           )}
@@ -377,11 +398,16 @@ const toDetailPayload = (raw) => ({
         </Text>
 
         <View style={styles.locationwraper}>
-          <HugeiconsIcon icon={Location01Icon} size={moderateScale(18)} color="rgba(0, 0, 0, 0.46)" strokeWidth={3} />
+          <HugeiconsIcon
+            icon={Location01Icon}
+            size={moderateScale(18)}
+            color="rgba(0, 0, 0, 0.46)"
+            strokeWidth={3}
+          />
           <Text style={styles.location}>{card.location}</Text>
         </View>
 
-        <View style={{ alignContent: "center" }}>
+        <View style={{alignContent: "center"}}>
           <View style={styles.amountRow}>
             <Text style={styles.raisedAmount}>
               <Text style={styles.currencyText}>AED</Text> {card.raised}
@@ -394,12 +420,12 @@ const toDetailPayload = (raw) => ({
           <View style={styles.rowBetween}>
             <View style={styles.progressSection}>
               <View style={styles.progressOuter}>
-                <View style={[styles.progressInner, { width: `${card.progress}%` }]} />
+                <View style={[styles.progressInner, {width: `${card.progress}%`}]} />
               </View>
               <Text style={styles.progressLabel}>{card.progress}% Complete</Text>
             </View>
 
-            <TouchableOpacity style={styles.contributeBtn} onPress={()=>{handleContributePress(card)}}>
+            <TouchableOpacity style={styles.contributeBtn} onPress={() => handleContributePress(card)}>
               <Text style={styles.contributeText}>Contribute</Text>
             </TouchableOpacity>
           </View>
@@ -411,7 +437,7 @@ const toDetailPayload = (raw) => ({
 
 // ===================== MAIN SCREEN =====================
 const GlobalPotsScreen = () => {
-  const { BACKEND_URL } = useContext(AppContext);
+  const {BACKEND_URL} = useContext(AppContext);
 
   const [selectedCategory, setSelectedCategory] = useState("ALL");
 
@@ -423,7 +449,7 @@ const GlobalPotsScreen = () => {
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState("");
 
-  //  user for AvatarHomeHeader
+  // user for AvatarHomeHeader
   const [headerUserData, setHeaderUserData] = useState(null);
 
   const cardWidth = width - scale(32);
@@ -431,7 +457,7 @@ const GlobalPotsScreen = () => {
   const listRef = useRef(null);
   const inflightRef = useRef(new Set());
 
-  //  load header user once
+  // load header user once
   useEffect(() => {
     (async () => {
       const stored = await AsyncStorage.getItem("userData");
@@ -440,11 +466,11 @@ const GlobalPotsScreen = () => {
     })();
   }, []);
 
-  // Handle when images are loaded for a pot (update state if needed)
+  // Handle when images are loaded for a pot (update state)
   const handleImagesLoaded = useCallback((potId, serverImages) => {
     setPots((prevPots) =>
       prevPots.map((pot) =>
-        pot.id === potId ? { ...pot, serverImages, imagesLoaded: true } : pot
+        pot.id === potId ? {...pot, serverImages, imagesLoaded: true} : pot
       )
     );
   }, []);
@@ -477,7 +503,7 @@ const GlobalPotsScreen = () => {
     (serverCat) => {
       const cat = (serverCat || "ALL").toUpperCase();
       if (cat === selectedCategory) return;
-      listRef.current?.scrollToOffset({ offset: 0, animated: true });
+      listRef.current?.scrollToOffset({offset: 0, animated: true});
       setSelectedCategory(cat);
     },
     [selectedCategory]
@@ -510,7 +536,7 @@ const GlobalPotsScreen = () => {
 
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
           method: "POST",
-          headers: { Accept: "application/json" },
+          headers: {Accept: "application/json"},
           body: fd,
         });
 
@@ -556,8 +582,7 @@ const GlobalPotsScreen = () => {
     fetchGlobalPots(page + 1, "append");
   };
 
-  const labelFor = (cat) =>
-    SERVER_TO_UI_CATEGORY[cat] || toTitle(cat.replace(/_/g, " "));
+  const labelFor = (cat) => SERVER_TO_UI_CATEGORY[cat] || toTitle(cat.replace(/_/g, " "));
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -572,7 +597,7 @@ const GlobalPotsScreen = () => {
         onEndReached={onEndReached}
         ListHeaderComponent={
           <>
-            {/*  HEADER (AvatarHomeHeader) */}
+            {/* HEADER */}
             <AvatarHomeHeader
               navigation={navigation}
               userData={headerUserData}
@@ -614,7 +639,7 @@ const GlobalPotsScreen = () => {
             </ScrollView>
 
             {loading && pots.length === 0 ? (
-              <View style={{ paddingVertical: 20 }}>
+              <View style={{paddingVertical: 20}}>
                 <ActivityIndicator color="#C19945" />
               </View>
             ) : null}
@@ -626,7 +651,7 @@ const GlobalPotsScreen = () => {
             ) : null}
           </>
         }
-        renderItem={({ item }) => (
+        renderItem={({item}) => (
           <PotCard
             card={item}
             cardWidth={cardWidth}
@@ -637,7 +662,7 @@ const GlobalPotsScreen = () => {
         )}
         ListFooterComponent={
           loadingMore ? (
-            <View style={{ paddingVertical: 14 }}>
+            <View style={{paddingVertical: 14}}>
               <ActivityIndicator color="#C19945" />
             </View>
           ) : null
@@ -676,7 +701,7 @@ const styles = StyleSheet.create({
     columnGap: verticalScale(16),
   },
 
-  // ===================== FILTERS (backend-driven) =====================
+  // FILTERS
   filterContainer: {
     paddingLeft: scale(10),
     paddingBottom: verticalScale(10),
@@ -711,14 +736,14 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  // ===================== POT CARD =====================
+  // POT CARD
   card: {
     backgroundColor: "#fff",
     borderRadius: moderateScale(20),
     alignSelf: "center",
     overflow: "hidden",
     shadowColor: "rgba(193,153,69,0.3)",
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: {width: 0, height: 4},
     shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 5,
@@ -748,7 +773,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  // TOP TAGS
   topTags: {
     flexDirection: "row",
     position: "absolute",
@@ -813,7 +837,6 @@ const styles = StyleSheet.create({
     backgroundColor: "black",
   },
 
-  // ===================== BADGES ROW =====================
   badgesRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -833,7 +856,7 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(4),
     borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 2,
@@ -849,7 +872,7 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(4),
     borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 2,
@@ -895,7 +918,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
 
-  // ===================== BODY =====================
   cardBody: {
     paddingHorizontal: scale(12),
     paddingTop: verticalScale(20),
@@ -991,7 +1013,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-  // ===================== EMPTY STATE =====================
   emptyContainer: {
     flex: 1,
     justifyContent: "center",

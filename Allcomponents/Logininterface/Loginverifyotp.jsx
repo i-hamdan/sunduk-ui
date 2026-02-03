@@ -15,17 +15,16 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import {scale, verticalScale, moderateScale} from 'react-native-size-matters';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation, useRoute} from '@react-navigation/native';
-import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
-import sunduklogo from '../../assets/sunduqlogo.png';
-import { HugeiconsIcon } from "@hugeicons/react-native";
 
-import {
-//   ArrowLeft02Icon,
-  MessageQuestionIcon,
-//   Cancel01Icon,
-} from "@hugeicons/core-free-icons";
+import CommonHeader from '../../Allcomponents/Reuseble componenets/CommonHeader';
+import {MessageQuestionIcon} from '@hugeicons/core-free-icons';
+
+// ✅ Remote Images (Nginx / VPS)
+// NOTE: agar import path mismatch ho to isko apne project structure ke mutabiq adjust kar lena
+import { IMAGES } from '../../src/utils/constants/images';
 
 const GOLD = '#C19945';
+
 const pad2 = n => (n < 10 ? `0${n}` : `${n}`);
 const formatMMSS = total => {
   const m = Math.floor(total / 60);
@@ -82,7 +81,7 @@ export default function VerifyOtp() {
     // navigation.navigate('NextScreen');
   };
 
-  const renderCircle = (index) => {
+  const renderCircle = index => {
     const char = otp[index] ?? '';
     const filled = char !== '';
     return (
@@ -99,6 +98,9 @@ export default function VerifyOtp() {
     );
   };
 
+  // ✅ Remote logo
+  const logoSource = {uri: IMAGES.sunduqlogo};
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
@@ -106,22 +108,19 @@ export default function VerifyOtp() {
       <KeyboardAvoidingView
         style={{flex: 1}}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-                        <CommonHeader
-  navigation={navigation}
-  title="Verify OTP"
-  rightIcon={MessageQuestionIcon}
-/>
+        <CommonHeader
+          navigation={navigation}
+          title="Verify OTP"
+          rightIcon={MessageQuestionIcon}
+        />
+
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled">
 
-          {/* Header */}
- 
-
-
           {/* Logo */}
           <View style={styles.logoWrap}>
-            <Image source={sunduklogo} style={styles.logo} />
+            <Image source={logoSource} style={styles.logo} />
           </View>
 
           {/* Text */}
@@ -167,13 +166,9 @@ export default function VerifyOtp() {
           </Text>
 
           {/* Continue */}
-          <TouchableOpacity
-            activeOpacity={0.9}
-            onPress={onContinue}
-            style={[styles.continueBtn,]}>
+          <TouchableOpacity activeOpacity={0.9} onPress={onContinue} style={styles.continueBtn}>
             <Text style={styles.continueText}>Continue</Text>
           </TouchableOpacity>
-
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -190,7 +185,6 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(22),
     alignItems: 'center',
   },
-
 
   logoWrap: {
     marginTop: verticalScale(8),

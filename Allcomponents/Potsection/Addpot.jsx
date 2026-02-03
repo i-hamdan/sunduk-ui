@@ -22,15 +22,9 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { verticalScale, scale, moderateScale } from 'react-native-size-matters';
 
-// Images
-import potimg from "../../assets/addpotimages/potimg.png";
-import carimg from '../../assets/addpotimages/carimg.png';
-import Homeimg from '../../assets/addpotimages/Homeimg.png';
-import aeroplaneimg from '../../assets/addpotimages/aeroplaneimg.png';
-import emergencyimg from '../../assets/addpotimages/emergencyimg.png';
-import hajjimg from '../../assets/addpotimages/hajjimg.png';
-import eduactionimg from '../../assets/addpotimages/eduactionimg.png';
 
+import { IMAGES } from '../../src/utils/constants/images';
+// agar tumhara file is level pe nahi hai to e.g. '../../constants/images' kar dena
 // Icons
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
@@ -61,7 +55,22 @@ function AddPot({ route }) {
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
 
-  const icons = [potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg];
+  // const icons = [potimg, carimg, Homeimg, aeroplaneimg, emergencyimg, hajjimg, eduactionimg];
+  // URLs (string) — useful for saving in newPot etc.
+const iconUrls = [
+  IMAGES.addpotimages.potimg,
+  IMAGES.addpotimages.carimg,
+  IMAGES.addpotimages.homeimg,
+  IMAGES.addpotimages.aeroplaneimg,
+  IMAGES.addpotimages.emergencyimg,
+  IMAGES.addpotimages.hajjimg,
+  IMAGES.addpotimages.eduactionimg,
+];
+
+// Image source objects — direct <Image source={...}/> me use honge
+const icons = iconUrls.map((u) => ({ uri: u }));
+
+// const iconKeys = ["pot", "car", "home", "aeroplane", "emergency", "hajj", "education"];
   const iconKeys = ["pot", "car", "home", "aeroplane", "emergency", "hajj", "education"];
 
   // Back button handler
@@ -211,7 +220,7 @@ const Navigation = useNavigation();
           saved: 0,
           created: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
           goalDate: date.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,/g, '').replace(/  /g, ' '),
-          img: icons[selectedIcon],
+          img: iconUrls[selectedIcon],
           mainWalletId: mainWalletId,
           balance: "0"
         };

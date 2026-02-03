@@ -15,7 +15,9 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import {scale, verticalScale, moderateScale} from 'react-native-size-matters';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import sunduklogo from '../../assets/sunduqlogo.png';
+// ✅ Remote Images (Nginx / VPS)
+// NOTE: agar import path mismatch ho to isko apne project structure ke mutabiq adjust kar lena
+import { IMAGES } from '../../src/utils/constants/images';
 
 const GOLD = '#C19945';
 const BORDER = '#C199454D';
@@ -26,6 +28,9 @@ const Signup = () => {
   const [email, setEmail] = useState('');
 
   const isMobile = mode === 'mobile';
+
+  // ✅ Remote logo
+  const logoSource = {uri: IMAGES.sunduqlogo};
 
   return (
     <SafeAreaView style={styles.container}>
@@ -40,10 +45,7 @@ const Signup = () => {
 
           {/* Logo */}
           <View style={styles.header}>
-            <Image
-              source={sunduklogo}
-              style={styles.logo}
-            />
+            <Image source={logoSource} style={styles.logo} />
           </View>
 
           {/* Title */}
@@ -58,8 +60,7 @@ const Signup = () => {
               activeOpacity={0.9}
               onPress={() => setMode('mobile')}
               style={[styles.segmentBtn, isMobile && styles.segmentBtnActive]}>
-              <Text
-                style={[styles.segmentText, isMobile && styles.segmentTextActive]}>
+              <Text style={[styles.segmentText, isMobile && styles.segmentTextActive]}>
                 Mobile
               </Text>
             </TouchableOpacity>
@@ -68,8 +69,7 @@ const Signup = () => {
               activeOpacity={0.9}
               onPress={() => setMode('email')}
               style={[styles.segmentBtn, !isMobile && styles.segmentBtnActive]}>
-              <Text
-                style={[styles.segmentText, !isMobile && styles.segmentTextActive]}>
+              <Text style={[styles.segmentText, !isMobile && styles.segmentTextActive]}>
                 Email
               </Text>
             </TouchableOpacity>
@@ -161,7 +161,6 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(18),
   },
 
-  // segmented (screenshot style)
   segmentWrap: {
     width: '100%',
     backgroundColor: GOLD,
@@ -186,10 +185,10 @@ const styles = StyleSheet.create({
   segmentText: {
     fontSize: RFValue(11),
     fontWeight: '600',
-    color: '#FFFFFF', // unselected on gold
+    color: '#FFFFFF',
   },
   segmentTextActive: {
-    color: GOLD, // selected on white
+    color: GOLD,
   },
 
   label: {
@@ -208,7 +207,6 @@ const styles = StyleSheet.create({
     paddingVertical: moderateScale(11),
     fontSize: RFValue(14),
     color: GOLD,
-    // fontFamily: 'Poppins-Regular',
     backgroundColor: '#fff',
   },
 
@@ -246,7 +244,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E5E5E5',
     paddingVertical: moderateScale(14),
-    // alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#fff',
   },

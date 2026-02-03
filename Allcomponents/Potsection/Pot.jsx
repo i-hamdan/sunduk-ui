@@ -11,7 +11,6 @@ import {
   FlatList,
   StatusBar,
   RefreshControl,
-  Platform,
 } from "react-native";
 import { ProgressBar } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,38 +21,56 @@ import {
   ArrowUpRight03Icon,
   MessageQuestionIcon,
   ArrowLeft02Icon,
-  Settings01Icon,
   ArrowRight02Icon,
   CancelCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { useNavigation, useIsFocused, useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import notyetimg from "../../assets/notyet.png";
 
 // Responsive
 import { RFValue } from "react-native-responsive-fontsize";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 
-// Images
-import potimg from "../../assets/addpotimages/potimg.png";
-import plusimg from "../../assets/addpotimages/plus.png";
-import carimg from "../../assets/addpotimages/carimg.png";
-import Homeimg from "../../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
-import Walletimg from "../../assets/addpotimages/Wallet.png";
-import userimg from "../../assets/addpotimages/user.png";
-import WalletImg from "../../assets/addpotimages/Wallet.png";
-import PotsImg from "../../assets/addpotimages/potimg.png";
+//  Remote Images (Nginx / VPS)
+// NOTE: agar path mismatch ho to is import ka relative path adjust kar lena
+import { IMAGES } from '../../src/utils/constants/images';
 
 //  use AvatarHomeHeader (CommonHeader removed)
 import AvatarHomeHeader from "../../Allcomponents/Reuseble componenets/AvatarHomeHeader";
-
 import { AppContext } from "../ContextApi";
 
 const { width } = Dimensions.get("window");
+
+//  All remote image sources (Image component ke liye)
+const IMG = {
+  pot: { uri: IMAGES.addpotimages.potimg },
+  plus: { uri: IMAGES.addpotimages.plus },
+  car: { uri: IMAGES.addpotimages.carimg },
+  home: { uri: IMAGES.addpotimages.homeimg },
+  aeroplane: { uri: IMAGES.addpotimages.aeroplaneimg },
+  emergency: { uri: IMAGES.addpotimages.emergencyimg },
+  hajj: { uri: IMAGES.addpotimages.hajjimg },
+  education: { uri: IMAGES.addpotimages.eduactionimg },
+  wallet: { uri: IMAGES.addpotimages.wallet },
+  user: { uri: IMAGES.addpotimages.user },
+  notyet: { uri: IMAGES.notyet },
+};
+
+//  icon-key -> image mapping (remote)
+const POT_ICONS = {
+  car: IMG.car,
+  home: IMG.home,
+  aeroplane: IMG.aeroplane,
+  vacation: IMG.aeroplane,
+  emergency: IMG.emergency,
+  hajj: IMG.hajj,
+  education: IMG.education,
+  wallet: IMG.wallet,
+  mainwallet: IMG.wallet,
+  external: IMG.user,
+  pot: IMG.pot,
+  default: IMG.pot,
+};
 
 const Pot = () => {
   const [pots, setPots] = useState([]);
@@ -63,36 +80,19 @@ const Pot = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
 
-  //  NEW: userData for AvatarHomeHeader
+  // NEW: userData for AvatarHomeHeader
   const [userData, setUserData] = useState(null);
 
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
   const isFocused = useIsFocused();
-  const { BACKEND_URL, cameFromHome, setCameFromHome } = useContext(AppContext);
+  const { BACKEND_URL, setCameFromHome } = useContext(AppContext);
 
-  // Mapping of icon keys to images
-  const normalizeIcon = (iconName) => {
-    if (!iconName) return "";
-    return iconName
-      .trim()
-      .toLowerCase()
-      .replace(/\s/g, "")
-      .replace(/[0-9]/g, "");
-  };
-
-  const iconMap = {
-    car: carimg,
-    home: Homeimg,
-    aeroplane: aeroplaneimg,
-    vacation: aeroplaneimg,
-    emergency: emergencyimg,
-    hajj: hajjimg,
-    education: eduactionimg,
-    wallet: WalletImg,
-    mainwallet: WalletImg,
-    default: PotsImg,
-  };
+  const getIcon = useCallback((keyOrName) => {
+    if (!keyOrName) return POT_ICONS.default;
+    const key = String(keyOrName).trim().toLowerCase().replace(/\s/g, "");
+    return POT_ICONS[key] || POT_ICONS.default;
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -106,7 +106,6 @@ const Pot = () => {
   );
 
   // --- Fetch Data Functions ---
-
   const fetchWallets = async () => {
     try {
       if (!refreshing) setLoading(true);
@@ -114,7 +113,7 @@ const Pot = () => {
       const storedUser = await AsyncStorage.getItem("userData");
       const parsedUser = storedUser ? JSON.parse(storedUser) : null;
 
-      //  set userData for header
+      // set userData for header
       setUserData(parsedUser);
 
       const uuid = parsedUser?.uuid;
@@ -128,32 +127,9 @@ const Pot = () => {
       });
 
       const data = await res.json();
-      console.log(
-        data.subWallets,
-        "ye Pot ke andar ka data heeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
-      );
-
-      const potIcons = {
-        car: carimg,
-        home: Homeimg,
-        aeroplane: aeroplaneimg,
-        vacation: aeroplaneimg,
-        emergency: emergencyimg,
-        hajj: hajjimg,
-        education: eduactionimg,
-        wallet: WalletImg,
-        mainwallet: WalletImg,
-        default: PotsImg,
-      };
-
-      const getIcon = (keyOrName) => {
-        if (!keyOrName) return potIcons.default;
-        const key = String(keyOrName).toLowerCase().replace(/\s/g, "");
-        return potIcons[key] || potIcons.default;
-      };
 
       if (res.ok && data) {
-        const mappedPots = data.subWallets.map((w) => ({
+        const mappedPots = (data.subWallets || []).map((w) => ({
           ...w,
           id: w.subWalletId,
           name: w.subWalletName,
@@ -186,7 +162,7 @@ const Pot = () => {
       const storedUser = await AsyncStorage.getItem("userData");
       const parsedUser = storedUser ? JSON.parse(storedUser) : null;
 
-      //  set userData for header
+      // set userData for header
       setUserData(parsedUser);
 
       const uuid = parsedUser?.uuid;
@@ -288,7 +264,7 @@ const Pot = () => {
           />
         }
       >
-        {/*  Header (AvatarHomeHeader) */}
+        {/* Header */}
         <AvatarHomeHeader
           navigation={navigation}
           userData={userData}
@@ -296,9 +272,6 @@ const Pot = () => {
           onAvatarPress={() => navigation.navigate("UserProfile")}
           rightComponent={
             <View style={{ flexDirection: "row", alignItems: "center", columnGap: verticalScale(16) }}>
-              {/* <TouchableOpacity activeOpacity={0.85}>
-                <HugeiconsIcon icon={Settings01Icon} size={20} color="#000" />
-              </TouchableOpacity> */}
               <TouchableOpacity activeOpacity={0.85}>
                 <HugeiconsIcon
                   icon={MessageQuestionIcon}
@@ -321,7 +294,7 @@ const Pot = () => {
               }}
             >
               <Text style={styles.balanceTitle}>Combined Pot Balance</Text>
-              <Image source={potimg} style={{ width: scale(50), height: scale(50) }} />
+              <Image source={IMG.pot} style={{ width: scale(50), height: scale(50) }} />
             </View>
 
             <View>
@@ -387,7 +360,7 @@ const Pot = () => {
                   ]}
                 >
                   <View style={styles.iconWrapper}>
-                    <Image source={potimg} style={styles.potImage} />
+                    <Image source={IMG.pot} style={styles.potImage} />
                   </View>
                   <Text style={styles.potTitle}>No Pots Yet</Text>
                 </View>
@@ -397,7 +370,7 @@ const Pot = () => {
                   onPress={() => navigation.navigate("Addpot")}
                 >
                   <View style={styles.iconWrapper}>
-                    <Image source={plusimg} style={styles.plusimg} />
+                    <Image source={IMG.plus} style={styles.plusimg} />
                   </View>
                   <Text style={{ fontWeight: "800", color: "black", fontSize: scale(13) }}>
                     Add Pot
@@ -488,7 +461,7 @@ const Pot = () => {
                             onPress={() => navigation.navigate("Addpot")}
                           >
                             <View style={styles.iconWrapper}>
-                              <Image source={plusimg} style={styles.plusimg} />
+                              <Image source={IMG.plus} style={styles.plusimg} />
                             </View>
                             <Text style={styles.potTitle}>Add Pot</Text>
                           </TouchableOpacity>
@@ -502,7 +475,6 @@ const Pot = () => {
                           onPress={() => {
                             setCameFromHome(false);
                             navigation.navigate("PotsDetails", { pot1: item, pots });
-                            console.log(item, "item in Pot");
                           }}
                         >
                           <View style={{ gap: scale(9) }}>
@@ -524,7 +496,11 @@ const Pot = () => {
                                 <View style={styles.iconWrapper}>
                                   <Image source={item.img} style={styles.potImage} />
                                 </View>
-                                <Text style={styles.potTitle} numberOfLines={1} ellipsizeMode="tail">
+                                <Text
+                                  style={styles.potTitle}
+                                  numberOfLines={1}
+                                  ellipsizeMode="tail"
+                                >
                                   {item.name}
                                 </Text>
                               </View>
@@ -553,8 +529,14 @@ const Pot = () => {
                             </View>
                           </View>
 
-                          <ProgressBar progress={item.progress} color="#C7A348" style={styles.progress} />
-                          <Text style={styles.progressText}>{(item.progress * 100).toFixed(1)}% Complete</Text>
+                          <ProgressBar
+                            progress={item.progress}
+                            color="#C7A348"
+                            style={styles.progress}
+                          />
+                          <Text style={styles.progressText}>
+                            {(item.progress * 100).toFixed(1)}% Complete
+                          </Text>
                         </TouchableOpacity>
                       );
                     })}
@@ -576,7 +558,7 @@ const Pot = () => {
             <ActivityIndicator size="small" style={{ marginTop: 10 }} color="#C7A348" />
           ) : transactions.length === 0 ? (
             <View style={styles.emptyTransactionsWrapper}>
-              <Image style={styles.notyetimg} source={notyetimg} />
+              <Image style={styles.notyetimg} source={IMG.notyet} />
               <Text style={styles.emptyTransactionsText}>You don’t have transaction yet</Text>
             </View>
           ) : (
@@ -593,41 +575,25 @@ const Pot = () => {
 
                 if (item.transactionLevel === "INVESTED") return null;
 
-                const potIcons = {
-                  car: carimg,
-                  home: Homeimg,
-                  aeroplane: aeroplaneimg,
-                  vacation: aeroplaneimg,
-                  emergency: emergencyimg,
-                  hajj: hajjimg,
-                  education: eduactionimg,
-                  mainwallet: Walletimg,
-                  wallet: Walletimg,
-                  external: userimg,
-                  pot: potimg,
-                  default: potimg,
-                };
-
-                const getIcon = (keyOrName) => {
-                  if (!keyOrName) return potIcons.default;
-                  const key = String(keyOrName).toLowerCase().replace(/\s/g, "");
-                  return potIcons[key] || potIcons.default;
-                };
-
                 const externalIcon = getIcon(
-                  isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet
+                  isCredit
+                    ? item.fromWalletIcon || item.fromWallet
+                    : item.toWalletIcon || item.toWallet
                 );
+
                 const selfIcon = getIcon(
-                  isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet
+                  isCredit
+                    ? item.toWalletIcon || item.toWallet
+                    : item.fromWalletIcon || item.fromWallet
                 );
 
                 const isFailed = item.status === "FAILED";
 
                 let paymentText = null;
                 if (item.transactionLevel === "EXTERNAL") {
-                  if (item.paymentMethod == "PHONE_NUMBER") {
+                  if (item.paymentMethod === "PHONE_NUMBER") {
                     paymentText = "Mobile";
-                  } else if (item.paymentMethod == "CARD") {
+                  } else if (item.paymentMethod === "CARD") {
                     paymentText = "Card";
                   } else {
                     paymentText = item.paymentMethod;

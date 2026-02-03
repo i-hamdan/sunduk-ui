@@ -24,7 +24,9 @@ import {
   Tick02Icon,
 } from '@hugeicons/core-free-icons';
 
-import sunduklogo from '../../assets/sunduqlogo.png';
+// ✅ Remote Images (Nginx / VPS)
+// NOTE: agar import path mismatch ho to isko apne project structure ke mutabiq adjust kar lena
+import { IMAGES } from '../../src/utils/constants/images';
 
 const GOLD = '#C19945';
 const BORDER = '#C199454D';
@@ -46,7 +48,7 @@ export default function LoginFlow() {
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
 
-  const [stepPassword, setStepPassword] = useState(false); //  password show/hide
+  const [stepPassword, setStepPassword] = useState(false); // password step show/hide
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
 
@@ -96,6 +98,9 @@ export default function LoginFlow() {
     // TODO: integrate googleLogin (aapke purane Login.js wali)
   };
 
+  // ✅ Remote logo source
+  const logoSource = {uri: IMAGES.sunduqlogo};
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
@@ -109,7 +114,7 @@ export default function LoginFlow() {
 
           {/* Logo */}
           <View style={styles.header}>
-            <Image source={sunduklogo} style={styles.logo} />
+            <Image source={logoSource} style={styles.logo} />
           </View>
 
           {/* Title */}
@@ -161,7 +166,6 @@ export default function LoginFlow() {
                 onChangeText={onChangeIdentifier}
                 keyboardType={isMobile ? 'phone-pad' : 'email-address'}
                 autoCapitalize="none"
-                
               />
 
               {stepPassword && (

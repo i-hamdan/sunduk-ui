@@ -27,7 +27,10 @@ import {HugeiconsIcon} from '@hugeicons/react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 import CommonHeader from '../../Allcomponents/Reuseble componenets/CommonHeader';
-import sunduklogo from '../../assets/sunduqlogo.png';
+
+// ✅ Remote Images (Nginx / VPS)
+// NOTE: agar import path mismatch ho to isko apne project structure ke mutabiq adjust kar lena
+import { IMAGES } from '../../src/utils/constants/images';
 
 const GOLD = '#C19945';
 
@@ -105,11 +108,13 @@ export default function SetNewPassword() {
   };
 
   const scrollToConfirmArea = () => {
-    // Confirm input focus hote hi thoda neeche scroll
     requestAnimationFrame(() => {
       scrollRef.current?.scrollToEnd?.({animated: true});
     });
   };
+
+  // ✅ Remote logo
+  const logoSource = {uri: IMAGES.sunduqlogo};
 
   return (
     <SafeAreaView style={styles.container}>
@@ -118,9 +123,7 @@ export default function SetNewPassword() {
       <KeyboardAvoidingView
         style={{flex: 1}}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        // header height approx offset, so inputs don't go under header on iOS
         keyboardVerticalOffset={Platform.OS === 'ios' ? verticalScale(70) : 0}>
-
         <CommonHeader
           navigation={navigation}
           title="Security"
@@ -137,7 +140,7 @@ export default function SetNewPassword() {
 
           {/* Logo */}
           <View style={styles.logoWrap}>
-            <Image source={sunduklogo} style={styles.logo} />
+            <Image source={logoSource} style={styles.logo} />
           </View>
 
           {/* Title */}
@@ -155,7 +158,6 @@ export default function SetNewPassword() {
                 style={styles.inputField}
                 value={password}
                 onFocus={() => {
-                  // slight scroll to keep input visible
                   requestAnimationFrame(() => {
                     scrollRef.current?.scrollToPosition?.(0, 0, true);
                   });
@@ -181,9 +183,7 @@ export default function SetNewPassword() {
               </TouchableOpacity>
             </View>
 
-            {!!passError && (
-              <Text style={styles.errorText}>{passError}</Text>
-            )}
+            {!!passError && <Text style={styles.errorText}>{passError}</Text>}
 
             {/* Requirements Card */}
             <View style={styles.rulesCard}>
@@ -207,11 +207,7 @@ export default function SetNewPassword() {
                     )}
                   </View>
 
-                  <Text
-                    style={[
-                      styles.rulesTitle,
-                      rules.length8 && styles.cutText,
-                    ]}>
+                  <Text style={[styles.rulesTitle, rules.length8 && styles.cutText]}>
                     Must have at least 8 characters.
                   </Text>
                 </View>
@@ -260,7 +256,7 @@ export default function SetNewPassword() {
               <TextInput
                 style={styles.inputField}
                 value={confirm}
-                onFocus={scrollToConfirmArea}   //  main fix
+                onFocus={scrollToConfirmArea}
                 onChangeText={(t) => {
                   if (!touchedConfirm) setTouchedConfirm(true);
                   setConfirm(t);
@@ -282,9 +278,7 @@ export default function SetNewPassword() {
               </TouchableOpacity>
             </View>
 
-            {!!confirmError && (
-              <Text style={styles.errorText}>{confirmError}</Text>
-            )}
+            {!!confirmError && <Text style={styles.errorText}>{confirmError}</Text>}
           </View>
 
           {/* Save Button */}
@@ -292,15 +286,11 @@ export default function SetNewPassword() {
             activeOpacity={0.9}
             onPress={onSave}
             disabled={!allValid}
-            style={[
-              styles.saveBtn,
-              !allValid && styles.saveBtnDisabled,
-            ]}>
+            style={[styles.saveBtn, !allValid && styles.saveBtnDisabled]}>
             <Text style={[styles.saveText, !allValid && styles.saveTextDisabled]}>
               Save
             </Text>
           </TouchableOpacity>
-
         </KeyboardAwareScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -328,9 +318,7 @@ function RuleItem({ok, text}) {
         )}
       </View>
 
-      <Text style={[styles.ruleText, ok && styles.cutText]}>
-        {text}
-      </Text>
+      <Text style={[styles.ruleText, ok && styles.cutText]}>{text}</Text>
     </View>
   );
 }
@@ -371,7 +359,6 @@ const styles = StyleSheet.create({
     fontSize: RFValue(12),
     color: '#000',
     fontWeight: '500',
-    // marginBottom: verticalScale(0),
   },
 
   inputWrap: {
