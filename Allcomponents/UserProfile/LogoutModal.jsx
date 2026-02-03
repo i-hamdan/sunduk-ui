@@ -8,9 +8,9 @@ import {
   Image,
 } from "react-native";
 import { verticalScale, moderateScale, scale } from "react-native-size-matters";
-import LogoutIcon from '../../assets/LogoutIcon.png';
 import { AppContext } from '../ContextApi';
 import { useNavigation } from "@react-navigation/native";
+import { IMAGES } from '../../src/utils/constants/images';
 
 const LogoutModal = ({ visible, onClose }) => {
   const { setUserData } = useContext(AppContext);
@@ -43,7 +43,7 @@ const LogoutModal = ({ visible, onClose }) => {
         <View style={styles.card}>
           {/* Mute Icon */}
           <View style={styles.iconContainer}>
-            <Image source={LogoutIcon} style={styles.muteIcon} />
+            <Image source={{uri: IMAGES.logoutIcon}} style={styles.muteIcon} />
           </View>
 
           {/* Text */}

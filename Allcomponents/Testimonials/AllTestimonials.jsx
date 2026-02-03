@@ -5,10 +5,8 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import { moderateScale, scale, verticalScale } from 'react-native-size-matters';
 import {HugeiconsIcon} from '@hugeicons/react-native';
 import { MessageQuestionIcon, MoreVerticalIcon, ArrowLeft02Icon } from '@hugeicons/core-free-icons';
+import { IMAGES } from '../../src/utils/constants/images';
 
-
-// Image
-import quote from '../../assets/quote.png';
 
 const DATA = [
     {
@@ -90,7 +88,7 @@ const AllTestimonial = ({ navigation }) => {
                             {/* TOP GRADIENT QUOTES */}
                             <View style={styles.quoteContainer}>
                                 <Image
-                                    source={quote}
+                                    source={{uri: IMAGES.quote}}
                                     style={styles.quoteIcon}
                                     resizeMode="contain"
                                 />

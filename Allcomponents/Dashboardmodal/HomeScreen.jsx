@@ -169,16 +169,16 @@ export default function HomeScreen() {
         setTotalPotBalance(totalSubWalletBalance);
 
         const potIcons = {
-          car: carimg,
-          home: Homeimg,
-          aeroplane: aeroplaneimg,
-          vacation: aeroplaneimg,
-          emergency: emergencyimg,
-          hajj: hajjimg,
-          education: eduactionimg,
-          wallet: WalletImg,
-          mainwallet: WalletImg,
-          default: PotsImg,
+          car: IMAGES.addpotimages.carimg,
+          home: IMAGES.addpotimages.homeimg,
+          aeroplane: IMAGES.addpotimages.aeroplaneimg,
+          vacation: IMAGES.addpotimages.aeroplaneimg,
+          emergency: IMAGES.addpotimages.emergencyimg,
+          hajj: IMAGES.addpotimages.hajjimg,
+          education: IMAGES.addpotimages.eduactionimg,
+          wallet: IMAGES.addpotimages.wallet,
+          mainwallet: IMAGES.addpotimages.wallet,
+          default: IMAGES.addpotimages.default,
         };
 
         const getIcon = (keyOrName) => {
@@ -788,17 +788,17 @@ export default function HomeScreen() {
                   const selfLabel = isCredit ? item.toWallet : item.fromWallet;
 
                   const potIcons = {
-                    car: carimg,
-                    home: Homeimg,
-                    aeroplane: aeroplaneimg,
-                    vacation: aeroplaneimg,
-                    emergency: emergencyimg,
-                    hajj: hajjimg,
-                    education: eduactionimg,
-                    mainwallet: WalletImg,
-                    wallet: WalletImg,
-                    external: merchantlogo,
-                    default: PotsImg,
+                    car: IMAGES.addpotimages.carimg,
+                    home: IMAGES.addpotimages.homeimg,
+                    aeroplane: IMAGES.addpotimages.aeroplaneimg,
+                    vacation: IMAGES.addpotimages.aeroplaneimg,
+                    emergency: IMAGES.addpotimages.emergencyimg,
+                    hajj: IMAGES.addpotimages.hajjimg,
+                    education: IMAGES.addpotimages.eduactionimg,
+                    mainwallet: IMAGES.addpotimages.mainwallet,
+                    wallet: IMAGES.addpotimages.wallet,
+                    external: IMAGES.addpotimages.merchantlogo,
+                    default: IMAGES.addpotimages.default,
                   };
 
                   const getIcon = (name) => {
@@ -853,7 +853,7 @@ export default function HomeScreen() {
                       }}
                     >
                       <View style={styles.txnLeftIconWrapper}>
-                        <Image source={externalIcon} style={styles.txnIconBig} />
+                        <Image source={{uri: externalIcon}} style={styles.txnIconBig} />
                       </View>
 
                       <View style={{ flex: 1 }}>
@@ -885,7 +885,7 @@ export default function HomeScreen() {
                             <Text style={{ fontSize: RFValue(10), color: "rgba(0, 0, 0, 0.46)", fontWeight: "400", marginRight: 4 }}>
                               {selfLabel}
                             </Text>
-                            <Image source={selfIcon} style={{ width: scale(24), height: scale(24) }} />
+                            <Image source={{uri: selfIcon}} style={{ width: scale(24), height: scale(24) }} />
                           </View>
                         ) : null}
 
@@ -994,7 +994,7 @@ export default function HomeScreen() {
           id: mainWalletId,
           name: "My Wallet",
           saved: walletBalance,
-          img: WalletImg,
+          img: IMAGES.addpotimages.wallet,
         }}
         walletBalance={walletBalance}
         walletId={mainWalletId}
@@ -1013,7 +1013,7 @@ export default function HomeScreen() {
             id: mainWalletId,
             name: "My Wallet",
             saved: walletBalance,
-            img: WalletImg,
+            img: IMAGES.addpotimages.wallet,
           }}
           onSuccess={() => {
             setExternalCardVisible(false);
@@ -1034,7 +1034,7 @@ export default function HomeScreen() {
           id: mainWalletId,
           name: "My Wallet",
           saved: walletBalance,
-          img: WalletImg,
+          img: IMAGES.addpotimages.wallet,
         }}
         potsList={pots}
         onSuccess={() => {
@@ -1050,7 +1050,7 @@ export default function HomeScreen() {
           id: mainWalletId,
           name: "My Wallet",
           saved: walletBalance,
-          img: WalletImg,
+          img: IMAGES.addpotimages.wallet,
         }}
         potsList={pots}
         onSuccess={() => {

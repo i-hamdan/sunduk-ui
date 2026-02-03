@@ -10,10 +10,7 @@ import {
 } from 'react-native';
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import { RFValue } from 'react-native-responsive-fontsize';
-
-// Images
-import muteimg from '../assets/muteUpdate.png';
-import unmute from '../assets/unmute.png';
+import { IMAGES } from '../src/utils/constants/images';
 
 const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = false, contactNumber }) => {
     const [isMuted, setIsMuted] = useState(initialMuted);
@@ -75,7 +72,7 @@ const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = fal
                             <View style={styles.modalContainer}>
                                 {/* Mute Icon */}
                                 <View style={styles.iconContainer}>
-                                    <Image source={muteimg} style={styles.muteIcon} />
+                                    <Image source={{uri: IMAGES.muteUpdate}} style={styles.muteIcon} />
                                 </View>
 
                                 {/* Title */}
@@ -117,7 +114,7 @@ const Mute = ({ visible, onClose, contactName, onMuteSuccess, initialMuted = fal
                             <View style={styles.modalContainer}>
                                 {/* Unmute Icon */}
                                 <View style={styles.iconContainer}>
-                                    <Image source={unmute} style={styles.muteIcon} />
+                                    <Image source={{uri: IMAGES.unmute}} style={styles.muteIcon} />
                                 </View>
 
                                 {/* Title */}
