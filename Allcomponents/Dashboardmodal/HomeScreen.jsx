@@ -361,7 +361,7 @@ export default function HomeScreen() {
             <View style={[styles.card, styles.walletCard, { borderColor: "#C199454D" }]}>
               <View style={styles.cardTopContent}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <Image source={WalletImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                  <Image source={{uri: IMAGES.addpotimages.wallet}} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
                   <Text style={styles.cardTitleWhite}>Wallet</Text>
                 </View>
 
@@ -388,7 +388,7 @@ export default function HomeScreen() {
               <View style={styles.cardTopContent}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                    <Image source={{uri: IMAGES.addpotimages.potimg}} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
                     <Text style={styles.cardTitle}>Pots</Text>
                   </View>
 
@@ -428,7 +428,7 @@ export default function HomeScreen() {
                   onPress={() => navigation.navigate("Addpot", { from: "Home" })}
                 >
                   <View style={[styles.actionIconContainer, { backgroundColor: selected === "Addpot" ? "#C199454D" : "#fff" }]}>
-                    <Image source={IMAGES.addpotimages.plus} style={styles.actionImg} />
+                    <Image source={{uri: IMAGES.addpotimages.plus}} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Add{"\n"}Pots</Text>
                 </TouchableOpacity>
@@ -442,7 +442,7 @@ export default function HomeScreen() {
                   }}
                 >
                   <View style={[styles.actionIconContainer, { backgroundColor: selected === "Currency" ? "#C199454D" : "#fff" }]}>
-                    <Image source={CurrencyImg} style={styles.actionImg} />
+                    <Image source={{uri: IMAGES.addpotimages.swap}} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Currency{"\n"}Converter</Text>
                 </TouchableOpacity>
@@ -456,7 +456,7 @@ export default function HomeScreen() {
                   }}
                 >
                   <View style={[styles.actionIconContainer, { backgroundColor: selected === "QR" ? "#C199454D" : "#fff" }]}>
-                    <Image source={ScanQRImg} style={styles.actionImg} />
+                    <Image source={{uri: IMAGES.addpotimages.qr}} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Scan{"\n"}QR</Text>
                 </TouchableOpacity>
@@ -467,7 +467,7 @@ export default function HomeScreen() {
                   onPress={() => setSelected("Bank")}
                 >
                   <View style={[styles.actionIconContainer, { backgroundColor: selected === "Bank" ? "#C199454D" : "#fff" }]}>
-                    <Image source={BankImg} style={styles.actionImg} />
+                    <Image source={{uri: IMAGES.addpotimages.bank}} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Bank{"\n"}Transfer</Text>
                 </TouchableOpacity>
@@ -488,7 +488,7 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.emptyTransactionsWrapper}>
-              <Image style={styles.notyetimg} source={notyetimg} />
+              <Image style={styles.notyetimg} source={{uri: IMAGES.notyet}} />
               <Text style={styles.emptyTransactionsText}>You don't have transaction yet</Text>
             </View>
           </View>
@@ -531,7 +531,7 @@ export default function HomeScreen() {
               <View style={[styles.card, styles.walletCard]}>
                 <View style={styles.cardTopContent}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <Image source={WalletImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                    <Image source={{uri: IMAGES.addpotimages.wallet}} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
                     <Text style={styles.cardTitleWhite}>Wallet</Text>
                   </View>
 
@@ -563,7 +563,7 @@ export default function HomeScreen() {
                     <View style={[styles.cardTopContent, styles.potsCardTopContent]}>
                       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                         <View style={{ flexDirection: "row", alignItems: "center" }}>
-                          <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                          <Image source={{uri: IMAGES.addpotimages.potimg}} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
                           <Text style={styles.cardTitle}>Pots</Text>
                         </View>
                         <Text style={styles.potCountText}>
@@ -615,7 +615,7 @@ export default function HomeScreen() {
                         <View style={[styles.cardTopContent, styles.potsCardTopContent, { width: carouselWidth }]}>
                           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                             <View style={{ flexDirection: "row", alignItems: "center" }}>
-                              <Image source={PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                              <Image source={{uri: IMAGES.addpotimages.potimg}} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
                               <Text style={styles.cardTitle}>Pots</Text>
                             </View>
                             <Text style={styles.potCountText}>
@@ -651,7 +651,7 @@ export default function HomeScreen() {
                             >
                               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                                 <View style={{ flexDirection: "row", alignItems: "center", maxWidth: "75%", flexShrink: 1 }}>
-                                  <Image source={item.img || PotsImg} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
+                                  <Image source={item.img ||{uri:IMAGES.addpotimages.potimg}} style={[styles.cardIcon, { width: scale(38), height: scale(38) }]} />
                                   <Text style={[styles.cardTitle, { maxWidth: "100%", flexShrink: 1 }]} numberOfLines={1} ellipsizeMode="tail">
                                     {name}
                                   </Text>
@@ -728,7 +728,7 @@ export default function HomeScreen() {
                   }}
                 >
                   <View style={[styles.actionIconContainer, { backgroundColor: selected === "Currency" ? "#C199454D" : "#fff" }]}>
-                    <Image source={CurrencyImg} style={styles.actionImg} />
+                    <Image source={{uri: IMAGES.addpotimages.swap}} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Currency{"\n"}Converter</Text>
                 </TouchableOpacity>
@@ -742,14 +742,14 @@ export default function HomeScreen() {
                   }}
                 >
                   <View style={[styles.actionIconContainer, { backgroundColor: selected === "QR" ? "#C199454D" : "#fff" }]}>
-                    <Image source={ScanQRImg} style={styles.actionImg} />
+                    <Image source={{uri: IMAGES.addpotimages.qr}} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Scan{"\n"}QR</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.action} activeOpacity={0.7} onPress={() => setSelected("Bank")}>
                   <View style={[styles.actionIconContainer, { backgroundColor: selected === "Bank" ? "#C199454D" : "#fff" }]}>
-                    <Image source={BankImg} style={styles.actionImg} />
+                    <Image source={{uri: IMAGES.addpotimages.bank}} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Bank{"\n"}Transfer</Text>
                 </TouchableOpacity>
@@ -773,7 +773,7 @@ export default function HomeScreen() {
               <ActivityIndicator size="small" style={{ marginTop: 10 }} />
             ) : transactions.length === 0 ? (
               <View style={styles.emptyTransactionsWrapper}>
-                <Image style={styles.notyetimg} source={notyetimg} />
+                <Image style={styles.notyetimg} source={{uri: IMAGES.notyet}} />
                 <Text style={styles.emptyTransactionsText}>You don't have transaction yet</Text>
               </View>
             ) : (

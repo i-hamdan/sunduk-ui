@@ -9,6 +9,7 @@ import {
   Image,
   Alert,
 } from "react-native";
+import { IMAGES } from '../../src/utils/constants/images';
 
 // Import images
 import PotImg from "../../assets/addpotimages/potimg.png";
@@ -65,7 +66,7 @@ export default function WalletTransactionModal({
             <Text style={styles.walletToText}>
               {mode === "send" ? "From" : "To"}
             </Text>
-            <Image source={WalletImg} style={styles.walletInfoIcon} />
+            <Image source={{uri: IMAGES.addpotimages.wallet}} style={styles.walletInfoIcon} />
             <View>
               <Text style={styles.walletName}>My Wallet</Text>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -103,7 +104,7 @@ export default function WalletTransactionModal({
                 onPotSelect && onPotSelect();
               }}
             >
-              <Image source={PotImg} style={styles.optionIcon} />
+              <Image source={{uri: IMAGES.addpotimages.potimg}} style={styles.optionIcon} />
               <Text style={styles.optionText}>Pot</Text>
             </TouchableOpacity>
 
@@ -118,7 +119,7 @@ export default function WalletTransactionModal({
                 onBankSelect && onBankSelect();
               }}
             >
-              <Image source={BankImg} style={styles.optionIcon} />
+              <Image source={{uri: IMAGES.addpotimages.bank}} style={styles.optionIcon} />
               <Text style={styles.optionText}>Bank</Text>
             </TouchableOpacity>
 
@@ -133,7 +134,7 @@ export default function WalletTransactionModal({
                 onCardSelect && onCardSelect();
               }}
             >
-              <Image source={CardImg} style={styles.optionIcon} />
+              <Image source={{uri: IMAGES.addpotimages.card}} style={styles.optionIcon} />
               <Text style={styles.optionText}>Card</Text>
             </TouchableOpacity>
 
@@ -149,7 +150,7 @@ export default function WalletTransactionModal({
                   onUsersSelect && onUsersSelect();
                 }}
               >
-                <Image source={UsersImg} style={styles.optionIcon} />
+                <Image source={{uri: IMAGES.addpotimages.user}} style={styles.optionIcon} />
                 <Text style={styles.optionText}>Users</Text>
               </TouchableOpacity>
             )}
