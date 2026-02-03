@@ -166,5 +166,3 @@ export const IMAGES = {
   },
 };
 
-// agar kabhi dynamic path banana ho:
-export const getImageUrl = (path) => url(path);

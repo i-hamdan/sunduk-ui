@@ -215,7 +215,7 @@ const mockFetchSuccess = () => {
   });
 };
 
-// ✅ FIXED: Don't wrap render in act - it's already handled internally
+//   FIXED: Don't wrap render in act - it's already handled internally
 const renderInvestmentScreen = (contextValue = createMockContext()) => {
   return render(
     <AppContext.Provider value={contextValue}>
@@ -224,7 +224,7 @@ const renderInvestmentScreen = (contextValue = createMockContext()) => {
   );
 };
 
-// ✅ FIXED: Simplified renderWithFocusEffect - just render and wait
+//   FIXED: Simplified renderWithFocusEffect - just render and wait
 const renderWithFocusEffect = async (contextValue = createMockContext()) => {
   const result = render(
     <AppContext.Provider value={contextValue}>
@@ -710,7 +710,7 @@ it('handles missing totalNetProfitLoss', async () => {
   });
 
   await waitFor(() => {
-    // ✅ Use getAllByText when multiple elements might match
+    //   Use getAllByText when multiple elements might match
     const elements = getAllByText(/0\.00/);
     expect(elements.length).toBeGreaterThan(0);
   }, { timeout: 3000 });
@@ -761,13 +761,13 @@ it('handles missing totalNetProfitLoss', async () => {
   it('displays portfolio value', async () => {
     const { getByText } = renderInvestmentScreen();
 
-    // ✅ Add timer advancement - this was missing!
+    //   Add timer advancement - this was missing!
     await act(async () => {
       jest.advanceTimersByTime(100);
     });
 
     await waitFor(() => {
-      // ✅ Use regex to handle nested Text components
+      //   Use regex to handle nested Text components
       expect(getByText(/11,712/)).toBeTruthy();
     });
   });

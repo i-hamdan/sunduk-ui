@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, {useState, useEffect, useContext} from "react";
 import {
   View,
   Text,
@@ -11,17 +11,20 @@ import {
   Alert,
   ActivityIndicator,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation, useRoute } from "@react-navigation/native";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft02Icon, MessageQuestionIcon } from "@hugeicons/core-free-icons";
-import { scale, verticalScale } from "react-native-size-matters";
-import { RFValue } from "react-native-responsive-fontsize";
-import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
-import { AppContext } from "../ContextApi";
+import {SafeAreaView} from "react-native-safe-area-context";
+import {useNavigation, useRoute} from "@react-navigation/native";
+import {MessageQuestionIcon} from "@hugeicons/core-free-icons";
+import {scale, verticalScale} from "react-native-size-matters";
+import {RFValue} from "react-native-responsive-fontsize";
+import {AppContext} from "../ContextApi";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
-const { width } = Dimensions.get("window");
+
+//   VPS images
+// NOTE: agar import path mismatch ho to apne project structure ke mutabiq adjust kar lena
+import { IMAGES } from '../../src/utils/constants/images';
+
+const {width} = Dimensions.get("window");
 
 const keypadKeys = [
   ["1", "2", "3"],
@@ -46,7 +49,7 @@ const keyLetters = {
 export default function CreateMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { ShowMPINSuccess, BACKEND_URL } = useContext(AppContext);
+  const {ShowMPINSuccess, BACKEND_URL} = useContext(AppContext);
 
   const [phase, setPhase] = useState("enter");
   const [firstPin, setFirstPin] = useState("");
@@ -54,6 +57,9 @@ export default function CreateMPINScreen() {
   const [errorText, setErrorText] = useState("");
   const [loading, setLoading] = useState(false);
   const [hideBack, setHideBack] = useState(false);
+
+  //   Remote MPIN lock image
+  const lockImgSource = {uri: IMAGES.mpinlockimg};
 
   // Disable back button if coming directly from login
   useEffect(() => {
@@ -91,7 +97,7 @@ export default function CreateMPINScreen() {
     }
   }, [pin, phase, firstPin]);
 
-  //   MPIN Success + Backend Integration
+  // MPIN Success + Backend Integration
   const handleSuccess = async (finalPin) => {
     try {
       setLoading(true);
@@ -108,12 +114,11 @@ export default function CreateMPINScreen() {
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/mpin`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
           uuid: userData.uuid,
           mpin: finalPin,
-          "mpinRequestType":"SET_MPIN"
-
+          mpinRequestType: "SET_MPIN",
         }),
       });
 
@@ -122,14 +127,11 @@ export default function CreateMPINScreen() {
       }
 
       const data = await res.json();
-      console.log("  MPIN Set Response:", data);
 
       // Show success popup
-     
-      ShowMPINSuccess({ 
-        name:data?.message,
-        title:data?.title 
-
+      ShowMPINSuccess({
+        name: data?.message,
+        title: data?.title,
       });
 
       // Reset states
@@ -139,10 +141,10 @@ export default function CreateMPINScreen() {
 
       // Optional navigation after success
       setTimeout(() => {
-         navigation.navigate('MainTabs', {
-                                      screen: 'Home',
-                                      params: {
-                                      screen: 'HomeScreen',}})
+        navigation.navigate("MainTabs", {
+          screen: "Home",
+          params: {screen: "HomeScreen"},
+        });
       }, 2000);
     } catch (error) {
       console.error("MPIN API Error:", error);
@@ -179,33 +181,28 @@ export default function CreateMPINScreen() {
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="#f8f6f2" />
 
-      {/* Header */}
-     <CommonHeader
-  title="Create MPIN"
-  navigation={navigation}
-  rightIcon={MessageQuestionIcon}
-  rightIconPress={() => {}}
-  onBackPress={() => {
-    if (phase === "confirm") {
-      setPhase("enter");
-      setFirstPin("");
-      setPin("");
-      setErrorText("");
-      return;
-    }
-    navigation.goBack?.();
-  }}
-/>
-
+      <CommonHeader
+        title="Create MPIN"
+        navigation={navigation}
+        rightIcon={MessageQuestionIcon}
+        rightIconPress={() => {}}
+        onBackPress={() => {
+          if (hideBack) return; //   optional: block back if fromLogin
+          if (phase === "confirm") {
+            setPhase("enter");
+            setFirstPin("");
+            setPin("");
+            setErrorText("");
+            return;
+          }
+          navigation.goBack?.();
+        }}
+      />
 
       {/* Body */}
       <View style={styles.container}>
         <View style={styles.content}>
-          <Image
-            source={MPINLOCKimg}
-            style={styles.lockImage}
-            resizeMode="contain"
-          />
+          <Image source={lockImgSource} style={styles.lockImage} resizeMode="contain" />
 
           <Text style={styles.title}>Create a 4 digit MPIN</Text>
           <Text style={styles.smallNote}>{topNote}</Text>
@@ -217,13 +214,10 @@ export default function CreateMPINScreen() {
           {errorText ? <Text style={styles.errorText}>{errorText}</Text> : null}
 
           {loading ? (
-            <ActivityIndicator size="large" color="#C19945" style={{ marginVertical: 12 }} />
+            <ActivityIndicator size="large" color="#C19945" style={{marginVertical: 12}} />
           ) : (
             <TouchableOpacity
-              style={[
-                styles.primaryButton,
-                { opacity: pin.length === 4 ? 1 : 0.8 },
-              ]}
+              style={[styles.primaryButton, {opacity: pin.length === 4 ? 1 : 0.8}]}
               activeOpacity={0.8}
               onPress={() => {
                 if (phase === "enter") {
@@ -236,6 +230,7 @@ export default function CreateMPINScreen() {
                   setPhase("confirm");
                   return;
                 }
+
                 if (phase === "confirm") {
                   if (pin.length < 4) {
                     setErrorText("Enter one more time");
@@ -248,8 +243,7 @@ export default function CreateMPINScreen() {
                     setPin("");
                   }
                 }
-              }}
-            >
+              }}>
               <Text style={styles.primaryButtonText}>
                 {phase === "enter" ? "Continue" : "Confirm"}
               </Text>
@@ -278,14 +272,12 @@ export default function CreateMPINScreen() {
                             ? "rgba(255, 244, 228, 1)"
                             : "rgba(137, 138, 141, 1)",
                         borderRadius: scale(9),
-                      }}
-                    >
+                      }}>
                       <TouchableOpacity
                         activeOpacity={0.7}
                         style={styles.keyCell}
                         onPress={() => handleKeyPress(key)}
-                        disabled={isEmpty}
-                      >
+                        disabled={isEmpty}>
                         {isDel ? (
                           <Text style={styles.crossicone}>⌫</Text>
                         ) : isEmpty ? (
@@ -316,8 +308,8 @@ export default function CreateMPINScreen() {
 const GOLD = "#c79b4b";
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#fff" },
-  container: { flex: 1, marginTop: scale(20) },
+  safe: {flex: 1, backgroundColor: "#fff"},
+  container: {flex: 1, marginTop: scale(20)},
   header: {
     width: "100%",
     flexDirection: "row",
@@ -331,42 +323,34 @@ const styles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: "gray",
-        shadowOffset: { width: 0, height: 2 },
+        shadowOffset: {width: 0, height: 2},
         shadowOpacity: 0.05,
         shadowRadius: 3,
       },
-      android: { elevation: 6 },
+      android: {elevation: 6},
     }),
   },
-  backBtn: {
-    width: scale(36),
-    height: scale(36),
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  headerTitle: {
-    fontSize: RFValue(19),
-    fontWeight: "500",
-    color: "rgba(193, 153, 69, 1)",
-    marginLeft: scale(36),
-  },
+
   content: {
     paddingHorizontal: scale(24),
     paddingTop: verticalScale(14),
     alignItems: "center",
   },
+
   lockImage: {
     width: scale(64),
     height: scale(64),
     marginTop: verticalScale(8),
     marginBottom: verticalScale(12),
   },
+
   title: {
     fontSize: RFValue(18),
     fontWeight: "700",
     color: "#222",
     marginTop: verticalScale(6),
   },
+
   smallNote: {
     fontSize: RFValue(11),
     color: "#666",
@@ -374,11 +358,13 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(6),
     marginBottom: verticalScale(12),
   },
+
   dotsContainer: {
     flexDirection: "row",
     marginTop: verticalScale(12),
     marginBottom: verticalScale(8),
   },
+
   dot: {
     width: scale(20),
     height: scale(20),
@@ -387,19 +373,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#d4c7b0",
   },
-  dotEmpty: { backgroundColor: "#fff" },
-  dotFilled: { backgroundColor: "#d4a95f", borderColor: "#d4a95f" },
+
+  dotEmpty: {backgroundColor: "#fff"},
+  dotFilled: {backgroundColor: "#d4a95f", borderColor: "#d4a95f"},
+
   dynamicCaption: {
     fontSize: RFValue(12),
     color: "#555",
     marginBottom: verticalScale(8),
   },
+
   errorText: {
     color: "rgba(213, 18, 18, 1)",
     marginBottom: verticalScale(20),
     fontSize: RFValue(13),
     fontWeight: "500",
   },
+
   primaryButton: {
     marginTop: verticalScale(14),
     width: width - scale(65),
@@ -409,11 +399,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+
   primaryButtonText: {
     color: "white",
     fontWeight: "600",
     fontSize: RFValue(13),
   },
+
   keypadContainer: {
     marginTop: verticalScale(18),
     paddingHorizontal: scale(5),
@@ -426,12 +418,15 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: "flex-end",
   },
+
   keypadRow: {
     flexDirection: "row",
     justifyContent: "space-around",
     paddingVertical: verticalScale(2),
   },
-  keyCellWrap: { position: "relative", overflow: "hidden" },
+
+  keyCellWrap: {position: "relative", overflow: "hidden"},
+
   keyCell: {
     width: (width - scale(29)) / 3,
     height: verticalScale(42),
@@ -442,8 +437,11 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: scale(2),
   },
-  bottomBorder: { bottom: 0, left: 0, right: 0, height: scale(2) },
-  keyText: { fontSize: RFValue(20), color: "black", marginBottom: scale(1) },
+
+  bottomBorder: {bottom: 0, left: 0, right: 0, height: scale(2)},
+
+  keyText: {fontSize: RFValue(20), color: "black", marginBottom: scale(1)},
+
   crossicone: {
     fontSize: RFValue(22),
     color: "rgba(80, 85, 92, 1)",
@@ -453,6 +451,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     textAlignVertical: "center",
   },
+
   keySubText: {
     fontSize: RFValue(8.5),
     color: "black",

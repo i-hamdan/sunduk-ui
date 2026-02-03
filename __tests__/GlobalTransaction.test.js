@@ -82,7 +82,7 @@ describe('GlobalTransaction - Core Logic', () => {
     mockRouteParams = { pot: { id: 'pot-123', tagName: 'Medical' } };
   });
 
-  // ✅ POSITIVE CASES
+  //   POSITIVE CASES
 
   test('should fetch and display transactions successfully', async () => {
     global.fetch.mockResolvedValueOnce({

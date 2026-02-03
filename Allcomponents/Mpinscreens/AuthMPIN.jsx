@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useRef } from "react";
+import React, {useState, useContext, useEffect, useRef} from "react";
 import {
   View,
   Text,
@@ -6,32 +6,27 @@ import {
   StyleSheet,
   Dimensions,
   StatusBar,
-  Platform,
   Image,
   Alert,
   ActivityIndicator,
   Modal,
   Animated,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation, useRoute } from "@react-navigation/native";
-import { scale, verticalScale, moderateScale } from "react-native-size-matters";
-import { RFValue } from "react-native-responsive-fontsize";
-import { AppContext, } from "../ContextApi";
-import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
-import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
+import {SafeAreaView} from "react-native-safe-area-context";
+import {useNavigation, useRoute} from "@react-navigation/native";
+import {scale, verticalScale, moderateScale} from "react-native-size-matters";
+import {RFValue} from "react-native-responsive-fontsize";
+import {AppContext} from "../ContextApi";
 import eventBus from "../../src/utils/eventBus"; // adjust path if needed
 import axios from "axios";
-import { HugeiconsIcon } from "@hugeicons/react-native";
 
 import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
-import {
-  ArrowLeft02Icon,
-  MessageQuestionIcon,
-} from "@hugeicons/core-free-icons";
+//   Remote Images (VPS / Nginx)
+// NOTE: agar import path mismatch ho to apne project structure ke mutabiq adjust kar lena
+import { IMAGES } from '../../src/utils/constants/images';
 
-const { width } = Dimensions.get("window");
+const {width} = Dimensions.get("window");
 
 const keypadKeys = [
   ["1", "2", "3"],
@@ -53,12 +48,19 @@ const keyLetters = {
   0: "",
 };
 
+const GOLD = "#C19945";
+
 export default function AuthMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess, setcamefromchatscreen, userData, setUserData, WithdrawalDepositCheck } = useContext(AppContext);
-  // 🔄 Add these new fields to detect chat-initiated MPIN authorization
 
+  const {
+    BACKEND_URL,
+    showSuccess,
+    setcamefromchatscreen,
+    userData,
+    WithdrawalDepositCheck,
+  } = useContext(AppContext);
 
   const {
     uuid,
@@ -67,17 +69,16 @@ export default function AuthMPINScreen() {
     potName,
     targetWalletName,
     sourcePotImg,
-    targetWalletImg,
     amount,
     remark,
     walletId,
     Name,
     Img,
     date,
-    transactionGroupId,
     moneytransfertype,
     paymentMethod,
     recipientUpiId,
+
     // target
     leftsideLabel,
     leftsideImage,
@@ -86,17 +87,19 @@ export default function AuthMPINScreen() {
     rightsideLabel,
     rightsideImage,
     rightsideId,
+
     fromChat,
     senderId,
     receiverId,
     tempId,
-    receiverName,   // <-- add
-    receiverImg,    // <-- add
-    sourcePotName,  // optional if you passed it
+    receiverName,
+    receiverImg,
+    sourcePotName,
     paymentTag,
+
     // for chat reminder
     selectedReminderId,
-    setSelectedReminderId
+    setSelectedReminderId,
   } = route.params || {};
 
   const [pin, setPin] = useState("");
@@ -106,10 +109,6 @@ export default function AuthMPINScreen() {
   // 🔐 modal states
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
-
-
-
-
 
   // 🔄 scale animation for modal
   const scaleAnim = useRef(new Animated.Value(0)).current;
@@ -123,7 +122,11 @@ export default function AuthMPINScreen() {
     } else {
       scaleAnim.setValue(0);
     }
-  }, [modalVisible]);
+  }, [modalVisible, scaleAnim]);
+
+  //   VPS images
+  const lockImageSource = {uri: IMAGES.mpinlockimg};
+  const failedImageSource = {uri: IMAGES.addpotimages.failedRemovebgPreview};
 
   const handleKeyPress = (k) => {
     setErrorText("");
@@ -141,21 +144,15 @@ export default function AuthMPINScreen() {
       return;
     }
 
-    // if (!fromChat && (!sourceWalletId || !targetWalletId || !uuid)) {
-    //   Alert.alert("Error", "Missing transfer details. Please try again.");
-    //   return;
-    // }
-
     try {
       setLoading(true);
 
       // ---------------- Chat-initiated transfer ----------------
       if (fromChat && senderId && receiverId && tempId) {
+        let payload = null;
 
-        let payload = null
-
-        if(recipientUpiId){
-           payload={
+        if (recipientUpiId) {
+          payload = {
             uuid: senderId,
             amount: String(amount),
             paymentMethod: "UPI",
@@ -163,58 +160,48 @@ export default function AuthMPINScreen() {
             mpin: pin,
             recipientUpiId: recipientUpiId,
             paymentTag,
-            // reminderId:selectedReminderId || null 
-          }
-        }else{
-         payload = {
-          senderId,
-          receiverId,
-          amount: String(amount),
-          sourceWalletId,
-          paymentMethod: "PHONE_NUMBER",
-          requestType: "TRANSFER_MONEY",
-          mpin: pin,
-          remark: remark || `Chat transfer of ${amount}`,
-          paymentTag,
-          reminderId:selectedReminderId || null 
-        };
-      }
-        console.log("🧠 DEBUG remarkkkkkkkkkkkkkkkkkkkkkkkkk:", remark);
+          };
+        } else {
+          payload = {
+            senderId,
+            receiverId,
+            amount: String(amount),
+            sourceWalletId,
+            paymentMethod: "PHONE_NUMBER",
+            requestType: "TRANSFER_MONEY",
+            mpin: pin,
+            remark: remark || `Chat transfer of ${amount}`,
+            paymentTag,
+            reminderId: selectedReminderId || null,
+          };
+        }
 
-        console.log("payload Mpin:",payload);
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {"Content-Type": "application/json"},
           body: JSON.stringify(payload),
         });
 
         const result = await res.json();
-        console.log("💰 Wallet transfer resultttttttttt:", result);
-        const success = res.ok
+        const success = res.ok;
 
         const txData =
-          result?.transactionHistory?.[0] ||
-          result?.data || 
-          result ||
-          {};
+          result?.transactionHistory?.[0] || result?.data || result || {};
 
-        //   Decide payment method text
-        let paymentText = null
-
+        // Decide payment method text
+        let paymentText = null;
         if (txData.transactionLevel === "EXTERNAL") {
-          if (txData.paymentMethod == "PHONE_NUMBER") {
-            paymentText = "Mobile"
-          } else if (txData.paymentMethod == "CARD") {
-            paymentText = "Card"
-          } else {
-            paymentText = txData.paymentMethod
-          }
+          if (txData.paymentMethod === "PHONE_NUMBER") paymentText = "Mobile";
+          else if (txData.paymentMethod === "CARD") paymentText = "Card";
+          else paymentText = txData.paymentMethod;
         } else {
-          paymentText = "Internal"
+          paymentText = "Internal";
         }
 
-setSelectedReminderId(null)
-
+        //   avoid crash if function not passed
+        if (typeof setSelectedReminderId === "function") {
+          setSelectedReminderId(null);
+        }
 
         const enrichedData = {
           transactionId: txData.transactionId || result?.transactionGroupId || null,
@@ -232,18 +219,15 @@ setSelectedReminderId(null)
           dateTime: txData.dateTime || new Date().toISOString(),
           description: txData.description || remark || "Chat transfer",
           raw: txData,
-          paymentTag: txData.paymentTag || null
+          paymentTag: txData.paymentTag || null,
         };
-        console.log("📢 emitting CHAT_TX_UPDATE enrichedData.paymentTag:", enrichedData.paymentTag);
+
         // notify chat screen to update the pending bubble
-        eventBus.emit("CHAT_TX_UPDATE", { tempId, success, enrichedData });
+        eventBus.emit("CHAT_TX_UPDATE", {tempId, success, enrichedData});
 
         if (success) {
-
           setcamefromchatscreen(true);
 
-
-          // build transactionDetails in same shape as your pot-flow so Success modal works
           const transactionDetails = {
             amount: amount,
             name: receiverName || receiverId,
@@ -266,28 +250,23 @@ setSelectedReminderId(null)
             message: "Transfer Successful",
           });
 
-          navigation.goBack(); // return to Chat screen
-          return; // important: stop here so non-chat flow does not run
+          navigation.goBack();
+          return;
         } else {
           Alert.alert("Transfer Failed", result?.message || "Transaction failed");
           return;
         }
       }
 
-
-
-
-      // Verify MPIN with backend for USER_DETAILS request
-      else if (route.params?.requestType === "USER_DETAILS") {
+      // ---------------- USER_DETAILS MPIN verify ----------------
+      if (route.params?.requestType === "USER_DETAILS") {
         try {
           const payload = {
-            uuid: userData.uuid,
+            uuid: userData?.uuid,
             mpin: pin,
             userRequestType: "USER_DETAILS",
           };
 
-          console.log("Payload for MPIN verification:", payload);
-          // Axios POST request
           const res = await axios.post(
             `${BACKEND_URL}/api/sunduk-service/user`,
             payload,
@@ -298,10 +277,8 @@ setSelectedReminderId(null)
               },
             }
           );
-          console.log("Response from MPIN verification:", res.data);
 
           if (res.data) {
-            // Verified MPIN and got user info
             navigation.replace("PersonalInfo", {
               mpinVerified: true,
               userData: res.data,
@@ -311,21 +288,30 @@ setSelectedReminderId(null)
             Alert.alert("Error", res.data?.message || "Invalid MPIN");
           }
         } catch (error) {
-          console.error("Error verifying MPIN:", error.response?.data?.message || error.message);
-          setErrorText(error.response?.data?.message);
+          console.error(
+            "Error verifying MPIN:",
+            error.response?.data?.message || error.message
+          );
+          setErrorText(error.response?.data?.message || "Invalid MPIN");
+        } finally {
+          setPin("");
+          setLoading(false);
         }
+        return;
       }
-      // Verify MPIN with backend for VERIFY_MPIN request
-      else if (route.params?.requestType === "VERIFY_MPIN") {
 
+      // ---------------- VERIFY_MPIN request ----------------
+      if (route.params?.requestType === "VERIFY_MPIN") {
         try {
           const payload = {
-            uuid: userData.uuid,
+            uuid: userData?.uuid,
             mpin: pin,
             userRequestType: "VERIFY_MPIN",
           };
 
-          const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/user`, payload,
+          const res = await axios.post(
+            `${BACKEND_URL}/api/sunduk-service/user`,
+            payload,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -335,26 +321,23 @@ setSelectedReminderId(null)
           );
 
           if (res.data) {
-            if (route.params?.onSuccess) {
-              route.params.onSuccess();
-            }
+            if (route.params?.onSuccess) route.params.onSuccess();
             navigation.goBack();
           } else {
             setErrorText(res.data?.message || "Invalid MPIN");
-            // Alert.alert("Error", res.data?.message || "Invalid MPIN");
-            console.error("Error:", response);
+            console.error("Invalid MPIN response");
           }
-        }
-        catch (error) {
+        } catch (error) {
           console.log("for MPIN verification:", error.response?.data?.message);
-          setErrorText(error.response?.data?.message);
+          setErrorText(error.response?.data?.message || "Invalid MPIN");
+        } finally {
+          setPin("");
+          setLoading(false);
         }
-
+        return;
       }
 
-
-
-
+      // ---------------- Normal Transfer (non-chat) ----------------
       const payload = {
         uuid: uuid,
         requestType: "TRANSFER_MONEY",
@@ -364,8 +347,7 @@ setSelectedReminderId(null)
         mpin: pin,
         remark:
           remark ||
-          `Transfer from ${potName || "Pot"} to ${targetWalletName || "Wallet"
-          }`,
+          `Transfer from ${potName || "Pot"} to ${targetWalletName || "Wallet"}`,
       };
 
       const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
@@ -378,11 +360,9 @@ setSelectedReminderId(null)
       });
 
       const data = await response.json();
-
       const message = data?.message?.toLowerCase() || "";
 
       if (!response.ok || data?.status === "FAIL") {
-        //      check if backend error is MPIN related
         if (
           message.includes("blocked") ||
           message.includes("locked") ||
@@ -396,9 +376,7 @@ setSelectedReminderId(null)
         setPin("");
         return;
       }
-      console.log(data, 'auth ke andar succes ka dataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
 
-      //   success
       const transactionDetails = {
         amount,
         remark,
@@ -406,7 +384,10 @@ setSelectedReminderId(null)
         name: Name,
         img: Img,
         date,
-        transactionGroupId: WithdrawalDepositCheck === "Deposit" ? data.targetTransactionId : data.sourceTransactionId,
+        transactionGroupId:
+          WithdrawalDepositCheck === "Deposit"
+            ? data.targetTransactionId
+            : data.sourceTransactionId,
         moneytransfertype,
         paymentMethod,
         // target
@@ -423,8 +404,8 @@ setSelectedReminderId(null)
         ...transactionDetails,
         message: "Transfer Successful",
       });
-      navigation.goBack()
 
+      navigation.goBack();
     } catch (error) {
       console.error("Transfer error:", error);
       Alert.alert("Error", "Network error. Please try again later.");
@@ -440,10 +421,7 @@ setSelectedReminderId(null)
       dots.push(
         <View
           key={i}
-          style={[
-            styles.dot,
-            i < value.length ? styles.dotFilled : styles.dotEmpty,
-          ]}
+          style={[styles.dot, i < value.length ? styles.dotFilled : styles.dotEmpty]}
         />
       );
     }
@@ -455,20 +433,16 @@ setSelectedReminderId(null)
       <StatusBar barStyle="dark-content" backgroundColor="#f8f6f2" />
 
       {/* Header */}
-         <CommonHeader
-      title="Authorize MPIN"
-      navigation={navigation}
-      rightIconPress={() => navigation.navigate("FilterScreen")}
-    />
+      <CommonHeader
+        title="Authorize MPIN"
+        navigation={navigation}
+        rightIconPress={() => navigation.navigate("FilterScreen")}
+      />
 
       {/* Body */}
       <View style={styles.container}>
         <View style={styles.content}>
-          <Image
-            source={MPINLOCKimg}
-            style={styles.lockImage}
-            resizeMode="contain"
-          />
+          <Image source={lockImageSource} style={styles.lockImage} resizeMode="contain" />
 
           <Text style={styles.title}>Enter your MPIN</Text>
           <Text style={styles.smallNote}>
@@ -480,10 +454,10 @@ setSelectedReminderId(null)
           {errorText ? <Text style={styles.errorText}>{errorText}</Text> : null}
 
           {loading ? (
-            <ActivityIndicator size="large" color="#C19945" style={{ marginVertical: 12 }} />
+            <ActivityIndicator size="large" color={GOLD} style={{marginVertical: 12}} />
           ) : (
             <TouchableOpacity
-              style={[styles.primaryButton, { opacity: pin.length === 4 ? 1 : 0.8 }]}
+              style={[styles.primaryButton, {opacity: pin.length === 4 ? 1 : 0.8}]}
               activeOpacity={0.8}
               onPress={handleVerify}
             >
@@ -527,9 +501,7 @@ setSelectedReminderId(null)
                         ) : (
                           <>
                             <Text style={styles.keyText}>{key}</Text>
-                            <Text style={styles.keySubText}>
-                              {keyLetters[key] || ""}
-                            </Text>
+                            <Text style={styles.keySubText}>{keyLetters[key] || ""}</Text>
                           </>
                         )}
                       </TouchableOpacity>
@@ -545,20 +517,20 @@ setSelectedReminderId(null)
       {/* 🔐 Error / Lock Modal */}
       <Modal visible={modalVisible} transparent animationType="fade">
         <View style={styles.overlay}>
-          <View style={styles.modalBox}>
-            <Image source={faildimg} style={styles.modalImage} />
+          <Animated.View style={[styles.modalBox, {transform: [{scale: scaleAnim}]}]}>
+            <Image source={failedImageSource} style={styles.modalImage} />
             <Text style={styles.modalTitle}>Incorrect MPIN</Text>
             <Text style={styles.modalSubtitle}>{modalMessage}</Text>
 
             <View style={styles.btnRow}>
-              {modalMessage.toLowerCase().includes("attempt") ? (
+              {String(modalMessage || "").toLowerCase().includes("attempt") ? (
                 <>
                   <TouchableOpacity
                     style={styles.doneBtn}
                     onPress={() => {
                       setModalVisible(false);
-                      setPin("");        // 🧹 Clear MPIN dots
-                      setErrorText("");  // 🧹 Also clear any error text
+                      setPin("");
+                      setErrorText("");
                     }}
                   >
                     <Text style={styles.doneBtnText}>Retry</Text>
@@ -595,38 +567,37 @@ setSelectedReminderId(null)
                 </>
               )}
             </View>
-          </View>
+          </Animated.View>
         </View>
       </Modal>
-
-
     </SafeAreaView>
   );
 }
 
-const GOLD = "#c79b4b";
-
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#fff" },
-  container: { flex: 1, marginTop: scale(20) },
- 
+  safe: {flex: 1, backgroundColor: "#fff"},
+  container: {flex: 1, marginTop: scale(20)},
+
   content: {
     paddingHorizontal: scale(24),
     paddingTop: verticalScale(14),
     alignItems: "center",
   },
+
   lockImage: {
     width: scale(64),
     height: scale(64),
     marginTop: verticalScale(8),
     marginBottom: verticalScale(12),
   },
+
   title: {
     fontSize: RFValue(18),
     fontWeight: "700",
     color: "#222",
     marginTop: verticalScale(6),
   },
+
   smallNote: {
     fontSize: RFValue(11),
     color: "#666",
@@ -634,11 +605,13 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(6),
     marginBottom: verticalScale(12),
   },
+
   dotsContainer: {
     flexDirection: "row",
     marginTop: verticalScale(12),
     marginBottom: verticalScale(8),
   },
+
   dot: {
     width: scale(20),
     height: scale(20),
@@ -647,14 +620,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#d4c7b0",
   },
-  dotEmpty: { backgroundColor: "#fff" },
-  dotFilled: { backgroundColor: "#d4a95f", borderColor: "#d4a95f" },
+
+  dotEmpty: {backgroundColor: "#fff"},
+  dotFilled: {backgroundColor: "#d4a95f", borderColor: "#d4a95f"},
+
   errorText: {
     color: "rgba(213, 18, 18, 1)",
     marginBottom: verticalScale(20),
     fontSize: RFValue(13),
     fontWeight: "500",
   },
+
   primaryButton: {
     marginTop: verticalScale(14),
     width: width - scale(65),
@@ -664,11 +640,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+
   primaryButtonText: {
     color: "white",
     fontWeight: "600",
     fontSize: RFValue(13),
   },
+
   keypadContainer: {
     marginTop: verticalScale(18),
     paddingHorizontal: scale(5),
@@ -681,12 +659,15 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: "flex-end",
   },
+
   keypadRow: {
     flexDirection: "row",
     justifyContent: "space-around",
     paddingVertical: verticalScale(2),
   },
-  keyCellWrap: { position: "relative", overflow: "hidden" },
+
+  keyCellWrap: {position: "relative", overflow: "hidden"},
+
   keyCell: {
     width: (width - scale(29)) / 3,
     height: verticalScale(42),
@@ -697,7 +678,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: scale(2),
   },
-  keyText: { fontSize: RFValue(20), color: "black", marginBottom: scale(1) },
+
+  keyText: {fontSize: RFValue(20), color: "black", marginBottom: scale(1)},
+
   crossicone: {
     fontSize: RFValue(22),
     color: "rgba(80, 85, 92, 1)",
@@ -707,19 +690,21 @@ const styles = StyleSheet.create({
     textAlign: "center",
     textAlignVertical: "center",
   },
+
   keySubText: {
     fontSize: RFValue(8.5),
     color: "black",
     marginTop: scale(-8),
   },
 
-  // 🔐 Modal styling (same as ChangeMPIN)
+  // 🔐 Modal styling
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
   },
+
   modalBox: {
     width: "95%",
     backgroundColor: "#fff",
@@ -727,8 +712,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: moderateScale(35),
   },
-  modalImage: { width: scale(75), height: scale(75), resizeMode: "contain", marginBottom: 10 },
-  modalTitle: { fontSize: moderateScale(20), fontWeight: "700", color: "#000" },
+
+  modalImage: {
+    width: scale(75),
+    height: scale(75),
+    resizeMode: "contain",
+    marginBottom: 10,
+  },
+
+  modalTitle: {fontSize: moderateScale(20), fontWeight: "700", color: "#000"},
+
   modalSubtitle: {
     fontSize: moderateScale(13),
     color: "#555",
@@ -736,28 +729,28 @@ const styles = StyleSheet.create({
     marginVertical: scale(10),
     paddingHorizontal: scale(10),
   },
-  btnRow: { flexDirection: "row", gap: scale(20), width: "100%" },
+
+  btnRow: {flexDirection: "row", gap: scale(20), width: "100%"},
+
   doneBtn: {
     flex: 1,
-    backgroundColor: "#C19945",
+    backgroundColor: GOLD,
     paddingVertical: verticalScale(10),
     borderRadius: moderateScale(8),
     alignItems: "center",
-    // marginHorizontal: scale(4),
   },
-  doneBtnText: { color: "#fff", fontWeight: "700" },
+
+  doneBtnText: {color: "#fff", fontWeight: "700"},
+
   outlineBtn: {
     flex: 1,
     borderWidth: 1,
-    borderColor: "#C19945",
+    borderColor: GOLD,
     paddingVertical: verticalScale(7),
     borderRadius: moderateScale(8),
     alignItems: "center",
     marginHorizontal: scale(4),
   },
-  outlineBtnText: { color: "#C19945", fontWeight: "500" },
+
+  outlineBtnText: {color: GOLD, fontWeight: "500"},
 });
-
-
-
-

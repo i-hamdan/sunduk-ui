@@ -15,7 +15,7 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import {scale, verticalScale, moderateScale} from 'react-native-size-matters';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-// ✅ Remote Images (Nginx / VPS)
+//   Remote Images (Nginx / VPS)
 // NOTE: agar import path mismatch ho to isko apne project structure ke mutabiq adjust kar lena
 import { IMAGES } from '../../src/utils/constants/images';
 
@@ -29,7 +29,7 @@ const Signup = () => {
 
   const isMobile = mode === 'mobile';
 
-  // ✅ Remote logo
+  //   Remote logo
   const logoSource = {uri: IMAGES.sunduqlogo};
 
   return (

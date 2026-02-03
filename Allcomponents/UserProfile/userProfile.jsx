@@ -177,8 +177,25 @@ export default function UserProfile({ navigation }) {
               </View>
             </View>
             <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            </TouchableOpacity>
 
+            {/* Change Password */}
+          <TouchableOpacity style={styles.itemRow}
+            onPress={() => navigation.navigate("ChangePasswordScreen")}
+          >
+            <View style={styles.itemLeft}>
+              <View style={styles.iconBadge}>
+                <HugeiconsIcon icon={SecurityCheckIcon} size={scale(24)} color="#C19945" />
+              </View>
+              <View>
+                <Text style={styles.itemTitle}>Change Password</Text>
+                <Text style={styles.itemSubtitle}>Manage Password</Text>
+              </View>
+            </View>
+            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
           </TouchableOpacity>
+
+          {/* My Global Pots */}
   <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("TermsAndConditions")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
@@ -192,6 +209,7 @@ export default function UserProfile({ navigation }) {
             <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
           </TouchableOpacity>
 
+          {/* My contribution & followed */}
           <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("TermsAndConditions")}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
@@ -204,6 +222,7 @@ export default function UserProfile({ navigation }) {
             </View>
             <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
           </TouchableOpacity>
+
           {/* Privacy & Policy (no chevron) */}
           <TouchableOpacity style={styles.itemRow} onPress={() => navigation.navigate("PrivacyPolicyPage")}>
             <View style={styles.itemLeft}>

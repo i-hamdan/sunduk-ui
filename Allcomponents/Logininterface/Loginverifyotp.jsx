@@ -19,7 +19,7 @@ import {useNavigation, useRoute} from '@react-navigation/native';
 import CommonHeader from '../../Allcomponents/Reuseble componenets/CommonHeader';
 import {MessageQuestionIcon} from '@hugeicons/core-free-icons';
 
-// ✅ Remote Images (Nginx / VPS)
+//   Remote Images (Nginx / VPS)
 // NOTE: agar import path mismatch ho to isko apne project structure ke mutabiq adjust kar lena
 import { IMAGES } from '../../src/utils/constants/images';
 
@@ -98,7 +98,7 @@ export default function VerifyOtp() {
     );
   };
 
-  // ✅ Remote logo
+  //   Remote logo
   const logoSource = {uri: IMAGES.sunduqlogo};
 
   return (

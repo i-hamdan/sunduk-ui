@@ -130,10 +130,10 @@ describe('GlobalPotsScreen Component', () => {
   });
 
   // ═══════════════════════════════════════════════════════════════
-  // ✅ POSITIVE TEST CASES
+  //   POSITIVE TEST CASES
   // ═══════════════════════════════════════════════════════════════
 
-  describe('✅ Positive Cases', () => {
+  describe('  Positive Cases', () => {
 
     // 1. Component Renders Correctly
     test('should render header and category filters', async () => {
@@ -183,7 +183,7 @@ describe('GlobalPotsScreen Component', () => {
       });
     });
 
-    // ✅ FIX 1: Handle multiple "Education" text elements
+    //   FIX 1: Handle multiple "Education" text elements
     test('should display pot card with all details', async () => {
       global.fetch.mockResolvedValueOnce({
         ok: true,
@@ -215,7 +215,7 @@ describe('GlobalPotsScreen Component', () => {
       });
     });
 
-    // ✅ FIX 2: Handle multiple "Medical" text elements
+    //   FIX 2: Handle multiple "Medical" text elements
     test('should filter pots when category is selected', async () => {
       // First call - ALL category
       global.fetch.mockResolvedValueOnce({
@@ -303,7 +303,7 @@ describe('GlobalPotsScreen Component', () => {
       expect(mockNavigate).toHaveBeenCalledWith('GlobalPotChatTransactionScreen');
     });
 
-    // ✅ FIX 3: Refresh test - handle multiple fetch calls
+    //   FIX 3: Refresh test - handle multiple fetch calls
     test('should refresh pots on pull to refresh', async () => {
       global.fetch.mockResolvedValueOnce({
         ok: true,

@@ -21,8 +21,8 @@ import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppContext } from "../ContextApi";
-import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
 import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
+import { IMAGES } from '../../src/utils/constants/images';
 const { width } = Dimensions.get("window");
 
 const keypadKeys = [
@@ -183,7 +183,7 @@ export default function ResetMpinScreen() {
       {/* Body */}
       <View style={styles.container}>
         <View style={styles.content}>
-          <Image source={MPINLOCKimg} style={styles.lockImage} resizeMode="contain" />
+        <Image source={{uri:IMAGES.mpinlockimg}} style={styles.lockImage} resizeMode="contain" />
 
           <Text style={styles.title}>
            Reset a 4 digit MPIN

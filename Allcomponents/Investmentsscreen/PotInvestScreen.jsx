@@ -1,3 +1,4 @@
+
 import React, { useRef, useState, useEffect, useContext, useCallback } from "react";
 import {
   View,
@@ -18,7 +19,6 @@ import {
 import { LineChart } from "react-native-chart-kit";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
-  ArrowLeft02Icon,
   MessageQuestionIcon,
   MoreVerticalCircle01Icon,
   AutoConversationsIcon,
@@ -33,65 +33,74 @@ import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { ProgressBar } from "react-native-paper";
 import { BlurView } from "@react-native-community/blur";
-const { width } = Dimensions.get("window");
 import PieChart from "react-native-pie-chart";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CancelInvestmentModal from "./CancelInvestmentModal";
 import InvestmentLineChart from "./InvestmentLineChart";
 import InvestmentLineChartWithdrawalTrends from "./InvestmentLineChartWithdrawalTrends";
 
-import INVESTED from "../../assets/investimg.png";
-import cancleimg from "../../assets/cancelinvest.png";
-import notyetimg from "../../assets/notyet.png";
-
-import potimg from "../../assets/addpotimages/potimg.png";
-import carimg from "../../assets/addpotimages/carimg.png";
-import Homeimg from "../../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
-import wallet from "../../assets/addpotimages/Wallet.png";
-import bank from "../../assets/addpotimages/Bank.png";
-import QR from "../../assets/addpotimages/QR.png";
-import card from "../../assets/addpotimages/Card.png";
-import defaultimg from "../../assets/addpotimages/user.png";
-import investIcon from "../../assets/investimg.png";
-
-import { useFocusEffect, useIsFocused } from "@react-navigation/native";
+import { useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppContext } from "../ContextApi";
-
 import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
+//  VPS Images
+// NOTE: agar import path mismatch ho to adjust kar lena (e.g. "../../constants/images")
+import { IMAGES } from '../../src/utils/constants/images';
+
+const { width } = Dimensions.get("window");
 const screenWidth = Dimensions.get("window").width;
 
 // Keep section keys for overlays
 const SECTIONS = ["summary", "pie", "annual", "trends"];
 
-const PotInvestScreen = ({ navigation, route }) => {
-  const { pot: pot1, selectedRisk, riskId, expectedReturn, range, isCancelled } = route?.params ?? {};
-  const { BACKEND_URL } = useContext(AppContext);
-  
-  //  ADD DEBUG LOG
-  console.log("=== POT INVEST SCREEN LOADED ===");
-  console.log("pot1:", pot1);
-  console.log("pot1?.id:", pot1?.id);
-  console.log("isCancelled:", isCancelled);
-  console.log("================================");
+// helpers
+const asUri = (u) => ({ uri: u });
+const normalizeKey = (v) =>
+  String(v || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s/g, "")
+    .replace(/[0-9]/g, "");
 
-  //  NULL CHECK - Early return if no pot data
+const resolveImg = (img, fallback) => {
+  if (!img) return fallback;
+  if (typeof img === "string") return { uri: img };
+  if (typeof img === "object" && img.uri) return { uri: img.uri };
+  return img; // in case require(...) still exists somewhere
+};
+
+const IMG = {
+  invested: asUri(IMAGES.investimg),
+  cancelInvest: asUri(IMAGES.cancelinvest),
+  notyet: asUri(IMAGES.notyet),
+
+  pot: asUri(IMAGES.addpotimages.potimg),
+  car: asUri(IMAGES.addpotimages.carimg),
+  home: asUri(IMAGES.addpotimages.homeimg),
+  aeroplane: asUri(IMAGES.addpotimages.aeroplaneimg),
+  emergency: asUri(IMAGES.addpotimages.emergencyimg),
+  hajj: asUri(IMAGES.addpotimages.hajjimg),
+  education: asUri(IMAGES.addpotimages.eduactionimg),
+  wallet: asUri(IMAGES.addpotimages.wallet),
+  bank: asUri(IMAGES.addpotimages.bank),
+  qr: asUri(IMAGES.addpotimages.qr),
+  card: asUri(IMAGES.addpotimages.card),
+  user: asUri(IMAGES.addpotimages.user),
+};
+
+const PotInvestScreen = ({ navigation, route }) => {
+  const { pot: pot1, expectedReturn, isCancelled } = route?.params ?? {};
+  const { BACKEND_URL } = useContext(AppContext);
+
+  // NULL CHECK - Early return if no pot data
   if (!pot1 || !pot1.id) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-        <CommonHeader
-          title="Pot Invest"
-          alignLeft={true}
-          navigation={navigation}
-        />
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
+        <CommonHeader title="Pot Invest" alignLeft={true} navigation={navigation} />
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <ActivityIndicator size="large" color="#C19945" />
-          <Text style={{ marginTop: 10, color: '#666' }}>Loading...</Text>
+          <Text style={{ marginTop: 10, color: "#666" }}>Loading...</Text>
         </View>
       </SafeAreaView>
     );
@@ -99,11 +108,10 @@ const PotInvestScreen = ({ navigation, route }) => {
 
   const [pot, setpot] = useState({});
   const [transactions, setTransactions] = useState([]);
-  const [screenLoading, setScreenLoading] = useState(true);  //  ADD THIS
+  const [screenLoading, setScreenLoading] = useState(true);
 
   // Cancel Investment Loading State
   const [cancelLoading, setCancelLoading] = useState(false);
-  console.log(pot.riskLevel, "ye ye riskLevellllllllllllllllllllllllllllll");
 
   const fetchTransactions = async () => {
     try {
@@ -126,6 +134,7 @@ const PotInvestScreen = ({ navigation, route }) => {
           sortDirection: "desc",
         }),
       });
+
       const data = await res.json();
       if (res.ok && Array.isArray(data.transactionHistory)) {
         setTransactions(data.transactionHistory);
@@ -140,8 +149,8 @@ const PotInvestScreen = ({ navigation, route }) => {
 
   const fetchpotsdataforinvestment = async () => {
     try {
-      setScreenLoading(true);  //  ADD THIS
-      
+      setScreenLoading(true);
+
       const storedUser = await AsyncStorage.getItem("userData");
       const userData = storedUser ? JSON.parse(storedUser) : null;
       const uuid = userData?.uuid;
@@ -151,9 +160,7 @@ const PotInvestScreen = ({ navigation, route }) => {
         return;
       }
 
-      //  CHECK pot1.id exists
       if (!pot1?.id) {
-        console.log("pot1.id is undefined, skipping API call");
         setScreenLoading(false);
         return;
       }
@@ -172,31 +179,21 @@ const PotInvestScreen = ({ navigation, route }) => {
 
       const data = await res.json();
 
-      console.log("Investment API Response:", data);
-
       if (res.ok && data && !data.error) {
-        console.log(data, "ye PotInvestScreen ka data he");
         setpot(data);
-        
+
         // Enable blur if cancelled
         if (data.isCancelInvestment === true) {
           setBlurEnabled(true);
         }
       } else {
-        //  API failed - use isCancelled from params
-        console.log("Investment API failed, using isCancelled from params:", isCancelled);
-        if (isCancelled) {
-          setBlurEnabled(true);
-        }
+        if (isCancelled) setBlurEnabled(true);
       }
     } catch (error) {
       console.error("Error fetching wallets:", error);
-      //  On error - use isCancelled from params
-      if (isCancelled) {
-        setBlurEnabled(true);
-      }
+      if (isCancelled) setBlurEnabled(true);
     } finally {
-      setScreenLoading(false);  //  ADD THIS
+      setScreenLoading(false);
     }
   };
 
@@ -220,26 +217,15 @@ const PotInvestScreen = ({ navigation, route }) => {
   const [menuVisible, setMenuVisible] = useState(false);
   const [active, setActive] = useState(null);
 
-  //  Initialize blur from isCancelled param
+  // Initialize blur from isCancelled param
   const [blurEnabled, setBlurEnabled] = useState(isCancelled ?? false);
 
   // tooltip + investmentData for Invest Amount CTA
   const [showNotInvestedTooltip, setShowNotInvestedTooltip] = useState(false);
   const investmentData = { returnRate: expectedReturn ?? 10 };
 
-  useEffect(() => {
-    if (!blurEnabled) {
-      setOverlayPointerEvents({
-        summary: "none",
-        pie: "none",
-        annual: "none",
-        trends: "none",
-      });
-    }
-  }, [blurEnabled]);
-
   // fallback pot values
-  const potSaved = Math.floor(pot1?.saved) || 0;
+  const potSaved = Math.floor(Number(pot1?.saved || 0)) || 0;
   const potGoal = parseFloat(pot1?.goal) || 1;
   const potProgress = potGoal > 0 && !isNaN(potSaved / potGoal) ? potSaved / potGoal : 0;
 
@@ -281,6 +267,17 @@ const PotInvestScreen = ({ navigation, route }) => {
   const portfolioResumeTimerRef = useRef(null);
   const trendsResumeTimerRef = useRef(null);
 
+  useEffect(() => {
+    if (!blurEnabled) {
+      setOverlayPointerEvents({
+        summary: "none",
+        pie: "none",
+        annual: "none",
+        trends: "none",
+      });
+    }
+  }, [blurEnabled]);
+
   // chart data
   const chartDataLOW = [
     { value: 20, color: "#F91E4A" },
@@ -300,19 +297,18 @@ const PotInvestScreen = ({ navigation, route }) => {
     { value: 40, color: "#9400BD" },
   ];
 
-  // menu items
-// menu items - Dynamic based on blur state
-const menuItems = blurEnabled 
-  ? [
-      { id: 1, title: "Sharia Insights" },
-      { id: 2, title: "Risk Insights" },
-      { id: 3, title: "Invest Amount" },  //  When cancelled
-    ]
-  : [
-      { id: 1, title: "Sharia Insights" },
-      { id: 2, title: "Risk Insights" },
-      { id: 3, title: "Cancel Invest" },  //  When active
-    ];
+  // menu items - Dynamic based on blur state
+  const menuItems = blurEnabled
+    ? [
+        { id: 1, title: "Sharia Insights" },
+        { id: 2, title: "Risk Insights" },
+        { id: 3, title: "Invest Amount" },
+      ]
+    : [
+        { id: 1, title: "Sharia Insights" },
+        { id: 2, title: "Risk Insights" },
+        { id: 3, title: "Cancel Invest" },
+      ];
 
   // helpers: animate open / close for a given section
   const animateOpenSection = (section, duration = ANIM_DURATION) => {
@@ -402,25 +398,19 @@ const menuItems = blurEnabled
       });
 
       const data = await res.json();
-      console.log(data, "ye cancel investment ka data he");
 
       if (res.ok && data) {
-        console.log("Cancel Investment Success:", data);
-        Alert.alert(
-          "Success",
-          data.message || "Investment cancelled successfully!",
-          [
-            {
-              text: "OK",
-              onPress: () => {
-                setCancelModalVisible(false);
-                enableBlurAfterCancel();
-                fetchpotsdataforinvestment();
-                fetchTransactions();
-              },
+        Alert.alert("Success", data.message || "Investment cancelled successfully!", [
+          {
+            text: "OK",
+            onPress: () => {
+              setCancelModalVisible(false);
+              enableBlurAfterCancel();
+              fetchpotsdataforinvestment();
+              fetchTransactions();
             },
-          ]
-        );
+          },
+        ]);
       } else {
         Alert.alert("Error", data.message || "Failed to cancel investment");
         setCancelModalVisible(false);
@@ -461,8 +451,6 @@ const menuItems = blurEnabled
         }),
       ]).start();
     });
-
-    console.log("Withdraw confirmed. Blur enabled across sections.");
   };
 
   // cleanup timers on unmount
@@ -551,7 +539,7 @@ const menuItems = blurEnabled
         />
 
         <Animated.Image
-          source={cancleimg}
+          source={IMG.cancelInvest}
           style={[
             styles.cancelImg,
             {
@@ -632,13 +620,8 @@ const menuItems = blurEnabled
     }, USER_PAUSE_MS);
   };
 
-  const handleUserInteractPortfolio = () => {
-    pausePortfolioAutoplayThenResume();
-  };
-
-  const handleUserInteractTrends = () => {
-    pauseTrendsAutoplayThenResume();
-  };
+  const handleUserInteractPortfolio = () => pausePortfolioAutoplayThenResume();
+  const handleUserInteractTrends = () => pauseTrendsAutoplayThenResume();
 
   // Kick off autoplay initially
   useEffect(() => {
@@ -674,18 +657,14 @@ const menuItems = blurEnabled
     triggerTemporaryUnblurSection(sectionKey);
   };
 
-  //  LOADING STATE - Show loading while fetching data
+  // LOADING
   if (screenLoading) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-        <CommonHeader
-          title="Pot Invest"
-          alignLeft={true}
-          navigation={navigation}
-        />
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
+        <CommonHeader title="Pot Invest" alignLeft={true} navigation={navigation} />
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <ActivityIndicator size="large" color="#C19945" />
-          <Text style={{ marginTop: 10, color: '#666' }}>Loading investment data...</Text>
+          <Text style={{ marginTop: 10, color: "#666" }}>Loading investment data...</Text>
         </View>
       </SafeAreaView>
     );
@@ -693,7 +672,6 @@ const menuItems = blurEnabled
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
       <CommonHeader
         title="Pot Invest"
         alignLeft={true}
@@ -704,10 +682,7 @@ const menuItems = blurEnabled
               <HugeiconsIcon icon={MessageQuestionIcon} size={24} color="#C19945" />
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={{ marginLeft: scale(14) }}
-              onPress={() => setMenuVisible(true)}
-            >
+            <TouchableOpacity style={{ marginLeft: scale(14) }} onPress={() => setMenuVisible(true)}>
               <HugeiconsIcon icon={MoreVerticalCircle01Icon} size={24} color="#000" />
             </TouchableOpacity>
           </View>
@@ -715,63 +690,58 @@ const menuItems = blurEnabled
       />
 
       {/* Menu overlay */}
-     {/* Menu overlay */}
-{menuVisible && (
-  <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
-    <View style={styles.overlay}>
-      <TouchableWithoutFeedback>
-        <View style={styles.menuWrapper}>
-          {menuItems.map((item) => {
-            const isAct = active === item.id;
-            return (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.menuItem}
-                onPress={() => {
-                  setActive(item.id);
-                  setMenuVisible(false);
-                  
-                  if (item.title === "Cancel Invest") {
-                    //  Open cancel modal
-                    setCancelModalVisible(true);
-                  } else if (item.title === "Invest Amount") {
-                    //  Go to RiskLevel for re-invest
-                    SECTIONS.forEach((s) => {
-                      if (restoreTimerRefs[s]) {
-                        clearTimeout(restoreTimerRefs[s]);
-                        restoreTimerRefs[s] = null;
-                      }
-                    });
-                    setBlurEnabled(false);
-                    navigation.navigate("RiskLevel", { 
-                      pot: pot1, 
-                      fromPotInvest: true,
-                      isReInvest: true  //  CREATE API
-                    });
-                  } else if (item.title === "Sharia Insights") {
-                    // Handle Sharia Insights navigation
-                    navigation.navigate("TechnologyPvt");
-                  } else if (item.title === "Risk Insights") {
-                    // Handle Risk Insights navigation
-                    navigation.navigate("ShariaFunds");
-                  }
-                }}
-              >
-                <View style={[styles.dot, { backgroundColor: isAct ? "#C7A348" : "black" }]} />
-                <Text style={[styles.menuText, { color: isAct ? "#C7A348" : "black" }]}>
-                  {item.title}
-                </Text>
-                <View style={styles.rightDot} />
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </TouchableWithoutFeedback>
-    </View>
-  </TouchableWithoutFeedback>
-)}
+      {menuVisible && (
+        <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+          <View style={styles.overlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.menuWrapper}>
+                {menuItems.map((item) => {
+                  const isAct = active === item.id;
+                  return (
+                    <TouchableOpacity
+                      key={item.id}
+                      style={styles.menuItem}
+                      onPress={() => {
+                        setActive(item.id);
+                        setMenuVisible(false);
 
-      {/* Cancel Investment Modal with API Integration */}
+                        if (item.title === "Cancel Invest") {
+                          setCancelModalVisible(true);
+                        } else if (item.title === "Invest Amount") {
+                          SECTIONS.forEach((s) => {
+                            if (restoreTimerRefs[s]) {
+                              clearTimeout(restoreTimerRefs[s]);
+                              restoreTimerRefs[s] = null;
+                            }
+                          });
+                          setBlurEnabled(false);
+                          navigation.navigate("RiskLevel", {
+                            pot: pot1,
+                            fromPotInvest: true,
+                            isReInvest: true,
+                          });
+                        } else if (item.title === "Sharia Insights") {
+                          navigation.navigate("TechnologyPvt");
+                        } else if (item.title === "Risk Insights") {
+                          navigation.navigate("ShariaFunds");
+                        }
+                      }}
+                    >
+                      <View style={[styles.dot, { backgroundColor: isAct ? "#C7A348" : "black" }]} />
+                      <Text style={[styles.menuText, { color: isAct ? "#C7A348" : "black" }]}>
+                        {item.title}
+                      </Text>
+                      <View style={styles.rightDot} />
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      )}
+
+      {/* Cancel Investment Modal */}
       <CancelInvestmentModal
         visible={cancelModalVisible}
         onClose={() => setCancelModalVisible(false)}
@@ -785,23 +755,15 @@ const menuItems = blurEnabled
         }}
       />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: verticalScale(90) }}
-      >
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: verticalScale(90) }}>
         {/* Insight cards */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContainer}
-        >
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scrollContainer}>
           <View style={styles.card}>
             <View style={styles.cardHeader}>
               <View style={{ alignItems: "center" }}>
                 <Text style={styles.cardTitle}>Sharia Insights</Text>
                 <Text style={styles.cardSubtitle}>Grow The Halal Way</Text>
               </View>
-
               <TouchableOpacity style={{ marginTop: scale(8) }}>
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
@@ -814,7 +776,6 @@ const menuItems = blurEnabled
                 <Text style={styles.cardTitle}>Risk Insights</Text>
                 <Text style={styles.cardSubtitle}>Know. Invest. Grow.</Text>
               </View>
-
               <TouchableOpacity style={{ marginTop: scale(8) }}>
                 <Text style={styles.viewAllCardText}>View All</Text>
               </TouchableOpacity>
@@ -823,146 +784,115 @@ const menuItems = blurEnabled
         </ScrollView>
 
         {/* Top summary cards */}
-    {/* Top summary cards */}
-<View style={styles.topCardsRow}>
-  <TouchableOpacity style={styles.potCardContainer} activeOpacity={0.9}>
-    <View
-      style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-        <View style={styles.iconWrapper}>
-          <Image
-            source={
-              typeof pot1?.img === "string" ? { uri: pot1.img } : pot1?.img ?? emergencyimg
-            }
-            style={styles.potImage}
-          />
-        </View>
+        <View style={styles.topCardsRow}>
+          <TouchableOpacity style={styles.potCardContainer} activeOpacity={0.9}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+                <View style={styles.iconWrapper}>
+                  <Image source={resolveImg(pot1?.img, IMG.emergency)} style={styles.potImage} />
+                </View>
 
-        <View style={{ marginLeft: scale(5), flex: 1 }}>
-          {/*  FIXED - Risk Level / Not Invested */}
-          <View style={styles.listItem}>
-            {blurEnabled ? (
-              //  Cancelled - Show "Not Invested"
-              <>
-                <Text
-                  style={{
-                    color: "#999999",
-                    fontWeight: "500",
-                    fontSize: moderateScale(12),
-                  }}
-                >
-                  {"\u2022"} Not Invested
-                </Text>
-              </>
-            ) : (
-              //  Active - Show Risk Level
-              <>
-                <Text
-                  style={[
-                    styles.bullet,
-                    {
-                      color:
-                        pot?.riskLevel === "HIGH"
-                          ? "#B5179E"
-                          : pot?.riskLevel === "MEDIUM"
-                          ? "#FD9F47"
-                          : "#F4C430",
-                      fontWeight: "500",
-                      fontSize: moderateScale(12),
-                    },
-                  ]}
-                >
-                  {"\u2022"}
-                </Text>
-                <Text
-                  style={{
-                    color:
-                      pot?.riskLevel === "HIGH"
-                        ? "#B5179E"
-                        : pot?.riskLevel === "MEDIUM"
-                        ? "#FD9F47"
-                        : "#F4C430",
-                    fontWeight: "500",
-                    fontSize: moderateScale(12),
-                  }}
-                >
-                  {pot?.riskLevel?.charAt(0)}
-                  {pot?.riskLevel?.slice(1)?.toLowerCase()}
-                </Text>
-              </>
-            )}
+                <View style={{ marginLeft: scale(5), flex: 1 }}>
+                  <View style={styles.listItem}>
+                    {blurEnabled ? (
+                      <Text style={{ color: "#999999", fontWeight: "500", fontSize: moderateScale(12) }}>
+                        {"\u2022"} Not Invested
+                      </Text>
+                    ) : (
+                      <>
+                        <Text
+                          style={[
+                            styles.bullet,
+                            {
+                              color:
+                                pot?.riskLevel === "HIGH"
+                                  ? "#B5179E"
+                                  : pot?.riskLevel === "MEDIUM"
+                                  ? "#FD9F47"
+                                  : "#F4C430",
+                              fontWeight: "500",
+                              fontSize: moderateScale(12),
+                            },
+                          ]}
+                        >
+                          {"\u2022"}
+                        </Text>
+                        <Text
+                          style={{
+                            color:
+                              pot?.riskLevel === "HIGH"
+                                ? "#B5179E"
+                                : pot?.riskLevel === "MEDIUM"
+                                ? "#FD9F47"
+                                : "#F4C430",
+                            fontWeight: "500",
+                            fontSize: moderateScale(12),
+                          }}
+                        >
+                          {pot?.riskLevel?.charAt(0)}
+                          {pot?.riskLevel?.slice(1)?.toLowerCase()}
+                        </Text>
+                      </>
+                    )}
+                  </View>
+
+                  <Text style={styles.potTitle} numberOfLines={1} ellipsizeMode="tail">
+                    {pot1?.name ?? "Emergency"}
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: verticalScale(10) }}>
+              <Text style={styles.potAmount}>
+                <Text style={styles.potCurrency}>AED </Text>
+                {Number(potSaved).toLocaleString()}
+              </Text>
+              <Text style={styles.potGoal}>
+                <Text style={styles.potOfText}>of AED </Text>
+                {Number(potGoal).toLocaleString()}
+              </Text>
+            </View>
+
+            <ProgressBar progress={Math.min(Math.max(potProgress, 0), 1)} color="#C7A348" style={styles.progress} />
+            <Text style={styles.progressText}>{(potProgress * 100).toFixed(1)}% Complete</Text>
+          </TouchableOpacity>
+
+          {/* Net Profit & Loss */}
+          <View style={styles.summaryCard}>
+            <View style={{ flexDirection: "row", gap: scale(5), alignItems: "center" }}>
+              <View style={styles.cardIconGreen}>
+                <HugeiconsIcon icon={AutoConversationsIcon} size={34} color="rgba(10, 128, 14, 1)" strokeWidth={1.5} />
+              </View>
+              <Text style={styles.summaryTitle}>Net Profit & Loss</Text>
+            </View>
+
+            <Text style={[styles.summaryValue, { color: "black" }]}>
+              <Text style={{ color: "rgba(0,0,0,0.5)", fontSize: scale(9) }}>AED</Text>{" "}
+              {pot?.netProfitLoss}({pot?.profitLossPercent}%)
+            </Text>
+
+            <Text style={styles.summarySub}>{blurEnabled ? "Last time we invest" : "Last Month"}</Text>
+
+            <Text style={{ color: "#C7A348" }}>
+              <Text style={{ color: "rgba(0,0,0,0.5)", fontSize: scale(8), fontWeight: "500" }}>
+                AED{" "}
+              </Text>
+              {Number(potSaved).toLocaleString()}
+            </Text>
+
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onLongPress={() => onUserLongPressOverlay("summary")}
+              delayLongPress={0}
+              onPressIn={() => {
+                pausePortfolioAutoplayThenResume();
+                pauseTrendsAutoplayThenResume();
+              }}
+            >
+              <SectionOverlay section="summary" />
+            </Pressable>
           </View>
-          
-          <Text style={styles.potTitle} numberOfLines={1} ellipsizeMode="tail">
-            {pot1?.name ?? "Emergency"}
-          </Text>
-        </View>
-      </View>
-    </View>
-
-    <View
-      style={{ flexDirection: "row", justifyContent: "space-between", marginTop: verticalScale(10) }}
-    >
-      <Text style={styles.potAmount}>
-        <Text style={styles.potCurrency}>AED </Text>
-        {Number(potSaved).toLocaleString()}
-      </Text>
-      <Text style={styles.potGoal}>
-        <Text style={styles.potOfText}>of AED </Text>
-        {Number(potGoal).toLocaleString()}
-      </Text>
-    </View>
-  
-    <ProgressBar
-      progress={Math.min(Math.max(potProgress, 0), 1)}
-      color="#C7A348"
-      style={styles.progress}
-    />
-    <Text style={styles.progressText}>{(potProgress * 100).toFixed(1)}% Complete</Text>
-  </TouchableOpacity>
-
-  {/* Net Profit & Loss summary card - Rest same */}
-          {/* Net Profit & Loss summary card */}
-        {/* Net Profit & Loss summary card */}
-<View style={styles.summaryCard}>
-  <View style={{ flexDirection: "row", gap: scale(5), alignItems: "center" }}>
-    <View style={styles.cardIconGreen}>
-      <HugeiconsIcon
-        icon={AutoConversationsIcon}
-        size={34}
-        color="rgba(10, 128, 14, 1)"
-        strokeWidth={1.5}
-      />
-    </View>
-    <Text style={styles.summaryTitle}>Net Profit & Loss</Text>
-  </View>
-  <Text style={[styles.summaryValue, { color: "black" }]}>
-    <Text style={{ color: "rgba(0,0,0,0.5)", fontSize: scale(9) }}>AED</Text>{" "}
-    {pot?.netProfitLoss}({pot?.profitLossPercent}%)
-  </Text>
-  <Text style={styles.summarySub}>
-    {blurEnabled ? "Last time we invest" : "Last Month"}
-  </Text>
-  <Text style={{ color: "#C7A348" }}>
-    <Text style={{ color: "rgba(0,0,0,0.5)", fontSize: scale(8), fontWeight: "500" }}>
-      AED{" "}
-    </Text>
-    {Number(potSaved).toLocaleString()}  {/*  FIXED - Dynamic pot amount */}
-  </Text>
-
-  <Pressable
-    style={StyleSheet.absoluteFill}
-    onLongPress={() => onUserLongPressOverlay("summary")}
-    delayLongPress={0}
-    onPressIn={() => {
-      pausePortfolioAutoplayThenResume();
-      pauseTrendsAutoplayThenResume();
-    }}
-  >
-    <SectionOverlay section="summary" />
-  </Pressable>
-</View>
         </View>
 
         {/* Portfolio */}
@@ -970,91 +900,84 @@ const menuItems = blurEnabled
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Your Portfolio</Text>
 
-{!blurEnabled ? (
-  //  Change Risk - UPDATE API
-  <TouchableOpacity
-    onPress={() => {
-      if (portfolioScrollRef.current) {
-        const nextIndex = showProjectedReturn ? 0 : 1;
-        portfolioScrollRef.current.scrollTo({
-          x: nextIndex * screenWidth,
-          animated: true,
-        });
-        setShowProjectedReturn(!showProjectedReturn);
-      }
-      navigation.navigate("RiskLevel", { 
-        pot: pot1, 
-        fromPotInvest: true,
-        isReInvest: false
-      });
-    }}
-    style={{
-      borderWidth: 1,
-      borderColor: "#C7A348",
-      paddingHorizontal: scale(12),
-      paddingVertical: scale(7),
-      borderRadius: scale(10),
-    }}
-  >
-    <Text style={styles.manageText}>Change Risk</Text>
-  </TouchableOpacity>
-) : (
-  //  Invest Amount (after cancel) - Original UI
-  <TouchableOpacity
-    style={styles.investButton}
-    activeOpacity={0.8}
-    onPress={() => {
-      SECTIONS.forEach((s) => {
-        if (restoreTimerRefs[s]) {
-          clearTimeout(restoreTimerRefs[s]);
-          restoreTimerRefs[s] = null;
-        }
-      });
+            {!blurEnabled ? (
+              <TouchableOpacity
+                onPress={() => {
+                  if (portfolioScrollRef.current) {
+                    const nextIndex = showProjectedReturn ? 0 : 1;
+                    portfolioScrollRef.current.scrollTo({
+                      x: nextIndex * screenWidth,
+                      animated: true,
+                    });
+                    setShowProjectedReturn(!showProjectedReturn);
+                  }
+                  navigation.navigate("RiskLevel", {
+                    pot: pot1,
+                    fromPotInvest: true,
+                    isReInvest: false,
+                  });
+                }}
+                style={{
+                  borderWidth: 1,
+                  borderColor: "#C7A348",
+                  paddingHorizontal: scale(12),
+                  paddingVertical: scale(7),
+                  borderRadius: scale(10),
+                }}
+              >
+                <Text style={styles.manageText}>Change Risk</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={styles.investButton}
+                activeOpacity={0.8}
+                onPress={() => {
+                  SECTIONS.forEach((s) => {
+                    if (restoreTimerRefs[s]) {
+                      clearTimeout(restoreTimerRefs[s]);
+                      restoreTimerRefs[s] = null;
+                    }
+                  });
 
-      setBlurEnabled(false);
+                  setBlurEnabled(false);
 
-      navigation.navigate("RiskLevel", { 
-        pot: pot1, 
-        fromPotInvest: true,
-        isReInvest: true
-      });
-    }}
-  >
-    <View style={styles.investTextContainer}>
-      <View style={styles.underlineWrapper}>
-        <Text style={styles.investAmountText}>Invest Amount</Text>
-        <View style={styles.textUnderline} />
-      </View>
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <Text style={styles.investReturnText}>
-          Get 10% return
-        </Text>
-        <TouchableOpacity
-          style={{ marginLeft: 4 }}
-          onPress={() => setShowNotInvestedTooltip(!showNotInvestedTooltip)}
-          activeOpacity={0.7}
-        >
-          <HugeiconsIcon
-            icon={InformationCircleIcon}
-            size={14}
-            color="#00000075"
-            strokeWidth={2}
-          />
-        </TouchableOpacity>
-        {showNotInvestedTooltip && (
-          <View style={styles.tooltipWrapper}>
-            <View style={styles.tooltipBox}>
-              <Text style={styles.tooltipText}>
-                Returns shown are indicative and based on high-risk investment options.
-                Actual returns may vary.
-              </Text>
-            </View>
-          </View>
-        )}
-      </View>
-    </View>
-  </TouchableOpacity>
-)}
+                  navigation.navigate("RiskLevel", {
+                    pot: pot1,
+                    fromPotInvest: true,
+                    isReInvest: true,
+                  });
+                }}
+              >
+                <View style={styles.investTextContainer}>
+                  <View style={styles.underlineWrapper}>
+                    <Text style={styles.investAmountText}>Invest Amount</Text>
+                    <View style={styles.textUnderline} />
+                  </View>
+
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <Text style={styles.investReturnText}>Get {investmentData.returnRate}% return</Text>
+
+                    <TouchableOpacity
+                      style={{ marginLeft: 4 }}
+                      onPress={() => setShowNotInvestedTooltip(!showNotInvestedTooltip)}
+                      activeOpacity={0.7}
+                    >
+                      <HugeiconsIcon icon={InformationCircleIcon} size={14} color="#00000075" strokeWidth={2} />
+                    </TouchableOpacity>
+
+                    {showNotInvestedTooltip && (
+                      <View style={styles.tooltipWrapper}>
+                        <View style={styles.tooltipBox}>
+                          <Text style={styles.tooltipText}>
+                            Returns shown are indicative and based on high-risk investment options. Actual returns may vary.
+                          </Text>
+                        </View>
+                      </View>
+                    )}
+                  </View>
+                </View>
+              </TouchableOpacity>
+            )}
           </View>
 
           <ScrollView
@@ -1063,21 +986,12 @@ const menuItems = blurEnabled
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={onPortfolioMomentum}
-            onTouchStart={() => {
-              handleUserInteractPortfolio();
-            }}
-            onScrollBeginDrag={() => {
-              handleUserInteractPortfolio();
-            }}
+            onTouchStart={() => handleUserInteractPortfolio()}
+            onScrollBeginDrag={() => handleUserInteractPortfolio()}
           >
             <View style={{ flexDirection: "row", gap: scale(1) }}>
               {/* Pie Chart Card */}
-              <View
-                style={[
-                  styles.pieSection,
-                  { width: screenWidth - scale(32), borderRadius: scale(10) },
-                ]}
-              >
+              <View style={[styles.pieSection, { width: screenWidth - scale(32), borderRadius: scale(10) }]}>
                 <View style={styles.chartRow}>
                   <View style={styles.pieWrapper}>
                     <PieChart
@@ -1096,9 +1010,7 @@ const menuItems = blurEnabled
                       <Text style={styles.centerAED}>
                         AED <Text style={styles.centerValue}>{potSaved.toLocaleString()}</Text>
                       </Text>
-                      <Text style={styles.centerReturn}>
-                        {blurEnabled ? "Invested Value" : "Current Value"}
-                      </Text>
+                      <Text style={styles.centerReturn}>{blurEnabled ? "Invested Value" : "Current Value"}</Text>
                     </View>
                   </View>
 
@@ -1112,6 +1024,7 @@ const menuItems = blurEnabled
                         </Text>
                       </View>
                     )}
+
                     <View style={styles.legendItem}>
                       <View style={[styles.legendDot, { backgroundColor: "#9400BD" }]} />
                       <Text style={styles.legendText}>
@@ -1152,12 +1065,7 @@ const menuItems = blurEnabled
                 </View>
 
                 <View style={{ position: "absolute", right: scale(10), bottom: scale(10) }}>
-                  <HugeiconsIcon
-                    icon={InformationCircleIcon}
-                    size={24}
-                    color="#000000"
-                    strokeWidth={1.5}
-                  />
+                  <HugeiconsIcon icon={InformationCircleIcon} size={24} color="#000000" strokeWidth={1.5} />
                 </View>
 
                 {blurEnabled && (
@@ -1166,9 +1074,7 @@ const menuItems = blurEnabled
                     onLongPress={() => onUserLongPressOverlay("pie")}
                     delayLongPress={0}
                     pointerEvents={overlayPointerEvents["pie"] === "none" ? "none" : "auto"}
-                    onPressIn={() => {
-                      pausePortfolioAutoplayThenResume();
-                    }}
+                    onPressIn={() => pausePortfolioAutoplayThenResume()}
                   >
                     <SectionOverlay section="pie" />
                   </Pressable>
@@ -1217,32 +1123,11 @@ const menuItems = blurEnabled
                     />
                   </View>
 
-                  <View
-                    style={{
-                      justifyContent: "center",
-                      alignItems: "flex-start",
-                      flex: 1,
-                      paddingLeft: scale(40),
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: moderateScale(11),
-                        color: "#000",
-                        fontWeight: "500",
-                        marginBottom: scale(5),
-                      }}
-                    >
+                  <View style={{ justifyContent: "center", alignItems: "flex-start", flex: 1, paddingLeft: scale(40) }}>
+                    <Text style={{ fontSize: moderateScale(11), color: "#000", fontWeight: "500", marginBottom: scale(5) }}>
                       Projected Annual Return
                     </Text>
-                    <Text
-                      style={{
-                        color: "#0A800E",
-                        fontWeight: "700",
-                        fontSize: moderateScale(20),
-                        marginBottom: scale(4),
-                      }}
-                    >
+                    <Text style={{ color: "#0A800E", fontWeight: "700", fontSize: moderateScale(20), marginBottom: scale(4) }}>
                       +32.67%
                     </Text>
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -1253,21 +1138,12 @@ const menuItems = blurEnabled
                         strokeWidth={1.5}
                         style={{ marginRight: 4 }}
                       />
-                      <Text style={{ color: "rgba(0,0,0,0.5)", fontSize: moderateScale(11) }}>
-                        2 Hour Ago
-                      </Text>
+                      <Text style={{ color: "rgba(0,0,0,0.5)", fontSize: moderateScale(11) }}>2 Hour Ago</Text>
                     </View>
                   </View>
                 </View>
 
-                <View
-                  style={{
-                    marginTop: scale(6),
-                    position: "absolute",
-                    right: scale(10),
-                    bottom: scale(10),
-                  }}
-                >
+                <View style={{ marginTop: scale(6), position: "absolute", right: scale(10), bottom: scale(10) }}>
                   <HugeiconsIcon icon={InformationCircleIcon} size={24} color="#000" strokeWidth={1.5} />
                 </View>
 
@@ -1292,7 +1168,6 @@ const menuItems = blurEnabled
           {trendsIndex === 0 && (
             <>
               <Text style={styles.sectionTitle}>Investment & Withdrawal Trends</Text>
-
               <Text style={styles.subLabel}>
                 {blurEnabled ? "Last time we invest " : "Last Month "}
                 <Text style={{ color: "rgba(10,128,14,1)", fontWeight: "500" }}>
@@ -1308,12 +1183,8 @@ const menuItems = blurEnabled
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={onTrendsMomentum}
-            onTouchStart={() => {
-              handleUserInteractTrends();
-            }}
-            onScrollBeginDrag={() => {
-              handleUserInteractTrends();
-            }}
+            onTouchStart={() => handleUserInteractTrends()}
+            onScrollBeginDrag={() => handleUserInteractTrends()}
           >
             {/* Page 1: chart */}
             <View
@@ -1340,65 +1211,11 @@ const menuItems = blurEnabled
                 }}
               >
                 <View style={{ width: "100%", height: verticalScale(150) }}>
-                  {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={pot.withdrawalTrendsGraph}
-                  //   {
-
-                  //   Nov: [
-                  //     {
-                  //       rawDateTime: "2025-11-02T10:40:18.662000",
-                  //       rawDate: "2025-11-02",
-                  //       date: "02 November 2025 10:40:18",
-                  //       balance: 8100.42
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-11-15T14:27:09.345000",
-                  //       rawDate: "2025-11-15",
-                  //       date: "15 November 2025 14:27:09",
-                  //       balance: 8200.10
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-11-28T19:03:31.905000",
-                  //       rawDate: "2025-11-28",
-                  //       date: "28 November 2025 19:03:31",
-                  //       balance: 8300.66
-                  //     }
-                  //   ],
-
-                  //   Dec: [
-                  //     {
-                  //       rawDateTime: "2025-12-08T11:58:28.642346",
-                  //       rawDate: "2025-12-08",
-                  //       date: "08 December 2025 11:58:28",
-                  //       balance: 5000
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-12-09T14:57:14.596557",
-                  //       rawDate: "2025-12-09",
-                  //       date: "09 December 2025 14:57:14",
-                  //       balance: 1833.9050521963316
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-12-09T14:57:30.046912",
-                  //       rawDate: "2025-12-09",
-                  //       date: "09 December 2025 14:57:30",
-                  //       balance: 1863.9050521963316
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-12-09T15:00:38.233968",
-                  //       rawDate: "2025-12-09",
-                  //       date: "09 December 2025 15:00:38",
-                  //       balance: 2863.905052196332
-                  //     },
-                  //     {
-                  //       rawDateTime: "2025-12-09T15:32:00.254646",
-                  //       rawDate: "2025-12-09",
-                  //       date: "09 December 2025 15:32:00",
-                  //       balance: 2853.905052196332
-                  //     }
-                  //   ],
-                  // }
-                  
-                  /> : <InvestmentLineChart data={pot.dailyInvestmentGraph} />}
+                  {trendsIndex === 0 ? (
+                    <InvestmentLineChartWithdrawalTrends data={pot.withdrawalTrendsGraph} />
+                  ) : (
+                    <InvestmentLineChart data={pot.dailyInvestmentGraph} />
+                  )}
                 </View>
               </View>
 
@@ -1416,9 +1233,7 @@ const menuItems = blurEnabled
             </View>
 
             {/* Page 2: performance metrics */}
-            <View
-              style={[styles.performanceContainer, { width: screenWidth - scale(32), marginLeft: scale(0) }]}
-            >
+            <View style={[styles.performanceContainer, { width: screenWidth - scale(32), marginLeft: scale(0) }]}>
               {trendsIndex === 1 && (
                 <Text style={styles.performanceHeading}>
                   {blurEnabled ? "Investment Performance" : "Investment Performance"}
@@ -1442,65 +1257,11 @@ const menuItems = blurEnabled
 
                 <View style={styles.performanceRightCard}>
                   <View style={styles.chartWrapperRight}>
-                    {trendsIndex === 0 ? <InvestmentLineChartWithdrawalTrends data={pot.withdrawalTrendsGraph}
-                    //   {
-
-                    //   Nov: [
-                    //     {
-                    //       rawDateTime: "2025-11-02T10:40:18.662000",
-                    //       rawDate: "2025-11-02",
-                    //       date: "02 November 2025 10:40:18",
-                    //       balance: 8100.42
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-11-15T14:27:09.345000",
-                    //       rawDate: "2025-11-15",
-                    //       date: "15 November 2025 14:27:09",
-                    //       balance: 8200.10
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-11-28T19:03:31.905000",
-                    //       rawDate: "2025-11-28",
-                    //       date: "28 November 2025 19:03:31",
-                    //       balance: 8300.66
-                    //     }
-                    //   ],
-
-                    //   Dec: [
-                    //     {
-                    //       rawDateTime: "2025-12-08T11:58:28.642346",
-                    //       rawDate: "2025-12-08",
-                    //       date: "08 December 2025 11:58:28",
-                    //       balance: 5000
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-12-09T14:57:14.596557",
-                    //       rawDate: "2025-12-09",
-                    //       date: "09 December 2025 14:57:14",
-                    //       balance: 1833.9050521963316
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-12-09T14:57:30.046912",
-                    //       rawDate: "2025-12-09",
-                    //       date: "09 December 2025 14:57:30",
-                    //       balance: 1863.9050521963316
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-12-09T15:00:38.233968",
-                    //       rawDate: "2025-12-09",
-                    //       date: "09 December 2025 15:00:38",
-                    //       balance: 2863.905052196332
-                    //     },
-                    //     {
-                    //       rawDateTime: "2025-12-09T15:32:00.254646",
-                    //       rawDate: "2025-12-09",
-                    //       date: "09 December 2025 15:32:00",
-                    //       balance: 2853.905052196332
-                    //     }
-                    //   ],
-                    // }
-                    
-                    /> : <InvestmentLineChart data={pot.dailyInvestmentGraph} />}
+                    {trendsIndex === 0 ? (
+                      <InvestmentLineChartWithdrawalTrends data={pot.withdrawalTrendsGraph} />
+                    ) : (
+                      <InvestmentLineChart data={pot.dailyInvestmentGraph} />
+                    )}
                   </View>
                 </View>
 
@@ -1521,16 +1282,9 @@ const menuItems = blurEnabled
         </View>
 
         {/* Investment History */}
-        <View
-          style={{
-            paddingHorizontal: scale(15),
-            marginTop: trendsIndex === 0 ? 0 : scale(20),
-          }}
-        >
+        <View style={{ paddingHorizontal: scale(15), marginTop: trendsIndex === 0 ? 0 : scale(20) }}>
           <View style={styles.transactionHeader}>
-            <Text style={[styles.transactionTitle, { fontSize: moderateScale(16) }]}>
-              Investment History
-            </Text>
+            <Text style={[styles.transactionTitle, { fontSize: moderateScale(16) }]}>Investment History</Text>
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate("PotInvestmentTransactionHistory", {
@@ -1553,22 +1307,34 @@ const menuItems = blurEnabled
               const isFailed = item.status === "FAILED";
 
               const potIcons = {
-                car: carimg,
-                home: Homeimg,
-                aeroplane: aeroplaneimg,
-                vacation: aeroplaneimg,
-                emergency: emergencyimg,
-                hajj: hajjimg,
-                education: eduactionimg,
-                mainwallet: wallet,
-                external: defaultimg,
-                INVESTED: INVESTED,
-                default: potimg,
+                car: IMG.car,
+                home: IMG.home,
+                aeroplane: IMG.aeroplane,
+                vacation: IMG.aeroplane,
+                emergency: IMG.emergency,
+                hajj: IMG.hajj,
+                education: IMG.education,
+                mainwallet: IMG.wallet,
+                wallet: IMG.wallet,
+                external: IMG.user,
+                INVESTED: IMG.invested,
+                invested: IMG.invested,
+                default: IMG.pot,
               };
 
               const getIcon = (name) => {
                 if (!name) return potIcons.default;
-                const key = name.toLowerCase().replace(/\s/g, "");
+
+                // if already {uri: ...}
+                if (typeof name === "object") {
+                  if (name.uri) return { uri: name.uri };
+                  return name;
+                }
+
+                const s = String(name);
+                if (s.startsWith("http://") || s.startsWith("https://")) return { uri: s };
+
+                const key = normalizeKey(s);
                 return potIcons[key] || potIcons.default;
               };
 
@@ -1580,15 +1346,10 @@ const menuItems = blurEnabled
               );
 
               let paymentText = null;
-
               if (item.transactionLevel === "EXTERNAL") {
-                if (item.paymentMethod == "PHONE_NUMBER") {
-                  paymentText = "Mobile";
-                } else if (item.paymentMethod == "CARD") {
-                  paymentText = "Card";
-                } else {
-                  paymentText = item.paymentMethod;
-                }
+                if (item.paymentMethod == "PHONE_NUMBER") paymentText = "Mobile";
+                else if (item.paymentMethod == "CARD") paymentText = "Card";
+                else paymentText = item.paymentMethod;
               } else {
                 paymentText = "Internal";
               }
@@ -1608,13 +1369,6 @@ const menuItems = blurEnabled
                     },
                   ]}
                   onPress={() => {
-                    console.log("Navigating to transactiondetails from PotsDetail.jsx with:", {
-                      status: item.status,
-                      sourceId: item.fromWalletId,
-                      targetId: item.toWalletId,
-                      transactionGroupId: item.transactionId,
-                    });
-
                     navigation.navigate("TransactionDetailsScreen", {
                       data: {
                         name: externalLabel || "Unknown",
@@ -1644,70 +1398,54 @@ const menuItems = blurEnabled
                   <View style={{ flex: 1 }}>
                     {item?.riskLevel && (
                       <View style={styles.listItem}>
-  {blurEnabled ? (
-    //  When cancelled - Show "Not Invested"
-    <>
-      <Text
-        style={[
-          styles.bullet,
-          {
-            color: "#999999",
-            fontWeight: "500",
-            fontSize: moderateScale(12),
-          },
-        ]}
-      >
-        {"\u2022"}
-      </Text>
-      <Text
-        style={{
-          color: "#999999",
-          fontWeight: "500",
-          fontSize: moderateScale(12),
-        }}
-      >
-        Not Invested
-      </Text>
-    </>
-  ) : (
-    //  When active - Show Risk Level
-    <>
-      <Text
-        style={[
-          styles.bullet,
-          {
-            color:
-              pot?.riskLevel === "HIGH"
-                ? "#B5179E"
-                : pot?.riskLevel === "MEDIUM"
-                ? "#FD9F47"
-                : "#F4C430",
-            fontWeight: "500",
-            fontSize: moderateScale(12),
-          },
-        ]}
-      >
-        {"\u2022"}
-      </Text>
-      <Text
-        style={{
-          color:
-            pot?.riskLevel === "HIGH"
-              ? "#B5179E"
-              : pot?.riskLevel === "MEDIUM"
-              ? "#FD9F47"
-              : "#F4C430",
-          fontWeight: "500",
-          fontSize: moderateScale(12),
-        }}
-      >
-        {pot?.riskLevel?.charAt(0)}
-        {pot?.riskLevel?.slice(1)?.toLowerCase()}
-      </Text>
-    </>
-  )}
-</View>
+                        {blurEnabled ? (
+                          <>
+                            <Text style={[styles.bullet, { color: "#999999", fontWeight: "500", fontSize: moderateScale(12) }]}>
+                              {"\u2022"}
+                            </Text>
+                            <Text style={{ color: "#999999", fontWeight: "500", fontSize: moderateScale(12) }}>
+                              Not Invested
+                            </Text>
+                          </>
+                        ) : (
+                          <>
+                            <Text
+                              style={[
+                                styles.bullet,
+                                {
+                                  color:
+                                    pot?.riskLevel === "HIGH"
+                                      ? "#B5179E"
+                                      : pot?.riskLevel === "MEDIUM"
+                                      ? "#FD9F47"
+                                      : "#F4C430",
+                                  fontWeight: "500",
+                                  fontSize: moderateScale(12),
+                                },
+                              ]}
+                            >
+                              {"\u2022"}
+                            </Text>
+                            <Text
+                              style={{
+                                color:
+                                  pot?.riskLevel === "HIGH"
+                                    ? "#B5179E"
+                                    : pot?.riskLevel === "MEDIUM"
+                                    ? "#FD9F47"
+                                    : "#F4C430",
+                                fontWeight: "500",
+                                fontSize: moderateScale(12),
+                              }}
+                            >
+                              {pot?.riskLevel?.charAt(0)}
+                              {pot?.riskLevel?.slice(1)?.toLowerCase()}
+                            </Text>
+                          </>
+                        )}
+                      </View>
                     )}
+
                     <Text style={styles.txnDescription}>{topLine}</Text>
                     <Text style={styles.txnName}>{externalLabel || "Unknown"}</Text>
                     <Text style={styles.txnDate}>{item.date}</Text>
@@ -1748,42 +1486,11 @@ const menuItems = blurEnabled
                         </Text>
                       </View>
                     )}
+
                     {isFailed && (
-                      <View
-                        style={{
-                          color: "red",
-                          fontSize: RFValue(10),
-                          fontWeight: "700",
-                          marginTop: 4,
-                          flexDirection: "row",
-                          gap: scale(4),
-                          justifyContent: "flex-end",
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: "red",
-                            fontSize: RFValue(10),
-                            fontWeight: "700",
-                            marginTop: 4,
-                            flexDirection: "row",
-                            gap: scale(5),
-                          }}
-                        >
-                          Failed
-                        </Text>
-                        <View
-                          style={{
-                            color: "red",
-                            fontSize: RFValue(10),
-                            fontWeight: "700",
-                            marginTop: 4,
-                            flexDirection: "row",
-                            gap: scale(5),
-                          }}
-                        >
-                          <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
-                        </View>
+                      <View style={{ flexDirection: "row", gap: scale(4), marginTop: 4, justifyContent: "flex-end" }}>
+                        <Text style={{ color: "red", fontSize: RFValue(10), fontWeight: "700" }}>Failed</Text>
+                        <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
                       </View>
                     )}
                   </View>
@@ -1792,7 +1499,7 @@ const menuItems = blurEnabled
             })
           ) : (
             <View style={styles.emptyTransactionsWrapper}>
-              <Image style={styles.notyetimg} source={notyetimg} />
+              <Image style={styles.notyetimg} source={IMG.notyet} />
               <Text style={styles.emptyTransactionsText}>You don't have pot transaction yet</Text>
             </View>
           )}
@@ -2045,30 +1752,6 @@ const styles = StyleSheet.create({
     paddingRight: scale(10),
     width: "100%",
   },
-  historyCard: {
-    flexDirection: "row",
-    backgroundColor: "white",
-    borderRadius: scale(12),
-    padding: scale(12),
-    marginBottom: verticalScale(12),
-    alignItems: "center",
-    borderColor: "rgba(193,153,69,0.3)",
-    borderWidth: 1,
-  },
-  description: { fontSize: RFValue(12), color: "rgba(0,0,0,0.46)" },
-  leftIconWrapper: {
-    width: scale(48),
-    height: scale(48),
-    borderRadius: scale(48),
-    backgroundColor: "rgba(193,153,69,0.3)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(12),
-    borderWidth: 1,
-    borderColor: "rgba(193,153,69,0.3)",
-  },
-  date: { fontSize: RFValue(10), color: "gray", marginTop: 2 },
-  amount: { fontSize: RFValue(13), fontWeight: "600", color: "#000" },
 
   buttonRow: {
     position: "absolute",
@@ -2165,6 +1848,7 @@ const styles = StyleSheet.create({
   },
   menuText: { fontSize: scale(12) },
   dot: { width: scale(8), height: scale(8), borderRadius: 50 },
+  rightDot: { width: 1, height: 1 }, // just to keep layout same (your old code had it)
   overlayChart: {
     position: "absolute",
     left: 0,
@@ -2178,10 +1862,7 @@ const styles = StyleSheet.create({
 
   cancelImg: {
     position: "absolute",
-    width: scale(70),
-    height: scale(70),
     tintColor: "lightgray",
-    opacity: 0.48,
     shadowColor: "#000",
     shadowOpacity: 0.3,
     shadowRadius: 6,
@@ -2205,37 +1886,51 @@ const styles = StyleSheet.create({
     width: "100%",
   },
 
-  textUnderline: { position: 'absolute', bottom: 0, height: 1, width: '90%', backgroundColor: '#C19945' },
+  textUnderline: { position: "absolute", bottom: 0, height: 1, width: "90%", backgroundColor: "#C19945" },
 
-  investReturnText: { color: '#00000075', fontWeight: '600', fontSize: RFValue(9), textAlign: 'right', width: '100%', marginTop: 2 },
-  tooltipWrapper: { position: 'absolute', top: verticalScale(16), right: scale(4), zIndex: 999, alignItems: 'center' },
+  investReturnText: {
+    color: "#00000075",
+    fontWeight: "600",
+    fontSize: RFValue(9),
+    textAlign: "right",
+    width: "100%",
+    marginTop: 2,
+  },
+  tooltipWrapper: { position: "absolute", top: verticalScale(16), right: scale(4), zIndex: 999, alignItems: "center" },
 
-  tooltipBox: { backgroundColor: 'white', borderWidth: 1, borderColor: '#C19945', borderTopLeftRadius: moderateScale(10), borderBottomRightRadius: moderateScale(10), borderBottomLeftRadius: moderateScale(10), paddingVertical: verticalScale(2), paddingHorizontal: scale(6), maxWidth: scale(280), shadowColor: '#C19945', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 3.84, elevation: 10 },
-  tooltipText: { fontSize: RFValue(8), color: '#C19945', textAlign: 'right', fontWeight: '500' },
+  tooltipBox: {
+    backgroundColor: "white",
+    borderWidth: 1,
+    borderColor: "#C19945",
+    borderTopLeftRadius: moderateScale(10),
+    borderBottomRightRadius: moderateScale(10),
+    borderBottomLeftRadius: moderateScale(10),
+    paddingVertical: verticalScale(2),
+    paddingHorizontal: scale(6),
+    maxWidth: scale(280),
+    shadowColor: "#C19945",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 10,
+  },
+  tooltipText: { fontSize: RFValue(8), color: "#C19945", textAlign: "right", fontWeight: "500" },
 
-  icon: { width: scale(38), height: scale(38), resizeMode: "contain" },
   periodWrapper: { marginBottom: scale(10), paddingVertical: scale(3) },
   periodText: { fontSize: scale(10), color: "#00000090", fontWeight: "600" },
-  listItem: {
+  periodBold: { fontWeight: "700", color: "#000" },
+
+  listItem: { flexDirection: "row", alignItems: "center" },
+  bullet: { fontSize: moderateScale(12), lineHeight: verticalScale(16), marginRight: scale(2) },
+
+  transactionHeader: {
     flexDirection: "row",
     alignItems: "center",
-  },
-
-  bullet: {
-    fontSize: moderateScale(12),
-    lineHeight: verticalScale(16),
-    marginRight: scale(2),
-  },
-  transactionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
     marginBottom: verticalScale(16),
   },
-  transactionTitle: { fontWeight: '500', color: '#000', fontSize: moderateScale(14), },
-  viewAllText: { fontSize: moderateScale(12), fontWeight: '400', color: '#000' },
-
-  // transactions
+  transactionTitle: { fontWeight: "500", color: "#000", fontSize: moderateScale(14) },
+  viewAllText: { fontSize: moderateScale(12), fontWeight: "400", color: "#000" },
 
   emptyTransactionsText: {
     fontSize: moderateScale(18),
@@ -2254,27 +1949,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     shadowRadius: 4,
   },
-  txnLeft: {
-    width: scale(50),
-    height: scale(50),
-    borderRadius: scale(50),
-    backgroundColor: "rgba(193, 153, 69, 0.3)",
-    borderColor: "rgba(193, 153, 69, 0.3)",
-    borderWidth: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(12),
-  },
-  txnIcon: {
-    width: scale(34),
-    height: scale(34),
-    resizeMode: "contain",
-  },
 
-  emptyTransactionsWrapper: {
-    alignItems: 'center',
-    marginTop: verticalScale(70),
-  },
+  emptyTransactionsWrapper: { alignItems: "center", marginTop: verticalScale(70) },
 
   txnLeftIconWrapper: {
     width: 50,
@@ -2287,47 +1963,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(193, 153, 69, 0.3)",
   },
-  txnIconBig: {
-    width: 40,
-    height: 40,
-    resizeMode: "contain",
-  },
-  txnDescription: {
-    fontSize: RFValue(10),
-    color: "rgba(0, 0, 0, 0.46)",
-    // backgroundColor
-  },
-  txnDate: {
-    fontSize: RFValue(10),
-    color: "gray",
-  },
-  txnName:{
-    fontSize: RFValue(10),
-    color: "#000",
-     fontWeight: "600",
-  },
-  txnAmount: {
-    fontSize: RFValue(14),
-    fontWeight: "500",
-    color: "#000",
-  },
-  txnPotName: {
-    fontSize: RFValue(10),
-    color: "rgba(0, 0, 0, 0.46)",
-    fontWeight: "400",
-    marginRight: 4,
-  },
-  notyetimg: {
-    width: scale(50),
-    height: scale(50),
-    resizeMode: "contain",
-  },
-  txnPotIcon: {
-    width: scale(24),
-    height: scale(24),
-    resizeMode: "contain",
-  },
-
-
-
+  txnIconBig: { width: 40, height: 40, resizeMode: "contain" },
+  txnDescription: { fontSize: RFValue(10), color: "rgba(0, 0, 0, 0.46)" },
+  txnDate: { fontSize: RFValue(10), color: "gray" },
+  txnName: { fontSize: RFValue(10), color: "#000", fontWeight: "600" },
+  txnAmount: { fontSize: RFValue(14), fontWeight: "500", color: "#000" },
+  txnPotName: { fontSize: RFValue(10), color: "rgba(0, 0, 0, 0.46)", fontWeight: "400", marginRight: 4 },
+  notyetimg: { width: scale(50), height: scale(50), resizeMode: "contain" },
+  txnPotIcon: { width: scale(24), height: scale(24), resizeMode: "contain" },
 });

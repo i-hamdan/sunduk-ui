@@ -187,7 +187,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
       {/* Header with Title */}
       <CommonHeader
         navigation={navigation}
-        title={headerTitle}   // ✅ yahan title pass hoga
+        title={headerTitle}   //   yahan title pass hoga
         rightComponent={
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <TouchableOpacity style={{ marginLeft: scale(14) }}>

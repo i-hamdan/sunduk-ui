@@ -24,7 +24,7 @@ import {
   Tick02Icon,
 } from '@hugeicons/core-free-icons';
 
-// ✅ Remote Images (Nginx / VPS)
+//   Remote Images (Nginx / VPS)
 // NOTE: agar import path mismatch ho to isko apne project structure ke mutabiq adjust kar lena
 import { IMAGES } from '../../src/utils/constants/images';
 
@@ -98,7 +98,7 @@ export default function LoginFlow() {
     // TODO: integrate googleLogin (aapke purane Login.js wali)
   };
 
-  // ✅ Remote logo source
+  //   Remote logo source
   const logoSource = {uri: IMAGES.sunduqlogo};
 
   return (

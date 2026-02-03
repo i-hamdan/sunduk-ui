@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useCallback } from "react";
+import React, {useState, useContext, useEffect, useCallback} from "react";
 import {
   View,
   Text,
@@ -11,22 +11,24 @@ import {
   Modal,
   Alert,
 } from "react-native";
-import { useNavigation, useRoute } from "@react-navigation/native";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft02Icon, MessageQuestionIcon } from "@hugeicons/core-free-icons";
-import { WebView } from "react-native-webview";
-import { Linking } from "react-native";
+import {useNavigation, useRoute} from "@react-navigation/native";
+import {WebView} from "react-native-webview";
+import {Linking} from "react-native";
 import CookieManager from "@react-native-cookies/cookies";
 import axios from "axios";
-import { scale, verticalScale, moderateScale } from "react-native-size-matters";
-import { RFValue } from "react-native-responsive-fontsize";
-import { AppContext } from "../../Allcomponents/ContextApi";
-import MPINLOCKimg from "../../assets/MPINLOCKimg.png";
-import { SafeAreaView } from "react-native-safe-area-context";
-import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
-import faildimg from "../../assets/addpotimages/Failed-removebg-preview.png";
+import {scale, verticalScale, moderateScale} from "react-native-size-matters";
+import {RFValue} from "react-native-responsive-fontsize";
+import {SafeAreaView} from "react-native-safe-area-context";
+
+import {AppContext} from "../../Allcomponents/ContextApi";
 import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
-const { width } = Dimensions.get("window");
+import {MessageQuestionIcon} from "@hugeicons/core-free-icons";
+
+//   VPS images
+// NOTE: agar import path mismatch ho to apne project structure ke mutabiq adjust kar lena
+import { IMAGES } from '../../src/utils/constants/images';
+
+const {width} = Dimensions.get("window");
 
 const keypadKeys = [
   ["1", "2", "3"],
@@ -48,18 +50,22 @@ const keyLetters = {
   0: "",
 };
 
+const BTN_GOLD = "#c79b4b";
+
 const ExternalAuthMPIN = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { BACKEND_URL, showSuccess, showFailed, WithdrawalDepositCheck } = useContext(AppContext);
+
+  const {BACKEND_URL, showSuccess, showFailed} = useContext(AppContext);
+
   const {
     uuid,
     amount,
-    remark,                    // Include remark if needed in success context
+    remark,
     walletId,
     Name,
     Img,
-    date,   // 👈 use formatted date
+    date,
     moneytransfertype,
     paymentMethod,
     // target
@@ -80,9 +86,13 @@ const ExternalAuthMPIN = () => {
   const [stripeUrl, setStripeUrl] = useState("");
   const [showWebView, setShowWebView] = useState(false);
 
-  // 🟡 Modal state
+  // modal state
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
+
+  //   VPS image sources
+  const lockImgSource = {uri: IMAGES.mpinlockimg};
+  const failedImgSource = {uri: IMAGES.addpotimages.failedRemovebgPreview};
 
   const handleKeyPress = (k) => {
     setErrorText("");
@@ -116,16 +126,17 @@ const ExternalAuthMPIN = () => {
         paymentMethod,
       };
 
-      const response = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, {
-        withCredentials: true,
-      });
+      const response = await axios.post(
+        `${BACKEND_URL}/api/sunduk-service/wallet`,
+        payload,
+        {withCredentials: true}
+      );
 
       const cookies = await CookieManager.get(BACKEND_URL);
       const stripe = cookies?.stripe_checkout_url?.value;
 
       // 🛑 Handle FAIL or incorrect/locked MPIN
       const msg = response.data?.message?.toLowerCase() || "";
-
       if (
         response.data?.status === "FAILED" ||
         msg.includes("incorrect") ||
@@ -135,7 +146,7 @@ const ExternalAuthMPIN = () => {
         setModalMessage(response.data?.message || "Incorrect MPIN entered");
         setModalVisible(true);
         setPin("");
-        setLoading(false); // 🛑 Stop loader when MPIN is wrong
+        setLoading(false);
         return;
       }
 
@@ -156,14 +167,9 @@ const ExternalAuthMPIN = () => {
 
       setModalMessage(backendMsg);
       setModalVisible(true);
-      setLoading(false); // 🛑 Stop loader on backend or network error
+      setLoading(false);
     }
-
   };
-
-  // same deep link code here (unchanged)
-  // ...
-
 
   // 🔗 Handle deep link from Stripe
   const handleDeepLink = useCallback(
@@ -183,9 +189,14 @@ const ExternalAuthMPIN = () => {
           sortBy: "dateTime",
           sortDirection: "desc",
         };
-        const res = await axios.post(`${BACKEND_URL}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+
+        const res = await axios.post(
+          `${BACKEND_URL}/api/sunduk-service/wallet`,
+          payload,
+          {withCredentials: true}
+        );
+
         const latest = res.data?.transactionHistory?.[0];
-        console.log(latest, "latestttttttttttttttttttttttttttt")
 
         if (latest) {
           const formatted = {
@@ -212,18 +223,42 @@ const ExternalAuthMPIN = () => {
           if (isSuccess) showSuccess(formatted, pot);
           if (isFailed) showFailed(formatted, pot);
         }
-      } catch (error) {
-        console.error("DeepLink Error:", error);
+      } catch (err) {
+        console.error("DeepLink Error:", err);
       } finally {
         setPin("");
         navigation.goBack();
       }
     },
-    [uuid, pot, cameFromHome]
+    [
+      BACKEND_URL,
+      uuid,
+      amount,
+      remark,
+      walletId,
+      Name,
+      Img,
+      date,
+      moneytransfertype,
+      paymentMethod,
+      leftsideLabel,
+      leftsideImage,
+      leftsideId,
+      rightsideLabel,
+      rightsideImage,
+      rightsideId,
+      cameFromHome,
+      pot,
+      navigation,
+      showSuccess,
+      showFailed,
+    ]
   );
 
   useEffect(() => {
-    const subscription = Linking.addEventListener("url", (event) => handleDeepLink(event.url));
+    const subscription = Linking.addEventListener("url", (event) =>
+      handleDeepLink(event.url)
+    );
     Linking.getInitialURL().then((url) => url && handleDeepLink(url));
     return () => subscription.remove();
   }, [handleDeepLink]);
@@ -234,7 +269,10 @@ const ExternalAuthMPIN = () => {
       dots.push(
         <View
           key={i}
-          style={[styles.dot, i < value.length ? styles.dotFilled : styles.dotEmpty]}
+          style={[
+            styles.dot,
+            i < value.length ? styles.dotFilled : styles.dotEmpty,
+          ]}
         />
       );
     }
@@ -245,32 +283,39 @@ const ExternalAuthMPIN = () => {
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="#f8f6f2" />
 
-      {/* Header */}
-    <CommonHeader
-  title="Authorize MPIN"
-  navigation={navigation}
-  rightIcon={MessageQuestionIcon}
-/>
+      <CommonHeader
+        title="Authorize MPIN"
+        navigation={navigation}
+        rightIcon={MessageQuestionIcon}
+      />
 
       {/* Body */}
       <View style={styles.container}>
         <View style={styles.content}>
-          <Image source={MPINLOCKimg} style={styles.lockImage} resizeMode="contain" />
+          <Image source={lockImgSource} style={styles.lockImage} resizeMode="contain" />
+
           <Text style={styles.title}>Enter your MPIN</Text>
-          <Text style={styles.smallNote}>Please enter your 4-digit MPIN to authorize payment</Text>
+          <Text style={styles.smallNote}>
+            Please enter your 4-digit MPIN to authorize payment
+          </Text>
 
           {renderDots(pin)}
-
           {errorText ? <Text style={styles.errorText}>{errorText}</Text> : null}
 
           {loading ? (
-            <ActivityIndicator size="large" color="#C19945" style={{ marginVertical: 12 }} />
+            <ActivityIndicator
+              size="large"
+              color="#C19945"
+              style={{marginVertical: 12}}
+            />
           ) : (
             <TouchableOpacity
-              style={[styles.primaryButton, { opacity: pin.length === 4 ? 1 : 0.8 }]}
+              style={[
+                styles.primaryButton,
+                {opacity: pin.length === 4 ? 1 : 0.8},
+              ]}
               onPress={handleVerify}
-              activeOpacity={0.8}
-            >
+              activeOpacity={0.8}>
               <Text style={styles.primaryButtonText}>Authorize & Continue</Text>
             </TouchableOpacity>
           )}
@@ -296,14 +341,12 @@ const ExternalAuthMPIN = () => {
                             ? "rgba(255,244,228,1)"
                             : "rgba(137,138,141,1)",
                         borderRadius: scale(9),
-                      }}
-                    >
+                      }}>
                       <TouchableOpacity
                         activeOpacity={0.7}
                         style={styles.keyCell}
                         onPress={() => handleKeyPress(key)}
-                        disabled={isEmpty}
-                      >
+                        disabled={isEmpty}>
                         {isDel ? (
                           <Text style={styles.crossicone}>⌫</Text>
                         ) : isEmpty ? (
@@ -311,7 +354,9 @@ const ExternalAuthMPIN = () => {
                         ) : (
                           <>
                             <Text style={styles.keyText}>{key}</Text>
-                            <Text style={styles.keySubText}>{keyLetters[key] || ""}</Text>
+                            <Text style={styles.keySubText}>
+                              {keyLetters[key] || ""}
+                            </Text>
                           </>
                         )}
                       </TouchableOpacity>
@@ -325,17 +370,27 @@ const ExternalAuthMPIN = () => {
       </View>
 
       {/* Stripe WebView */}
-      {showWebView && stripeUrl && (
-        <Modal visible={showWebView} animationType="slide" onRequestClose={() => setShowWebView(false)}>
-          <SafeAreaView style={{ flex: 1 }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", padding: 15, backgroundColor: "#f8f8f8" }}>
-              <Text style={{ fontSize: 18, fontWeight: "bold" }}>Payment</Text>
+      {showWebView && stripeUrl ? (
+        <Modal
+          visible={showWebView}
+          animationType="slide"
+          onRequestClose={() => setShowWebView(false)}>
+          <SafeAreaView style={{flex: 1}}>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                padding: 15,
+                backgroundColor: "#f8f8f8",
+              }}>
+              <Text style={{fontSize: 18, fontWeight: "bold"}}>Payment</Text>
               <TouchableOpacity onPress={() => setShowWebView(false)}>
-                <Text style={{ fontSize: 18, color: "red" }}>✕</Text>
+                <Text style={{fontSize: 18, color: "red"}}>✕</Text>
               </TouchableOpacity>
             </View>
+
             <WebView
-              source={{ uri: stripeUrl }}
+              source={{uri: stripeUrl}}
               onShouldStartLoadWithRequest={(request) => {
                 if (request.url.startsWith("islamicbank://")) {
                   Linking.openURL(request.url).catch(console.error);
@@ -346,26 +401,26 @@ const ExternalAuthMPIN = () => {
             />
           </SafeAreaView>
         </Modal>
-      )}
+      ) : null}
+
       {/* 🔐 Error / Lock Modal */}
       <Modal visible={modalVisible} transparent animationType="fade">
         <View style={styles.overlay}>
           <View style={styles.modalBox}>
-            <Image source={faildimg} style={styles.modalImage} />
+            <Image source={failedImgSource} style={styles.modalImage} />
             <Text style={styles.modalTitle}>Incorrect MPIN</Text>
             <Text style={styles.modalSubtitle}>{modalMessage}</Text>
 
             <View style={styles.btnRow}>
-              {modalMessage.toLowerCase().includes("attempt") ? (
+              {String(modalMessage || "").toLowerCase().includes("attempt") ? (
                 <>
                   <TouchableOpacity
                     style={styles.doneBtn}
                     onPress={() => {
                       setModalVisible(false);
-                      setPin("");        // 🧹 Clear MPIN dots
-                      setErrorText("");  // 🧹 Also clear any error text
-                    }}
-                  >
+                      setPin("");
+                      setErrorText("");
+                    }}>
                     <Text style={styles.doneBtnText}>Retry</Text>
                   </TouchableOpacity>
 
@@ -374,8 +429,7 @@ const ExternalAuthMPIN = () => {
                     onPress={() => {
                       setModalVisible(false);
                       navigation.navigate("ForgotMpinScreen");
-                    }}
-                  >
+                    }}>
                     <Text style={styles.outlineBtnText}>Forgot MPIN ?</Text>
                   </TouchableOpacity>
                 </>
@@ -386,15 +440,13 @@ const ExternalAuthMPIN = () => {
                     onPress={() => {
                       setModalVisible(false);
                       navigation.navigate("ForgotMpinScreen");
-                    }}
-                  >
+                    }}>
                     <Text style={styles.doneBtnText}>Forgot MPIN ?</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     style={styles.outlineBtn}
-                    onPress={() => setModalVisible(false)}
-                  >
+                    onPress={() => setModalVisible(false)}>
                     <Text style={styles.outlineBtnText}>Close</Text>
                   </TouchableOpacity>
                 </>
@@ -409,31 +461,64 @@ const ExternalAuthMPIN = () => {
 
 export default ExternalAuthMPIN;
 
-const GOLD = "#c79b4b";
-
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#fff" },
-  container: { flex: 1, marginTop: scale(20) },
- 
-  content: { paddingHorizontal: scale(24), alignItems: "center" },
-  lockImage: { width: scale(64), height: scale(64), marginVertical: verticalScale(12) },
-  title: { fontSize: RFValue(18), fontWeight: "700", color: "#222" },
-  smallNote: { fontSize: RFValue(11), color: "#666", textAlign: "center", marginVertical: verticalScale(6) },
-  dotsContainer: { flexDirection: "row", marginTop: verticalScale(10), marginBottom: verticalScale(8) },
-  dot: { width: scale(20), height: scale(20), borderRadius: scale(10), marginHorizontal: scale(8), borderWidth: 1, borderColor: "#d4c7b0" },
-  dotEmpty: { backgroundColor: "#fff" },
-  dotFilled: { backgroundColor: "#d4a95f", borderColor: "#d4a95f" },
-  errorText: { color: "rgba(213,18,18,1)", marginBottom: verticalScale(20), fontSize: RFValue(13), fontWeight: "500" },
+  safe: {flex: 1, backgroundColor: "#fff"},
+  container: {flex: 1, marginTop: scale(20)},
+
+  content: {paddingHorizontal: scale(24), alignItems: "center"},
+
+  lockImage: {
+    width: scale(64),
+    height: scale(64),
+    marginVertical: verticalScale(12),
+  },
+
+  title: {fontSize: RFValue(18), fontWeight: "700", color: "#222"},
+
+  smallNote: {
+    fontSize: RFValue(11),
+    color: "#666",
+    textAlign: "center",
+    marginVertical: verticalScale(6),
+  },
+
+  dotsContainer: {
+    flexDirection: "row",
+    marginTop: verticalScale(10),
+    marginBottom: verticalScale(8),
+  },
+
+  dot: {
+    width: scale(20),
+    height: scale(20),
+    borderRadius: scale(10),
+    marginHorizontal: scale(8),
+    borderWidth: 1,
+    borderColor: "#d4c7b0",
+  },
+
+  dotEmpty: {backgroundColor: "#fff"},
+  dotFilled: {backgroundColor: "#d4a95f", borderColor: "#d4a95f"},
+
+  errorText: {
+    color: "rgba(213,18,18,1)",
+    marginBottom: verticalScale(20),
+    fontSize: RFValue(13),
+    fontWeight: "500",
+  },
+
   primaryButton: {
     marginTop: verticalScale(14),
     width: width - scale(65),
     height: verticalScale(44),
-    backgroundColor: GOLD,
+    backgroundColor: BTN_GOLD,
     borderRadius: scale(8),
     justifyContent: "center",
     alignItems: "center",
   },
-  primaryButtonText: { color: "white", fontWeight: "600", fontSize: RFValue(13) },
+
+  primaryButtonText: {color: "white", fontWeight: "600", fontSize: RFValue(13)},
+
   keypadContainer: {
     marginTop: verticalScale(18),
     paddingHorizontal: scale(5),
@@ -445,8 +530,15 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: "flex-end",
   },
-  keypadRow: { flexDirection: "row", justifyContent: "space-around", paddingVertical: verticalScale(2) },
-  keyCellWrap: { position: "relative", overflow: "hidden" },
+
+  keypadRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: verticalScale(2),
+  },
+
+  keyCellWrap: {position: "relative", overflow: "hidden"},
+
   keyCell: {
     width: (width - scale(29)) / 3,
     height: verticalScale(42),
@@ -457,7 +549,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: scale(2),
   },
-  keyText: { fontSize: RFValue(20), color: "black", marginBottom: scale(1) },
+
+  keyText: {fontSize: RFValue(20), color: "black", marginBottom: scale(1)},
+
   crossicone: {
     fontSize: RFValue(22),
     color: "rgba(80,85,92,1)",
@@ -467,13 +561,16 @@ const styles = StyleSheet.create({
     textAlign: "center",
     textAlignVertical: "center",
   },
-  keySubText: { fontSize: RFValue(8.5), color: "black", marginTop: scale(-8) },
+
+  keySubText: {fontSize: RFValue(8.5), color: "black", marginTop: scale(-8)},
+
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
   },
+
   modalBox: {
     width: "95%",
     backgroundColor: "#fff",
@@ -481,8 +578,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: moderateScale(35),
   },
-  modalImage: { width: scale(75), height: scale(75), resizeMode: "contain", marginBottom: 10 },
-  modalTitle: { fontSize: moderateScale(20), fontWeight: "700", color: "#000" },
+
+  modalImage: {
+    width: scale(75),
+    height: scale(75),
+    resizeMode: "contain",
+    marginBottom: 10,
+  },
+
+  modalTitle: {fontSize: moderateScale(20), fontWeight: "700", color: "#000"},
+
   modalSubtitle: {
     fontSize: moderateScale(13),
     color: "#555",
@@ -490,16 +595,19 @@ const styles = StyleSheet.create({
     marginVertical: scale(10),
     paddingHorizontal: scale(10),
   },
-  btnRow: { flexDirection: "row", gap: scale(20), width: "100%" },
+
+  btnRow: {flexDirection: "row", gap: scale(20), width: "100%"},
+
   doneBtn: {
     flex: 1,
     backgroundColor: "#C19945",
     paddingVertical: verticalScale(10),
     borderRadius: moderateScale(8),
     alignItems: "center",
-    // marginHorizontal: scale(4),
   },
-  doneBtnText: { color: "#fff", fontWeight: "700" },
+
+  doneBtnText: {color: "#fff", fontWeight: "700"},
+
   outlineBtn: {
     flex: 1,
     borderWidth: 1,
@@ -509,5 +617,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginHorizontal: scale(4),
   },
-  outlineBtnText: { color: "#C19945", fontWeight: "500" },
+
+  outlineBtnText: {color: "#C19945", fontWeight: "500"},
 });

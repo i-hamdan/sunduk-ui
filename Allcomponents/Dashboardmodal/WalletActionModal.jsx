@@ -10,6 +10,7 @@ import {
   Dimensions,
   Image,
 } from "react-native";
+import { IMAGES } from '../../src/utils/constants/images';
 
 // Import images
 import WalletImg from "../../assets/addpotimages/Wallet.png";
@@ -39,7 +40,7 @@ export default function WalletActionModal({ visible, onClose, walletBalance, onA
           </View>
 
           <View style={styles.walletInfoBox}>
-            <Image source={WalletImg} style={styles.walletInfoIcon} />
+            <Image source={{uri: IMAGES.addpotimages.wallet}} style={styles.walletInfoIcon} />
             <View style={{}}>
               <Text style={styles.walletName}>My Wallet</Text>
               <View style={{flexDirection: "row", alignItems: "center", alignContent:'center' }}>

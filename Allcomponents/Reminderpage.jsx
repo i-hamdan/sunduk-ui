@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, {useContext, useEffect, useState} from "react";
 import {
   View,
   Text,
@@ -8,32 +8,28 @@ import {
   Platform,
   Alert,
 } from "react-native";
-import { useNavigation, useRoute } from "@react-navigation/native";
-import { moderateScale, scale, verticalScale } from "react-native-size-matters";
-import { RFValue } from "react-native-responsive-fontsize";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import {
-  ArrowLeft02Icon,
-  Calendar03Icon,
-  MessageQuestionIcon,
-} from "@hugeicons/core-free-icons";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {useNavigation, useRoute} from "@react-navigation/native";
+import {moderateScale, scale, verticalScale} from "react-native-size-matters";
+import {RFValue} from "react-native-responsive-fontsize";
+import {HugeiconsIcon} from "@hugeicons/react-native";
+import {Calendar03Icon} from "@hugeicons/core-free-icons";
+import {SafeAreaView} from "react-native-safe-area-context";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import {KeyboardAwareScrollView} from "react-native-keyboard-aware-scroll-view";
+
 import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
-import { AppContext } from "./ContextApi";
-
-
+import {AppContext} from "./ContextApi";
 
 const Reminderpage = () => {
   const navigation = useNavigation();
   const route = useRoute();
 
-  //   Receive contact data safely from ChatTransactionScreen
-  const { contactName: passedName, contactNumber: passedNumber } = route.params || {};
+  // Receive contact data safely from ChatTransactionScreen
+  const {contactName: passedName, contactNumber: passedNumber} = route.params || {};
 
-  const { BACKEND_URL } = useContext(AppContext);
+  const {BACKEND_URL} = useContext(AppContext);
+
   const [contactName, setContactName] = useState(passedName || "");
   const [contactNumber, setContactNumber] = useState(passedNumber || "");
   const [amount, setAmount] = useState("");
@@ -45,7 +41,7 @@ const Reminderpage = () => {
 
   const durationOptions = ["Daily", "Weekly", "Monthly", "Yearly"];
 
-  //   Load saved contact only if not received from chat
+  // Load saved contact only if not received from chat
   useEffect(() => {
     (async () => {
       if (!passedName && !passedNumber) {
@@ -57,14 +53,14 @@ const Reminderpage = () => {
         }
       }
     })();
-  }, []);
+  }, [passedName, passedNumber]);
 
-  //   Persist contact info only when available
+  // Persist contact info only when available
   useEffect(() => {
     if (contactName && contactNumber) {
       AsyncStorage.setItem(
         "selectedContact",
-        JSON.stringify({ contactName, contactNumber })
+        JSON.stringify({contactName, contactNumber})
       );
     }
   }, [contactName, contactNumber]);
@@ -111,38 +107,24 @@ const Reminderpage = () => {
         startDate: date,
         duration: duration.toUpperCase(),
         remark: remark || "you haven't added a remark",
-        // contactName,
         contactNumber,
         contactName,
-
       };
-      console.log(contactNumber, "numbersssss");
 
-      const fullUrl = `${BACKEND_URL}/api/sunduk-service/wallet`;
-      console.log("Sending request to:", fullUrl);
-
-      const res = await fetch(fullUrl, {
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json"},
         credentials: "include",
         body: JSON.stringify(reminderData),
       });
 
       const data = await res.json();
-      console.log("Reminder Add response:", data);
 
       if (res.ok && data && (data.success || data.status === "SUCCESS")) {
-        console.log(" Reminder saved successfully. Redirecting...");
-
-        // replace Reminderpage with ManageReminderScreen and pass only simple params (no ROUTE)
-        navigation.goBack()
-
-      }
-      else {
-        console.warn("Reminder not saved properly:", data);
+        navigation.goBack();
+      } else {
         Alert.alert("Error", data.message || "Failed to save reminder.");
       }
-
     } catch (err) {
       console.error("Error saving reminder:", err);
       Alert.alert("Network Error", "Could not connect to the server.");
@@ -150,36 +132,29 @@ const Reminderpage = () => {
       setLoading(false);
     }
   };
-  console.log("contactName", contactName);
 
   const getInitials = (name) => {
     if (!name) return "?";
-    return name
+    return String(name)
       .split(" ")
-      .map((n) => n[0])
+      .map((n) => n?.[0])
       .join("")
       .slice(0, 2)
-      .toUpperCase()
+      .toUpperCase();
   };
-
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <CommonHeader
-        title="Add Reminder"
-        navigation={navigation}
-      />
+      <CommonHeader title="Add Reminder" navigation={navigation} />
 
-      {/* Body */}
       <KeyboardAwareScrollView
         contentContainerStyle={styles.scrollContent}
-        enableOnAndroid={true}
+        enableOnAndroid
         extraScrollHeight={20}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.card}>
-          {/* 🧍 Contact info */}
+          {/* Contact info */}
           <View style={styles.profileRow}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{getInitials(contactName)}</Text>
@@ -190,7 +165,7 @@ const Reminderpage = () => {
             </View>
           </View>
 
-          {/* 💰 Amount */}
+          {/* Amount */}
           <Text style={styles.label}>
             Amount <Text style={styles.optional}>(optional)</Text>
           </Text>
@@ -201,9 +176,10 @@ const Reminderpage = () => {
             keyboardType="numeric"
             value={amount}
             onChangeText={setAmount}
+            editable={!loading}
           />
 
-          {/* 📅 Start Date */}
+          {/* Start Date */}
           <Text style={styles.label}>Start on</Text>
           <TouchableOpacity
             style={styles.inputWrapper}
@@ -221,37 +197,30 @@ const Reminderpage = () => {
             <HugeiconsIcon icon={Calendar03Icon} size={moderateScale(25)} color="#C19945" />
           </TouchableOpacity>
 
-          {/* 🕒 Duration */}
+          {/* Duration */}
           <Text style={styles.label}>Duration</Text>
           <View style={styles.durationRow}>
             {durationOptions.map((item) => (
               <TouchableOpacity
                 key={item}
-                style={[
-                  styles.durationButton,
-                  duration === item && styles.activeDuration,
-                ]}
+                style={[styles.durationButton, duration === item && styles.activeDuration]}
                 onPress={() => setDuration(item)}
                 disabled={loading}
+                activeOpacity={0.85}
               >
-                <Text
-                  style={[
-                    styles.durationText,
-                    duration === item && styles.activeText,
-                  ]}
-                >
+                <Text style={[styles.durationText, duration === item && styles.activeText]}>
                   {item}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          {/*  Remark */}
+          {/* Remark */}
           <Text style={styles.label}>
             Remark <Text style={styles.optional}>(optional)</Text>
           </Text>
           <TextInput
-            style={[styles.input, { textAlignVertical: "top", height: verticalScale(80) }]}
+            style={[styles.input, {textAlignVertical: "top", height: verticalScale(80)}]}
             placeholder="Enter your remark"
             placeholderTextColor="rgba(193, 153, 69, 0.3)"
             value={remark}
@@ -260,14 +229,12 @@ const Reminderpage = () => {
             editable={!loading}
           />
 
-          {/*  Save */}
+          {/* Save */}
           <TouchableOpacity
-            style={[
-              styles.saveButton,
-              loading && { backgroundColor: "rgba(193, 153, 69, 0.5)" },
-            ]}
+            style={[styles.saveButton, loading && {backgroundColor: "rgba(193, 153, 69, 0.5)"}]}
             onPress={handleSave}
             disabled={loading}
+            activeOpacity={0.85}
           >
             <Text style={styles.saveText}>{loading ? "Saving..." : "Save"}</Text>
           </TouchableOpacity>
@@ -290,8 +257,8 @@ const Reminderpage = () => {
 export default Reminderpage;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  scrollContent: { padding: scale(15) },
+  container: {flex: 1, backgroundColor: "#fff"},
+  scrollContent: {padding: scale(15)},
   card: {
     backgroundColor: "#fff",
     borderRadius: scale(10),
@@ -299,7 +266,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(193, 153, 69, 0.3)",
   },
-  profileRow: { flexDirection: "row", alignItems: "center", marginBottom: verticalScale(15) },
+  profileRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: verticalScale(15),
+  },
   avatar: {
     width: scale(45),
     height: scale(45),
@@ -309,11 +280,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(10),
   },
-  avatarText: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },
-  name: { fontSize: RFValue(14), fontWeight: "600", color: "#000" },
-  number: { fontSize: RFValue(12), color: "#666" },
-  label: { fontSize: RFValue(12), color: "#555", marginBottom: verticalScale(1), fontWeight: "500" },
-  optional: { color: "rgba(0, 0, 0, 0.46)", fontWeight: "500" },
+  avatarText: {color: "#fff", fontWeight: "700", fontSize: RFValue(14)},
+  name: {fontSize: RFValue(14), fontWeight: "600", color: "#000"},
+  number: {fontSize: RFValue(12), color: "#666"},
+  label: {
+    fontSize: RFValue(12),
+    color: "#555",
+    marginBottom: verticalScale(1),
+    fontWeight: "500",
+  },
+  optional: {color: "rgba(0, 0, 0, 0.46)", fontWeight: "500"},
   input: {
     borderWidth: 1,
     borderColor: "rgba(193, 153, 69, 0.3)",
@@ -335,7 +311,7 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(15),
     justifyContent: "space-between",
   },
-  inputBox: { flex: 1, fontSize: RFValue(12), color: "#C19945" },
+  inputBox: {flex: 1, fontSize: RFValue(12), color: "#C19945"},
   durationRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -357,8 +333,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#C19945",
   },
-  durationText: { fontSize: RFValue(12), color: "#C19945" },
-  activeText: { color: "#C19945" },
+  durationText: {fontSize: RFValue(12), color: "#C19945"},
+  activeText: {color: "#C19945"},
   saveButton: {
     backgroundColor: "rgba(193, 153, 69, 1)",
     paddingVertical: verticalScale(12),
@@ -366,5 +342,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: verticalScale(10),
   },
-  saveText: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },
+  saveText: {color: "#fff", fontWeight: "700", fontSize: RFValue(14)},
 });
