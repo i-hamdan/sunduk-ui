@@ -28,7 +28,9 @@ import sunduklogo from '../../assets/sunduqlogo.png';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { IMAGES } from '../../src/utils/constants/images';
 
+<Image source={{ uri: IMAGES.addpotimages.aeroplaneimg }} style={{width: 30, height: 30}} />
 const { width } = Dimensions.get('window');
 // const BACKEND_URL = 'https://3e3caa0ca697.ngrok-free.app/api/sunduk-service';
 
@@ -153,7 +155,7 @@ console.log(jsessionid,"jsessionid of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
       <ScrollView contentContainerStyle={styles.loginContent}>
         <View style={styles.loginHeader}>
           <Image
-            source={sunduklogo}
+            source={{uri: IMAGES.sunduqlogo}}
             style={{ width: scale(85), height: scale(85), resizeMode: 'contain' }}
           />
         </View>

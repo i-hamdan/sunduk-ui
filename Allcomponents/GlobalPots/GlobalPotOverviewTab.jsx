@@ -285,7 +285,7 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
 // ===================== MAIN COMPONENT =====================
 const GlobalPotOverviewTab = ({ route }) => {
  const { userData, BACKEND_URL } = useContext(AppContext);
-const uuid = userData?.uuid;  // ✅ same pattern as HomeScreen
+const uuid = userData?.uuid;  //  same pattern as HomeScreen
 
   const navigation = useNavigation();
   const routeData = route?.params?.data || {};
@@ -315,8 +315,10 @@ const uuid = userData?.uuid;  // ✅ same pattern as HomeScreen
   const [checksOpen, setChecksOpen] = useState(false);
 
   // ===================== SCREEN TIME TRACKING (>= 15 sec) =====================
+// keep these refs/functions same
 const startTimeRef = useRef(null);
 const accumulatedMsRef = useRef(0);
+const sentRef = useRef(false);
 
 const startTimer = useCallback(() => {
   if (!startTimeRef.current) {
@@ -330,107 +332,66 @@ const stopTimerAndAccumulate = useCallback(() => {
     const now = Date.now();
     const delta = now - startTimeRef.current;
     accumulatedMsRef.current += delta;
-
-    console.log(
-      "[POT_INTERACTION] Timer STOP @",
-      now,
-      "| +ms:",
-      delta,
-      "| totalMs:",
-      accumulatedMsRef.current
-    );
-
     startTimeRef.current = null;
+
+    console.log("[POT_INTERACTION] Timer STOP @", now, " +ms:", delta, " totalMs:", accumulatedMsRef.current);
   }
 }, []);
 
-const sendPotInteraction = useCallback(
-  async (seconds) => {
-    console.log("[POT_INTERACTION] sendPotInteraction called =>", {
-      seconds,
-      BACKEND_URL,
-      potId,
-      uuid,
-    });
+const sendPotInteraction = useCallback(async (seconds) => {
+  console.log("[POT_INTERACTION] send called =>", { seconds, BACKEND_URL, potId, uuid });
 
-    if (!BACKEND_URL || !potId || !uuid) {
-      console.log("[POT_INTERACTION] SKIP: Missing BACKEND_URL/potId/uuid");
-      return;
-    }
+  if (!BACKEND_URL || !potId || !uuid) return;
+  if (seconds < 15) return;
 
-    if (seconds < 15) {
-      console.log("[POT_INTERACTION] SKIP: seconds < 15");
-      return;
-    }
+  const fd = new FormData();
+  fd.append("globalPotRequestType", "POT_INTERACTION");
+  fd.append("uuid", uuid);
+  fd.append("globalPotId", potId);
+  fd.append("timeStampInSeconds", String(seconds));
 
-    try {
-      const fd = new FormData();
-      fd.append("globalPotRequestType", "POT_INTERACTION");
-      fd.append("uuid", uuid);
-      fd.append("globalPotId", potId);
-      fd.append("timeStampInSeconds", String(seconds));
+  const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+    body: fd,
+  });
 
-      console.log("[POT_INTERACTION] POST payload =>", {
-        globalPotRequestType: "POT_INTERACTION",
-        uuid,
-        globalPotId: potId,
-        timeStampInSeconds: seconds,
-      });
+  console.log("[POT_INTERACTION] Response:", res.status);
+}, [BACKEND_URL, potId, uuid]);
 
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: fd,
-      });
+//  Mount/Unmount based tracking (no blur issue)
+useEffect(() => {
+  console.log("[POT_INTERACTION] MOUNT (start session)", { potId, uuid });
 
-      console.log("[POT_INTERACTION] Response status:", res.status);
-    } catch (e) {
-      console.log("[POT_INTERACTION] ERROR:", e?.message || e);
-    }
-  },
-  [BACKEND_URL, potId, uuid]
-);
+  accumulatedMsRef.current = 0;
+  sentRef.current = false;
+  startTimer();
 
-useFocusEffect(
-  useCallback(() => {
-    console.log("[POT_INTERACTION] Screen FOCUS", { uuid, potId });
-
-    accumulatedMsRef.current = 0;
-    startTimer();
-
-    const sub = AppState.addEventListener("change", (nextState) => {
-      console.log("[POT_INTERACTION] AppState =>", nextState);
-
-      if (nextState === "background" || nextState === "inactive") {
-        stopTimerAndAccumulate();
-      } else if (nextState === "active") {
-        startTimer();
-      }
-    });
-
-    return () => {
-      console.log("[POT_INTERACTION] Screen BLUR / UNMOUNT");
-
+  const sub = AppState.addEventListener("change", (nextState) => {
+    console.log("[POT_INTERACTION] AppState =>", nextState);
+    if (nextState === "background" || nextState === "inactive") {
       stopTimerAndAccumulate();
-      const seconds = Math.floor(accumulatedMsRef.current / 1000);
+    } else if (nextState === "active") {
+      startTimer();
+    }
+  });
 
-      console.log("[POT_INTERACTION] Final total =>", {
-        totalMs: accumulatedMsRef.current,
-        seconds,
-        uuid,
-        potId,
-      });
+  return () => {
+    console.log("[POT_INTERACTION] UNMOUNT (end session)");
 
+    stopTimerAndAccumulate();
+    const seconds = Math.floor(accumulatedMsRef.current / 1000);
+
+    console.log("[POT_INTERACTION] Final total =>", { totalMs: accumulatedMsRef.current, seconds });
+
+    if (!sentRef.current) {
+      sentRef.current = true;
       sendPotInteraction(seconds);
+    }
 
-      accumulatedMsRef.current = 0;
-      startTimeRef.current = null;
-      sub?.remove?.();
-
-      console.log("[POT_INTERACTION] Cleanup done");
-    };
-  }, [startTimer, stopTimerAndAccumulate, sendPotInteraction, uuid, potId])
-);
+    sub?.remove?.();
+  };
+}, [startTimer, stopTimerAndAccumulate, sendPotInteraction, potId, uuid]);
   // ===================== FETCH POT DETAILS =====================
   const fetchPotDetails = useCallback(async () => {
     if (!potId) {

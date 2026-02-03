@@ -256,11 +256,14 @@ const toDetailPayload = (raw) => ({
     description: raw.description ?? "",
   });
 
-  const handleContributePress = (raw) => {
-        navigation.navigate("GlobalPotChatTransactionScreen", {
-      data: toDetailPayload(raw),
-    });
-  };
+ const handleContributePress = (raw) => {
+  navigation.navigate("GlobalPotChatTransactionScreen", {
+    fromGlobalPot: true,          
+    globalPotId: raw?.id,          
+    entryPoint: "GLOBAL_POTS_LIST_CONTRIBUTE", 
+    data: toDetailPayload(raw),     
+  });
+};
 
   const handleCategoryTap = () => {
     onSelectCategory?.(card.serverCategory);

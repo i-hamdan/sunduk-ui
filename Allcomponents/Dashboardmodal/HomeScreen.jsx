@@ -33,6 +33,8 @@ import PayMoneyModal from "../WithdrawalModal/Extcardpaymoney";
 import DepositInternalpot from "../DepositModal/DepositInternalpot";
 import Internalpot from "../WithdrawalModal/Internalpot";
 import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
+import { IMAGES } from '../../src/utils/constants/images';
+
 
 // Import images
 import AddPotImg from "../../assets/addpotimages/plus.png";
@@ -426,7 +428,7 @@ export default function HomeScreen() {
                   onPress={() => navigation.navigate("Addpot", { from: "Home" })}
                 >
                   <View style={[styles.actionIconContainer, { backgroundColor: selected === "Addpot" ? "#C199454D" : "#fff" }]}>
-                    <Image source={AddPotImg} style={styles.actionImg} />
+                    <Image source={IMAGES.addpotimages.plus} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Add{"\n"}Pots</Text>
                 </TouchableOpacity>
@@ -712,7 +714,7 @@ export default function HomeScreen() {
                   onPress={() => navigation.navigate("Addpot", { from: "Home" })}
                 >
                   <View style={[styles.actionIconContainer, { backgroundColor: selected === "Addpot" ? "#C199454D" : "#fff" }]}>
-                    <Image source={AddPotImg} style={styles.actionImg} />
+                    <Image source={{uri: IMAGES.addpotimages.plus}} style={styles.actionImg} />
                   </View>
                   <Text style={styles.actionText}>Add{"\n"}Pots</Text>
                 </TouchableOpacity>
