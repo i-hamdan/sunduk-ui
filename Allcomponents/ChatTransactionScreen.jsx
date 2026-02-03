@@ -46,26 +46,34 @@ import { useFocusEffect } from "@react-navigation/native";
 import { connectWebSocket, sendMessageWS, disconnectWebSocket } from "../src/utils/socket"
 import eventBus from "../src/utils/eventBus";
 
-// Images
-import sundukLogo from '../assets/sunduqlogo.png'
-import BlockImg from "../assets/addpotimages/Block1.png";
-import UnblockImg from "../assets/addpotimages/Unblock1.png";
-import fuel from "../assets/chatImages/fuel.png";
-import groceries from "../assets/chatImages/grocery.png";
-import scholarship from "../assets/chatImages/scholarship.png";
-import reminderimg from "../assets/reminderimg.png";
-import muteimg from "../assets/muteimg.png";
-import hestoryimg from "../assets/notyet.png";
-import blockimg from "../assets/blockimg.png";
-import carimg from "../assets/addpotimages/carimg.png";
-import Homeimg from "../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../assets/addpotimages/eduactionimg.png";
-import Walletimg from "../assets/addpotimages/Wallet.png";
-import userimg from "../assets/addpotimages/user.png";
-import potimg from "../assets/addpotimages/potimg.png";
+// Import IMAGES from constants
+import { IMAGES } from "../src/utils/constants/images";
+
+// Root level images
+const sundukLogo = { uri: IMAGES.sunduqlogo };
+const BlockImg = { uri: IMAGES.addpotimages.block1 };
+const UnblockImg = { uri: IMAGES.addpotimages.unblock1 };
+const reminderimg = { uri: IMAGES.reminderimg };
+const muteimg = { uri: IMAGES.muteimg };
+const hestoryimg = { uri: IMAGES.notyet };
+const blockimg = { uri: IMAGES.blockimg };
+
+// Chat images
+const fuel = { uri: IMAGES.chatImages.fuel };
+const groceries = { uri: IMAGES.chatImages.grocery };
+const scholarship = { uri: IMAGES.chatImages.scholarship };
+
+// Addpot images
+const carimg = { uri: IMAGES.addpotimages.carimg };
+const Homeimg = { uri: IMAGES.addpotimages.homeimg };
+const aeroplaneimg = { uri: IMAGES.addpotimages.aeroplaneimg };
+const emergencyimg = { uri: IMAGES.addpotimages.emergencyimg };
+const hajjimg = { uri: IMAGES.addpotimages.hajjimg };
+const eduactionimg = { uri: IMAGES.addpotimages.eduactionimg };
+const Walletimg = { uri: IMAGES.addpotimages.wallet };
+const userimg = { uri: IMAGES.addpotimages.user };
+const potimg = { uri: IMAGES.addpotimages.potimg };
+
 
 
 

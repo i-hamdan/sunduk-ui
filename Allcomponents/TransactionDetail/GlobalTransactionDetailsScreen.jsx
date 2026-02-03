@@ -28,12 +28,19 @@ import {
 } from "@hugeicons/core-free-icons";
 
 import RNBlobUtil from "react-native-blob-util";
-
-import payagain from "../../assets/TransactionDetailimages/payagain.png";
-import ReceiptDownload from "../../assets/TransactionDetailimages/ReceiptDownload.png";
-import shareReceipt from "../../assets/TransactionDetailimages/shareReceipt.png";
-import viewHistory from "../../assets/TransactionDetailimages/viewHistory.png";
 import { RFValue } from "react-native-responsive-fontsize";
+
+// Import IMAGES from constants
+import { IMAGES } from "../../src/utils/constants/images";
+
+// Transaction Detail images
+const payagain = { uri: IMAGES.transactionDetailimages.payagain };
+const ReceiptDownload = { uri: IMAGES.transactionDetailimages.receiptDownload };
+const shareReceipt = { uri: IMAGES.transactionDetailimages.shareReceipt };
+const viewHistory = { uri: IMAGES.transactionDetailimages.viewHistory };
+
+// Default fallback image
+const merchantlogo = { uri: IMAGES.addpotimages.merchantlogo };
 
 const { width, height } = Dimensions.get("window");
 const scale = (size) => (width / 375) * size;
@@ -61,6 +68,15 @@ export default function GlobalTransactionDetailsScreen({ route, navigation }) {
         status === "success"
             ? null
             : "Note : No money has left your account for this payment.";
+
+    // Helper function to get proper image source
+    const getImageSource = (imageSource) => {
+        if (!imageSource) return merchantlogo; // default fallback
+        if (typeof imageSource === 'string') {
+            return { uri: imageSource };
+        }
+        return imageSource; // already in { uri: ... } format
+    };
 
     //   Download Receipt Function
     const downloadReceipt = async () => {
@@ -168,13 +184,7 @@ export default function GlobalTransactionDetailsScreen({ route, navigation }) {
                         {/* onether person icon */}
                         <View style={styles.iconCircleLg}>
                             <Image
-                                source={
-                                    data?.leftsideImage
-                                        ? typeof data.leftsideImage === "string"
-                                            ? { uri: data.leftsideImage }
-                                            : data.leftsideImage
-                                        : require("../../assets/addpotimages/merchantlogo.png")
-                                }
+                                source={getImageSource(data?.leftsideImage)}
                                 style={styles.iconImageLg}
                             />
                         </View>
@@ -238,7 +248,10 @@ export default function GlobalTransactionDetailsScreen({ route, navigation }) {
                                 >
                                     <Text style={styles.walletText}>{data.rightsideLabel}</Text>
                                     <View style={[styles.iconCircleSm, { marginLeft: scale(5) }]}>
-                                        <Image style={styles.iconImageSm} source={data.rightsideImage} />
+                                        <Image 
+                                            style={styles.iconImageSm} 
+                                            source={getImageSource(data.rightsideImage)} 
+                                        />
                                     </View>
 
                                 </View>
@@ -336,7 +349,10 @@ export default function GlobalTransactionDetailsScreen({ route, navigation }) {
                                     </Text>
                                     <View style={styles.sentFromRow}>
                                         <View style={styles.iconCircleSm}>
-                                            <Image source={data.rightsideImage} style={styles.iconImageSm} />
+                                            <Image 
+                                                source={getImageSource(data.rightsideImage)} 
+                                                style={styles.iconImageSm} 
+                                            />
                                         </View>
 
                                         <View>

@@ -49,36 +49,42 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import LinearGradient from "react-native-linear-gradient";
-import HealthCareImage from "../assets/GlobalScreenimages/healthimg.png";
 import {
   connectGroupWebSocket,
   sendGroupMessageWS,
   disconnectGroupWebSocket,
 } from "../src/utils/groupSocket";
+import { useFocusEffect } from "@react-navigation/native";
+
+// Import IMAGES from constants
+import { IMAGES } from "../src/utils/constants/images"; 
+
+
+// HealthCare Image
+const HealthCareImage = { uri: IMAGES.globalScreenimages.healthimg };
 
 // Payment tag images (same as ChatTransactionScreen)
-import fuel from "../assets/chatImages/fuel.png";
-import groceries from "../assets/chatImages/grocery.png";
-import scholarship from "../assets/chatImages/scholarship.png";
-import carimg from "../assets/addpotimages/carimg.png";
-import Homeimg from "../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../assets/addpotimages/eduactionimg.png";
-import Walletimg from "../assets/addpotimages/Wallet.png";
-import userimg from "../assets/addpotimages/user.png";
-import potimg from "../assets/addpotimages/potimg.png";
+const fuel = { uri: IMAGES.chatImages.fuel };
+const groceries = { uri: IMAGES.chatImages.grocery };
+const scholarship = { uri: IMAGES.chatImages.scholarship };
+const carimg = { uri: IMAGES.addpotimages.carimg };
+const Homeimg = { uri: IMAGES.addpotimages.homeimg };
+const aeroplaneimg = { uri: IMAGES.addpotimages.aeroplaneimg };
+const emergencyimg = { uri: IMAGES.addpotimages.emergencyimg };
+const hajjimg = { uri: IMAGES.addpotimages.hajjimg };
+const eduactionimg = { uri: IMAGES.addpotimages.eduactionimg };
+const Walletimg = { uri: IMAGES.addpotimages.wallet };
+const userimg = { uri: IMAGES.addpotimages.user };
+const potimg = { uri: IMAGES.addpotimages.potimg };
 
-// Images
-import Muneeb from "../assets/globalchatscreen/Muneeb.jpg";
-import Abdullah from "../assets/globalchatscreen/Abdullah.jpg";
-import IslamSir from "../assets/globalchatscreen/IslamSir.jpg";
-import Bilal from "../assets/globalchatscreen/Bilal.jpg";
-import Model from "../assets/globalchatscreen/Model1.jpg";
-import Model2 from "../assets/globalchatscreen/Model2.jpg";
-import User from "../assets/addpotimages/user.png";
-import { useFocusEffect } from "@react-navigation/native";
+// Profile/Chat Images
+const Muneeb = { uri: IMAGES.globalchatscreen.muneeb };
+const Abdullah = { uri: IMAGES.globalchatscreen.abdullah };
+const IslamSir = { uri: IMAGES.globalchatscreen.islamSir };
+const Bilal = { uri: IMAGES.globalchatscreen.bilal };
+const Model = { uri: IMAGES.globalchatscreen.model1 };
+const Model2 = { uri: IMAGES.globalchatscreen.model2 };
+const User = { uri: IMAGES.addpotimages.user };
 
 const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const data = route?.params?.data || {};

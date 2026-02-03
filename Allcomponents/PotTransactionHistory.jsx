@@ -21,20 +21,24 @@ import {
 } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RFValue } from "react-native-responsive-fontsize";
-import { scale, verticalScale,moderateScale } from "react-native-size-matters";
-import { AppContext } from "../Allcomponents/ContextApi" 
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import { AppContext } from "../Allcomponents/ContextApi";
 
-// ================== Pot Images ==================
-import carimg from "../assets/addpotimages/carimg.png";
-import Homeimg from "../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../assets/addpotimages/eduactionimg.png";
-import walletimg from "../assets/addpotimages/Wallet.png";
-import userimg from "../assets/addpotimages/user.png";
-import potimg from "../assets/addpotimages/potimg.png";
+// Import IMAGES from constants
+import { IMAGES } from "../src/utils/constants/images";
 
+// ================== Pot Images (URI format) ==================
+const carimg = { uri: IMAGES.addpotimages.carimg };
+const Homeimg = { uri: IMAGES.addpotimages.homeimg };
+const aeroplaneimg = { uri: IMAGES.addpotimages.aeroplaneimg };
+const emergencyimg = { uri: IMAGES.addpotimages.emergencyimg };
+const hajjimg = { uri: IMAGES.addpotimages.hajjimg };
+const eduactionimg = { uri: IMAGES.addpotimages.eduactionimg };
+const walletimg = { uri: IMAGES.addpotimages.wallet };
+const userimg = { uri: IMAGES.addpotimages.user };
+const potimg = { uri: IMAGES.addpotimages.potimg };
+
+// ================== Pot Mapping ==================
 const potIcons = {
   car: carimg,
   home: Homeimg,
@@ -43,16 +47,16 @@ const potIcons = {
   emergency: emergencyimg,
   hajj: hajjimg,
   education: eduactionimg,
-  mainwallet: walletimg, // key in small letters
+  mainwallet: walletimg,
   external: userimg,
-  default: potimg, // Fallback for Pot
+  default: potimg,
 };
 
 const PotTransactionHistory = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  //   potId aur potName ko params se receive karein
-  const { potId, potName } = route.params || {}; 
+  // potId aur potName ko params se receive karein
+  const { potId, potName } = route.params || {};
 
   const { BACKEND_URL, cameFromHome, setCameFromHome } = useContext(AppContext);
 
@@ -68,13 +72,13 @@ const PotTransactionHistory = () => {
 
   // ================== Fetch Pot Transactions (FIXED LOGIC) ==================
   const fetchPotTransactions = async () => {
-    setLoading(true); // Fetching start ho rahi hai
+    setLoading(true);
     if (!potId) {
-        setLoading(false);
-        console.warn("Pot ID is missing, cannot fetch transactions.");
-        return;
+      setLoading(false);
+      console.warn("Pot ID is missing, cannot fetch transactions.");
+      return;
     }
-    
+          
     try {
       const storedUser = await AsyncStorage.getItem('userData');
       const userData = storedUser ? JSON.parse(storedUser) : null;
@@ -88,19 +92,17 @@ const PotTransactionHistory = () => {
         body: JSON.stringify({
           requestType: "FETCH_TRANSACTIONS",
           uuid,
-          //   FIX: potId ko use kiya gaya hai jo navigation params se mila hai
-          walletId: potId, 
+          walletId: potId,
           page: "0",
           size: "50",
           sortBy: "dateTime",
           sortDirection: "desc",
         }),
       });
-      
+
       const data = await res.json();
       if (res.ok && Array.isArray(data.transactionHistory)) {
-        // Data filter karne ki zarurat nahi hai, API call already pot ID se ho raha hai.
-        setTransactions(data.transactionHistory); 
+        setTransactions(data.transactionHistory);
       } else {
         setTransactions([]);
       }
@@ -108,18 +110,17 @@ const PotTransactionHistory = () => {
       console.error("Error fetching pot transactions:", error);
       setTransactions([]);
     } finally {
-      setLoading(false); // Fetching complete ho gayi hai
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    //   useEffect mein potId dependency add karein
-    if(potId) {
-        fetchPotTransactions();
+    if (potId) {
+      fetchPotTransactions();
     } else {
-        setLoading(false); 
+      setLoading(false);
     }
-  }, [potId]); 
+  }, [potId]);
 
   // ================== Render Item ==================
   const renderItem = ({ item }) => {
@@ -128,65 +129,65 @@ const PotTransactionHistory = () => {
 
     const externalLabel = isCredit ? item.fromWallet : item.toWallet;
     const selfLabel = isCredit ? item.toWallet : item.fromWallet;
-    const isFailed = item.status === "FAILED"; // Add status check
+    const isFailed = item.status === "FAILED";
 
-    if(item.transactionLevel === "INVESTED") return
+    if (item.transactionLevel === "INVESTED") return null;
 
     // Icon logic refined for safety
     const externalIcon = getIcon(isCredit ? item.fromWalletIcon || item.fromWallet : item.toWalletIcon || item.toWallet);
     const selfIcon = getIcon(isCredit ? item.toWalletIcon || item.toWallet : item.fromWalletIcon || item.fromWallet);
-  //   Decide payment method text
-  let paymentText = null
 
-if(item.transactionLevel === "EXTERNAL"){
-  if(item.paymentMethod=="PHONE_NUMBER"){
-    paymentText = "Mobile"
-  }else if(item.paymentMethod=="CARD"){
-    paymentText = "Card"
-  }else{
-    paymentText= item.paymentMethod
-  }
-}else{
-  paymentText="Internal"
-}
+    // Decide payment method text
+    let paymentText = null;
 
+    if (item.transactionLevel === "EXTERNAL") {
+      if (item.paymentMethod == "PHONE_NUMBER") {
+        paymentText = "Mobile";
+      } else if (item.paymentMethod == "CARD") {
+        paymentText = "Card";
+      } else {
+        paymentText = item.paymentMethod;
+      }
+    } else {
+      paymentText = "Internal";
+    }
 
-const handlePress = () => {
-  const walletId = item.toWalletId || item.fromWalletId;
-  
-  console.log("Navigating to details with pottransactiondetail:", {
-    status: item.status,
-    walletId: walletId,  
-    sourceId: item.fromWalletId,
-    targetId: item.toWalletId,
-    transactionGroupId: item.transactionId,
-  });
+    const handlePress = () => {
+      const walletId = item.toWalletId || item.fromWalletId;
 
-  navigation.navigate('TransactionDetailsScreen', {
-    data: {
-     name: externalLabel || "Unknown",
-      walletId: item.toWalletId || item.fromWalletId,
-      amount: item.amount,
-      date: item.date || item.dateTime,
-      transactionGroupId: item.transactionId,
-      moneytransfertype: topLine,
-      paymentMethod: paymentText,
-      leftsideLabel: externalLabel,
-      leftsideImage: externalIcon,
-      leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
-      rightsideLabel: selfLabel,
-      rightsideImage: selfIcon,
-      rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
-    },
-    pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
-    status: item.status === "FAILED" ? "failed" : "success",
-    cameFromHome: null,
-  });
-};
+      console.log("Navigating to details with pottransactiondetail:", {
+        status: item.status,
+        walletId: walletId,
+        sourceId: item.fromWalletId,
+        targetId: item.toWalletId,
+        transactionGroupId: item.transactionId,
+      });
+
+      navigation.navigate('TransactionDetailsScreen', {
+        data: {
+          name: externalLabel || "Unknown",
+          walletId: item.toWalletId || item.fromWalletId,
+          amount: item.amount,
+          date: item.date || item.dateTime,
+          transactionGroupId: item.transactionId,
+          moneytransfertype: topLine,
+          paymentMethod: paymentText,
+          leftsideLabel: externalLabel,
+          leftsideImage: externalIcon,
+          leftsideId: isCredit ? item.fromWalletId : item.toWalletId,
+          rightsideLabel: selfLabel,
+          rightsideImage: selfIcon,
+          rightsideId: isCredit ? item.toWalletId : item.fromWalletId,
+        },
+        pot: { id: item.toWalletId || item.fromWalletId, name: externalLabel },
+        status: item.status === "FAILED" ? "failed" : "success",
+        cameFromHome: null,
+      });
+    };
 
     return (
-      <TouchableOpacity 
-          style={styles.card}
+      <TouchableOpacity
+        style={styles.card}
         onPress={handlePress}
       >
         {/* Left Icon */}
@@ -212,10 +213,10 @@ const handlePress = () => {
         {/* Right Info */}
         <View style={{ alignItems: "flex-end" }}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text 
+            <Text
               style={[
-                styles.amount, 
-                { color: isFailed ? 'black' : (isCredit ? 'black' : 'black') } // Failed transactions in red
+                styles.amount,
+                { color: isFailed ? 'black' : (isCredit ? 'black' : 'black') }
               ]}
             >
               <Text style={{ fontWeight: "500", fontSize: 12 }}>AED</Text>{" "}
@@ -227,11 +228,11 @@ const handlePress = () => {
               color={isCredit ? "green" : "red"}
             />
           </View>
-            
+
           {isFailed && (
-              <Text style={{ color: "red", fontSize: RFValue(10), fontWeight: "700", marginTop: 4 }}>
-                  Failed
-              </Text>
+            <Text style={{ color: "red", fontSize: RFValue(10), fontWeight: "700", marginTop: 4 }}>
+              Failed
+            </Text>
           )}
 
           {selfLabel && !isFailed ? (
@@ -258,57 +259,56 @@ const handlePress = () => {
               />
             </View>
           ) : null}
-      {/* Payment method */}
+
+          {/* Payment method */}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-                          <Text
-                            style={{
-                              fontSize: RFValue(10),
-                              color: isFailed ? "red" : "#000000",
-                              marginTop: 4,
-                              fontWeight: "400",
-                              marginRight: scale(4),
-                            }}
-                          >
-                            {isFailed ? "" : paymentText}
-                          </Text>
-                        </View>
+            <Text
+              style={{
+                fontSize: RFValue(10),
+                color: isFailed ? "red" : "#000000",
+                marginTop: 4,
+                fontWeight: "400",
+                marginRight: scale(4),
+              }}
+            >
+              {isFailed ? "" : paymentText}
+            </Text>
+          </View>
 
           {isFailed && (
-                          <View
-                            style={{
-                              color: "red",
-                              fontSize: RFValue(10),
-                              fontWeight: "700",
-                              marginTop: 4,
-                              flexDirection: "row",
-                              gap: scale(4),
-                              justifyContent: "flex-end",
-
-                            }}
-                          >
-                            <Text style={{
-                              color: "red",
-                              fontSize: RFValue(10),
-                              fontWeight: "700",
-                              marginTop: 4,
-                              flexDirection: "row",
-                              gap: scale(5)
-                            }} >
-                              Failed
-                            </Text>
-                            <View style={{
-                              color: "red",
-                              fontSize: RFValue(10),
-                              fontWeight: "700",
-                              marginTop: 4,
-                              flexDirection: "row",
-                              gap: scale(5)
-                            }}>
-                              <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
-                            </View>
-                          </View>
+            <View
+              style={{
+                color: "red",
+                fontSize: RFValue(10),
+                fontWeight: "700",
+                marginTop: 4,
+                flexDirection: "row",
+                gap: scale(4),
+                justifyContent: "flex-end",
+              }}
+            >
+              <Text style={{
+                color: "red",
+                fontSize: RFValue(10),
+                fontWeight: "700",
+                marginTop: 4,
+                flexDirection: "row",
+                gap: scale(5)
+              }}>
+                Failed
+              </Text>
+              <View style={{
+                color: "red",
+                fontSize: RFValue(10),
+                fontWeight: "700",
+                marginTop: 4,
+                flexDirection: "row",
+                gap: scale(5)
+              }}>
+                <HugeiconsIcon icon={CancelCircleIcon} size={scale(16)} color="red" />
+              </View>
+            </View>
           )}
-
         </View>
       </TouchableOpacity>
     );
@@ -326,17 +326,17 @@ const handlePress = () => {
       </View>
     );
   }
-  
+
   // No Pot ID or Pot not found
   if (!potId) {
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ fontSize: RFValue(14), color: 'gray' }}>
-                    Error: Pot details missing.
-                </Text>
-            </View>
-        </SafeAreaView>
+      <SafeAreaView style={styles.container}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: RFValue(14), color: 'gray' }}>
+            Error: Pot details missing.
+          </Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
@@ -382,30 +382,30 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
   },
- header: {
-     width: "100%",
-     flexDirection: "row",
-     justifyContent: "space-between",
-     alignItems: "center",
-     marginBottom: verticalScale(15),
-     marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(18),
-     paddingHorizontal: scale(10),
-     paddingVertical: verticalScale(10),
-     paddingLeft: moderateScale(10),
-     backgroundColor: "#fff",
- 
-     ...Platform.select({
-       ios: {
-         shadowColor: "gray",
-         shadowOffset: { width: 0, height: 2 },
-         shadowOpacity: 0.05,
-         shadowRadius: 3,
-       },
-       android: {
-         elevation: 6,
-       },
-     }),
-   },
+  header: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: verticalScale(15),
+    marginTop: Platform.OS === "ios" ? verticalScale(10) : verticalScale(18),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(10),
+    paddingLeft: moderateScale(10),
+    backgroundColor: "#fff",
+
+    ...Platform.select({
+      ios: {
+        shadowColor: "gray",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 3,
+      },
+      android: {
+        elevation: 6,
+      },
+    }),
+  },
   title: {
     fontSize: RFValue(16),
     fontWeight: "700",
@@ -420,12 +420,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderColor: "rgba(193, 153, 69, 0.3)",
     borderWidth: 1,
-    // Minor shadow for better look
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 1,
-    // elevation: 2,
   },
   leftIconWrapper: {
     width: scale(50),
