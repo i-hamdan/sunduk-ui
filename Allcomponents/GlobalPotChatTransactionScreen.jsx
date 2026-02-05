@@ -1444,7 +1444,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
               <View style={[styles.row, { justifyContent: "space-between" }]}>
                 <Text
                   style={[
-                    styles.senderName,
+                    {color:"gray"},
                     item.isAnonymous && { color: color, fontWeight: "600" },
                   ]}
                 >
