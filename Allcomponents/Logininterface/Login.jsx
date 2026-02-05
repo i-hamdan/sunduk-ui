@@ -28,7 +28,6 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { IMAGES } from '../../src/utils/constants/images';
-<Image source={{ uri: IMAGES.sunduqlogo }} style={{width: 30, height: 30}} />
 const { width } = Dimensions.get('window');
 // const BACKEND_URL = 'https://3e3caa0ca697.ngrok-free.app/api/sunduk-service';
 
@@ -85,9 +84,9 @@ const Login = () => {
 
       if (!jsessionid) throw new Error('No session ID received');
 
-      const user = { email, fullName, uuid, isMpinCreated ,phoneNumber };
-console.log(user,"details of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
-console.log(jsessionid,"jsessionid of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
+      const user = { email, fullName, uuid, isMpinCreated, phoneNumber };
+      console.log(user, "details of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
+      console.log(jsessionid, "jsessionid of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
 
       // Save in Context & AsyncStorage
       setUserData(user);
@@ -152,8 +151,7 @@ console.log(jsessionid,"jsessionid of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 
       <ScrollView contentContainerStyle={styles.loginContent}>
         <View style={styles.loginHeader}>
-          <Image
-            source={sunduklogo}
+          <Image source={{ uri: IMAGES.sunduqlogo }}
             style={{ width: scale(85), height: scale(85), resizeMode: 'contain' }}
           />
         </View>
@@ -237,18 +235,18 @@ console.log(jsessionid,"jsessionid of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
           </TouchableOpacity>
 
           <View style={{
-    flexDirection:"row",        
-    justifyContent:"center",
-    alignItems: 'center',
-    gap:scale(2),
-    marginTop:verticalScale(6),
-    marginBottom:verticalScale(10)
-    }}>   
-           <Text style={{fontSize: moderateScale(10),color: '#666',fontWeight: '500',}}>By signing up,you agree to our</Text>
-          <Text style={{color: '#C19945',fontSize: moderateScale(10),fontWeight: '500',}}>Terms of usage</Text>
-          <Text style={{fontSize: moderateScale(10),color: '#666',fontWeight: '500',}}>&</Text>
-          <Text style={{color: '#C19945',fontSize: moderateScale(10),fontWeight: '500',}}>Privacy policy</Text>
-         
+            flexDirection: "row",
+            justifyContent: "center",
+            alignItems: 'center',
+            gap: scale(2),
+            marginTop: verticalScale(6),
+            marginBottom: verticalScale(10)
+          }}>
+            <Text style={{ fontSize: moderateScale(10), color: '#666', fontWeight: '500', }}>By signing up,you agree to our</Text>
+            <Text style={{ color: '#C19945', fontSize: moderateScale(10), fontWeight: '500', }}>Terms of usage</Text>
+            <Text style={{ fontSize: moderateScale(10), color: '#666', fontWeight: '500', }}>&</Text>
+            <Text style={{ color: '#C19945', fontSize: moderateScale(10), fontWeight: '500', }}>Privacy policy</Text>
+
           </View>
 
 
@@ -269,10 +267,10 @@ console.log(jsessionid,"jsessionid of userrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 const styles = StyleSheet.create({
   loginContainer: {
     flex: 1,
-    paddingTop: verticalScale(0), 
-    backgroundColor:'#fff',
+    paddingTop: verticalScale(0),
+    backgroundColor: '#fff',
   },
-  loginContent:{
+  loginContent: {
     flexGrow: 1,
     paddingHorizontal: scale(20),
     paddingTop: verticalScale(10),
@@ -372,21 +370,21 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   orContainer: {
-  flexDirection: "row",
-  alignItems: "center",
-  marginVertical: 20,
-},
-line: {
-  flex: 1,
-  height: 1,
-  backgroundColor: "#ccc", 
-},
-orText: {
-  marginHorizontal: 10,
-  fontSize: 14,
-  fontWeight: "500",
-  color: "#6C7278", 
-},
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 20,
+  },
+  line: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#ccc",
+  },
+  orText: {
+    marginHorizontal: 10,
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#6C7278",
+  },
 
   googleButton: {
     flexDirection: 'row',
@@ -425,5 +423,5 @@ orText: {
   },
 });
 
-export default Login;
+export default Login;
 
