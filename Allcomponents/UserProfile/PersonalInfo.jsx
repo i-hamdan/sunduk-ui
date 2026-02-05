@@ -18,7 +18,7 @@ import {
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft02Icon, MessageQuestionIcon, EditUser02Icon, Calendar03Icon, ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, MessageQuestionIcon, EditUser02Icon, Calendar03Icon, ViewIcon, ViewOffSlashIcon, CheckmarkCircle01Icon } from "@hugeicons/core-free-icons";
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from "react-native-safe-area-context";
 import axios from "axios";
@@ -188,11 +188,11 @@ const PersonalInfoScreen = ({ navigation, route }) => {
 
         } catch (error) {
             if (error.response && error.response.data?.message) {
-    alert(error.response.data.message); // ye line backend ka message dikhayegi
-    console.error("Error uploading profile photo:", error.response.data.message);
-  } else {
-    alert("Network error or no response from server.");
-  }
+                alert(error.response.data.message); // ye line backend ka message dikhayegi
+                console.error("Error uploading profile photo:", error.response.data.message);
+            } else {
+                alert("Network error or no response from server.");
+            }
         }
     };
 
@@ -320,11 +320,11 @@ const PersonalInfoScreen = ({ navigation, route }) => {
         <SafeAreaView style={styles.container}>
             <StatusBar barStyle='dark-content' backgroundColor='white' />
             {/* Header */}
-           <CommonHeader
-      title="Personal info"
-      navigation={navigation}
-    //   rightIconPress={() => navigation.navigate("Fil")}
-    />
+            <CommonHeader
+                title="Personal info"
+                navigation={navigation}
+            //   rightIconPress={() => navigation.navigate("Fil")}
+            />
 
             <ScrollView
                 contentContainerStyle={styles.scrollContainer}
@@ -447,14 +447,51 @@ const PersonalInfoScreen = ({ navigation, route }) => {
 
                         <Text style={styles.label}>Email Address</Text>
                         {isEditingPersonal ? (
-                            <TextInput
-                                style={styles.inputEdit}
-                                value={userInfo.email}
-                                onChangeText={(text) => setUserInfo({ ...userInfo, email: text })}
-                            />
+                            <View style={{
+                                borderWidth: 1,
+                                borderColor: '#C199454D',
+                                borderRadius: scale(10),
+                                padding: verticalScale(6),
+                                fontSize: RFValue(14),
+                                color: GOLD,
+                                marginBottom: verticalScale(10),
+                                paddingHorizontal: scale(16),
+                                fontFamily: 'Poppins-Regular',
+                                fontWeight: '500',
+                                width: '100%',
+                                flexDirection: "row"
+                            }}>
+                                <HugeiconsIcon
+                                    icon={CheckmarkCircle01Icon}
+                                    size={moderateScale(16)}
+                                    color="#0A800EC2"
+                                />
+                                <TextInput
+                                style={{
+                                borderWidth: 1,
+                                borderColor: '#C199454D',
+                                borderRadius: scale(10),
+                                padding: verticalScale(6),
+                                fontSize: RFValue(14),
+                                color: GOLD,
+                                marginBottom: verticalScale(10),
+                                paddingHorizontal: scale(16),
+                                fontFamily: 'Poppins-Regular',
+                                fontWeight: '500',
+                                width: '100%',
+                            }}
+                                    value={userInfo.email}
+                                    onChangeText={(text) => setUserInfo({ ...userInfo, email: text })}
+                                />
+                            </View>
                         ) : (
                             <View style={styles.fieldWithIcon}>
-                                <Text style={styles.input}>
+                                <HugeiconsIcon
+                                    icon={CheckmarkCircle01Icon}
+                                    size={moderateScale(16)}
+                                    color="#0A800EC2"
+                                />
+                                <Text style={[styles.input, { marginLeft: scale(10) }]}>
                                     {/* {revealedFields.email ? 
                                         userInfo.email : 
                                         (userInfo.email ? maskInfo.email(userInfo.email) : 'Not set')
@@ -508,6 +545,7 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                                     </TouchableOpacity>
                                 ) : null}
                             </View>
+                            
                         )}
                     </View>
                 </View>

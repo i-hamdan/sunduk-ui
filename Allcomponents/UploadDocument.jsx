@@ -20,12 +20,6 @@ import { scale } from "react-native-size-matters";
 import { RichEditor, RichToolbar, actions } from "react-native-pell-rich-editor";
 import { pick, types, isCancel } from "@react-native-documents/picker";
 
-import Muneeb from "../assets/globalchatscreen/Muneeb.jpg"
-import Abdullah from "../assets/globalchatscreen/Abdullah.jpg"
-import IslamSir from "../assets/globalchatscreen/IslamSir.jpg"
-import Bilal from "../assets/globalchatscreen/Bilal.jpg"
-import User from "../assets/addpotimages/user.png"
-
 const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onValidationError, scrollToSection }, ref) => {
 
   // Error states removed

@@ -162,6 +162,9 @@ const toCard = (tile) => {
   const raised = Number(tile?.currentBalance || 0);
   const goal = Number(tile?.goalAmount || 0);
 
+console.log(tile,'tileeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee');
+
+
   return {
     id: tile?.globalPotId || String(Math.random()),
     images: categoryImages(serverCategory), //  fallback VPS images
@@ -198,6 +201,10 @@ const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoad
 
   const imageHeight = cardWidth * 0.45;
   const hasMultipleImages = displayImages.length > 1;
+
+console.log(card,"ye data he saare gloabalpots kaaaaaaaaaaaaaaaaaa");
+
+
 
   useEffect(() => {
     const loadServerImages = async () => {
@@ -262,13 +269,13 @@ const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoad
   });
 
   const handleContributePress = (raw) => {
-    navigation.navigate("GlobalPotChatTransactionScreen", {
-      fromGlobalPot: true,
-      globalPotId: raw?.id,
-      entryPoint: "GLOBAL_POTS_LIST_CONTRIBUTE",
+    console.log(raw,"ye data he GlobalPotChatTransactionScreen jane se phele kaaaaaaaaaaaaaaaaaaa");
+        navigation.navigate("GlobalPotChatTransactionScreen", {
       data: toDetailPayload(raw),
     });
   };
+
+
 
   const handleCategoryTap = () => {
     onSelectCategory?.(card.serverCategory);
@@ -425,7 +432,11 @@ const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoad
               <Text style={styles.progressLabel}>{card.progress}% Complete</Text>
             </View>
 
-            <TouchableOpacity style={styles.contributeBtn} onPress={() => handleContributePress(card)}>
+            <TouchableOpacity
+              style={styles.contributeBtn}
+              onPress={()=>{handleContributePress(card)}}
+              onPressIn={(e) => e.stopPropagation?.()}
+            >
               <Text style={styles.contributeText}>Contribute</Text>
             </TouchableOpacity>
           </View>

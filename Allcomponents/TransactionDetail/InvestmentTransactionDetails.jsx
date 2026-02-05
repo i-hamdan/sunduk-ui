@@ -28,12 +28,19 @@ import {
 } from "@hugeicons/core-free-icons";
 
 import RNBlobUtil from "react-native-blob-util";
-
-import payagain from "../../assets/TransactionDetailimages/payagain.png";
-import ReceiptDownload from "../../assets/TransactionDetailimages/ReceiptDownload.png";
-import shareReceipt from "../../assets/TransactionDetailimages/shareReceipt.png";
-import viewHistory from "../../assets/TransactionDetailimages/viewHistory.png";
 import { RFValue } from "react-native-responsive-fontsize";
+
+// Import IMAGES from constants
+import { IMAGES } from "../../src/utils/constants/images";
+
+// Transaction Detail images
+const payagain = { uri: IMAGES.transactionDetailimages.payagain };
+const ReceiptDownload = { uri: IMAGES.transactionDetailimages.receiptDownload };
+const shareReceipt = { uri: IMAGES.transactionDetailimages.shareReceipt };
+const viewHistory = { uri: IMAGES.transactionDetailimages.viewHistory };
+
+// Default fallback image
+const userImg = { uri: IMAGES.addpotimages.user };
 
 const { width, height } = Dimensions.get("window");
 const scale = (size) => (width / 375) * size;
@@ -63,6 +70,15 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
         status === "success"
             ? null
             : "Note : No money has left your account for this payment.";
+
+    // Helper function to get proper image source
+    const getImageSource = (imageSource) => {
+        if (!imageSource) return userImg; // default fallback
+        if (typeof imageSource === 'string') {
+            return { uri: imageSource };
+        }
+        return imageSource; // already in { uri: ... } format
+    };
 
     //   Download Receipt Function
     const downloadReceipt = async () => {
@@ -162,13 +178,7 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
                         {/* onether person icon */}
                         <View style={styles.iconCircleLg}>
                             <Image
-                                source={
-                                    data?.leftsideImage
-                                        ? typeof data.leftsideImage === "string"
-                                            ? { uri: data.leftsideImage }
-                                            : data.leftsideImage
-                                        : require("../../assets/addpotimages/user.png")
-                                }
+                                source={getImageSource(data?.leftsideImage)}
                                 style={styles.iconImageLg}
                             />
                         </View>
@@ -240,7 +250,10 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
                                 style={{ flexDirection: "row", alignItems: "center" }}
                             >
                                 <Text style={styles.walletText}>{pot.name}</Text>
-                                <Image style={styles.Image} source={pot.img} />
+                                <Image 
+                                    style={styles.Image} 
+                                    source={getImageSource(pot.img)} 
+                                />
                             </View>
                         </View>
                     </View>
@@ -345,7 +358,7 @@ export default function TransactionDetailsScreenUser({ route, navigation }) {
                 <View style={styles.sentFromRow}>
                     <View style={styles.iconcontainer}>
                         <Image
-                            source={pot.img}
+                            source={getImageSource(pot.img)}
                             style={{ width: scale(28), height: scale(28), resizeMode: "contain" }}
                         />
                     </View>
@@ -555,14 +568,4 @@ const styles = StyleSheet.create({
         fontWeight: "500",
         color: "#333",
     },
-    iconCircleLg: {
-        width: scale(48),
-        height: scale(48),
-        borderRadius: scale(24),
-        backgroundColor: "#EAD9B8",
-        alignItems: "center",
-        justifyContent: "center",
-        marginRight: moderateScale(10),
-    },
-    iconImageLg: { width: scale(34), height: scale(34), resizeMode: "contain" },
 });

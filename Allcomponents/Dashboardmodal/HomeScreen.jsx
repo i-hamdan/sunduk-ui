@@ -249,7 +249,7 @@ export default function HomeScreen() {
         setTransactions(txns);
       }
     } catch (err) {
-      // console.error("Error fetching transactions:", err);
+      console.error("Error fetching transactions:", err);
     } finally {
       setTxnLoading(false);
     }

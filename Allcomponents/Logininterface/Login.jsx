@@ -23,7 +23,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppContext } from '../ContextApi';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Tick02Icon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
-import sunduklogo from '../../assets/sunduqlogo.png';
 // import Contacts from 'react-native-contacts';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';

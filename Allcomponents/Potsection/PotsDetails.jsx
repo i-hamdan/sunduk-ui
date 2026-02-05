@@ -20,25 +20,25 @@ import axios from "axios";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { navigationRef } from "../RootNavigation";
 
-// Images
-import notyetimg from "../../assets/notyet.png";
+// Import IMAGES from constants
+import { IMAGES } from "../../src/utils/constants/images"; 
 
-import potimg from "../../assets/addpotimages/potimg.png";
-import carimg from "../../assets/addpotimages/carimg.png";
-import Homeimg from "../../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
-import wallet from '../../assets/addpotimages/Wallet.png';
-import bank from '../../assets/addpotimages/Bank.png';
-import QR from '../../assets/addpotimages/QR.png';
-import card from '../../assets/addpotimages/Card.png';
-import defaultimg from "../../assets/addpotimages/user.png"; // fallback
-import investIcon from '../../assets/investimg.png';
-
-import WalletImg from "../../assets/addpotimages/Wallet.png";
-import PotsImg from "../../assets/addpotimages/potimg.png";
+const notyetimg = { uri: IMAGES.notyet };
+const potimg = { uri: IMAGES.addpotimages.potimg };
+const carimg = { uri: IMAGES.addpotimages.carimg };
+const Homeimg = { uri: IMAGES.addpotimages.homeimg };
+const aeroplaneimg = { uri: IMAGES.addpotimages.aeroplaneimg };
+const emergencyimg = { uri: IMAGES.addpotimages.emergencyimg };
+const hajjimg = { uri: IMAGES.addpotimages.hajjimg };
+const eduactionimg = { uri: IMAGES.addpotimages.eduactionimg };
+const wallet = { uri: IMAGES.addpotimages.wallet };
+const bank = { uri: IMAGES.addpotimages.bank };
+const QR = { uri: IMAGES.addpotimages.qr };
+const card = { uri: IMAGES.addpotimages.card };
+const defaultimg = { uri: IMAGES.addpotimages.user };
+const investIcon = { uri: IMAGES.investimg };
+const WalletImg = { uri: IMAGES.addpotimages.wallet };
+const PotsImg = { uri: IMAGES.addpotimages.potimg };
 
 
 import { useFocusEffect, useNavigation } from "@react-navigation/native";

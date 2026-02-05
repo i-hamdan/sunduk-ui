@@ -30,15 +30,17 @@ import InvestmentLineChartGlobalScreen from "./InvestmentLineChartGlobalScreen";
 //  CommonHeader removed, AvatarHomeHeader added
 import AvatarHomeHeader from "../../Allcomponents/Reuseble componenets/AvatarHomeHeader";
 
-// Images
-import carimg from "../../assets/addpotimages/carimg.png";
-import Homeimg from "../../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
-import WalletImg from "../../assets/addpotimages/Wallet.png";
-import PotsImg from "../../assets/addpotimages/potimg.png";
+import { IMAGES } from "../../src/utils/constants/images";
+
+// ✅ ADDED (URI format):
+const carimg = { uri: IMAGES.addpotimages.carimg };
+const Homeimg = { uri: IMAGES.addpotimages.homeimg };
+const aeroplaneimg = { uri: IMAGES.addpotimages.aeroplaneimg };
+const emergencyimg = { uri: IMAGES.addpotimages.emergencyimg };
+const hajjimg = { uri: IMAGES.addpotimages.hajjimg };
+const eduactionimg = { uri: IMAGES.addpotimages.eduactionimg };
+const WalletImg = { uri: IMAGES.addpotimages.wallet };
+const PotsImg = { uri: IMAGES.addpotimages.potimg };
 
 const screenWidth = Dimensions.get("window").width;
 const { width } = Dimensions.get("window");
