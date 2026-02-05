@@ -28,9 +28,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 import CommonHeader from '../../Allcomponents/Reuseble componenets/CommonHeader';
-import sunduklogo from '../../assets/sunduqlogo.png';
-import successimg from '../../assets/addpotimages/successfull.png';
-
+import { IMAGES } from '../../src/utils/constants/images';
 const GOLD = '#C19945';
 
 // ============ PASSWORD VALIDATION RULES ============
@@ -221,7 +219,7 @@ export default function ChangePasswordScreen() {
 
                     {/* Logo */}
                     <View style={styles.logoWrap}>
-                        <Image source={sunduklogo} style={styles.logo} />
+                       <Image source={{uri:IMAGES.sunduqlogo}} style={styles.logo} />
                     </View>
 
                     {/* Title */}
@@ -467,8 +465,7 @@ export default function ChangePasswordScreen() {
                     <View style={styles.modalCard}>
 
                         {/* Success Image */}
-                        <Image 
-                            source={successimg} 
+                   <Image source={{uri:IMAGES.addpotimages.successfull}}
                             style={styles.successImage} 
                         />
 

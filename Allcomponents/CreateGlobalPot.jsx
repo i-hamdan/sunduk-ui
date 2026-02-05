@@ -19,6 +19,7 @@ import {
     Alert,
 
 } from "react-native";
+import { IMAGES } from '../src/utils/constants/images';
 
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
@@ -68,7 +69,6 @@ import { useFocusEffect } from "@react-navigation/native";
 
 
 
-import Plusimg from '../assets/addpotimages/plus.png'
 
 import UploadDocuments from "./UploadDocument";
 
@@ -1442,7 +1442,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
 
                                 <View style={styles.uploadImageContainer}>
 
-                                    <Image source={Plusimg} style={{ width: moderateScale(60), height: moderateScale(60) }} />
+                                   <Image source={{uri:IMAGES.addpotimages.plus}} style={{ width: moderateScale(60), height: moderateScale(60) }} />
 
                                 </View>
 
