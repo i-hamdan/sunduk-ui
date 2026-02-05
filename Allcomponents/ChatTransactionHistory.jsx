@@ -26,16 +26,19 @@ import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/nativ
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AppContext } from "./ContextApi";
 
-// ================== Pot Images ==================
-import carimg from "../assets/addpotimages/carimg.png";
-import Homeimg from "../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../assets/addpotimages/eduactionimg.png";
-import walletimg from "../assets/addpotimages/Wallet.png";
-import userimg from "../assets/addpotimages/user.png";
-import potimg from "../assets/addpotimages/potimg.png";
+// Import IMAGES from constants
+import { IMAGES } from "../src/utils/constants/images";
+
+// ================== Pot Images (URI format) ==================
+const carimg = { uri: IMAGES.addpotimages.carimg };
+const Homeimg = { uri: IMAGES.addpotimages.homeimg };
+const aeroplaneimg = { uri: IMAGES.addpotimages.aeroplaneimg };
+const emergencyimg = { uri: IMAGES.addpotimages.emergencyimg };
+const hajjimg = { uri: IMAGES.addpotimages.hajjimg };
+const eduactionimg = { uri: IMAGES.addpotimages.eduactionimg };
+const walletimg = { uri: IMAGES.addpotimages.wallet };
+const userimg = { uri: IMAGES.addpotimages.user };
+const potimg = { uri: IMAGES.addpotimages.potimg };
 
 // ================== Pot Mapping ==================
 const potIcons = {

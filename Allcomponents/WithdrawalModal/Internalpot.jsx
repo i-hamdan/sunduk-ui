@@ -16,12 +16,16 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import potimg from "../../assets/addpotimages/potimg.png";
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { verticalScale, scale, moderateScale } from "react-native-size-matters";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { RFValue } from "react-native-responsive-fontsize";
+
+
+import { IMAGES } from "../../src/utils/constants/images";
+
+const potimg = { uri: IMAGES.addpotimages.potimg }
 
 const Internalpot = ({ visible, onClose, pot, potsList }) => {
   const { BACKEND_URL,setcheckgoalamountexceed } = useContext(AppContext);

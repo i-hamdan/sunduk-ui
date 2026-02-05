@@ -19,12 +19,16 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import potimg from "../../assets/addpotimages/potimg.png";
+
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { useFocusEffect, useNavigation } from "@react-navigation/native"; //   ADDED useNavigation
+
+import { IMAGES } from "../../src/utils/constants/images";
+
+const potimg = { uri: IMAGES.addpotimages.potimg }
 
 const DepositInternalpot = ({ visible, onClose, pot, potsList }) => {
   const { BACKEND_URL,setcheckgoalamountexceed } = useContext(AppContext);

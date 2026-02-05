@@ -18,10 +18,14 @@ import { Linking } from "react-native";
 import axios from "axios";
 import CookieManager from "@react-native-cookies/cookies";
 import { AppContext } from "../ContextApi";
-
-// Import images
-import WalletImg from "../../assets/addpotimages/Wallet.png";
 import { useFocusEffect } from "@react-navigation/native";
+
+// image
+import { IMAGES } from "../../src/utils/constants/images";
+
+const WalletImg = { uri: IMAGES.addpotimages.wallet }
+const CardImg = { uri: IMAGES.addpotimages.card };
+
 
 // Responsive dimensions
 const { width, height } = Dimensions.get("window");
@@ -238,7 +242,7 @@ const formatDate = (dateInput) => {
                 moneytransfertype: "Received From",
                 paymentMethod: "Card",
                 leftsideLabel: latest.fromWallet,
-                leftsideImage: require("../../assets/addpotimages/Card.png"),
+                leftsideImage: CardImg, // Using constant instead of require
                 leftsideId: latest.fromWalletId || "externalid" ,
                 rightsideLabel: pot.name,
                 rightsideImage: pot.img,
@@ -272,7 +276,7 @@ const formatDate = (dateInput) => {
                 amount: latest?.amount || amount,
                 walletId: latest.fromWalletId || "externalid" ,
                 name: latest.fromWallet,
-                img: require("../../assets/addpotimages/Card.png"),
+                img: CardImg, // Using constant instead of require
                 date: formatDate(new Date()),
                 message: "Add Money failed",
                 transactionGroupId: latest?.transactionId || "",
@@ -280,7 +284,7 @@ const formatDate = (dateInput) => {
                 moneytransfertype: "Received From",
                 paymentMethod: "Card",
                 leftsideLabel: latest.fromWallet,
-                leftsideImage: require("../../assets/addpotimages/Card.png"),
+                leftsideImage: CardImg, // Using constant instead of require
                 leftsideId: latest.fromWalletId || "externalid" ,
                 rightsideLabel: pot.name,
                 rightsideImage: pot.img,

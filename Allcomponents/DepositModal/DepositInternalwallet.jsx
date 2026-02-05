@@ -4,11 +4,15 @@ import {
   TextInput, StyleSheet, Alert, StatusBar
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import wallet from "../../assets/addpotimages/Wallet.png";
 import { AppContext } from "../ContextApi.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { useFocusEffect, useNavigation } from "@react-navigation/native"; //   ADDED useNavigation
+
+
+import { IMAGES } from "../../src/utils/constants/images";
+
+const wallet = { uri: IMAGES.addpotimages.wallet }
 
 const DepositInternalwallet = ({ visible, onClose, pot }) => {
   const { showSuccess, showFailed, BACKEND_URL, setcheckgoalamountexceed, } = useContext(AppContext);

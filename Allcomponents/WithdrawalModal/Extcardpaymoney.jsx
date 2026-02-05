@@ -15,8 +15,11 @@ import {
 import { AppContext } from "../ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
-import card from '../../assets/addpotimages/Card.png';
 
+
+import { IMAGES } from "../../src/utils/constants/images";
+
+const card = { uri: IMAGES.addpotimages.card }
 
 const { width, height } = Dimensions.get("window");
 const scale = (size) => (width / 375) * size;
