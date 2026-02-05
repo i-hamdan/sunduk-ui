@@ -34,7 +34,7 @@ import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppContext } from "./ContextApi";
 import { useNavigation } from "@react-navigation/native";
-
+import { IMAGES } from '../src/utils/constants/images';
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -520,7 +520,7 @@ console.log(res,"ye he resssssssssssssssssssssdataaaaaaaaaaaaaaaaaaaaaaa");
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContainer}>
                         <Image
-                            source={require("../assets/InvestLogo.png")}
+                            source={{uri: IMAGES.investLogo}}
                             style={{ width: moderateScale(60), height: moderateScale(60), marginBottom: scale(12) }}
                             resizeMode="contain"
                         />

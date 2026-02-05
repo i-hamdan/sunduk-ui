@@ -12,9 +12,6 @@ import {
 } from "react-native";
 import { IMAGES } from '../../src/utils/constants/images';
 
-// Import images
-import WalletImg from "../../assets/addpotimages/Wallet.png";
-
 // Responsive dimensions
 const { width, height } = Dimensions.get("window");
 

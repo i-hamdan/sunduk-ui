@@ -2,7 +2,7 @@ import React, { useEffect, useState, useContext, useCallback } from "react";
 import {
   View,
   Text,
-  FlatList, // 💡 Primary list component
+  FlatList, 
   StyleSheet,
   TouchableOpacity,
   Image,
@@ -45,37 +45,23 @@ import {
 } from "react-native-permissions";
 import { debounce } from 'lodash';
 import axios from "axios";
-
-import WalletImg from "../assets/addpotimages/Wallet.png";
-import sunduklogo from "../assets/sunduqlogo.png";
-import notyetimg from "../assets/notyet.png";
-
-// ================== Pot Images ==================
-import carimg from "../assets/addpotimages/carimg.png";
-import Homeimg from "../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../assets/addpotimages/eduactionimg.png";
-import walletimg from "../assets/addpotimages/Wallet.png";
-import userimg from "../assets/addpotimages/user.png";
-import potimg from "../assets/addpotimages/potimg.png";
 import { AppContext } from "./ContextApi";  
 import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { IMAGES } from "../src/utils/constants/images";
 
 // ================== Pot Mapping ==================
 const potIcons = {
-  car: carimg,
-  home: Homeimg,
-  aeroplane: aeroplaneimg,
-  vacation: aeroplaneimg, // alias
-  emergency: emergencyimg,
-  hajj: hajjimg,
-  education: eduactionimg,
-  mainWallet: walletimg,
-  external: userimg,
-  pot: potimg
+  car: IMAGES.addpotimages.carimg,
+  home: IMAGES.addpotimages.homeimg,
+  aeroplane: IMAGES.addpotimages.aeroplaneimg,
+  vacation: IMAGES.addpotimages.aeroplaneimg,
+  emergency: IMAGES.addpotimages.emergencyimg,
+  hajj: IMAGES.addpotimages.hajjimg,
+  education: IMAGES.addpotimages.eduactionimg,
+  mainWallet: IMAGES.addpotimages.wallet,
+  external: IMAGES.addpotimages.user,
+  pot: IMAGES.addpotimages.potimg
 };
 
 
@@ -123,9 +109,9 @@ const HistoryScreen = () => {
 
   // ================== Helper: Get icon ==================
   const getIcon = (iconName) => {
-    if (!iconName) return walletimg;
+    if (!iconName) return {uri: IMAGES.addpotimages.wallet};
     const key = iconName.toLowerCase().trim();
-    return potIcons[key] || walletimg;
+    return potIcons[key] || {uri: IMAGES.addpotimages.wallet};
   };
 
   const fetchUserFromBackend = async (phoneNumber) => {
@@ -668,7 +654,7 @@ useEffect(() => {
       </View>
       {(searchQuery ? filteredTransactions : transactions).length === 0 ? (
         <View style={styles.noTransaction}>
-          <Image source={notyetimg} style={styles.noTransImg} />
+          <Image source={{uri: IMAGES.notyet}} style={styles.noTransImg} />
           <Text style={styles.noTransactionText}>
             {searchQuery ? `No transactions found for "${searchQuery}"` : "You don't have Recent transaction yet"}
           </Text>
@@ -956,7 +942,7 @@ useEffect(() => {
           {SearchComponent(false)}
 
           <View style={styles.permissionInner}>
-            <Image source={sunduklogo} style={styles.permissionLogo} />
+            <Image source={{uri: IMAGES.sunduqlogo}} style={styles.permissionLogo} />
             <Text style={styles.permissionDesc}>
               Add Your Contact to Sunduk before sending money from mobile
             </Text>
@@ -1015,7 +1001,7 @@ useEffect(() => {
             ) : (
               (searchQuery ? filteredTransactions : transactions).length === 0 ? (
                 <View style={styles.noTransaction}>
-                  <Image source={notyetimg} style={styles.noTransImg} />
+                  <Image source={{uri: IMAGES.notyet}} style={styles.noTransImg} />
                   <Text style={styles.noTransactionText}>
                     {searchQuery ? `No transactions found for "${searchQuery}"` : "You don't have Recent transaction yet"}
                   </Text>

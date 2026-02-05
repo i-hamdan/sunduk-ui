@@ -3,9 +3,7 @@ import React from 'react';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { moderateScale, verticalScale, scale } from 'react-native-size-matters';
 import { useNavigation } from "@react-navigation/native";
-
-// Image
-import quote from '../../assets/quote.png';
+import { IMAGES } from '../../src/utils/constants/images';
 
 const DATA = [
     {
@@ -70,7 +68,7 @@ const Navigation = useNavigation()
                         {/* TOP GRADIENT QUOTES */}
                         <View style={styles.quoteContainer}>
                             <Image
-                                source={quote}
+                                source={{uri: IMAGES.quote}}
                                 style={styles.quoteIcon}
                                 resizeMode="contain"
                             />

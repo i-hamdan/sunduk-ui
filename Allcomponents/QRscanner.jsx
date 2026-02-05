@@ -25,9 +25,6 @@ import {
 } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 
-// Assets
-import QR from "../assets/addpotimages/QR.png";
-import Torch from "../assets/Torch.png";
 import {
   ArrowLeft02Icon,
   MessageQuestionIcon,
@@ -39,6 +36,7 @@ import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
 import { launchImageLibrary } from "react-native-image-picker";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { IMAGES } from "../src/utils/constants/images";
 
 const { width, height } = Dimensions.get("window");
 
@@ -288,7 +286,7 @@ export default function QRScannerScreen({ navigation }) {
         {/* Bottom Buttons */}
         <View style={styles.bottomButtons}>
           <TouchableOpacity style={styles.actionBox} onPress={handleUploadQR}>
-            <Image source={QR} style={styles.iconImage} resizeMode="contain" />
+            <Image source={{uri: IMAGES.addpotimages.uploadqr}} style={styles.iconImage} resizeMode="contain" />
             <Text style={styles.actionText}>Upload QR</Text>
           </TouchableOpacity>
 
@@ -300,7 +298,7 @@ export default function QRScannerScreen({ navigation }) {
               }
             }}
           >
-            <Image source={Torch} style={styles.iconImage} resizeMode="contain" />
+            <Image source={{uri: IMAGES.torch}} style={styles.iconImage} resizeMode="contain" />
             <Text style={styles.actionText}>Torch</Text>
           </TouchableOpacity>
         </View>

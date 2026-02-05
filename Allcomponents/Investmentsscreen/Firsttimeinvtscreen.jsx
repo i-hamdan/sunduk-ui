@@ -22,18 +22,8 @@ import {
   InformationCircleIcon,
   AutoConversationsIcon,
 } from "@hugeicons/core-free-icons";
-import investimg from "../../assets/investimg.png";
 import { RFValue } from "react-native-responsive-fontsize";
-
-// -------------------- POT IMAGES --------------------
-import carimg from "../../assets/addpotimages/carimg.png";
-import Homeimg from "../../assets/addpotimages/Homeimg.png";
-import aeroplaneimg from "../../assets/addpotimages/aeroplaneimg.png";
-import emergencyimg from "../../assets/addpotimages/emergencyimg.png";
-import hajjimg from "../../assets/addpotimages/hajjimg.png";
-import eduactionimg from "../../assets/addpotimages/eduactionimg.png";
-import WalletImg from "../../assets/addpotimages/Wallet.png";
-import PotsImg from "../../assets/addpotimages/potimg.png";
+import {IMAGES} from '../../src/utils/constants/images';
 
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppContext } from "../ContextApi";
@@ -42,20 +32,6 @@ import { AppContext } from "../ContextApi";
 import AvatarHomeHeader from "../../Allcomponents/Reuseble componenets/AvatarHomeHeader";
 
 const { width } = Dimensions.get("window");
-
-// ICON MAP
-const iconMap = {
-  car: carimg,
-  home: Homeimg,
-  aeroplane: aeroplaneimg,
-  vacation: aeroplaneimg,
-  emergency: emergencyimg,
-  hajj: hajjimg,
-  education: eduactionimg,
-  wallet: WalletImg,
-  mainwallet: WalletImg,
-  default: PotsImg,
-};
 
 export default function InvestmentScreen() {
   const { BACKEND_URL } = useContext(AppContext);
@@ -91,16 +67,16 @@ export default function InvestmentScreen() {
       const data = await res.json();
 
       const potIcons = {
-        car: carimg,
-        home: Homeimg,
-        aeroplane: aeroplaneimg,
-        vacation: aeroplaneimg,
-        emergency: emergencyimg,
-        hajj: hajjimg,
-        education: eduactionimg,
-        wallet: WalletImg,
-        mainwallet: WalletImg,
-        default: PotsImg,
+        car: IMAGES.addpotimages.carimg,
+        home: IMAGES.addpotimages.Homeimg,
+        aeroplane: IMAGES.addpotimages.aeroplaneimg,
+        vacation: IMAGES.addpotimages.aeroplaneimg,
+        emergency: IMAGES.addpotimages.emergencyimg,
+        hajj: IMAGES.addpotimages.hajjimg,
+        education: IMAGES.addpotimages.eduactionimg,
+        wallet: IMAGES.addpotimages.wallet,
+        mainwallet: IMAGES.addpotimages.wallet,
+        default: IMAGES.addpotimages.potimg,
       };
 
       const getIcon = (keyOrName) => {
@@ -304,7 +280,7 @@ export default function InvestmentScreen() {
 
         {/* EMPTY BOX */}
         <View style={styles.textbox}>
-          <Image source={investimg} style={styles.emoji} />
+          <Image source={{uri: IMAGES.investimg}} style={styles.emoji} />
           <Text style={styles.text}>
             Start growing your money.you{"\n"}
             haven’t made any Invests yet{"\n"}
@@ -350,7 +326,7 @@ export default function InvestmentScreen() {
                 alignItems: "center",
               }}
             >
-              <Image source={PotsImg} style={{ width: scale(80), height: scale(80), marginBottom: moderateScale(15) }} />
+              <Image source={{uri: IMAGES.addpotimages.potimg}} style={{ width: scale(80), height: scale(80), marginBottom: moderateScale(15) }} />
               <Text
                 style={{
                   fontSize: RFValue(18),

@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 
-import investimg from "../../assets/investimg.png";
+import {IMAGES} from '../../src/utils/constants/images';
 
 import {
   scale,
@@ -43,7 +43,7 @@ const CancelInvestmentModal = ({
       <View style={styles.centeredView}>
         <View style={styles.modalContainer}>
           {/* Image */}
-          <Image source={investimg} style={styles.emoji} />
+          <Image source={{uri: IMAGES.investimg}} style={styles.emoji} />
 
           {/* Title */}
           <Text style={styles.title}>Cancel Investment ?</Text>

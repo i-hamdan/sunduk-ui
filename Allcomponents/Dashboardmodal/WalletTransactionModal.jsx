@@ -11,13 +11,6 @@ import {
 } from "react-native";
 import { IMAGES } from '../../src/utils/constants/images';
 
-// Import images
-import PotImg from "../../assets/addpotimages/potimg.png";
-import BankImg from "../../assets/addpotimages/Bank.png";
-import CardImg from "../../assets/addpotimages/Card.png";
-import WalletImg from "../../assets/addpotimages/Wallet.png";
-import UsersImg from "../../assets/addpotimages/Wallet.png"; // Using wallet image for users, replace if needed
-
 // Responsive dimensions
 const { width, height } = Dimensions.get("window");
 
@@ -36,7 +29,7 @@ export default function WalletTransactionModal({
   onUsersSelect,
   walletBalance,
   mode,
-  hasPot, // 👈 New prop added here
+  hasPot,
 }) {
   const [selectedOption, setSelectedOption] = useState(null);
 

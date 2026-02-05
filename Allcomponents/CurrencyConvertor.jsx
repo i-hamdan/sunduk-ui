@@ -25,33 +25,22 @@ import axios from "axios";
 import CookieManager from "@react-native-cookies/cookies";
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'; 
 import { AppContext } from "./ContextApi";
-// Images
-import swap from "../assets/CurrencyConverter/Swap.png";
-import INR from "../assets/CurrencyConverter/IND.png";
-import TRK from "../assets/CurrencyConverter/turkey.png";
-import AED from "../assets/CurrencyConverter/UAE.png";
-import USA from "../assets/CurrencyConverter/USA.png";
-import GBP from "../assets/CurrencyConverter/GBP.png";
-import CNY from "../assets/CurrencyConverter/China.png";
-import SAR from "../assets/CurrencyConverter/Saudi.png";
-import KWD from "../assets/CurrencyConverter/Kuwait.png";
-import OMR from "../assets/CurrencyConverter/oman.png";
-import JPY from "../assets/CurrencyConverter/Japan.png";
 import { RFValue } from "react-native-responsive-fontsize";
 import CommonHeader from "../Allcomponents/Reuseble componenets/CommonHeader";
+import { IMAGES } from "../src/utils/constants/images";
 const { height: screenHeight, width: screenWidth } = Dimensions.get("window");
 
 const currencies = [
-  { code: "INR", flag: INR },
-  { code: "TRY", flag: TRK },
-  { code: "AED", flag: AED },
-  { code: "USD", flag: USA },
-  { code: "GBP", flag: GBP },
-  { code: "CNY", flag: CNY },
-  { code: "SAR", flag: SAR },
-  { code: "KWD", flag: KWD },
-  { code: "OMR", flag: OMR },
-  { code: "JPY", flag: JPY },
+  { code: "INR", flag: {uri: IMAGES.currencyConverter.ind} },
+  { code: "TRY", flag: {uri: IMAGES.currencyConverter.turkey} },
+  { code: "AED", flag: {uri: IMAGES.currencyConverter.uae} },
+  { code: "USD", flag: {uri: IMAGES.currencyConverter.usa} },
+  { code: "GBP", flag: {uri: IMAGES.currencyConverter.gbp} },
+  { code: "CNY", flag: {uri: IMAGES.currencyConverter.china} },
+  { code: "SAR", flag: {uri: IMAGES.currencyConverter.saudi} },
+  { code: "KWD", flag: {uri: IMAGES.currencyConverter.kuwait} },
+  { code: "OMR", flag: {uri: IMAGES.currencyConverter.oman} },
+  { code: "JPY", flag: {uri: IMAGES.currencyConverter.japan} },
 ];
 
 export default function CurrencyConverter() {
@@ -322,7 +311,7 @@ export default function CurrencyConverter() {
 
             {/* Swap */}
             <View style={{ justifyContent: "center", alignItems: "center" }}>
-              <Image source={swap} style={{ width: scale(36), height: scale(36) }} />
+              <Image source={{uri: IMAGES.addpotimages.swap}} style={{ width: scale(36), height: scale(36) }} />
             </View>
 
             {/* To */}
@@ -548,7 +537,7 @@ export default function CurrencyConverter() {
                     source={pair.from.flag}
                     style={{ width: scale(30), height: scale(30), borderRadius: scale(14) }}
                   />
-                  <Image source={swap} style={{ width: scale(26), height: scale(26) }} />
+                  <Image source={{uri: IMAGES.addpotimages.swap}} style={{ width: scale(26), height: scale(26) }} />
                   <Image
                     source={pair.to.flag}
                     style={{ width: scale(30), height: scale(30), borderRadius: scale(14) }}
