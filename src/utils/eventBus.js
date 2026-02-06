@@ -1,4 +1,5 @@
-// src/utils/eventBus.js
-import EventEmitter from "events";
+import EventEmitter from "eventemitter3";
+
 const eventBus = new EventEmitter();
+
 export default eventBus;

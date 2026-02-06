@@ -67,8 +67,7 @@ const Testimonial = ({ navigation }) => {
 
                             {/* TOP GRADIENT QUOTES */}
                             <View style={styles.quoteContainer}>
-                                <Image
-                                    source={{uri: IMAGES.quote}}
+                         <Image source={{uri:IMAGES.quote}}
                                     style={styles.quoteIcon}
                                     resizeMode="contain"
                                 />
