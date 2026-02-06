@@ -30,9 +30,8 @@ import axios from "axios";
 import { AppContext } from "../ContextApi";
 import { useFocusEffect } from "@react-navigation/native";
 
-import Plusimg from '../../assets/addpotimages/plus.png';
 import AdminUploadDocuments from "./AdminUploadDocument";
-
+import { IMAGES } from '../../src/utils/constants/images';
 const AdminCreateGlobalPotScreen = ({ route, navigation }) => {
 
     const [documentsData, setDocumentsData] = useState({
@@ -529,7 +528,7 @@ if (documentsData.testimonials?.length > 0) {
                                     Add more files to upload images
                                 </Text>
                                 <View style={styles.uploadImageContainer}>
-                                    <Image source={Plusimg} style={{ width: moderateScale(60), height: moderateScale(60) }} />
+                                   <Image source={{uri:IMAGES.addpotimages.plus}} style={{ width: moderateScale(60), height: moderateScale(60) }} />
                                 </View>
                                 <Text style={{ marginTop: scale(10), fontSize: RFValue(12) }}>Add Files</Text>
                             </TouchableOpacity>

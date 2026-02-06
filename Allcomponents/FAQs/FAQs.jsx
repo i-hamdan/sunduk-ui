@@ -4,7 +4,6 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import { moderateScale, verticalScale, scale } from 'react-native-size-matters';
 
 // Image
-import quote from '../../assets/quote.png';
 
 const DATA = [
     {
@@ -33,23 +32,7 @@ const FAQs = ({ navigation }) => {
 
     return (
         <>
-            {/* <View style={{ paddingHorizontal: moderateScale(14), backgroundColor:'#fff' }}> */}
-                {/* <TouchableOpacity style={{marginTop:moderateScale(20), marginLeft:moderateScale(20)}}
-        onPress={()=>navigation.navigate('AllTestimonials')}
-        >
-        <Text style={{color:'#C19945', fontSize:RFValue(14)}}>View All</Text>
-        </TouchableOpacity> */}
-
-                {/* <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>FAQ</Text>
-                    <TouchableOpacity onPress={() => {
-                        setCameFromHome(true)
-                        navigation.navigate("TransactionsHistory")
-                    }}>
-                        <Text style={styles.viewAll}>View All</Text>
-                    </TouchableOpacity>
-                </View> */}
-
+          
                 <View style={{ marginTop: moderateScale(10) }}>
                     <FlatList
                         data={DATA}

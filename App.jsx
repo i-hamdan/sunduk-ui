@@ -1,155 +1,150 @@
-import React, { useEffect,useState, useRef,useContext } from 'react';
-import { View, Text, Keyboard, StatusBar, Dimensions, Image, StyleSheet, Alert,ActivityIndicator } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { scale, moderateScale,verticalScale } from 'react-native-size-matters';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import messaging from '@react-native-firebase/messaging';  //      Added FCM import
+import React, { useEffect, useState, useRef, useContext } from "react";
+import {
+  View,
+  Text,
+  Image,
+  Dimensions,
+  StatusBar,
+  Keyboard,
+  Alert,
+  ActivityIndicator,
+  StyleSheet,
+} from "react-native";
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { scale, moderateScale, verticalScale } from "react-native-size-matters";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import messaging from "@react-native-firebase/messaging";
 
-// Import your screens
-import Home from './Allcomponents/More';
-import Addpot from './Allcomponents/Potsection/Addpot';
-import PotsDetails from './Allcomponents/Potsection/PotsDetails';
-import Pot from './Allcomponents/Potsection/Pot';
-import HomeScreen from './Allcomponents/Dashboardmodal/HomeScreen';
-import Login from './Allcomponents/Logininterface/Login';
-import TransactionsHistory from './Allcomponents/TransactionsHistory';
-
-
-
-import CurrencyConverter from './Allcomponents/CurrencyConvertor';
-import Paytomobile from './Allcomponents/Paytomobile';
-import ContactList from './Allcomponents/ContactList';
-import QRScannerScreen from './Allcomponents/QRscanner';
+// Screens
+import Home from "./Allcomponents/More";
+import Addpot from "./Allcomponents/Potsection/Addpot";
+import PotsDetails from "./Allcomponents/Potsection/PotsDetails";
+import Pot from "./Allcomponents/Potsection/Pot";
+import HomeScreen from "./Allcomponents/Dashboardmodal/HomeScreen";
+import Login from "./Allcomponents/Logininterface/Login";
+import TransactionsHistory from "./Allcomponents/TransactionsHistory";
+import CurrencyConverter from "./Allcomponents/CurrencyConvertor";
+import Paytomobile from "./Allcomponents/Paytomobile";
+import ContactList from "./Allcomponents/ContactList";
+import QRScannerScreen from "./Allcomponents/QRscanner";
 import UserDetailsScreen from "./Allcomponents/UserDetailsScreen";
-import { navigationRef } from './Allcomponents/RootNavigation';   // for fetch data from contextapi file
-import PhoneTransactionHistory from './Allcomponents/PhoneTransactioHistory';
-import ChatTransactionScreen from './Allcomponents/ChatTransactionScreen';
-import UserProfile from './Allcomponents/UserProfile/userProfile'
-import PersonalInfo from './Allcomponents/UserProfile/PersonalInfo';
-import TransactionDetailsScreenUser from './Allcomponents/TransactionDetail/TransactionDetailsScreenUser';
-import RiskLevel from './Allcomponents/RiskLevel';
-import InvestmentTransactionDetails from './Allcomponents/TransactionDetail/InvestmentTransactionDetails'
+import { navigationRef } from "./Allcomponents/RootNavigation";
+import PhoneTransactionHistory from "./Allcomponents/PhoneTransactioHistory";
+import ChatTransactionScreen from "./Allcomponents/ChatTransactionScreen";
+import UserProfile from "./Allcomponents/UserProfile/userProfile";
+import PersonalInfo from "./Allcomponents/UserProfile/PersonalInfo";
+import TransactionDetailsScreenUser from "./Allcomponents/TransactionDetail/TransactionDetailsScreenUser";
+import RiskLevel from "./Allcomponents/RiskLevel";
+import InvestmentTransactionDetails from "./Allcomponents/TransactionDetail/InvestmentTransactionDetails";
 
+import SplashScreen from "./Allcomponents/Logininterface/SplashScreen";
+import PotTransactionHistory from "./Allcomponents/PotTransactionHistory";
+import TransactionDetailsScreen from "./Allcomponents/TransactionDetail/TransactionDetailsScreen";
+import FilterScreen from "./Allcomponents/FilterScreen";
+import ChatTransactionHistory from "./Allcomponents/ChatTransactionHistory";
+import Reminderpage from "./Allcomponents/Reminderpage";
+import ManageReminderScreen from "./Allcomponents/ManageReminderScreen";
+import NewPayToMobile from "./Allcomponents/NewPayToMobile";
+import CreateMPINScreen from "./Allcomponents/Mpinscreens/MPINScreen";
+import AuthMPINScreen from "./Allcomponents/Mpinscreens/AuthMPIN";
+import ExternalAuthMPIN from "./Allcomponents/Mpinscreens/ExternalAuthScreen";
+import ForgotMpinScreen from "./Allcomponents/Mpinscreens/ForgotMpinScreen";
+import VerifyOtpScreen from "./Allcomponents/Mpinscreens/VerifyOtpScreen";
+import ChangeMPINScreen from "./Allcomponents/Mpinscreens/ChangeMPINScreen";
+import ResetMpinScreen from "./Allcomponents/Mpinscreens/ResetMpinScreen";
+import PotInvestScreen from "./Allcomponents/Investmentsscreen/PotInvestScreen";
+import Testimonial from "./Allcomponents/Testimonials/Testimonial";
+import AllTestimonial from "./Allcomponents/Testimonials/AllTestimonials";
+import FAQs from "./Allcomponents/FAQs/FAQs";
+import Documents from "./Allcomponents/GlobalPots/Documents";
 
-// import images
-import currency from "./assets/NavigationBar/Currency.png";
-import home from "./assets/NavigationBar/Home.png";
-import Invest from "./assets/NavigationBar/Invest.png";
-import payment from "./assets/NavigationBar/Payment.png";
-import pots from "./assets/NavigationBar/Pots.png";
-import Community from "./assets/NavigationBar/Community.png";
-
-
-import SplashScreen from './Allcomponents/Logininterface/SplashScreen';
-import PotTransactionHistory from './Allcomponents/PotTransactionHistory';
-import TransactionDetailsScreen from './Allcomponents/TransactionDetail/TransactionDetailsScreen';
-import FilterScreen from './Allcomponents/FilterScreen';
-import ChatTransactionHistory from './Allcomponents/ChatTransactionHistory';
-import Reminderpage from './Allcomponents/Reminderpage';
-import ManageReminderScreen from './Allcomponents/ManageReminderScreen';
-import NewPayToMobile from './Allcomponents/NewPayToMobile';
-import CreateMPINScreen from './Allcomponents/Mpinscreens/MPINScreen';
-import AuthMPINScreen from './Allcomponents/Mpinscreens/AuthMPIN';
-import ExternalAuthMPIN from './Allcomponents/Mpinscreens/ExternalAuthScreen';
-import ForgotMpinScreen from './Allcomponents/Mpinscreens/ForgotMpinScreen';
-import VerifyOtpScreen from './Allcomponents/Mpinscreens/VerifyOtpScreen';
-import ChangeMPINScreen from './Allcomponents/Mpinscreens/ChangeMPINScreen';
-import ResetMpinScreen from './Allcomponents/Mpinscreens/ResetMpinScreen';
-import PotInvestScreen from './Allcomponents/Investmentsscreen/PotInvestScreen';
-import Testimonial from './Allcomponents/Testimonials/Testimonial';
-import AllTestimonial from './Allcomponents/Testimonials/AllTestimonials';
-import FAQs from './Allcomponents/FAQs/FAQs';
-import Documents from './Allcomponents/GlobalPots/Documents'
-
-import PrivacyPolicyPage from './Allcomponents/PrivacyPolicyPage';
-import TermsAndConditions from './Allcomponents/TermsAndConditions';
-import FAQ from './Allcomponents/FAQ';
-import InvestDashBoard from './Allcomponents/Investmentsscreen/InvestDashBoard';
-import Firsttimeinvtcreen from './Allcomponents/Investmentsscreen/Firsttimeinvtscreen';
-import TechnologyPvt from './Allcomponents/TechnologyPvt';
-import ShariaFunds from './Allcomponents/ShariaFunds';
-import PotInvestmentTransactionHistory from './Allcomponents/Investmentsscreen/PotInvestmentTransactionHistory';
-import GlobalPotChatTransactionScreen from './Allcomponents/GlobalPotChatTransactionScreen';
+import PrivacyPolicyPage from "./Allcomponents/PrivacyPolicyPage";
+import TermsAndConditions from "./Allcomponents/TermsAndConditions";
+import FAQ from "./Allcomponents/FAQ";
+import InvestDashBoard from "./Allcomponents/Investmentsscreen/InvestDashBoard";
+import Firsttimeinvtcreen from "./Allcomponents/Investmentsscreen/Firsttimeinvtscreen";
+import TechnologyPvt from "./Allcomponents/TechnologyPvt";
+import ShariaFunds from "./Allcomponents/ShariaFunds";
+import PotInvestmentTransactionHistory from "./Allcomponents/Investmentsscreen/PotInvestmentTransactionHistory";
+import GlobalPotChatTransactionScreen from "./Allcomponents/GlobalPotChatTransactionScreen";
 
 import Globalpotscreen from "./Allcomponents/GlobalPots/Globalpotsscreen";
-import CommonHeader from "./Allcomponents/Reuseble componenets/CommonHeader"
-import GlobalPotDetailScreen from './Allcomponents/GlobalPots/GlobalPotDetailScreen'
+import CommonHeader from "./Allcomponents/Reuseble componenets/CommonHeader";
+import GlobalPotDetailScreen from "./Allcomponents/GlobalPots/GlobalPotDetailScreen";
 import { TextEncoder, TextDecoder } from "text-encoding";
-import GlobalTransactionDetailsScreen from './Allcomponents/TransactionDetail/GlobalTransactionDetailsScreen';
-import GlobalTransaction from './Allcomponents/GlobalPots/GlobalTransaction';
-import GlobalMember from './Allcomponents/GlobalPots/GlobalMemberScreen';
-import CreateGlobalPot from './Allcomponents/CreateGlobalPot';
-import HelloCard from './Allcomponents/Demo/HelloCard';
-import Signupscreen from './Allcomponents/Logininterface/Signupscreen'
-import Loginverifyotp from "./Allcomponents/Logininterface/Loginverifyotp"
-import Signuppassword from "./Allcomponents/Logininterface/Signuppassword"
-import ChangePasswordScreen from './Allcomponents/Logininterface/ChangePasswordScreen';
-import AdminCreateGlobalPot from './Allcomponents/Admin-Perspective/AdminCreateGlobalPot';
-import { AppContext } from './Allcomponents/ContextApi';
-import Loginscreennew from './Allcomponents/Logininterface/Loginscreennew';
+import GlobalTransactionDetailsScreen from "./Allcomponents/TransactionDetail/GlobalTransactionDetailsScreen";
+import GlobalTransaction from "./Allcomponents/GlobalPots/GlobalTransaction";
+import GlobalMember from "./Allcomponents/GlobalPots/GlobalMemberScreen";
+import CreateGlobalPot from "./Allcomponents/CreateGlobalPot";
+import HelloCard from "./Allcomponents/Demo/HelloCard";
+import Signupscreen from "./Allcomponents/Logininterface/Signupscreen";
+import Loginverifyotp from "./Allcomponents/Logininterface/Loginverifyotp";
+import Signuppassword from "./Allcomponents/Logininterface/Signuppassword";
+import ChangePasswordScreen from "./Allcomponents/Logininterface/ChangePasswordScreen";
+import AdminCreateGlobalPot from "./Allcomponents/Admin-Perspective/AdminCreateGlobalPot";
+import { AppContext } from "./Allcomponents/ContextApi";
+import Loginscreennew from "./Allcomponents/Logininterface/Loginscreennew";
+
+//  VPS Images for Tab bar icons
+// NOTE: agar path mismatch ho to adjust kar lena (mostly correct if images.js is at src/constants/images.js)
+import { IMAGES } from "./src/utils/constants/images";
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const PotsStackNav = createNativeStackNavigator();
 
+if (typeof global.TextEncoder === "undefined") global.TextEncoder = TextEncoder;
+if (typeof global.TextDecoder === "undefined") global.TextDecoder = TextDecoder;
 
+const { width } = Dimensions.get("window");
 
-if (typeof global.TextEncoder === "undefined") {
-  global.TextEncoder = TextEncoder;
-}
-if (typeof global.TextDecoder === "undefined") {
-  global.TextDecoder = TextDecoder;
-}
-const { width } = Dimensions.get('window')
+const TAB_ICONS = {
+  Home: { uri: IMAGES.navigationBar.home },
+  Pots: { uri: IMAGES.navigationBar.pots },
+  Payment: { uri: IMAGES.navigationBar.payment },
+  Invest: { uri: IMAGES.navigationBar.invest },
+  Community: { uri: IMAGES.navigationBar.community },
+};
 
 function App() {
   const { BACKEND_URL } = useContext(AppContext);
 
-
   const keyboardVisibleRef = useRef(false);
 
-  //  Added FCM setup useEffect
-
+  // FCM setup
   useEffect(() => {
     let unsubscribeOnMessage = null;
     let unsubscribeOnOpen = null;
 
     const setupFCM = async () => {
       try {
-        //   Step 1 — Ask for notification permission (iOS + Android 13+)
         const authStatus = await messaging().requestPermission();
         const enabled =
           authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
           authStatus === messaging.AuthorizationStatus.PROVISIONAL;
 
         if (!enabled) {
-          console.log(" Notification permission not granted");
+          console.log("Notification permission not granted");
           return;
         }
 
-        //   Step 2 — Get FCM token
         const token = await messaging().getToken();
-        console.log("     FCM TOKEN:", token);
-        if (!token) {
-          console.warn("No FCM token received");
-          return;
-        }
+        console.log("FCM TOKEN:", token);
+        if (!token) return;
 
-        //   Step 3 — Save token locally
         await AsyncStorage.setItem("fcmToken", token);
 
-        //   Step 4 — Send token to backend
         const userDataRaw = await AsyncStorage.getItem("userData");
         const userData = userDataRaw ? JSON.parse(userDataRaw) : null;
         if (!userData?.uuid) {
-          console.warn(" Missing userData or UUID");
+          console.warn("Missing userData or UUID");
           return;
         }
 
-        console.log("Sending token to backend...");
         const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -160,52 +155,42 @@ function App() {
           }),
         });
 
-        console.log("  Token sent to backend:", response.status);
-        const text = await response.text();
-        console.log(" Backend response:", text);
+        console.log("Token sent to backend:", response.status);
 
-        //   Step 5 — Foreground notifications
         unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
-          console.log(" Foreground notification:", remoteMessage);
           Alert.alert(
             remoteMessage.notification?.title || "New Notification",
             remoteMessage.notification?.body || "You have a new message."
           );
         });
 
-        //   Step 6 — When user taps a notification (background → foreground)
         unsubscribeOnOpen = messaging().onNotificationOpenedApp((remoteMessage) => {
-          console.log(" Notification opened:", remoteMessage);
+          console.log("Notification opened:", remoteMessage);
         });
 
-        //   Step 7 — When app is launched by tapping a notification (quit state)
         const initialMessage = await messaging().getInitialNotification();
         if (initialMessage) {
-          console.log(" App opened by notification:", initialMessage);
+          console.log("App opened by notification:", initialMessage);
         }
-
       } catch (err) {
-        console.error("   setupFCM error:", err);
+        console.error("setupFCM error:", err);
       }
-
     };
 
     setupFCM();
 
-    //   Clean up listeners on unmount
     return () => {
       if (unsubscribeOnMessage) unsubscribeOnMessage();
       if (unsubscribeOnOpen) unsubscribeOnOpen();
     };
-  }, []);
+  }, [BACKEND_URL]);
 
-
-  // Keyboard listener
+  // Keyboard listener (for tab indicator line)
   useEffect(() => {
-    const showSub = Keyboard.addListener('keyboardDidShow', () => {
+    const showSub = Keyboard.addListener("keyboardDidShow", () => {
       keyboardVisibleRef.current = true;
     });
-    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+    const hideSub = Keyboard.addListener("keyboardDidHide", () => {
       keyboardVisibleRef.current = false;
     });
 
@@ -250,50 +235,47 @@ function App() {
     );
   }
 
-function Investscreen() {
-  const [loading, setLoading] = useState(true);
-  const [isInvested, setIsInvested] = useState(false);
+  function Investscreen() {
+    const [loading, setLoading] = useState(true);
+    const [isInvested, setIsInvested] = useState(false);
 
- useEffect(() => {
-    const checkInvestment = async () => {
-      try {
-        const storedUser = await AsyncStorage.getItem("userData");
-        const userData = storedUser ? JSON.parse(storedUser) : null;
-        const uuid = userData?.uuid;
-        if (!uuid) return;
+    useEffect(() => {
+      const checkInvestment = async () => {
+        try {
+          const storedUser = await AsyncStorage.getItem("userData");
+          const userData = storedUser ? JSON.parse(storedUser) : null;
+          const uuid = userData?.uuid;
+          if (!uuid) return;
 
-        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            requestType: "FETCH_WALLET",
-            uuid,
-          }),
-        });
+          const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              requestType: "FETCH_WALLET",
+              uuid,
+            }),
+          });
 
-        const data = await res.json();
+          const data = await res.json();
 
-        if (res.ok && data?.subWallets) {
-          const invested = data.subWallets.some(w => w.isInvested);
-          setIsInvested(invested);
+          if (res.ok && data?.subWallets) {
+            const invested = data.subWallets.some((w) => w.isInvested);
+            setIsInvested(invested);
+          }
+        } catch (e) {
+          console.log(e);
+        } finally {
+          setLoading(false);
         }
-      } catch (e) {
-        console.log(e);
-      } finally {
-        setLoading(false);
-      }
-    };
+      };
 
-    checkInvestment();
-  }, []);
+      checkInvestment();
+    }, []);
 
-  if (loading) {
-    return <ActivityIndicator style={{ flex: 1 }} />;
+    if (loading) return <ActivityIndicator style={{ flex: 1 }} />;
+
+    return isInvested ? <InvestDashBoard /> : <Firsttimeinvtcreen />;
   }
-
-  return isInvested ? <InvestDashBoard /> : <Firsttimeinvtcreen />;
-}
-
 
   function PaymentStack() {
     return (
@@ -307,106 +289,91 @@ function Investscreen() {
     );
   }
 
+  function MainTabs() {
+    const insets = useSafeAreaInsets();
 
-//  import React, { useRef } from 'react';
-// import { View, Text, Image, Dimensions, Platform } from 'react-native';
-// import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-// const { width } = Dimensions.get('window');
-// const Tab = createBottomTabNavigator();
-
-function MainTabs() {
-  const insets = useSafeAreaInsets();
-  const keyboardVisibleRef = useRef(false);
-
-  return (
-    <Tab.Navigator
-      initialRouteName="Pots"
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarStyle: {
-          borderTopWidth: scale(2),
-          elevation: 5,
-          height: verticalScale(65) + insets.bottom,
-          paddingBottom: insets.bottom > 0 ? insets.bottom - 4 : verticalScale(6),
-          borderTopColor: '#C199454D',
-          backgroundColor: '#fff',
-        },
-        tabBarIcon: ({ focused }) => {
-          let Logo;
-          if (route.name === 'Home') Logo = home;
-          else if (route.name === 'Pots') Logo = pots;
-          else if (route.name === 'Payment') Logo = payment;
-          else if (route.name === 'Invest') Logo = Invest;
-          else if (route.name === 'Community') Logo = Community;
-
-          return (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
-              {focused && !keyboardVisibleRef.current && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: -verticalScale(6),
-                    width: scale(45),
-                    height: verticalScale(3),
-                    backgroundColor: '#C7A348',
-                    borderRadius: scale(2),
-                  }}
-                />
-              )}
-              <View
-                style={[{
-                  backgroundColor: focused ? 'rgba(193, 153, 69, 0.3)' : 'transparent',
-                  borderWidth: focused ? 1 : 0,
-                },styles.option]}
-              >
-                <Image
-                  source={Logo}
-                  style={styles.Image}
-                />
-              </View>
-              <Text
-                style={{
-                  fontSize: moderateScale(12),
-                  fontWeight: focused ? '600' : '400',
-                  color: focused ? '#C7A348' : 'gray',
-                  marginTop: verticalScale(4),
-                  textAlign: 'center',
-                  includeFontPadding: false,
-                  width: '100%',
-                }}
-                numberOfLines={1}
-              >
-                {route.name}
-              </Text>
-            </View>
-          );
-        },
-        tabBarLabel: () => null,
-        tabBarHideOnKeyboard: true,
-      })}
-    >
-      <Tab.Screen name="Home" component={HomescreenStack} />
-      <Tab.Screen name="Payment" component={PaymentStack} />
-      <Tab.Screen
-        name="Pots"
-        component={PotsStack}
-        listeners={({ navigation }) => ({
-          tabPress: (e) => {
-            e.preventDefault();
-            navigation.reset({ index: 0, routes: [{ name: 'PotsMain' }] });
-            navigation.navigate('Pots', { screen: 'PotsMain' });
+    return (
+      <Tab.Navigator
+        initialRouteName="Pots"
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarStyle: {
+            borderTopWidth: scale(2),
+            elevation: 5,
+            height: verticalScale(65) + insets.bottom,
+            paddingBottom: insets.bottom > 0 ? insets.bottom - 4 : verticalScale(6),
+            borderTopColor: "#C199454D",
+            backgroundColor: "#fff",
           },
+          tabBarIcon: ({ focused }) => {
+            const Logo = TAB_ICONS[route.name] || TAB_ICONS.Home;
+
+            return (
+              <View style={{ flex: 1, alignItems: "center", justifyContent: "flex-start" }}>
+                {focused && !keyboardVisibleRef.current && (
+                  <View
+                    style={{
+                      position: "absolute",
+                      top: -verticalScale(6),
+                      width: scale(45),
+                      height: verticalScale(3),
+                      backgroundColor: "#C7A348",
+                      borderRadius: scale(2),
+                    }}
+                  />
+                )}
+
+                <View
+                  style={[
+                    {
+                      backgroundColor: focused ? "rgba(193, 153, 69, 0.3)" : "transparent",
+                      borderWidth: focused ? 1 : 0,
+                    },
+                    styles.option,
+                  ]}
+                >
+                  <Image source={Logo} style={styles.Image} />
+                </View>
+
+                <Text
+                  style={{
+                    fontSize: moderateScale(12),
+                    fontWeight: focused ? "600" : "400",
+                    color: focused ? "#C7A348" : "gray",
+                    marginTop: verticalScale(4),
+                    textAlign: "center",
+                    includeFontPadding: false,
+                    width: "100%",
+                  }}
+                  numberOfLines={1}
+                >
+                  {route.name}
+                </Text>
+              </View>
+            );
+          },
+          tabBarLabel: () => null,
+          tabBarHideOnKeyboard: true,
         })}
-      />
-      <Tab.Screen name="Invest" component={Investscreen} />
-      <Tab.Screen name="Community" component={Globalpotscreen} />
-    </Tab.Navigator>
-  );
-}
-
-
+      >
+        <Tab.Screen name="Home" component={HomescreenStack} />
+        <Tab.Screen name="Payment" component={PaymentStack} />
+        <Tab.Screen
+          name="Pots"
+          component={PotsStack}
+          listeners={({ navigation }) => ({
+            tabPress: (e) => {
+              e.preventDefault();
+              navigation.reset({ index: 0, routes: [{ name: "PotsMain" }] });
+              navigation.navigate("Pots", { screen: "PotsMain" });
+            },
+          })}
+        />
+        <Tab.Screen name="Invest" component={Investscreen} />
+        <Tab.Screen name="Community" component={Globalpotscreen} />
+      </Tab.Navigator>
+    );
+  }
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -446,51 +413,35 @@ function MainTabs() {
             <Stack.Screen name="PotInvestScreen" component={PotInvestScreen} />
             <Stack.Screen name="PotInvestmentTransactionHistory" component={PotInvestmentTransactionHistory} />
             <Stack.Screen name="TermsAndConditions" component={TermsAndConditions} />
-            <Stack.Screen  name="PrivacyPolicyPage"  component={PrivacyPolicyPage}/>
-             <Stack.Screen  name="Firsttimeinvtcreen"  component={Firsttimeinvtcreen}/>
-            <Stack.Screen  name="FAQ"  component={FAQ}/>
-            <Stack.Screen  name="TechnologyPvt"  component={TechnologyPvt}/>
-            <Stack.Screen  name="ShariaFunds"  component={ShariaFunds}/>
-            <Stack.Screen  name="Globalpotscreen"  component={Globalpotscreen}/>
-            <Stack.Screen  name="CommonHeader"  component={CommonHeader}/>
-            <Stack.Screen  name="GlobalPotChatTransactionScreen"  component={GlobalPotChatTransactionScreen}/>
-            <Stack.Screen  name="GlobalPotDetailScreen"  component={GlobalPotDetailScreen}/>
-            <Stack.Screen name='CreateGlobalPot' component={CreateGlobalPot}/>
+            <Stack.Screen name="PrivacyPolicyPage" component={PrivacyPolicyPage} />
+            <Stack.Screen name="Firsttimeinvtcreen" component={Firsttimeinvtcreen} />
+            <Stack.Screen name="FAQ" component={FAQ} />
+            <Stack.Screen name="TechnologyPvt" component={TechnologyPvt} />
+            <Stack.Screen name="ShariaFunds" component={ShariaFunds} />
+            <Stack.Screen name="Globalpotscreen" component={Globalpotscreen} />
+            <Stack.Screen name="CommonHeader" component={CommonHeader} />
+            <Stack.Screen name="GlobalPotChatTransactionScreen" component={GlobalPotChatTransactionScreen} />
+            <Stack.Screen name="GlobalPotDetailScreen" component={GlobalPotDetailScreen} />
+            <Stack.Screen name="CreateGlobalPot" component={CreateGlobalPot} />
 
             <Stack.Screen name="Testimonial" component={Testimonial} />
             <Stack.Screen name="AllTestimonials" component={AllTestimonial} />
-            <Stack.Screen  name="FAQs"  component={FAQs}/>
-            <Stack.Screen name='Documents' component={Documents}/>
-            <Stack.Screen name='HelloCard' component={HelloCard}/>
+            <Stack.Screen name="FAQs" component={FAQs} />
+            <Stack.Screen name="Documents" component={Documents} />
+            <Stack.Screen name="HelloCard" component={HelloCard} />
 
+            <Stack.Screen name="AdminCreateGlobalPot" component={AdminCreateGlobalPot} />
 
-            <Stack.Screen name='AdminCreateGlobalPot' component={AdminCreateGlobalPot}/>
+            <Stack.Screen name="GlobalTransaction" component={GlobalTransaction} options={{ headerShown: false }} />
+            <Stack.Screen name="GlobalMember" component={GlobalMember} options={{ headerShown: false }} />
 
-<Stack.Screen
-  name="GlobalTransaction"
-  component={GlobalTransaction}
-  options={{ headerShown: false }}
-/>
-
-<Stack.Screen
-  name="GlobalMember"
-  component={GlobalMember}
-  options={{ headerShown: false }}
-/>
-<Stack.Screen
-  name="Signupscreen"
-  component={Signupscreen}
-
-/>
-<Stack.Screen name='Loginverifyotp' component={Loginverifyotp}/>
-<Stack.Screen name='Signuppassword' component={Signuppassword}/>
-<Stack.Screen name='Loginscreennew' component={Loginscreennew}/>
-<Stack.Screen name='ChangePasswordScreen' component={ChangePasswordScreen}/>
-
-
-
+            <Stack.Screen name="Signupscreen" component={Signupscreen} />
+            <Stack.Screen name="Loginverifyotp" component={Loginverifyotp} />
+            <Stack.Screen name="Signuppassword" component={Signuppassword} />
+            <Stack.Screen name="Loginscreennew" component={Loginscreennew} />
+            <Stack.Screen name="ChangePasswordScreen" component={ChangePasswordScreen} />
           </Stack.Navigator>
-         </NavigationContainer>
+        </NavigationContainer>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
@@ -500,17 +451,17 @@ export default App;
 
 const styles = StyleSheet.create({
   option: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: moderateScale(10),
-    borderColor: 'rgba(199, 163, 72, 0.5)',
-    borderRadius:50,
+    borderColor: "rgba(199, 163, 72, 0.5)",
+    borderRadius: 50,
     maxWidth: scale(34),
     maxHeight: scale(34),
   },
-  Image:{
+  Image: {
     width: scale(30),
     height: scale(30),
-    resizeMode: 'contain',
+    resizeMode: "contain",
   },
 });

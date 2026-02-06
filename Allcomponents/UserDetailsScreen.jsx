@@ -20,8 +20,7 @@ import { scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 
 // Wallet image - Make sure to have a local image named 'Wallet.png' in this path
-import WalletImg from "../assets/addpotimages/Wallet.png";
-
+import { IMAGES } from '../src/utils/constants/images';
 const UserDetailsScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -45,7 +44,7 @@ const UserDetailsScreen = () => {
       <View style={styles.transactionCard}>
         {/* Left Icon */}
         <View style={isPaid ? styles.transactionIconContainerPaid : styles.transactionIconContainerReceived}>
-          <Image source={WalletImg} style={styles.transactionIcon} />
+          <Image source={{uri:IMAGES.addpotimages.wallet}} style={styles.transactionIcon} />
         </View>
 
         {/* Middle Info */}
