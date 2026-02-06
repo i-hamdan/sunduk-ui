@@ -41,6 +41,7 @@ import {
   CheckmarkCircle02Icon,
   HeartIcon,
   CharityIcon,
+  Tick02Icon
 } from "@hugeicons/core-free-icons";
 import { AppContext } from "./ContextApi";
 import axios from "axios";
@@ -121,7 +122,6 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const inputRef = useRef(null);
 
   // STATE
-  const [isAnonymous, setIsAnonymous] = useState(false);
   const [inputText, setInputText] = useState("");
   const [isNumericInput, setIsNumericInput] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -842,7 +842,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderId: myUserId,
       globalPotId: selectedPot.id,
       content: inputText.trim(),
-      isAnonymous,
+      isAnonymous:makeAnonymous,
     };
 
     sendGroupMessageWS(payload);
@@ -1615,6 +1615,28 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                 {/* Main white card */}
                 <View style={styles.sendMoneyBox}>
                   <Text style={styles.sendMoneyTitle}>Send money to</Text>
+        
+
+              {/* Anonymous Checkbox */}
+                  <TouchableOpacity
+                    style={styles.makeAnonymousContainer}
+                    onPress={() => setMakeAnonymous(!makeAnonymous)}
+                  >
+                    <View
+                      style={[styles.checkbox, makeAnonymous && styles.checkboxChecked]}
+                    >
+                      {makeAnonymous && (
+                        <HugeiconsIcon
+                          icon={Tick02Icon}
+                          size={moderateScale(12)}
+                          color="#fff"
+                        />
+                      )}
+                    </View>
+                    <Text style={styles.makeAnonymousText}>Make Anonymous</Text>
+                  </TouchableOpacity>
+      
+           
 
                   <Text style={styles.sendMoneyBank}>
                     Banking name:{" "}
@@ -1733,7 +1755,30 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
               isInputFocused ? styles.inputContainerFocused : styles.inputContainerUnfocused,
               errorMessage ? styles.errorBorder : null
             ]}>
-              <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+
+              {/* Anonymous Checkbox */}
+              {inputText != "" && !isNumericInput &&
+                  <TouchableOpacity
+                    style={styles.makeAnonymousContainer}
+                    onPress={() => setMakeAnonymous(!makeAnonymous)}
+                  >
+                    <View
+                      style={[styles.checkbox, makeAnonymous && styles.checkboxChecked]}
+                    >
+                      {makeAnonymous && (
+                        <HugeiconsIcon
+                          icon={Tick02Icon}
+                          size={moderateScale(12)}
+                          color="#fff"
+                        />
+                      )}
+                    </View>
+                    <Text style={styles.makeAnonymousText}>Make Anonymous</Text>
+                  </TouchableOpacity>
+              }
+
+              
+              <View style={{ flexDirection: "row", alignItems: "center",marginTop:inputText != "" ?verticalScale(20):"" }}>
 
                 {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
 
@@ -2300,7 +2345,6 @@ const styles = StyleSheet.create({
 
   // Main input container styling
   inputContainer: {
-    flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
     borderRadius: scale(12),
@@ -2309,7 +2353,7 @@ const styles = StyleSheet.create({
     marginHorizontal: scale(10),
     backgroundColor: "#fff",
     minHeight: scale(50),
-    maxHeight: scale(50),
+    maxHeight: scale(80),
   },
   inputContainerUnfocused: {
     borderColor: "#C19945", // Light golden border when unfocused
@@ -2810,33 +2854,35 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontWeight: "500",
   },
-  anonymousContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: scale(8),
-    marginBottom: scale(4),
+
+  // for anonymous box
+  makeAnonymousContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    position:"absolute",
+    right:scale(10),
+    top:verticalScale(4)
+  },
+  makeAnonymousText: {
+    fontSize: RFValue(12),
+    color: '#666',
+    fontWeight: '500',
   },
   checkbox: {
-    width: scale(20),
-    height: scale(20),
-    borderWidth: 2,
-    borderColor: "#C7A348",
-    borderRadius: scale(4),
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(8),
-  },
-  checkboxChecked: {
     width: scale(12),
     height: scale(12),
-    backgroundColor: "#C7A348",
-    borderRadius: scale(2),
+    borderWidth: 2,
+    borderColor: '#999',
+    borderRadius: moderateScale(3),
+    marginRight: scale(8),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  anonymousText: {
-    fontSize: moderateScale(14),
-    color: "#333",
-    fontWeight: "400",
+  checkboxChecked: {
+    backgroundColor: '#C19945',
+    borderColor: '#C19945',
   },
+
   feeFreeRow: {
     flexDirection: "row",
     alignItems: "center",
