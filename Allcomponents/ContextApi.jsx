@@ -899,6 +899,8 @@ const AppProvider = (props) => {
 
         activeTab,
         setActiveTab,
+
+        showNotificationForGoalExceed,
       }}
     >
       {props.children}
@@ -1323,6 +1325,7 @@ const NotificationForGoalExceedstyles = StyleSheet.create({
     backgroundColor: "#fff",
     borderWidth: 1,
     borderColor: "rgba(193, 153, 69, 1)",
+    borderRadius: moderateScale(12),
     paddingVertical: scale(10),
     paddingHorizontal: scale(15),
     marginBottom: scale(10),

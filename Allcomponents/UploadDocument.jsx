@@ -9,27 +9,28 @@ import {
   Image,
   Alert,
   KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { AppContext } from "./ContextApi";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RFValue } from "react-native-responsive-fontsize";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { Add01Icon, Tick02Icon, Upload01Icon, Location01Icon, Add02Icon, ArrowLeftIcon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Tick02Icon, Upload01Icon, Add02Icon, ArrowLeftIcon } from "@hugeicons/core-free-icons";
 import { scale } from "react-native-size-matters";
 import { RichEditor, RichToolbar, actions } from "react-native-pell-rich-editor";
 import { pick, types, isCancel } from "@react-native-documents/picker";
 
 const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onValidationError, scrollToSection }, ref) => {
 
-  // Error states removed
+  const { userData } = useContext(AppContext);
 
-  console.log('Backend Admin:', backendAdmin);
-
-  // Validation function removed
+  // ✅ Error states
+  const [errors, setErrors] = useState({});
 
   const [kycFields, setKycFields] = useState([
     {
+      id: Date.now(),
       documentHeading: 'KYC',
       title: "",
       document: null,
@@ -38,6 +39,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
   const [supportingFields, setSupportingFields] = useState([
     {
+      id: Date.now() + 1,
       documentHeading: 'Supporting Document',
       title: "",
       document: null,
@@ -46,6 +48,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
   const [hospitalFields, setHospitalFields] = useState([
     {
+      id: Date.now() + 2,
       documentHeading: 'Hospital/Institution',
       title: "",
       document: null,
@@ -55,11 +58,8 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
   const [showCustomDocs, setShowCustomDocs] = useState(false);
 
   const [customDocFields, setCustomDocFields] = useState([
-    { id: Date.now(), documentHeading: "", title: "", document: null }
+    { id: Date.now() + 3, documentHeading: "", title: "", document: null }
   ]);
-
-
-
 
   // for search
   const [searchQuery, setSearchQuery] = useState("");
@@ -83,34 +83,21 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     });
   };
 
-  const { userData } = useContext(AppContext);
   const [admin, setAdmin] = useState("");
   const [beneficiaryName, setBeneficiaryName] = useState("");
   const [beneficiaryRelation, setBeneficiaryRelation] = useState("");
+  
   // Checkbox States
   const [createdAsAdmin, setCreatedAsAdmin] = useState(false);
   const [checkCreatedAsAdmin, setcheckCreatedAsAdmin] = useState("");
   const [createdForSelf, setCreatedForSelf] = useState(false);
+  
   // Description Editor
   const richText = useRef();
   const [description, setDescription] = useState("");
 
   // Admin
   const [selectedAdmins, setSelectedAdmins] = useState([]);
-
-
-  // const adminList = [
-  //   { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
-  //   { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
-  //   { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
-  //   { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
-  //   { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
-  //   { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
-  //   { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
-  //   { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
-  //   { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
-  //   { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
-  // ];
 
   const filteredAdmins =
     admin.trim().length > 0
@@ -121,26 +108,11 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
       )
       : [];
 
-
   // createdBy
   const [createdBy, setcreatedBy] = useState("");
   const [selectedcreatedBy, setSelectedcreatedBy] = useState(null);
   const [checkcreatedByForBorder, setcheckcreatedByForBorder] = useState(false);
   const [createdAsCreatedBy, setCreatedAsCreatedBy] = useState(false);
-
-  // const createdByList = [
-  //   { id: 1, name: "Islam Mansuri", location: "Indore, India", icon: IslamSir, contactNumber: "+91 9876543210" },
-  //   { id: 2, name: "Bilal", location: "Mumbai, India", icon: Bilal, contactNumber: "+91 9988776655" },
-  //   { id: 3, name: "Abdullah", location: "Delhi, India", icon: Abdullah, contactNumber: "+91 7788996655" },
-  //   { id: 4, name: "Arman Patel", location: "Surat, India", icon: "https://i.pravatar.cc/100?img=4", contactNumber: "+91 9090909090" },
-  //   { id: 5, name: "Sana Qureshi", location: "Bhopal, India", icon: "https://i.pravatar.cc/100?img=5", contactNumber: "+91 8877665544" },
-  //   { id: 6, name: "Noman Ali", location: "Lucknow, India", icon: "https://i.pravatar.cc/100?img=6", contactNumber: "+91 8899771122" },
-  //   { id: 7, name: "Sameer Khan", location: "Pune, India", icon: "https://i.pravatar.cc/100?img=7", contactNumber: "+91 9099887766" },
-  //   { id: 8, name: "Anam Mirza", location: "Hyderabad, India", icon: "https://i.pravatar.cc/100?img=8", contactNumber: "+91 7000123456" },
-  //   { id: 9, name: "Farhan Shaikh", location: "Jaipur, India", icon: "https://i.pravatar.cc/100?img=9", contactNumber: "+91 6000456123" },
-  //   { id: 10, name: "Mehak Khan", location: "Nagpur, India", icon: "https://i.pravatar.cc/100?img=10", contactNumber: "+91 9555123456" },
-  // ];
-
 
   const filteredcreatedBys =
     createdBy.trim().length > 0
@@ -151,18 +123,110 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
       )
       : [];
 
-
-
   const [isAddingNewUser, setIsAddingNewUser] = useState(false);
 
   // fields for new user form
   const [newUserName, setNewUserName] = useState("");
   const [newUserDesignation, setNewUserDesignation] = useState("");
 
-  console.log("SupportingDocumentsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS:", supportingFields)
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+  const SUPPORTED_FILE_TYPES = [
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'image/heic',
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ];
 
+  // ✅ Validate All Fields - Exposed to parent via ref
+  useImperativeHandle(ref, () => ({
+    validateAllFields: () => {
+      const newErrors = {};
 
+      // 1. Description validation (Min 30 - Max 2000 chars)
+      const plainDescription = description.replace(/<[^>]+>/g, "").trim();
+      if (plainDescription.length < 30) {
+        newErrors.description = "Description must be at least 30 characters.";
+      } else if (plainDescription.length > 2000) {
+        newErrors.description = "Description cannot exceed 2000 characters.";
+      }
 
+      // 2. Beneficiary Relation validation (Max 15 chars)
+      if (beneficiaryRelation.trim().length > 15) {
+        newErrors.beneficiaryRelation = "Relationship cannot exceed 15 characters.";
+      }
+
+      // 3. Created By validation - if adding new user, name is required
+      if (isAddingNewUser && !newUserName.trim()) {
+        newErrors.newUserName = "Name is required.";
+      }
+
+      // 4. Document validations - if document is uploaded, title is required
+      const validateDocumentFields = (docs, categoryKey) => {
+        docs.forEach((doc, index) => {
+          if (doc.document && !doc.title?.trim()) {
+            newErrors[`${categoryKey}_${index}_title`] = "Document title is required.";
+          }
+        });
+      };
+
+      validateDocumentFields(supportingFields, "supporting");
+      validateDocumentFields(hospitalFields, "hospital");
+      validateDocumentFields(kycFields, "kyc");
+      validateDocumentFields(customDocFields, "custom");
+
+      setErrors(newErrors);
+
+      if (Object.keys(newErrors).length > 0) {
+        // Notify parent about validation error
+        if (onValidationError) {
+          onValidationError("Please complete all required fields before submitting.");
+        }
+
+        // Scroll to first error section
+        const firstErrorKey = Object.keys(newErrors)[0];
+        if (scrollToSection) {
+          if (firstErrorKey === "description") {
+            scrollToSection("description");
+          } else if (firstErrorKey === "beneficiaryRelation") {
+            scrollToSection("beneficiaryRelation");
+          } else if (firstErrorKey.includes("supporting") || firstErrorKey.includes("hospital") ||
+            firstErrorKey.includes("kyc") || firstErrorKey.includes("custom")) {
+            scrollToSection("documents");
+          }
+        }
+
+        return false;
+      }
+
+      return true;
+    },
+  }));
+
+  // ✅ Clear specific error when user types
+  const clearError = (key) => {
+    if (errors[key]) {
+      setErrors((prev) => {
+        const { [key]: _, ...rest } = prev;
+        return rest;
+      });
+    }
+  };
+
+  // ✅ Clear document title error
+  const clearDocTitleError = (categoryKey, index) => {
+    const errorKey = `${categoryKey}_${index}_title`;
+    if (errors[errorKey]) {
+      setErrors((prev) => {
+        const { [errorKey]: _, ...rest } = prev;
+        return rest;
+      });
+    }
+  };
+
+  // Effects for syncing data to parent
   useEffect(() => {
     onChange({
       ...value,
@@ -184,8 +248,8 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
   useEffect(() => {
     onChange({ ...value, description });
+    clearError("description");
   }, [description]);
-
 
   useEffect(() => {
     if (!createdAsAdmin) return;
@@ -202,7 +266,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     );
   }, [createdAsAdmin]);
 
-
   useEffect(() => {
     const adminUuids = selectedAdmins.map(a => a.uuid);
 
@@ -213,7 +276,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
       createdForSelf,
     }));
   }, [selectedAdmins, createdAsAdmin, createdForSelf]);
-
 
   useEffect(() => {
     if (!selectedcreatedBy) {
@@ -244,9 +306,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     }));
   }, [selectedcreatedBy]);
 
-
-
-
   useEffect(() => {
     onChange(prev => ({
       ...prev,
@@ -256,31 +315,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
       createdForSelf,
     }));
   }, [beneficiaryName, beneficiaryRelation, createdAsAdmin, createdForSelf]);
-
-
-
-
-  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-  const SUPPORTED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'application/pdf', 'application/msword',];
-
-  // Validation functions removed
-
-
-  useEffect(() => {
-    if (!createdAsAdmin) return;
-
-    const selfAdmin = {
-      uuid: userData.uuid,
-      fullName: userData.fullName,
-    };
-
-    setSelectedAdmins(prev =>
-      prev.some(a => a.uuid === selfAdmin.uuid)
-        ? prev
-        : [...prev, selfAdmin]
-    );
-  }, [createdAsAdmin]);
-
 
   useEffect(() => {
     if (createdForSelf) {
@@ -295,14 +329,14 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
       setSelectedcreatedBy({
         uuid: userData.uuid,
         fullName: userData.fullName,
-        isLocal: false, // backend user
+        isLocal: false,
       });
     } else {
       setSelectedcreatedBy(null);
     }
   }, [createdAsCreatedBy]);
 
-
+  // ✅ Pick document with validation
   const pickDocument = async ({ onSuccess, onError }) => {
     try {
       const res = await pick({
@@ -317,8 +351,22 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
       const file = res[0];
 
+      // ✅ Validate file size
       if (file.size && file.size > MAX_FILE_SIZE) {
-        onError("File size must be less than 10MB");
+        Alert.alert("Error", "File size must not exceed 10 MB.");
+        onError("File size must not exceed 10 MB.");
+        return;
+      }
+
+      // ✅ Validate file type
+      const fileType = file.type?.toLowerCase();
+      const isSupported = SUPPORTED_FILE_TYPES.some(type => 
+        fileType?.includes(type.split('/')[1]) || fileType === type
+      );
+      
+      if (!isSupported && fileType) {
+        Alert.alert("Error", "Unsupported file format. Please use JPG, PNG, HEIC, PDF, or Word documents.");
+        onError("Unsupported file format.");
         return;
       }
 
@@ -336,32 +384,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     }
   };
 
-
-  const addField = (setFields, index) => {
-    setFields(prev => {
-      const copy = [...prev];
-      copy.splice(index + 1, 0, {
-        id: Date.now() + Math.random(),
-        title: "",
-      });
-      return copy;
-    });
-  };
-
-
-  // const addField = (setFields, index) => {
-  //     setFields(prev => {
-  //         const copy = [...prev];
-  //         copy.splice(index + 1, 0, {
-  //           id: Date.now() + Math.random(),
-  //           documentHeading: "Supporting Document",
-  //           title: "",
-  //           document: null,
-  //         });
-  //         return copy;
-  //     });
-  // };
-
+  // Field management functions
   const addSupportingField = (index) => {
     setSupportingFields(prev => {
       const copy = [...prev];
@@ -417,20 +440,24 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     });
   };
 
+  // ✅ Get character count for description (plain text)
+  const getDescriptionCharCount = () => {
+    return description.replace(/<[^>]+>/g, "").trim().length;
+  };
+
   return (
     <SafeAreaView style={styles.container}>
 
       <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? verticalScale(70) : 0}
-          >
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? verticalScale(70) : 0}
+      >
 
-      <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView contentContainerStyle={styles.content}>
 
           {/* Header */}
           <Text style={styles.pageTitle}>Document</Text>
-          {/* <Text style={styles.pageSubtitle}>Supporting Document</Text> */}
 
           {/* ===== Supporting Document ===== */}
           <View style={styles.card}>
@@ -445,7 +472,10 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
                 <Text style={styles.label}>Title</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    errors[`supporting_${index}_title`] && styles.errorBorder
+                  ]}
                   placeholder="Please enter a title"
                   placeholderTextColor="#C7A34880"
                   value={item.title}
@@ -455,8 +485,12 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                         f.id === item.id ? { ...f, title: text } : f
                       )
                     );
+                    clearDocTitleError("supporting", index);
                   }}
                 />
+                {errors[`supporting_${index}_title`] && (
+                  <Text style={styles.errorText}>{errors[`supporting_${index}_title`]}</Text>
+                )}
 
                 <Text style={styles.label}>Document</Text>
 
@@ -498,28 +532,18 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                   />
                 </TouchableOpacity>
 
-
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    marginTop: moderateScale(8),
-                  }}
-                >
-                  {/* Remove field – LEFT */}
+                <View style={styles.fieldActions}>
                   {index !== 0 && (
                     <TouchableOpacity
                       onPress={() => removeField(setSupportingFields, item.id)}
                       style={styles.removeBtn}
                     >
-                      <Text style={{ fontSize: RFValue(10), fontWeight: '400', color: '#000' }}>- Remove field</Text>
+                      <Text style={styles.removeBtnText}>- Remove field</Text>
                     </TouchableOpacity>
                   )}
 
-                  {/* Spacer pushes Add field to right */}
                   <View style={{ flex: 1 }} />
 
-                  {/* Add field – RIGHT */}
                   <TouchableOpacity
                     onPress={() => addSupportingField(index)}
                     style={styles.addFieldBtn}
@@ -530,7 +554,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                     </View>
                   </TouchableOpacity>
                 </View>
-
 
               </View>
             ))}
@@ -545,19 +568,25 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
                 <Text style={styles.label}>Title</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    errors[`hospital_${index}_title`] && styles.errorBorder
+                  ]}
                   placeholder="Please enter a title"
                   placeholderTextColor="#C7A34880"
                   value={item.title}
-                  onChangeText={(text) =>
+                  onChangeText={(text) => {
                     setHospitalFields(prev =>
                       prev.map(f =>
                         f.id === item.id ? { ...f, title: text } : f
                       )
-                    )
-                  }
-
+                    );
+                    clearDocTitleError("hospital", index);
+                  }}
                 />
+                {errors[`hospital_${index}_title`] && (
+                  <Text style={styles.errorText}>{errors[`hospital_${index}_title`]}</Text>
+                )}
 
                 <Text style={styles.label}>Document</Text>
 
@@ -599,27 +628,18 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                   />
                 </TouchableOpacity>
 
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    marginTop: moderateScale(8),
-                  }}
-                >
-                  {/* Remove field – LEFT */}
+                <View style={styles.fieldActions}>
                   {index !== 0 && (
                     <TouchableOpacity
                       onPress={() => removeField(setHospitalFields, item.id)}
                       style={styles.removeBtn}
                     >
-                      <Text style={{ fontSize: RFValue(10), fontWeight: '400', color: '#000' }}>- Remove field</Text>
+                      <Text style={styles.removeBtnText}>- Remove field</Text>
                     </TouchableOpacity>
                   )}
 
-                  {/* Spacer pushes Add field to right */}
                   <View style={{ flex: 1 }} />
 
-                  {/* Add field – RIGHT */}
                   <TouchableOpacity
                     onPress={() => addHospitalField(index)}
                     style={styles.addFieldBtn}
@@ -643,24 +663,28 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
             {kycFields.map((item, index) => (
               <View key={item.id}>
 
-                {/* Title */}
                 <Text style={styles.label}>Title</Text>
                 <TextInput
                   placeholder="Please enter a title"
                   placeholderTextColor="#C7A34880"
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    errors[`kyc_${index}_title`] && styles.errorBorder
+                  ]}
                   value={item.title}
-                  onChangeText={(text) =>
+                  onChangeText={(text) => {
                     setKycFields(prev =>
                       prev.map(f =>
                         f.id === item.id ? { ...f, title: text } : f
                       )
-                    )
-                  }
-
+                    );
+                    clearDocTitleError("kyc", index);
+                  }}
                 />
+                {errors[`kyc_${index}_title`] && (
+                  <Text style={styles.errorText}>{errors[`kyc_${index}_title`]}</Text>
+                )}
 
-                {/* Document */}
                 <Text style={styles.label}>Document</Text>
 
                 <TouchableOpacity
@@ -701,28 +725,18 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                   />
                 </TouchableOpacity>
 
-                {/* Buttons */}
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    marginTop: moderateScale(8),
-                  }}
-                >
-                  {/* Remove field – LEFT */}
+                <View style={styles.fieldActions}>
                   {index !== 0 && (
                     <TouchableOpacity
                       onPress={() => removeField(setKycFields, item.id)}
                       style={styles.removeBtn}
                     >
-                      <Text style={{ fontSize: RFValue(10), fontWeight: '400', color: '#000' }}>- Remove field</Text>
+                      <Text style={styles.removeBtnText}>- Remove field</Text>
                     </TouchableOpacity>
                   )}
 
-                  {/* Spacer pushes Add field to right */}
                   <View style={{ flex: 1 }} />
 
-                  {/* Add field – RIGHT */}
                   <TouchableOpacity
                     onPress={() => addKycField(index)}
                     style={styles.addFieldBtn}
@@ -761,7 +775,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
           {showCustomDocs && (
             <View style={styles.card}>
 
-              {/* Header */}
               <View style={styles.rowBetween}>
                 <Text style={styles.sectionTitle}>Others</Text>
 
@@ -769,7 +782,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                   onPress={() =>
                     setCustomDocFields(prev => [
                       ...prev,
-                      { id: Date.now() + Math.random(), documentHeading: "", title: "" }
+                      { id: Date.now() + Math.random(), documentHeading: "", title: "", document: null }
                     ])
                   }
                 >
@@ -782,7 +795,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
               {customDocFields.map((item, index) => (
                 <View key={item.id} style={{ marginBottom: moderateScale(8) }}>
 
-                  {/* Main Heading */}
                   <Text style={styles.label}>Main Heading</Text>
                   <TextInput
                     style={styles.input}
@@ -798,23 +810,28 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                     }
                   />
 
-                  {/* Title */}
                   <Text style={styles.label}>Title</Text>
                   <TextInput
-                    style={styles.input}
+                    style={[
+                      styles.input,
+                      errors[`custom_${index}_title`] && styles.errorBorder
+                    ]}
                     placeholder="Please enter a title"
                     placeholderTextColor="#C7A34880"
                     value={item.title}
-                    onChangeText={(text) =>
+                    onChangeText={(text) => {
                       setCustomDocFields(prev =>
                         prev.map(f =>
                           f.id === item.id ? { ...f, title: text } : f
                         )
-                      )
-                    }
+                      );
+                      clearDocTitleError("custom", index);
+                    }}
                   />
+                  {errors[`custom_${index}_title`] && (
+                    <Text style={styles.errorText}>{errors[`custom_${index}_title`]}</Text>
+                  )}
 
-                  {/* Document */}
                   <Text style={styles.label}>Document</Text>
 
                   <TouchableOpacity
@@ -855,24 +872,13 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                     />
                   </TouchableOpacity>
 
-                  {/* Buttons */}
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      marginTop: moderateScale(8),
-                    }}
-                  >
-                    {/* {index !== 0 && ( */}
+                  <View style={styles.fieldActions}>
                     <TouchableOpacity
                       style={styles.removeBtn}
-                      onPress={() =>
-                        handleRemoveCustomDoc(item.id)
-                      }
+                      onPress={() => handleRemoveCustomDoc(item.id)}
                     >
-                      <Text style={{ fontSize: RFValue(10), color: '#000' }}>- Remove Field</Text>
+                      <Text style={styles.removeBtnText}>- Remove Field</Text>
                     </TouchableOpacity>
-                    {/* )} */}
 
                     <View style={{ flex: 1 }} />
 
@@ -885,6 +891,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                             id: Date.now() + Math.random(),
                             documentHeading: "",
                             title: "",
+                            document: null,
                           });
                           return copy;
                         })
@@ -904,7 +911,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
           <View style={styles.card}>
             <View style={styles.rowBetween}>
               <Text style={styles.label}>Admin</Text>
-              {/* Created as admin checkbox */}
               <TouchableOpacity
                 style={{ flexDirection: "row", alignItems: "center" }}
                 onPress={() => {
@@ -914,7 +920,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                   };
 
                   if (!createdAsAdmin) {
-                    // ADD only if not already present
                     setSelectedAdmins(prev =>
                       prev.some(a => a.uuid === selfAdmin.uuid)
                         ? prev
@@ -922,16 +927,13 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                     );
                     setcheckCreatedAsAdmin(selfAdmin.uuid)
                   } else {
-                    // REMOVE when unchecked
                     setSelectedAdmins(prev =>
                       prev.filter(a => a.uuid !== selfAdmin.uuid)
                     );
                     setcheckCreatedAsAdmin("")
                   }
                   setCreatedAsAdmin(!createdAsAdmin)
-
-                }
-                }
+                }}
               >
                 <View
                   style={[
@@ -947,7 +949,14 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
               </TouchableOpacity>
             </View>
 
-            <View style={{ borderWidth: moderateScale(1), borderColor: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? "#C19945" : "transparent", borderRadius: scale(10), padding: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? scale(10) : scale(0), paddingVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(20) : verticalScale(0), marginVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(10) : verticalScale(0) }}>
+            <View style={{
+              borderWidth: moderateScale(1),
+              borderColor: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? "#C19945" : "transparent",
+              borderRadius: scale(10),
+              padding: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? scale(10) : scale(0),
+              paddingVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(20) : verticalScale(0),
+              marginVertical: selectedAdmins.length > 0 || filteredAdmins.length > 0 ? verticalScale(10) : verticalScale(0)
+            }}>
 
               <TextInput
                 style={styles.input}
@@ -960,30 +969,17 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                 }}
               />
 
-
               {filteredAdmins.map(item => (
                 <TouchableOpacity
                   key={item.uuid}
                   style={styles.suggestionBox}
                   onPress={() => {
-                    // avoid duplicates
                     if (!selectedAdmins.some(a => a.uuid === item.uuid)) {
                       setSelectedAdmins([...selectedAdmins, item]);
                     }
-                    setAdmin("");  // clear input but DO NOT disable it
-
+                    setAdmin("");
                   }}
                 >
-                  {/* <Image
-                  source={
-                    typeof item.icon === "string"
-                      ? { uri: item.icon }
-                      : item.icon
-                  }
-                  style={styles.avatar}
-                /> */}
-
-                  {/* Avatar (initials) */}
                   <View style={styles.avatar2}>
                     <Text style={styles.avatar2Text}>
                       {item.fullName
@@ -997,26 +993,13 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
                   <View style={{ flex: 1 }}>
                     <Text style={styles.name}>{highlightText(item.fullName, searchQuery)}</Text>
-                    {/* <Text style={styles.location}>{item.location}</Text> */}
                   </View>
                 </TouchableOpacity>
               ))}
 
-
-
               {selectedAdmins &&
                 selectedAdmins.map(adminItem => (
-                  <View style={styles.selectedBox}>
-                    {/* <Image
-                    source={
-                      typeof adminItem.icon === "string"
-                        ? { uri: adminItem.icon }
-                        : adminItem.icon
-                    }
-                    style={styles.avatar}
-                  /> */}
-
-                    {/* Avatar (initials) */}
+                  <View key={adminItem.uuid} style={styles.selectedBox}>
                     <View style={styles.avatar2}>
                       <Text style={styles.avatar2Text}>
                         {adminItem.fullName
@@ -1030,31 +1013,21 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{adminItem.fullName}</Text>
-                      {/* <Text style={styles.location}>{adminItem.location}</Text> */}
                     </View>
 
-                    {/* Remove icon */}
-                    <TouchableOpacity style={{
-                      width: scale(15),
-                      height: scale(15),
-                      borderRadius: scale(10),
-                      alignItems: "center",
-                      justifyContent: "center",
-                      backgroundColor: "red",
-                      color: "white"
-                    }} onPress={() => {
-                      setSelectedAdmins(selectedAdmins.filter(a => a.uuid !== adminItem.uuid));
-                      if (checkCreatedAsAdmin == adminItem.uuid) {
-                        setCreatedAsAdmin(false)
-                      }
-
-                    }}>
-                      <Text style={{ fontSize: moderateScale(22), color: "white", lineHeight: scale(10) }}>-</Text>
+                    <TouchableOpacity
+                      style={styles.removeIcon}
+                      onPress={() => {
+                        setSelectedAdmins(selectedAdmins.filter(a => a.uuid !== adminItem.uuid));
+                        if (checkCreatedAsAdmin == adminItem.uuid) {
+                          setCreatedAsAdmin(false)
+                        }
+                      }}
+                    >
+                      <Text style={styles.removeIconText}>-</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
-
-
 
             </View>
           </View>
@@ -1063,7 +1036,6 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
           <View style={styles.card}>
             <View style={styles.rowBetween}>
               <Text style={styles.label}>Beneficiary Name</Text>
-              {/* Created for self checkbox */}
               <TouchableOpacity
                 style={{ flexDirection: "row", alignItems: "center" }}
                 onPress={() => setCreatedForSelf(!createdForSelf)}
@@ -1093,25 +1065,36 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
           {/* ===== Beneficiary Relation ===== */}
           <View style={styles.card}>
-            <Text style={styles.label}>Beneficiary Relation</Text>
+            <View style={styles.rowBetween}>
+              <Text style={styles.label}>Beneficiary Relation</Text>
+              <Text style={styles.charCountLabel}>
+                {beneficiaryRelation.length}/15
+              </Text>
+            </View>
 
             <TextInput
-              style={styles.input}
+              style={[
+                styles.input,
+                errors.beneficiaryRelation && styles.errorBorder
+              ]}
               placeholder="Please enter a relation"
               placeholderTextColor="#C7A34880"
               value={beneficiaryRelation}
-              onChangeText={setBeneficiaryRelation}
+              maxLength={15}
+              onChangeText={(text) => {
+                setBeneficiaryRelation(text);
+                clearError("beneficiaryRelation");
+              }}
             />
+            {errors.beneficiaryRelation && (
+              <Text style={styles.errorText}>{errors.beneficiaryRelation}</Text>
+            )}
           </View>
-
-
-
 
           {/* ===== Created By ===== */}
           <View style={styles.card}>
             <View style={styles.rowBetween}>
               <Text style={styles.label}>Created By</Text>
-              {/* created by checkbox */}
               <TouchableOpacity
                 style={{ flexDirection: "row", alignItems: "center" }}
                 onPress={() => {
@@ -1123,15 +1106,14 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                       fullName: userData.fullName,
                       isLocal: false
                     }
-                    setSelectedcreatedBy(item); // store selection
-                    setcreatedBy("");     // clear input
+                    setSelectedcreatedBy(item);
+                    setcreatedBy("");
                     setcheckcreatedByForBorder(true)
                   } else {
                     setSelectedcreatedBy(null)
                   }
                   setCreatedAsCreatedBy(!createdAsCreatedBy)
-                }
-                }
+                }}
               >
                 <View
                   style={[
@@ -1148,10 +1130,16 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
             </View>
 
             {isAddingNewUser ? (
-              <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0), paddingVertical: checkcreatedByForBorder ? verticalScale(20) : verticalScale(0), marginVertical: checkcreatedByForBorder ? verticalScale(10) : verticalScale(0) }}>
+              <View style={{
+                borderWidth: moderateScale(1),
+                borderColor: checkcreatedByForBorder ? "#C19945" : "transparent",
+                borderRadius: scale(10),
+                padding: checkcreatedByForBorder ? scale(10) : scale(0),
+                paddingVertical: checkcreatedByForBorder ? verticalScale(20) : verticalScale(0),
+                marginVertical: checkcreatedByForBorder ? verticalScale(10) : verticalScale(0)
+              }}>
                 <View style={{ padding: scale(10) }}>
 
-                  {/* Header Row */}
                   <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                     <Text style={styles.label}></Text>
 
@@ -1164,18 +1152,26 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                     </TouchableOpacity>
                   </View>
 
-                  {/* Name */}
-                  <Text style={styles.fieldLabel}>Name</Text>
+                  {/* ✅ Name with validation */}
+                  <Text style={styles.fieldLabel}>Name *</Text>
                   <TextInput
-                    style={styles.boxInput}
+                    style={[
+                      styles.boxInput,
+                      errors.newUserName && styles.errorBorder
+                    ]}
                     placeholder="Please enter a Name"
                     value={newUserName}
-                    onChangeText={setNewUserName}
+                    onChangeText={(text) => {
+                      setNewUserName(text);
+                      clearError("newUserName");
+                    }}
                     placeholderTextColor="#C1994566"
                   />
+                  {errors.newUserName && (
+                    <Text style={styles.errorText}>{errors.newUserName}</Text>
+                  )}
 
-                  {/* Designation */}
-                  <Text style={styles.fieldLabel}>Designation</Text>
+                  <Text style={styles.fieldLabel}>Designation (Optional)</Text>
                   <TextInput
                     style={styles.boxInput}
                     placeholder="Please enter a designation"
@@ -1184,15 +1180,13 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                     placeholderTextColor="#C1994566"
                   />
 
-                  {/* Add Button */}
                   <View style={{ alignItems: "flex-end", marginTop: verticalScale(10) }}>
                     <TouchableOpacity
                       style={styles.addBtn}
                       onPress={() => {
-
-                        if (newUserName == "" || newUserDesignation == "") {
-                          Alert.alert("Please enter name and designation before Add");
-                          return
+                        if (!newUserName.trim()) {
+                          setErrors(prev => ({ ...prev, newUserName: "Name is required." }));
+                          return;
                         }
 
                         const newUser = {
@@ -1203,11 +1197,10 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                         };
 
                         setSelectedcreatedBy(newUser);
-                        // optional: add to list
-                        // setCreatedByList(prev => [...prev, newUser]);
-
                         setIsAddingNewUser(false);
                         setcheckcreatedByForBorder(true);
+                        setNewUserName("");
+                        setNewUserDesignation("");
                       }}
                     >
                       <HugeiconsIcon icon={Add02Icon} size={14} color="#fff" />
@@ -1217,27 +1210,20 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                 </View>
               </View>
             ) : (
-
-              <View style={{ borderWidth: moderateScale(1), borderColor: checkcreatedByForBorder ? "#C19945" : "transparent", borderRadius: scale(10), padding: checkcreatedByForBorder ? scale(10) : scale(0), paddingVertical: checkcreatedByForBorder ? verticalScale(20) : verticalScale(0), marginVertical: checkcreatedByForBorder ? verticalScale(10) : verticalScale(0) }}>
+              <View style={{
+                borderWidth: moderateScale(1),
+                borderColor: checkcreatedByForBorder ? "#C19945" : "transparent",
+                borderRadius: scale(10),
+                padding: checkcreatedByForBorder ? scale(10) : scale(0),
+                paddingVertical: checkcreatedByForBorder ? verticalScale(20) : verticalScale(0),
+                marginVertical: checkcreatedByForBorder ? verticalScale(10) : verticalScale(0)
+              }}>
 
                 {checkcreatedByForBorder && (
                   <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                     <View></View>
-                    <TouchableOpacity style={{
-                      backgroundColor: "#FFFFFF",
-                      borderRadius: scale(12),
-                      paddingHorizontal: scale(8),
-                      paddingVertical: verticalScale(2),
-                      justifyContent: "center",
-                      alignItems: "center",
-
-                      shadowColor: "#C19945",
-                      shadowOpacity: 0.6,
-                      shadowRadius: 4,
-                      shadowOffset: { width: 0, height: 4 },
-                      elevation: 12,
-                      marginVertical: verticalScale(10)
-                    }}
+                    <TouchableOpacity
+                      style={styles.addNewUserBtn}
                       onPress={() => {
                         setSelectedcreatedBy(null)
                         setCreatedAsCreatedBy(false)
@@ -1246,31 +1232,31 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                         setNewUserDesignation("")
                       }}
                     >
-                      <Text style={{ color: '#C19945', fontSize: RFValue(10) }}><HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User</Text>
+                      <Text style={styles.addNewUserText}>
+                        <HugeiconsIcon icon={Add02Icon} size={moderateScale(14)} color="#C19945" /> Add New User
+                      </Text>
                     </TouchableOpacity>
                   </View>
-                )
+                )}
 
-                }
                 <TextInput
                   style={styles.input}
-                  placeholder="Choose an Creater"
+                  placeholder="Choose a Creator"
                   placeholderTextColor="#C1994566"
                   value={createdBy}
                   onChangeText={(text) => {
                     setSearchQuery(text)
                     setcreatedBy(text)
                   }}
-                  editable={!selectedcreatedBy}   // disable when admin selected
+                  editable={!selectedcreatedBy}
                   onPress={() => {
                     setcheckcreatedByForBorder(true)
                   }}
                 />
 
-
                 {!selectedcreatedBy && filteredcreatedBys.map(item => (
                   <TouchableOpacity
-                    key={item.id}
+                    key={item.uuid}
                     style={styles.suggestionBox}
                     onPress={() => {
                       setSelectedcreatedBy(item);
@@ -1278,14 +1264,16 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                       setcheckcreatedByForBorder(true);
                     }}
                   >
-                    <Image
-                      source={
-                        typeof item.icon === "string"
-                          ? { uri: item.icon }
-                          : item.icon
-                      }
-                      style={styles.avatar}
-                    />
+                    <View style={styles.avatar2}>
+                      <Text style={styles.avatar2Text}>
+                        {item.fullName
+                          .split(" ")
+                          .map(n => n[0])
+                          .join("")
+                          .slice(0, 2)
+                          .toUpperCase()}
+                      </Text>
+                    </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{highlightText(item.fullName, searchQuery)}</Text>
                       <Text style={styles.location}>{item.location}</Text>
@@ -1293,33 +1281,8 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                   </TouchableOpacity>
                 ))}
 
-
                 {selectedcreatedBy && (
                   <View style={styles.selectedBox}>
-                    {/* { selectedcreatedBy.icon == null ? 
-                  
-             <View style={styles.avatar2}>
-               <Text style={styles.avatar2Text}>
-                 {selectedcreatedBy.name
-         .split(" ")
-         .map((n) => n[0])
-         .join("")
-         .slice(0, 2)
-         .toUpperCase()
-                   } 
-               </Text>
-             </View>               :
-                  <Image
-                    source={
-                      typeof selectedcreatedBy.icon === "string"
-                        ? { uri: selectedcreatedBy.icon }
-                        : selectedcreatedBy.icon
-                    }
-                    style={styles.avatar}
-                  />
-                    } */}
-
-                    {/* Avatar instead of image  */}
                     <View style={styles.avatar2}>
                       <Text style={styles.avatar2Text}>
                         {selectedcreatedBy.fullName
@@ -1336,80 +1299,89 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                       <Text style={styles.location}>{selectedcreatedBy.location}</Text>
                     </View>
 
-                    {/* Remove icon */}
-                    <TouchableOpacity style={{
-                      width: scale(15),
-                      height: scale(15),
-                      borderRadius: scale(10),
-                      alignItems: "center",
-                      justifyContent: "center",
-                      backgroundColor: "red",
-                      color: "white"
-                    }} onPress={() => {
-                      setSelectedcreatedBy(null)
-                      setCreatedAsCreatedBy(false)
-                    }}>
-                      <Text style={{ fontSize: moderateScale(22), color: "white", lineHeight: scale(10) }}>-</Text>
+                    <TouchableOpacity
+                      style={styles.removeIcon}
+                      onPress={() => {
+                        setSelectedcreatedBy(null)
+                        setCreatedAsCreatedBy(false)
+                      }}
+                    >
+                      <Text style={styles.removeIconText}>-</Text>
                     </TouchableOpacity>
                   </View>
                 )}
               </View>
-
             )}
 
           </View>
 
-
-
-
-
           {/* ===== Description ===== */}
-          <Text style={styles.editorLabel}>Description</Text>
-
-          {/* Container with Border */}
-          <View style={styles.editorContainer}>
-
-            {/* Toolbar aligned to the right */}
-            <View style={styles.toolbarWrapper}>
-              <RichToolbar
-                editor={richText} // Use specific ref
-                actions={[
-                  actions.undo,
-                  actions.redo,
-                  actions.setBold,
-                  actions.setItalic,
-                  actions.setUnderline,
-                  actions.insertOrderedList,
-                  actions.insertBulletsList,
-                  actions.alignLeft,
-                  actions.alignCenter,
-                  actions.alignRight,
-                ]}
-                iconTint="#000000"
-                selectedIconTint="#C19945"
-                style={styles.toolbar}
-                flatContainerStyle={styles.flatToolbar} // improved spacing
-              />
+          <View style={styles.descriptionSection}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.editorLabel}>Description *</Text>
+              <Text style={[
+                styles.charCountLabel,
+                getDescriptionCharCount() < 30 && errors.description && { color: 'red' }
+              ]}>
+                {getDescriptionCharCount()}/2000
+              </Text>
             </View>
 
-            <RichEditor
-              ref={richText}
-              style={styles.editor}
-              placeholder="Add a short and clear description (5–120 characters) that explains the purpose of your request, such as medical assistance or urgent support."
-              placeholderTextColor="#B5B5B5"
-              onChange={setDescription}
-              initialHeight={100}
-            />
+            <View style={[
+              styles.editorContainer,
+              errors.description && styles.errorBorder
+            ]}>
 
-            <Text style={styles.wordCountText}>
-              {description.replace(/<[^>]+>/g, "").trim()
-                ? description.replace(/<[^>]+>/g, "").trim().split(/\s+/).length
-                : 0}{" "}
-              words
-            </Text>
+              <View style={styles.toolbarWrapper}>
+                <RichToolbar
+                  editor={richText}
+                  actions={[
+                    actions.undo,
+                    actions.redo,
+                    actions.setBold,
+                    actions.setItalic,
+                    actions.setUnderline,
+                    actions.insertOrderedList,
+                    actions.insertBulletsList,
+                    actions.alignLeft,
+                    actions.alignCenter,
+                    actions.alignRight,
+                  ]}
+                  iconTint="#000000"
+                  selectedIconTint="#C19945"
+                  style={styles.toolbar}
+                  flatContainerStyle={styles.flatToolbar}
+                />
+              </View>
+
+              <RichEditor
+                ref={richText}
+                style={styles.editor}
+                placeholder="Add a short and clear description (minimum 30 characters) that explains the purpose of your request, such as medical assistance or urgent support."
+                placeholderTextColor="#B5B5B5"
+                onChange={(text) => {
+                  setDescription(text);
+                }}
+                initialHeight={100}
+              />
+
+              <Text style={styles.wordCountText}>
+                {description.replace(/<[^>]+>/g, "").trim()
+                  ? description.replace(/<[^>]+>/g, "").trim().split(/\s+/).length
+                  : 0}{" "}
+                words
+              </Text>
+            </View>
           </View>
+          {errors.description ? (
+              <Text style={styles.errorText}>{errors.description}</Text>
+            ) : (
+              <Text style={styles.helperText}>
+                Explain the situation clearly to help people understand and trust the case. (Min 30 characters)
+              </Text>
+            )}
 
-      </ScrollView>
+        </ScrollView>
 
       </KeyboardAvoidingView>
 
@@ -1430,14 +1402,6 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: "#000",
     marginBottom: moderateScale(10)
-  },
-
-  pageSubtitle: {
-    fontSize: RFValue(14),
-    fontWeight: "500",
-    color: "#C7A348",
-    marginTop: 4,
-    marginBottom: 16,
   },
 
   sectionTitle: {
@@ -1466,6 +1430,33 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-Regular'
   },
 
+  // ✅ Error border style
+  errorBorder: {
+    borderColor: "red",
+    borderWidth: 1,
+  },
+
+  // ✅ Error text style
+  errorText: {
+    color: "red",
+    fontSize: RFValue(10),
+    marginTop: -8,
+    marginBottom: 8,
+  },
+
+  // ✅ Helper text style
+  helperText: {
+    fontSize: RFValue(9),
+    color: "#6C7278",
+    marginTop: verticalScale(4),
+  },
+
+  // ✅ Character count label
+  charCountLabel: {
+    fontSize: RFValue(10),
+    color: "#9A9A9A",
+  },
+
   uploadBox: {
     height: 44,
     borderWidth: moderateScale(1),
@@ -1481,11 +1472,14 @@ const styles = StyleSheet.create({
   uploadText: {
     fontSize: RFValue(12),
     color: "#C7A34880",
+    flex: 1,
   },
 
-  uploadIcon: {
-    fontSize: RFValue(14),
-    color: "#C7A348",
+  fieldActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: moderateScale(8),
+    marginBottom: moderateScale(12),
   },
 
   addFieldBtn: {
@@ -1496,8 +1490,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: moderateScale(6),
     backgroundColor: "#FFF",
-
-    // shadow
     shadowColor: "#C19945",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
@@ -1516,6 +1508,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 8,
+  },
+
+  removeBtnText: {
+    fontSize: RFValue(10),
+    fontWeight: '400',
+    color: '#000'
   },
 
   addFieldText: {
@@ -1543,17 +1541,16 @@ const styles = StyleSheet.create({
     marginTop: 6,
     textAlign: "center",
   },
+
   buttonWrapper: {
     alignItems: "center",
     marginBottom: moderateScale(2),
   },
 
-
   buttonBase: {
     backgroundColor: "#C19945",
     borderRadius: scale(20),
     paddingBottom: verticalScale(2),
-
   },
 
   button: {
@@ -1563,7 +1560,6 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(2),
     justifyContent: "center",
     alignItems: "center",
-
     shadowColor: "#C19945",
     shadowOpacity: 0.6,
     shadowRadius: 4,
@@ -1584,33 +1580,10 @@ const styles = StyleSheet.create({
     marginBottom: moderateScale(6),
   },
 
-  helperText: {
-    fontSize: RFValue(9),
-    color: "#C7A348",
-    fontWeight: "500",
+  card: {
+    marginBottom: moderateScale(10),
   },
 
-  textArea: {
-    height: moderateScale(90),
-    borderWidth: moderateScale(1),
-    borderColor: "#F1E6C8",
-    borderRadius: 12,
-    padding: moderateScale(12),
-    fontSize: RFValue(12),
-    backgroundColor: "#FFF",
-    textAlignVertical: "top",
-  },
-
-  wordCount: {
-    fontSize: RFValue(8),
-    color: "#999",
-    marginTop: moderateScale(4),
-  },
-
-  rememberContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   checkbox: {
     width: scale(12),
     height: scale(12),
@@ -1621,10 +1594,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+
   checkboxChecked: {
     backgroundColor: '#C19945',
     borderColor: '#C19945',
   },
+
   rememberText: {
     fontSize: RFValue(10),
     color: '#6C7278',
@@ -1632,27 +1607,30 @@ const styles = StyleSheet.create({
   },
 
   // Description Editor
-  /* ===== Description Styles ===== */
+  descriptionSection: {
+    marginTop: moderateScale(10),
+    marginBottom: moderateScale(20),
+  },
 
   editorContainer: {
     borderWidth: 1,
-    borderColor: "#F1E6C8", // Light beige border
+    borderColor: "#F1E6C8",
     borderRadius: 16,
     padding: 12,
     backgroundColor: "#FFFFFF",
     marginTop: 6,
-    minHeight: 160, // Ensure visual height matches
+    minHeight: 160,
   },
 
   toolbarWrapper: {
-    alignItems: "flex-end", // Moves icons to the right
+    alignItems: "flex-end",
     marginBottom: 4,
     borderBottomWidth: 0,
   },
 
   toolbar: {
-    backgroundColor: "transparent", // Remove grey background
-    height: 30, // Compact height
+    backgroundColor: "transparent",
+    height: 30,
     width: "auto",
   },
 
@@ -1676,20 +1654,12 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-Regular',
   },
 
-  optionalText: {
-    color: "#9A9A9A",
-    fontWeight: "500",
-    fontSize: RFValue(12),
-  },
-
-  // ... ensure label style exists
   editorLabel: {
     fontSize: RFValue(12),
     fontWeight: "500",
     color: "#000",
     marginTop: 4,
   },
-
 
   suggestionBox: {
     flexDirection: "row",
@@ -1700,6 +1670,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(12),
     marginTop: verticalScale(6)
   },
+
   selectedBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -1710,10 +1681,38 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(8),
     backgroundColor: "#fff"
   },
-  avatar: { width: scale(20), height: scale(20), borderRadius: scale(40), marginRight: scale(10) },
-  name: { fontWeight: "600", color: "#000" },
-  location: { fontSize: 12, color: "#777" },
 
+  avatar: {
+    width: scale(20),
+    height: scale(20),
+    borderRadius: scale(40),
+    marginRight: scale(10)
+  },
+
+  name: {
+    fontWeight: "600",
+    color: "#000"
+  },
+
+  location: {
+    fontSize: 12,
+    color: "#777"
+  },
+
+  removeIcon: {
+    width: scale(15),
+    height: scale(15),
+    borderRadius: scale(10),
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "red",
+  },
+
+  removeIconText: {
+    fontSize: moderateScale(22),
+    color: "white",
+    lineHeight: scale(10)
+  },
 
   backBtn: {
     flexDirection: "row",
@@ -1724,6 +1723,7 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(4),
     elevation: 8,
   },
+
   backText: {
     color: "#C19945",
     marginLeft: scale(4),
@@ -1744,6 +1744,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(10),
     padding: scale(10),
     color: '#000',
+    marginBottom: verticalScale(8),
   },
 
   addBtn: {
@@ -1754,10 +1755,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(14),
     paddingVertical: verticalScale(6),
   },
+
   addText: {
     color: "#FFFFFF",
     marginLeft: scale(6),
     fontWeight: "600",
+  },
+
+  addNewUserBtn: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: scale(12),
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(2),
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#C19945",
+    shadowOpacity: 0.6,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 12,
+    marginVertical: verticalScale(10)
+  },
+
+  addNewUserText: {
+    color: '#C19945',
+    fontSize: RFValue(10)
   },
 
   avatar2: {
@@ -1769,17 +1791,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(10),
   },
-  avatar2Text: { color: "#fff", fontWeight: "700", fontSize: RFValue(14) },
+
+  avatar2Text: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: RFValue(14)
+  },
+
   goldenText: {
     color: '#C19945',
     fontWeight: '600',
   },
-
-  rowBetween: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-
-
 });
