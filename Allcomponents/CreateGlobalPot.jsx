@@ -526,7 +526,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                         }}
                     >
                         {/* Select Category */}
-                        <View style={{ flex: 1 }}>
+                        <View style={{ flex: 1, }}>
                             <TouchableOpacity
                                 style={[styles.filterPill, errors.selectedCategory && styles.errorBorder]}
                                 onPress={() => {
@@ -1080,6 +1080,7 @@ const styles = StyleSheet.create({
         borderRadius: moderateScale(12),
         padding: moderateScale(10),
         marginBottom: verticalScale(20),
+        zIndex:-990
     },
     textAreaInput: {
         fontSize: moderateScale(12),
@@ -1110,6 +1111,8 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         gap: moderateScale(12),
         justifyContent: "space-between",
+        zIndex:-999
+
     },
     goalLabel: {
         fontSize: RFValue(14),
@@ -1166,6 +1169,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: moderateScale(12),
         borderBottomWidth: 0.5,
         borderBottomColor: "#EDEDED",
+        
     },
     dropdownText: {
         fontSize: moderateScale(10),

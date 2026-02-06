@@ -1,20 +1,14 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
-
-project.ext.react = [
-    enableHermes: true,
-    codegenEnabled: false
-]
+apply plugin: "com.google.gms.google-services"
 
 react {
+    hermesEnabled = true
     autolinkLibrariesWithApp()
 }
 
-// 🔥 Enable Proguard/R8 for release
-def enableProguardInReleaseBuilds = true
-
-// Hermes replaces JSC when enabled
+def enableProguardInReleaseBuilds = false    // ← YAHAN FALSE KARO
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 android {
@@ -29,16 +23,10 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "v3_dev_0.04"
-    }
-
-    // 🔥 Split APK per ABI to reduce final size
-    splits {
-        abi {
-            enable true
-            reset()
-            include "armeabi-v7a", "arm64-v8a"
-            universalApk false
+        versionName "3.0.4"
+        
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"
         }
     }
 
@@ -50,11 +38,12 @@ android {
             keyPassword 'android'
         }
         release {
-            def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?: file("my-upload-key.keystore").path
-            storeFile file(keystorePath)
-            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "sundukpay"
-            keyAlias System.getenv("KEY_ALIAS") ?: "my-key-alias"
-            keyPassword System.getenv("KEY_PASSWORD") ?: "sundukpay"
+            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {
+                storeFile file(MYAPP_UPLOAD_STORE_FILE)
+                storePassword MYAPP_UPLOAD_STORE_PASSWORD
+                keyAlias MYAPP_UPLOAD_KEY_ALIAS
+                keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+            }
         }
     }
 
@@ -64,21 +53,32 @@ android {
         }
         release {
             signingConfig signingConfigs.release
-            minifyEnabled true
-            shrinkResources true
+            
+            minifyEnabled enableProguardInReleaseBuilds
+            shrinkResources enableProguardInReleaseBuilds
+            
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
+    }
+
+    packagingOptions {
+        pickFirst 'lib/x86/libc++_shared.so'
+        pickFirst 'lib/x86_64/libc++_shared.so'
+        pickFirst 'lib/armeabi-v7a/libc++_shared.so'
+        pickFirst 'lib/arm64-v8a/libc++_shared.so'
+        
+        exclude 'META-INF/DEPENDENCIES'
+        exclude 'META-INF/LICENSE'
+        exclude 'META-INF/LICENSE.txt'
+        exclude 'META-INF/NOTICE'
+        exclude 'META-INF/NOTICE.txt'
     }
 }
 
 dependencies {
     implementation("com.facebook.react:react-android")
-
-    if (hermesEnabled.toBoolean()) {
-        implementation("com.facebook.react:hermes-android")
-    } else {
-        implementation jscFlavor
-    }
+    implementation("com.facebook.react:hermes-android")
+    
+    implementation platform('com.google.firebase:firebase-bom:32.7.0')
+    implementation 'com.google.firebase:firebase-analytics'
 }
-
-apply plugin: 'com.google.gms.google-services'
