@@ -35,6 +35,7 @@ const PersonalInfoScreen = ({ navigation, route }) => {
     const [isEditingPersonal, setIsEditingPersonal] = useState(false);
     const [isEditingAddress, setIsEditingAddress] = useState(false);
     const [showDatePicker, setShowDatePicker] = useState(false);
+    const [uploadingImage, setUploadingImage] = useState(false);
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [revealedFields, setRevealedFields] = useState({
         dob: false,
@@ -50,6 +51,8 @@ const PersonalInfoScreen = ({ navigation, route }) => {
             [fieldName]: !prev[fieldName],
         }));
     };
+
+    console.log("Route params:", route.params);
 
 
     const [userInfo, setUserInfo] = useState({
@@ -71,45 +74,55 @@ const PersonalInfoScreen = ({ navigation, route }) => {
         }
     }, []);
 
-    const handleUpdate = async () => {
 
+    const handleUpdate = async () => {
+        console.log("Preparing to update user info with:", userInfo);
         const payload = {
             uuid: userData.uuid,
             fullName: userInfo.fullName,
-            dateOfBirth: userInfo.dob,
+            dateOfBirth:
+                userInfo.dob instanceof Date
+                    ? userInfo.dob.toISOString().split("T")[0]
+                    : null,
             email: userInfo.email,
-            phoneNumber: userInfo.mobile,
+            phoneNumber: userInfo.mobile
+                ? userInfo.mobile.startsWith("+91")
+                    ? userInfo.mobile
+                    : `+91${userInfo.mobile}`
+                : "",
             presentAddress: userInfo.presentAddress,
             permanentAddress: userInfo.permanentAddress,
-            // profilePhoto: userInfo.profilePhoto,
-            userRequestType: "UPDATE"
+            userRequestType: "UPDATE",
         };
+
+        console.log("Update payload:", payload);
+
         try {
             const response = await axios.post(
                 `${BACKEND_URL}/api/sunduk-service/user`,
                 payload,
                 {
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { "Content-Type": "application/json" },
                 }
             );
 
-            if (response.data && response.data.message) {
-                console.log("User info updated successfully:", response.data);
-                Alert.alert("Success", response.data.message);
-            } else {
-                console.error("Failed to update user info:", response.data);
-                Alert.alert("Error", response.data.message || "Failed to update user info");
-            }
+            Alert.alert("Success", response.data.message);
         } catch (error) {
-            console.error("Error updating user info:");
+            console.error(
+                "Error updating user info:",
+                error?.response?.data || error.message
+            );
+
+            Alert.alert(
+                "Update failed",
+                error?.response?.data?.message || "Something went wrong"
+            );
         }
-    }
+    };
+
 
     const handleProfileImageUpload = async () => {
         try {
-            // Ask permission for Android 13+
             if (Platform.OS === 'android') {
                 if (Platform.Version >= 33) {
                     await PermissionsAndroid.request(
@@ -122,18 +135,13 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                 }
             }
 
-
-            // Open Gallery
             const result = await launchImageLibrary({
                 mediaType: 'photo',
                 quality: 0.8,
                 selectionLimit: 1,
             });
 
-            if (result.didCancel) {
-                console.log('User cancelled image picker');
-                return;
-            }
+            if (result.didCancel) return;
 
             const asset = result?.assets?.[0];
             if (!asset?.uri) {
@@ -141,24 +149,8 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                 return;
             }
 
-            //  Update UI immediately
-            setUserInfo({ ...userInfo, profilePhoto: asset.uri });
+            setUploadingImage(true); // 🔄 start loader
 
-            // InContext API call to upload image
-            setUserData({ ...userData, profilePhoto: asset.uri })
-            await AsyncStorage.setItem("userData", JSON.stringify({ ...userData, profilePhoto: asset.uri }));
-
-            console.log('User Data before upload:', userData);
-
-            console.log('Selected asset:', asset);
-
-            // if (asset.fileSize > 1 * 1024 * 1024) {
-            //     alert('File size exceeds 1 MB limit! Please choose a smaller image.');
-            //     return;
-            // }
-
-
-            //  Prepare correct form-data for your backend
             const formData = new FormData();
             formData.append('uuid', userData.uuid);
             formData.append('photoRequestType', 'PROFILE_PHOTO');
@@ -168,11 +160,6 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                 name: asset.fileName,
             });
 
-            console.log('FormData prepared:', formData);
-
-            console.log('Uploading to:', `${BACKEND_URL}/api/sunduk-service/upload-photo`);
-
-            // Upload request
             const response = await axios.post(
                 `${BACKEND_URL}/api/sunduk-service/upload-photo`,
                 formData,
@@ -183,16 +170,36 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                 }
             );
 
-            console.log('Upload response:', response.data);
-            ToastAndroid.show('Profile photo updated successfully!', ToastAndroid.SHORT);
+            // ONLY AFTER SUCCESS
+            if (response?.data?.message) {
+                setUserInfo(prev => ({
+                    ...prev,
+                    profilePhoto: asset.uri,
+                }));
+
+                setUserData(prev => ({
+                    ...prev,
+                    profilePhoto: asset.uri,
+                }));
+
+                await AsyncStorage.setItem(
+                    "userData",
+                    JSON.stringify({ ...userData, profilePhoto: asset.uri })
+                );
+
+                ToastAndroid.show(
+                    'Profile photo updated successfully!',
+                    ToastAndroid.SHORT
+                );
+            }
 
         } catch (error) {
-            if (error.response && error.response.data?.message) {
-                alert(error.response.data.message); // ye line backend ka message dikhayegi
-                console.error("Error uploading profile photo:", error.response.data.message);
-            } else {
-                alert("Network error or no response from server.");
-            }
+            Alert.alert(
+                "Upload failed",
+                error?.response?.data?.message || "Something went wrong"
+            );
+        } finally {
+            setUploadingImage(false); // 🔄 stop loader
         }
     };
 
@@ -231,9 +238,19 @@ const PersonalInfoScreen = ({ navigation, route }) => {
     const maskInfo = {
         dob: (dob) => {
             if (!dob) return "";
-            const date = new Date(dob);
-            const year = date.getFullYear();
-            return `** *** ${year}`;
+
+            // agar string hai like "17 Aug 2006"
+            if (typeof dob === "string") {
+                const year = dob.match(/\d{4}/)?.[0];
+                return year ? `** *** ${year}` : dob;
+            }
+
+            // agar Date object hai
+            if (dob instanceof Date) {
+                return `** *** ${dob.getFullYear()}`;
+            }
+
+            return "";
         },
         email: (email) => {
             if (!email) return "";
@@ -299,22 +316,25 @@ const PersonalInfoScreen = ({ navigation, route }) => {
     };
 
     const formatDate = (date) => {
-        if (!date) return '';
+        if (!date) return "";
 
-        const dateObj = date instanceof Date ? date : new Date(date);
-
-        // Check if the date is valid
-        if (isNaN(dateObj.getTime())) {
-            return '';
+        // string DOB directly show karo
+        if (typeof date === "string") {
+            return date;
         }
 
-        const months = [
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December",
-        ];
+        if (date instanceof Date && !isNaN(date.getTime())) {
+            const months = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December",
+            ];
 
-        return `${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+            return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        }
+
+        return "";
     };
+
 
     return (
         <SafeAreaView style={styles.container}>
@@ -333,7 +353,9 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                 {/* Profile Circle */}
                 <View style={styles.profileCircleContainer}>
                     <View style={styles.profileCircle}>
-                        {userInfo.profilePhoto ? (
+                        {uploadingImage ? (
+                            <ActivityIndicator size="large" color="#fff" />
+                        ) : userInfo.profilePhoto ? (
                             <Image
                                 source={{ uri: userInfo.profilePhoto }}
                                 style={styles.profileImage}
@@ -344,6 +366,7 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                             </Text>
                         )}
                     </View>
+
                     <TouchableOpacity style={styles.editIconContainer} onPress={handleProfileImageUpload}>
                         <HugeiconsIcon
                             icon={EditUser02Icon}
@@ -467,19 +490,19 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                                     color="#0A800EC2"
                                 />
                                 <TextInput
-                                style={{
-                                borderWidth: 1,
-                                borderColor: '#C199454D',
-                                borderRadius: scale(10),
-                                padding: verticalScale(6),
-                                fontSize: RFValue(14),
-                                color: GOLD,
-                                marginBottom: verticalScale(10),
-                                paddingHorizontal: scale(16),
-                                fontFamily: 'Poppins-Regular',
-                                fontWeight: '500',
-                                width: '100%',
-                            }}
+                                    style={{
+                                        borderWidth: 1,
+                                        borderColor: '#C199454D',
+                                        borderRadius: scale(10),
+                                        padding: verticalScale(6),
+                                        fontSize: RFValue(14),
+                                        color: GOLD,
+                                        marginBottom: verticalScale(10),
+                                        paddingHorizontal: scale(16),
+                                        fontFamily: 'Poppins-Regular',
+                                        fontWeight: '500',
+                                        width: '100%',
+                                    }}
                                     value={userInfo.email}
                                     onChangeText={(text) => setUserInfo({ ...userInfo, email: text })}
                                 />
@@ -545,7 +568,7 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                                     </TouchableOpacity>
                                 ) : null}
                             </View>
-                            
+
                         )}
                     </View>
                 </View>

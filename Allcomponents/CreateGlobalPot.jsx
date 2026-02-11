@@ -8,6 +8,7 @@ import {
     TouchableOpacity,
     Image,
     Alert,
+    Switch,
 } from "react-native";
 import { IMAGES } from '../src/utils/constants/images';
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -59,6 +60,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         showNotificationForGoalExceed,
     } = useContext(AppContext);
 
+    const [isPrivate, setIsPrivate] = useState(false);
     const [submittingType, setSubmittingType] = useState(null);
     const [goalAmount, setGoalAmount] = useState("");
     const [goalDate, setGoalDate] = useState(null);
@@ -263,159 +265,160 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
     };
 
     const submitGlobalPot = async (requestType) => {
-    try {
-        if (submittingType) return;
-        setSubmittingType(requestType);
+        try {
+            if (submittingType) return;
+            setSubmittingType(requestType);
 
-        if (requestType === "CREATE_POT") {
-            const createPotErrors = validatePublish();
-            setErrors(createPotErrors);
-            const hasCreatePotErrors = Object.keys(createPotErrors).length > 0;
+            if (requestType === "CREATE_POT") {
+                const createPotErrors = validatePublish();
+                setErrors(createPotErrors);
+                const hasCreatePotErrors = Object.keys(createPotErrors).length > 0;
 
-            let hasDocumentErrors = false;
-            if (uploadDocumentsRef.current) {
-                const isDocumentsValid = uploadDocumentsRef.current.validateAllFields();
-                hasDocumentErrors = !isDocumentsValid;
-            }
-
-            if (hasCreatePotErrors || hasDocumentErrors) {
-                if (hasCreatePotErrors) {
-                    scrollToFirstError(createPotErrors);
+                let hasDocumentErrors = false;
+                if (uploadDocumentsRef.current) {
+                    const isDocumentsValid = uploadDocumentsRef.current.validateAllFields();
+                    hasDocumentErrors = !isDocumentsValid;
                 }
-                setSubmittingType(null);
-                return;
-            }
-        }
 
-        const formData = new FormData();
-
-        formData.append("globalPotRequestType", requestType);
-        formData.append("caseTitle", title.trim());
-        formData.append("caseCategory", selectedCategory?.toUpperCase() || "");
-        formData.append("potScope", "PUBLIC");
-        formData.append("caseRequirementType", selectedType?.toUpperCase() || "NORMAL");
-        formData.append(
-            "potStatus",
-            requestType === "DRAFT_POT" ? "DRAFT" : "PENDING_VERIFICATION"
-        );
-        formData.append("address", address.trim());
-        formData.append("city", selectedCity?.toUpperCase() || "");
-        formData.append("country", selectedCountry?.toUpperCase() || "INDIA");
-        formData.append("goalAmount", goalAmount ? String(goalAmount) : "0");
-        formData.append(
-            "goalDate",
-            goalDate ? goalDate.toISOString().split("T")[0] : ""
-        );
-
-        // ✅ Admins - check the format your backend expects
-        if (documentsData.admins?.length > 0) {
-            documentsData.admins.forEach((uuid, index) => {
-                formData.append(`administrators[${index}].uuid`, uuid);
-            });
-        }
-
-        // ✅ Created By - check the format your backend expects
-        if (documentsData.createdBy) {
-            if (documentsData.createdBy.type === "BACKEND_USER") {
-                formData.append("creator.createdBy", documentsData.createdBy.uuid);
-            }
-            if (documentsData.createdBy.type === "MANUAL_USER") {
-                formData.append("creator.createdBy", documentsData.createdBy.name);
-                formData.append("creator.designation", documentsData.createdBy.designation || "");
-            }
-        }
-
-        formData.append("createdByAdmin", String(documentsData.createdAsAdmin));
-        formData.append("createdForSelf", String(documentsData.createdForSelf));
-        formData.append("description", documentsData.description || "");
-        formData.append("beneficiaryName", documentsData.beneficiaryName || "");
-        formData.append("relationToBeneficiary", documentsData.beneficiaryRelation || "");
-
-        // ✅ Document Files
-        let docIndex = 0;
-        const appendDocuments = (docs) => {
-            docs.forEach((item) => {
-                if (!item.document || !item.documentHeading?.trim() || !item.title?.trim()) {
+                if (hasCreatePotErrors || hasDocumentErrors) {
+                    if (hasCreatePotErrors) {
+                        scrollToFirstError(createPotErrors);
+                    }
+                    setSubmittingType(null);
                     return;
                 }
-                formData.append(`documentFiles[${docIndex}].documentHeading`, item.documentHeading);
-                formData.append(`documentFiles[${docIndex}].documentTitle`, item.title);
-                formData.append(`documentFiles[${docIndex}].documentFile`, {
-                    uri: item.document.uri,
-                    name: item.document.name || `doc_${docIndex}.jpg`,
-                    type: item.document.type || "image/jpeg",
-                });
-                docIndex++;
-            });
-        };
-
-        appendDocuments(documentsData.kyc || []);
-        appendDocuments(documentsData.supporting || []);
-        appendDocuments(documentsData.hospital || []);
-        appendDocuments(documentsData.custom || []);
-
-        // ✅ Log the FormData for debugging
-        console.log("Submitting Global Pot with data:", formData);
-
-        // ✅ API Call with better error handling
-        const response = await axios.post(
-            `${BACKEND_URL}/api/sunduk-service/global-pot`,
-            formData,
-            {
-                headers: { "Content-Type": "multipart/form-data" },
-                timeout: 120000,
             }
-        );
 
-        console.log(`${requestType} SUCCESS:`, response.data);
+            const formData = new FormData();
 
-        if (requestType === "CREATE_POT" && images.length > 0 && response.data?.globalPotId) {
-            await uploadImagesToServer(response.data.globalPotId);
-        }
+            formData.append("globalPotRequestType", requestType);
+            formData.append("potScope", isPrivate ? "PRIVATE" : "PUBLIC");
+            formData.append("caseTitle", title.trim());
+            formData.append("caseCategory", selectedCategory?.toUpperCase() || "");
+            formData.append("potScope", "PUBLIC");
+            formData.append("caseRequirementType", selectedType?.toUpperCase() || "NORMAL");
+            formData.append(
+                "potStatus",
+                requestType === "DRAFT_POT" ? "DRAFT" : "PENDING_VERIFICATION"
+            );
+            formData.append("address", address.trim());
+            formData.append("city", selectedCity?.toUpperCase() || "");
+            formData.append("country", selectedCountry?.toUpperCase() || "INDIA");
+            formData.append("goalAmount", goalAmount ? String(goalAmount) : "0");
+            formData.append(
+                "goalDate",
+                goalDate ? goalDate.toISOString().split("T")[0] : ""
+            );
 
-        if (requestType === "CREATE_POT") {
-            showNotificationForGoalExceed({
-                Title1: "Pot Published Successfully!",
-                Title2: "Your global pot has been created and is pending verification.",
+            //Admins - check the format your backend expects
+            if (documentsData.admins?.length > 0) {
+                documentsData.admins.forEach((uuid, index) => {
+                    formData.append(`administrators[${index}].uuid`, uuid);
+                });
+            }
+
+            //Created By - check the format your backend expects
+            if (documentsData.createdBy) {
+                if (documentsData.createdBy.type === "BACKEND_USER") {
+                    formData.append("creator.createdBy", documentsData.createdBy.uuid);
+                }
+                if (documentsData.createdBy.type === "MANUAL_USER") {
+                    formData.append("creator.createdBy", documentsData.createdBy.name);
+                    formData.append("creator.designation", documentsData.createdBy.designation || "");
+                }
+            }
+
+            formData.append("createdByAdmin", String(documentsData.createdAsAdmin));
+            formData.append("createdForSelf", String(documentsData.createdForSelf));
+            formData.append("description", documentsData.description || "");
+            formData.append("beneficiaryName", documentsData.beneficiaryName || "");
+            formData.append("relationToBeneficiary", documentsData.beneficiaryRelation || "");
+
+            //Document Files
+            let docIndex = 0;
+            const appendDocuments = (docs) => {
+                docs.forEach((item) => {
+                    if (!item.document || !item.documentHeading?.trim() || !item.title?.trim()) {
+                        return;
+                    }
+                    formData.append(`documentFiles[${docIndex}].documentHeading`, item.documentHeading);
+                    formData.append(`documentFiles[${docIndex}].documentTitle`, item.title);
+                    formData.append(`documentFiles[${docIndex}].documentFile`, {
+                        uri: item.document.uri,
+                        name: item.document.name || `doc_${docIndex}.jpg`,
+                        type: item.document.type || "image/jpeg",
+                    });
+                    docIndex++;
+                });
+            };
+
+            appendDocuments(documentsData.kyc || []);
+            appendDocuments(documentsData.supporting || []);
+            appendDocuments(documentsData.hospital || []);
+            appendDocuments(documentsData.custom || []);
+
+            // Log the FormData for debugging
+            console.log("Submitting Global Pot with data:", formData);
+
+            // API Call with better error handling
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/global-pot`,
+                formData,
+                {
+                    headers: { "Content-Type": "multipart/form-data" },
+                    timeout: 120000,
+                }
+            );
+
+            console.log(`${requestType} SUCCESS:`, response.data);
+
+            if (requestType === "CREATE_POT" && images.length > 0 && response.data?.globalPotId) {
+                await uploadImagesToServer(response.data.globalPotId);
+            }
+
+            if (requestType === "CREATE_POT") {
+                showNotificationForGoalExceed({
+                    Title1: "Pot Published Successfully!",
+                    Title2: "Your global pot has been created and is pending verification.",
+                });
+                resetForm();
+                setTimeout(() => {
+                    navigation.navigate("Globalpotscreen");
+                }, 3000);
+            } else if (requestType === "DRAFT_POT") {
+                showNotificationForGoalExceed({
+                    Title1: "Draft Saved Successfully!",
+                    Title2: "Your draft has been saved. You can continue editing later.",
+                });
+                setTimeout(() => {
+                    navigation.goBack();
+                }, 3000);
+            }
+
+        } catch (error) {
+            // BETTER ERROR LOGGING
+            console.log(`${requestType} ERROR:`, {
+                message: error.message,
+                status: error.response?.status,
+                statusText: error.response?.statusText,
+                data: error.response?.data,
+                headers: error.response?.headers,
             });
-            resetForm();
-            setTimeout(() => {
-                navigation.goBack();
-            }, 3000);
-        } else if (requestType === "DRAFT_POT") {
-            showNotificationForGoalExceed({
-                Title1: "Draft Saved Successfully!",
-                Title2: "Your draft has been saved. You can continue editing later.",
-            });
-            setTimeout(() => {
-                navigation.goBack();
-            }, 3000);
+
+            // Show more detailed error to user
+            const errorMessage = error.response?.data?.message
+                || error.response?.data?.error
+                || error.message
+                || "Something went wrong";
+
+            Alert.alert(
+                "Error",
+                `${requestType === "CREATE_POT" ? "Failed to publish pot" : "Failed to save draft"}: ${errorMessage}`
+            );
+        } finally {
+            setSubmittingType(null);
         }
-
-    } catch (error) {
-        // ✅ BETTER ERROR LOGGING
-        console.log(`${requestType} ERROR:`, {
-            message: error.message,
-            status: error.response?.status,
-            statusText: error.response?.statusText,
-            data: error.response?.data,
-            headers: error.response?.headers,
-        });
-
-        // ✅ Show more detailed error to user
-        const errorMessage = error.response?.data?.message 
-            || error.response?.data?.error 
-            || error.message 
-            || "Something went wrong";
-
-        Alert.alert(
-            "Error",
-            `${requestType === "CREATE_POT" ? "Failed to publish pot" : "Failed to save draft"}: ${errorMessage}`
-        );
-    } finally {
-        setSubmittingType(null);
-    }
-};
+    };
 
 
     const uploadImagesToServer = async (potId) => {
@@ -467,6 +470,29 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 />
 
                 <View style={{ paddingHorizontal: moderateScale(10), marginTop: moderateScale(20) }}>
+
+                    {/* Public/Private switch */}
+                    <View style={styles.privacyRow}>
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.privacyTitle}>
+                                {isPrivate ? "Private Pot" : "Public Pot"}
+                            </Text>
+                            <Text style={styles.privacySubtitle}>
+                                {isPrivate
+                                    ? "Only invited people can view and contribute"
+                                    : "Anyone can view and contribute to this pot"}
+                            </Text>
+                        </View>
+
+                        <Switch
+                            value={isPrivate}
+                            onValueChange={setIsPrivate}
+                            trackColor={{ false: "#E0E0E0", true: "#C19945" }}
+                            thumbColor="#FFFFFF"
+                        />
+                    </View>
+
+
                     {/* Upload Image */}
                     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                         {images.map((item, index) => (
@@ -917,6 +943,33 @@ const styles = StyleSheet.create({
         marginTop: verticalScale(6),
         maxWidth: moderateScale(180),
     },
+
+    // Privacy Switch
+    privacyRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        borderWidth: 1,
+        borderColor: BORDER,
+        borderRadius: moderateScale(12),
+        paddingHorizontal: moderateScale(14),
+        paddingVertical: moderateScale(12),
+        marginBottom: moderateScale(20),
+        backgroundColor: "#FFF",
+    },
+
+    privacyTitle: {
+        fontSize: RFValue(14),
+        fontWeight: "500",
+        color: "#000",
+    },
+
+    privacySubtitle: {
+        fontSize: RFValue(10),
+        color: "#6C7278",
+        marginTop: moderateScale(4),
+    },
+
     uploadedImage: {
         width: "100%",
         height: "100%",
@@ -1080,7 +1133,7 @@ const styles = StyleSheet.create({
         borderRadius: moderateScale(12),
         padding: moderateScale(10),
         marginBottom: verticalScale(20),
-        zIndex:-990
+        zIndex: -990
     },
     textAreaInput: {
         fontSize: moderateScale(12),
@@ -1111,7 +1164,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         gap: moderateScale(12),
         justifyContent: "space-between",
-        zIndex:-999
+        zIndex: -999
 
     },
     goalLabel: {
@@ -1169,7 +1222,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: moderateScale(12),
         borderBottomWidth: 0.5,
         borderBottomColor: "#EDEDED",
-        
+
     },
     dropdownText: {
         fontSize: moderateScale(10),
