@@ -11,8 +11,9 @@ import {
   Platform,
   ActivityIndicator,
   RefreshControl,
+  Alert,
 } from "react-native";
-
+import Share from "react-native-share";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {BlurView} from "@react-native-community/blur";
 import {useNavigation} from "@react-navigation/native";
@@ -275,6 +276,22 @@ console.log(card,"ye data he saare gloabalpots kaaaaaaaaaaaaaaaaaa");
     });
   };
 
+  const handleInvitePress = async () => {
+  try {
+    // Mock token generate
+    const mockToken = Math.random().toString(36).substring(2, 10);
+
+    const inviteLink = `https://yourapp.com/pot/${card.id}?inviteToken=${mockToken}`;
+
+    await Share.open({
+      message: `Join this private pot:\n${inviteLink}`,
+    });
+
+  } catch (error) {
+    console.log("Mock Invite error:", error);
+  }
+};
+
 
 
   const handleCategoryTap = () => {
@@ -432,6 +449,15 @@ console.log(card,"ye data he saare gloabalpots kaaaaaaaaaaaaaaaaaa");
               <Text style={styles.progressLabel}>{card.progress}% Complete</Text>
             </View>
 
+            <View style={{ flexDirection: "row", gap: 8 }}>
+            <TouchableOpacity
+              style={styles.inviteBtn}
+              onPress={handleInvitePress}
+              onPressIn={(e) => e.stopPropagation?.()}
+            >
+              <Text style={styles.inviteText}>Invite</Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               style={styles.contributeBtn}
               onPress={()=>{handleContributePress(card)}}
@@ -439,6 +465,7 @@ console.log(card,"ye data he saare gloabalpots kaaaaaaaaaaaaaaaaaa");
             >
               <Text style={styles.contributeText}>Contribute</Text>
             </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
@@ -1036,4 +1063,18 @@ const styles = StyleSheet.create({
     color: "#777",
     fontWeight: "500",
   },
+
+  inviteBtn: {
+  backgroundColor: "#C19945",
+  paddingVertical: verticalScale(10),
+  paddingHorizontal: scale(14),
+  borderRadius: moderateScale(14),
+},
+
+inviteText: {
+  fontSize: RFValue(10),
+  color: "white",
+  fontWeight: "700",
+},
+
 });

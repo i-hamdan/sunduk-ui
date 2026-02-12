@@ -383,7 +383,9 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                 });
                 resetForm();
                 setTimeout(() => {
-                    navigation.navigate("Globalpotscreen");
+                    navigation.navigate("MainTabs", {
+                        screen: "Community",
+                    });
                 }, 3000);
             } else if (requestType === "DRAFT_POT") {
                 showNotificationForGoalExceed({

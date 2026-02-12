@@ -267,6 +267,8 @@ export default function AuthMPINScreen() {
             userRequestType: "USER_DETAILS",
           };
 
+          console.log("Verifying MPIN with payload:", payload);
+
           const res = await axios.post(
             `${BACKEND_URL}/api/sunduk-service/user`,
             payload,
@@ -278,13 +280,16 @@ export default function AuthMPINScreen() {
             }
           );
 
+          console.log("MPIN verification response:", res.data);
+
           if (res.data) {
             navigation.replace("PersonalInfo", {
               mpinVerified: true,
               userData: res.data,
             });
           } else {
-            setErrorText(res.data?.message || "Invalid MPIN");
+            console.log("Invalid MPIN response else block:", res.data?.message);
+            setErrorText(res.data?.message );
             Alert.alert("Error", res.data?.message || "Invalid MPIN");
           }
         } catch (error) {
@@ -292,7 +297,8 @@ export default function AuthMPINScreen() {
             "Error verifying MPIN:",
             error.response?.data?.message || error.message
           );
-          setErrorText(error.response?.data?.message || "Invalid MPIN");
+          console.log("Full error object:", error.response?.data?.message);
+          setErrorText(error.response?.data?.message);
         } finally {
           setPin("");
           setLoading(false);
