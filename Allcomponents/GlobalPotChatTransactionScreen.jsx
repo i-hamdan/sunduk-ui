@@ -41,7 +41,8 @@ import {
   CheckmarkCircle02Icon,
   HeartIcon,
   CharityIcon,
-  Tick02Icon
+  Tick02Icon,
+  CancelCircleIcon
 } from "@hugeicons/core-free-icons";
 import { AppContext } from "./ContextApi";
 import axios from "axios";
@@ -56,9 +57,11 @@ import {
   disconnectGroupWebSocket,
 } from "../src/utils/groupSocket";
 import { useFocusEffect } from "@react-navigation/native";
+import { launchImageLibrary } from 'react-native-image-picker'
+
 
 // Import IMAGES from constants
-import { IMAGES } from "../src/utils/constants/images"; 
+import { IMAGES } from "../src/utils/constants/images";
 
 
 // HealthCare Image
@@ -139,6 +142,255 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const [myUserId, setMyUserId] = useState(null);
   const [isSocketConnected, setIsSocketConnected] = useState(false);
   const [uuid, setuuid] = useState(null);
+
+  //  Add State for Selected Image
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreviewVisible, setImagePreviewVisible] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
+
+
+
+  // Handle image selection from gallery
+  const handleImagePick = async () => {
+    const options = {
+      mediaType: 'photo',
+      quality: 0.8,
+      maxWidth: 1024,
+      maxHeight: 1024,
+      selectionLimit: 1,
+      includeBase64: false, // Set to true if your backend needs base64
+    };
+
+    try {
+      const result = await launchImageLibrary(options);
+
+      if (result.didCancel) {
+        console.log('User cancelled image picker');
+        return;
+      }
+
+      if (result.errorCode) {
+        console.log('ImagePicker Error: ', result.errorCode, result.errorMessage);
+        Alert.alert('Error', result.errorMessage || 'Failed to pick image');
+        return;
+      }
+
+      if (result.assets && result.assets.length > 0) {
+        const image = result.assets[0];
+        console.log('Selected Image:', {
+          uri: image.uri,
+          fileName: image.fileName,
+          type: image.type,
+          fileSize: image.fileSize,
+          width: image.width,
+          height: image.height,
+        });
+
+        setSelectedImage(image);
+        setImagePreviewVisible(true); // Show preview modal
+      }
+    } catch (error) {
+      console.error('Error picking image:', error);
+      Alert.alert('Error', 'Failed to open gallery. Please try again.');
+    }
+  };
+
+  // Clear selected image
+  const handleClearImage = () => {
+    setSelectedImage(null);
+    setImagePreviewVisible(false);
+  };
+
+  // Send image (placeholder - will be updated with backend integration)
+  // 🖼️ Send image message
+  const handleSendImage = async () => {
+    if (!selectedImage) {
+      Alert.alert('Error', 'No image selected');
+      return;
+    }
+
+    if (!isSocketConnected) {
+      Alert.alert("Connection Error", "Please wait, connecting to chat server...");
+      return;
+    }
+
+    if (!myUserId || !selectedPot?.id) {
+      Alert.alert("Error", "Missing user ID or pot ID.");
+      return;
+    }
+
+    try {
+      setImageUploading(true);
+      console.log("🖼️ Sending image to global pot...");
+
+      // Step 1: Upload image to server
+      const imageUrl = await uploadImageToServer(selectedImage);
+      console.log("📤 Image URL:", imageUrl);
+
+      // Step 2: Create message object for GROUP chat
+      const caption = inputText.trim();
+      const messageObj = {
+        senderId: myUserId,
+        globalPotId: selectedPot.id,
+        content: caption,
+        isAnonymous: makeAnonymous,
+        isImage: true,
+        imagePath: imageUrl,
+      };
+
+      console.log("📤 Sending image message via Group WebSocket:", messageObj);
+
+      // Step 3: Send via GROUP WebSocket
+      sendGroupMessageWS(messageObj);
+
+      // Step 4: Add to local chat immediately
+      // setChatData((prev) => {
+      //   const newMsg = {
+      //     id: Date.now().toString(),
+      //     type: "senderImage",
+      //     text: caption,
+      //     time: getCurrentTime(),
+      //     dateTime: new Date().toISOString(),
+      //     senderId: myUserId,
+      //     senderName: makeAnonymous ? "~Anonymous" : (userData?.fullName || "You"),
+      //     isAnonymous: makeAnonymous,
+      //     isImage: true,
+      //     imagePath: imageUrl,
+      //   };
+
+      //   return [...prev, newMsg];
+      // });
+
+      // Step 5: Clear and close modal
+      setInputText("");
+      setSelectedImage(null);
+      setImagePreviewVisible(false);
+
+      console.log("✅ Image sent successfully!");
+
+    } catch (error) {
+      console.error("❌ Error sending image:", error);
+      Alert.alert("Error", "Failed to send image. Please try again.");
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  // 🖼️ Upload image to server - WITH DEBUGGING
+  const uploadImageToServer = async (imageAsset) => {
+    try {
+      console.log("📤 ============ IMAGE UPLOAD DEBUG START ============");
+
+      // 🔍 Log the complete imageAsset object
+      console.log("📤 Full imageAsset object:", JSON.stringify(imageAsset, null, 2));
+
+      // 🔍 Log individual properties
+      console.log("📤 imageAsset.uri:", imageAsset?.uri);
+      console.log("📤 imageAsset.fileName:", imageAsset?.fileName);
+      console.log("📤 imageAsset.type:", imageAsset?.type);
+      console.log("📤 imageAsset.fileSize:", imageAsset?.fileSize);
+      console.log("📤 imageAsset.width:", imageAsset?.width);
+      console.log("📤 imageAsset.height:", imageAsset?.height);
+
+      // 🔍 Check if URI exists and is valid
+      if (!imageAsset?.uri) {
+        console.error("❌ ERROR: imageAsset.uri is undefined or null!");
+        throw new Error("Image URI is missing");
+      }
+
+      // 🔍 Check URI format
+      console.log("📤 URI starts with 'file://':", imageAsset.uri.startsWith('file://'));
+      console.log("📤 URI starts with 'content://':", imageAsset.uri.startsWith('content://'));
+      console.log("📤 URI starts with 'ph://':", imageAsset.uri.startsWith('ph://'));
+
+      // Generate unique filename with timestamp
+      const timestamp = Date.now();
+      const originalFileName = imageAsset.fileName || `image_${timestamp}.jpg`;
+      const uniqueFileName = `${timestamp}_${originalFileName}`;
+
+      console.log("📤 Generated uniqueFileName:", uniqueFileName);
+
+      // Final upload URL
+      const uploadUrl = `https://wallet.sundukpay.com/group_chat_images/${uniqueFileName}`;
+      console.log("📤 Upload URL:", uploadUrl);
+
+      // 🔍 Try to fetch the local file and convert to blob
+      console.log("📤 Attempting to fetch local file...");
+
+      let fileBlob;
+      try {
+        const fetchResponse = await fetch(imageAsset.uri);
+        console.log("📤 Fetch response status:", fetchResponse.status);
+        console.log("📤 Fetch response ok:", fetchResponse.ok);
+        console.log("📤 Fetch response type:", fetchResponse.type);
+
+        if (!fetchResponse.ok) {
+          throw new Error(`Failed to fetch local file: ${fetchResponse.status}`);
+        }
+
+        fileBlob = await fetchResponse.blob();
+        console.log("📦 Blob created successfully!");
+        console.log("📦 Blob size:", fileBlob.size);
+        console.log("📦 Blob type:", fileBlob.type);
+
+        // 🔍 Check if blob is empty
+        if (fileBlob.size === 0) {
+          console.error("❌ ERROR: Blob size is 0! File might not exist or is empty.");
+          throw new Error("Blob size is 0");
+        }
+
+      } catch (blobError) {
+        console.error("❌ Error creating blob:", blobError);
+        console.error("❌ Blob error message:", blobError.message);
+        throw blobError;
+      }
+
+      // 🔍 Log the headers being sent
+      const headers = {
+        "Content-Type": imageAsset.type || "image/jpeg",
+      };
+      console.log("📤 Request headers:", JSON.stringify(headers, null, 2));
+
+      // 🟦 PUT binary (NO FORMDATA)
+      console.log("📤 Sending PUT request...");
+
+      const response = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: headers,
+        body: fileBlob,
+      });
+
+      console.log("📥 Upload Response Status:", response.status);
+      console.log("📥 Upload Response OK:", response.ok);
+      console.log("📥 Upload Response Headers:", JSON.stringify([...response.headers.entries()], null, 2));
+
+      const responseText = await response.text();
+      console.log("📥 Upload Response Body:", responseText);
+
+      if (!response.ok) {
+        console.error("❌ Upload Failed!");
+        console.error("❌ Status:", response.status);
+        console.error("❌ Response:", responseText);
+        throw new Error(`Upload failed with status ${response.status}: ${responseText}`);
+      }
+
+      console.log("✅ Upload success:", uploadUrl);
+      console.log("📤 ============ IMAGE UPLOAD DEBUG END ============");
+
+      return uploadUrl;
+
+    } catch (error) {
+      console.error("❌ ============ IMAGE UPLOAD ERROR ============");
+      console.error("❌ Error name:", error.name);
+      console.error("❌ Error message:", error.message);
+      console.error("❌ Error stack:", error.stack);
+      console.error("❌ ============================================");
+      throw error;
+    }
+  };
+
+
+
 
   // if data came, set selectedPot
   useEffect(() => {
@@ -266,7 +518,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
 
 
-  
+
   // ===================== CHAT SCREEN TIME TRACKING (ONLY if fromGlobalPot) =====================
   const startTimeRef = useRef(null);
   const accumulatedMsRef = useRef(0);
@@ -582,30 +834,41 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     console.log(historyArray, "this is a  data inside mapHistoryToChatDataAAAAAAAAAAAAAA");
 
 
-    return historyArray.map((item) => {
+    return historyArray.map((item, index) => {
       const { dataType, timestamp } = item;
       const data = item.data;
+
+      console.log(`📋 [Item ${index}] dataType:`, dataType);
 
       /* ================= CHAT MESSAGE ================= */
       if (dataType === "CHAT_MESSAGE") {
         const senderId = data.sender?.uuid;
         const isMine = senderId === myUserId;
 
+        // ✅ FIX: Use 'data' instead of 'msgData'
+        const isImageMessage = data.isImage === true;
+        const imagePath = data.imagePath || "";
+
+        console.log(`📋 [Item ${index}] CHAT - senderId:`, senderId, "isMine:", isMine);
+
         return {
-          id: data.messageId,
-          type: isMine ? "senderMessage" : "receiverMessage",
-          text: data.content,
+          id: data.messageId || `chat_${Date.now()}_${index}`,
+          // ✅ FIX: Compare senderId with myUserId (not with itself)
+          type: isMine
+            ? (isImageMessage ? "senderImage" : "senderMessage")
+            : (isImageMessage ? "receiverImage" : "receiverMessage"),
+          text: data.content || "",
           time: formatChatTime(timestamp),
           dateTime: timestamp,
-
           senderId,
           senderName: data.isAnonymous
             ? "~Anonymous"
-            : data.sender?.fullName,
-
-          isAnonymous: data.isAnonymous,
+            : data.sender?.fullName || "Unknown",
+          isAnonymous: data.isAnonymous || false,
           anonymousId: data.anonymousId || null,
           anonymousColor: data.anonymousColor || null,
+          isImage: isImageMessage,
+          imagePath: imagePath,
         };
       }
 
@@ -726,10 +989,13 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       if (dataType === "CHAT_MESSAGE") {
         const senderId = msgData.sender?.uuid;
         const isMine = myUserId && senderId === myUserId; //  SAFE CHECK
+        const isImageMessage = msgData.isImage === true;
 
         message = {
           id: msgData.messageId || `${Date.now()}`,
-          type: isMine ? "senderMessage" : "receiverMessage",
+          type: isMine
+            ? (isImageMessage ? "senderImage" : "senderMessage")
+            : (isImageMessage ? "receiverImage" : "receiverMessage"),
           text: msgData.content,
           time: getCurrentTime(),
           dateTime: msgData.timestamp,
@@ -741,6 +1007,8 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
           anonymousId: msgData.anonymousId || null,
           anonymousColor: msgData.anonymousColor || null,
+          isImage: isImageMessage,
+          imagePath: msgData.imagePath || "",
         };
 
         console.log("Processed CHAT_MESSAGE:", message);
@@ -842,7 +1110,9 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       senderId: myUserId,
       globalPotId: selectedPot.id,
       content: inputText.trim(),
-      isAnonymous:makeAnonymous,
+      isAnonymous: makeAnonymous,
+      isImage: false,
+      imagePath: ""
     };
 
     sendGroupMessageWS(payload);
@@ -924,23 +1194,25 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
     const isMine = item.senderId === myUserId;
 
-    if (
-      item.type === "senderMessage" ||
-      item.type === "receiverMessage"
-    ) {
+    // Text messages
+    if (item.type === "senderMessage" || item.type === "receiverMessage") {
       return isMine ? "senderMessage" : "receiverMessage";
     }
 
-    if (
-      item.type === "senderAmount" ||
-      item.type === "receiverAmount"
-    ) {
+    // Amount/Transaction messages
+    if (item.type === "senderAmount" || item.type === "receiverAmount") {
       return isMine ? "senderAmount" : "receiverAmount";
+    }
+
+    // ✅ ADD: Image messages
+    if (item.type === "senderImage" || item.type === "receiverImage") {
+      return isMine ? "senderImage" : "receiverImage";
     }
 
     return item.type;
   };
 
+  
   // ================== STATIC (TEMP) DATA ==================
   // ================== DYNAMIC PROGRESS DATA ==================
   const progressPct = useMemo(() => {
@@ -985,11 +1257,11 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
         return (
           <View style={styles.messageBubbleLeft}>
-            {/* Sender name + anonymous code */}
+            {/* name + anonymous code */}
             <View style={{ flexDirection: "row", alignItems: "center", gap: scale(6) }}>
               <Text
                 style={[
-                  {color:"gray"},
+                  { color: "gray" },
                   item.isAnonymous && {
                     color: color,
                     fontWeight: "600",
@@ -1025,6 +1297,87 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
           </View>
         );
       }
+
+      // 🖼️ NEW: Receiver Image Message
+      case "receiverImage": {
+        const { name, code, color } = getDisplayName(item);
+        return (
+          <View style={styles.imageBubbleLeft}>
+            {/* name + anonymous code */}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: scale(6) }}>
+              <Text
+                style={[
+                  { color: "gray" },
+                  item.isAnonymous && {
+                    color: color,
+                    fontWeight: "600",
+                  },
+                ]}
+              >
+                {name}
+              </Text>
+
+              {code && (
+                <>
+                  <Text style={{ fontSize: scale(11), color }}>
+                    {code}
+                  </Text>
+                  <HugeiconsIcon
+                    icon={ArrowUpRight01Icon}
+                    size={scale(14)}
+                    color={color}
+                  />
+                </>
+              )}
+            </View>
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => {
+                // Optional: Open full screen image viewer
+                setSelectedImage({ uri: item.imagePath });
+                setImagePreviewVisible(true);
+              }}
+            >
+              <Image
+                source={{ uri: item.imagePath }}
+                style={styles.chatImage}
+                resizeMode="cover"
+              />
+            </TouchableOpacity>
+            {/* Show caption if exists */}
+            {item.text && item.text.trim() !== "" && (
+              <Text style={styles.imageCaptionLeft}>{item.text}</Text>
+            )}
+            <Text style={styles.imageTimeLeft}>{item.time}</Text>
+          </View>
+        );
+      }
+      // 🖼️ Sender Image Message
+      case "senderImage":
+        return (
+          <View style={styles.imageBubbleRight}>
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => {
+                setSelectedImage({ uri: item.imagePath });
+                setImagePreviewVisible(true);
+              }}
+            >
+              <Image
+                source={{ uri: item.imagePath }}
+                style={styles.chatImage}
+                resizeMode="cover"
+              />
+            </TouchableOpacity>
+            {/* Show caption if exists */}
+            {item.text && item.text.trim() !== "" && (
+              <Text style={styles.imageCaptionRight}>{item.text}</Text>
+            )}
+            <Text style={styles.imageTimeRight}>{item.time}</Text>
+          </View>
+        );
+
+
       case "senderAmount": {
         const tx = item.raw || item;
         const paymentTag = tx.paymentTag ? tx.paymentTag : ""
@@ -1343,7 +1696,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
               {/* CONTENT */}
               <View style={[styles.row, { justifyContent: "space-between" }]}>
-                <Text style={{color:"gray"}}>
+                <Text style={{ color: "gray" }}>
                   {item.senderName}
                 </Text>
                 <HugeiconsIcon icon={ArrowUpRight01Icon} size={scale(18)} color="gray" />
@@ -1444,7 +1797,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
               <View style={[styles.row, { justifyContent: "space-between" }]}>
                 <Text
                   style={[
-                    {color:"gray"},
+                    { color: "gray" },
                     item.isAnonymous && { color: color, fontWeight: "600" },
                   ]}
                 >
@@ -1615,9 +1968,9 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                 {/* Main white card */}
                 <View style={styles.sendMoneyBox}>
                   <Text style={styles.sendMoneyTitle}>Send money to</Text>
-        
 
-              {/* Anonymous Checkbox */}
+
+                  {/* Anonymous Checkbox */}
                   <TouchableOpacity
                     style={styles.makeAnonymousContainer}
                     onPress={() => setMakeAnonymous(!makeAnonymous)}
@@ -1635,8 +1988,8 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                     </View>
                     <Text style={styles.makeAnonymousText}>Make Anonymous</Text>
                   </TouchableOpacity>
-      
-           
+
+
 
                   <Text style={styles.sendMoneyBank}>
                     Banking name:{" "}
@@ -1758,27 +2111,27 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
               {/* Anonymous Checkbox */}
               {inputText != "" && !isNumericInput &&
-                  <TouchableOpacity
-                    style={styles.makeAnonymousContainer}
-                    onPress={() => setMakeAnonymous(!makeAnonymous)}
+                <TouchableOpacity
+                  style={styles.makeAnonymousContainer}
+                  onPress={() => setMakeAnonymous(!makeAnonymous)}
+                >
+                  <View
+                    style={[styles.checkbox, makeAnonymous && styles.checkboxChecked]}
                   >
-                    <View
-                      style={[styles.checkbox, makeAnonymous && styles.checkboxChecked]}
-                    >
-                      {makeAnonymous && (
-                        <HugeiconsIcon
-                          icon={Tick02Icon}
-                          size={moderateScale(12)}
-                          color="#fff"
-                        />
-                      )}
-                    </View>
-                    <Text style={styles.makeAnonymousText}>Make Anonymous</Text>
-                  </TouchableOpacity>
+                    {makeAnonymous && (
+                      <HugeiconsIcon
+                        icon={Tick02Icon}
+                        size={moderateScale(12)}
+                        color="#fff"
+                      />
+                    )}
+                  </View>
+                  <Text style={styles.makeAnonymousText}>Make Anonymous</Text>
+                </TouchableOpacity>
               }
 
-              
-              <View style={{ flexDirection: "row", alignItems: "center",marginTop:inputText != "" ?verticalScale(20):"" }}>
+
+              <View style={{ flexDirection: "row", alignItems: "center", marginTop: inputText != "" ? verticalScale(20) : "" }}>
 
                 {isNumericInput && <Text style={styles.currencyIndicator}>AED</Text>}
 
@@ -1871,7 +2224,13 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                   </View>
                 ) : (
                   <View style={{ flexDirection: "row", gap: scale(10), alignItems: "center" }}>
-                    <HugeiconsIcon icon={Image01Icon} size={25} color="#C7A348" />
+                    <TouchableOpacity onPress={handleImagePick} >
+                      <HugeiconsIcon
+                        icon={Image01Icon}
+                        size={25}
+                        color={"#C7A348"}
+                      />
+                    </TouchableOpacity>
                     <HugeiconsIcon icon={PlusSignCircleIcon} size={25} color="#C7A348" />
                     <TouchableOpacity
                       onPress={() => { handleSend() }}
@@ -1886,6 +2245,107 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
+
+
+      {/* Image Preview Modal */}
+      <Modal
+        visible={imagePreviewVisible}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={handleClearImage}
+      >
+        <View style={imageStyles.modalOverlay}>
+          <View style={imageStyles.previewContainer}>
+            {/* Header */}
+            <View style={imageStyles.previewHeader}>
+              <TouchableOpacity
+                onPress={handleClearImage}
+                disabled={imageUploading}
+              >
+                <HugeiconsIcon
+                  icon={CancelCircleIcon}
+                  size={28}
+                  color={imageUploading ? "#ccc" : "#000"}
+                />
+              </TouchableOpacity>
+              <Text style={imageStyles.previewTitle}>
+                {selectedImage?.uri?.startsWith('file://') || selectedImage?.uri?.startsWith('content://')
+                  ? 'Send Image'
+                  : 'View Image'}
+              </Text>
+              <View style={{ width: 28 }} />
+            </View>
+
+            {/* Image Preview */}
+            {selectedImage && (
+              <View style={imageStyles.imageWrapper}>
+                <Image
+                  source={{ uri: selectedImage.uri }}
+                  style={imageStyles.previewImage}
+                  resizeMode="contain"
+                />
+                {/* Loading Overlay */}
+                {imageUploading && (
+                  <View style={imageStyles.uploadingOverlay}>
+                    <ActivityIndicator size="large" color="#C7A348" />
+                    <Text style={imageStyles.uploadingText}>Uploading...</Text>
+                  </View>
+                )}
+              </View>
+            )}
+
+            {/* Only show send options for new images (file:// or content://) */}
+            {(selectedImage?.uri?.startsWith('file://') || selectedImage?.uri?.startsWith('content://')) && (
+              <>
+                {/* Recipient Info */}
+                <View style={imageStyles.recipientInfo}>
+                  <Text style={imageStyles.sendingTo}>Sending to:</Text>
+                  <Text style={imageStyles.recipientName}>
+                    {/* ✅ FIX: Use data.title or selectedPot.name for global pot */}
+                    {data?.title || selectedPot?.name || 'Global Pot'}
+                  </Text>
+                </View>
+
+                {/* Optional Caption Input */}
+                <View style={imageStyles.captionContainer}>
+                  <TextInput
+                    placeholder="Add a caption (optional)"
+                    placeholderTextColor="#999"
+                    style={imageStyles.captionInput}
+                    value={inputText}
+                    onChangeText={setInputText}
+                    maxLength={200}
+                    editable={!imageUploading}
+                  />
+                </View>
+
+                {/* Send Button */}
+                <TouchableOpacity
+                  style={[
+                    imageStyles.sendImageButton,
+                    imageUploading && { opacity: 0.6 }
+                  ]}
+                  onPress={handleSendImage}
+                  disabled={imageUploading}
+                >
+                  {imageUploading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <>
+                      <Text style={imageStyles.sendImageButtonText}>Send</Text>
+                      <HugeiconsIcon icon={ArrowRight01Icon} size={20} color="#fff" />
+                    </>
+                  )}
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
+
+
+
+
     </SafeAreaView>
 
   );
@@ -2859,9 +3319,9 @@ const styles = StyleSheet.create({
   makeAnonymousContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    position:"absolute",
-    right:scale(10),
-    top:verticalScale(4)
+    position: "absolute",
+    right: scale(10),
+    top: verticalScale(4)
   },
   makeAnonymousText: {
     fontSize: RFValue(12),
@@ -3084,5 +3544,179 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
 
+  // 🖼️ Image Bubble Styles
+  imageBubbleRight: {
+    alignSelf: "flex-end",
+    backgroundColor: "#FFF8E7",
+    borderRadius: moderateScale(12),
+    borderTopRightRadius: 0,
+    padding: scale(4),
+    marginVertical: verticalScale(4),
+    maxWidth: "75%",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+
+  imageBubbleLeft: {
+    alignSelf: "flex-start",
+    backgroundColor: "#F5F5F5",
+    borderRadius: moderateScale(12),
+    borderTopLeftRadius: 0,
+    padding: scale(4),
+    marginVertical: verticalScale(4),
+    maxWidth: "75%",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+
+  chatImage: {
+    width: scale(200),
+    height: verticalScale(200),
+    borderRadius: moderateScale(10),
+  },
+
+  imageCaptionRight: {
+    color: "#333",
+    fontSize: RFValue(13),
+    marginTop: verticalScale(6),
+    marginHorizontal: scale(6),
+    marginBottom: verticalScale(2),
+  },
+
+  imageCaptionLeft: {
+    color: "#333",
+    fontSize: RFValue(13),
+    marginTop: verticalScale(6),
+    marginHorizontal: scale(6),
+    marginBottom: verticalScale(2),
+  },
+
+  imageTimeRight: {
+    color: "#999",
+    fontSize: RFValue(10),
+    textAlign: "right",
+    marginRight: scale(6),
+    marginBottom: scale(4),
+  },
+
+  imageTimeLeft: {
+    color: "#999",
+    fontSize: RFValue(10),
+    textAlign: "left",
+    marginLeft: scale(6),
+    marginBottom: scale(4),
+  },
+
+});
+
+
+
+
+
+
+const imageStyles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    justifyContent: 'center',
+  },
+  previewContainer: {
+    flex: 1,
+    backgroundColor: '#fff',
+    marginTop: verticalScale(50),
+    borderTopLeftRadius: scale(20),
+    borderTopRightRadius: scale(20),
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(16),
+  },
+  previewHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom: verticalScale(16),
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  previewTitle: {
+    fontSize: RFValue(18),
+    fontWeight: '600',
+    color: '#000',
+  },
+  imageWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: verticalScale(20),
+  },
+  previewImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: scale(12),
+  },
+  recipientInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: verticalScale(12),
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+  },
+  sendingTo: {
+    fontSize: RFValue(14),
+    color: '#666',
+  },
+  recipientName: {
+    fontSize: RFValue(14),
+    fontWeight: '600',
+    color: '#000',
+    marginLeft: scale(8),
+  },
+  captionContainer: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: scale(12),
+    marginBottom: verticalScale(16),
+  },
+  captionInput: {
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(12),
+    fontSize: RFValue(14),
+    color: '#000',
+  },
+  sendImageButton: {
+    backgroundColor: '#C7A348',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: verticalScale(14),
+    borderRadius: scale(12),
+    marginBottom: verticalScale(30),
+    gap: scale(8),
+  },
+  sendImageButtonText: {
+    color: '#fff',
+    fontSize: RFValue(16),
+    fontWeight: '600',
+  },
+
+  uploadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: moderateScale(12),
+  },
+
+  uploadingText: {
+    color: '#fff',
+    marginTop: verticalScale(10),
+    fontSize: RFValue(14),
+    fontWeight: '500',
+  },
 
 });

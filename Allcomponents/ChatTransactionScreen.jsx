@@ -2590,7 +2590,6 @@ const uploadImageToServer = async (imageAsset) => {
 
 
       {/* Image Preview Modal */}
-      {/* Image Preview Modal */}
       <Modal
         visible={imagePreviewVisible}
         transparent={true}
