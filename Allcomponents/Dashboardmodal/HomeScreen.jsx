@@ -36,7 +36,7 @@ import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/nativ
 
 import AvatarHomeHeader from "../../Allcomponents/Reuseble componenets/AvatarHomeHeader";
 
-// ✅ VPS Images
+//   VPS Images
 // NOTE: is import path ko apne project structure ke mutabiq adjust kar lena
 // Most common if file is: src/screens/Home/HomeScreen.js and images.js: src/constants/images.js
 import { IMAGES } from '../../src/utils/constants/images';

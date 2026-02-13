@@ -542,7 +542,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
       setSelectedImage(null);
       setImagePreviewVisible(false);
 
-      console.log("✅ Image sent successfully!");
+      console.log("  Image sent successfully!");
 
     } catch (error) {
       console.error("❌ Error sending image:", error);
@@ -652,7 +652,7 @@ const uploadImageToServer = async (imageAsset) => {
       throw new Error(`Upload failed with status ${response.status}: ${responseText}`);
     }
 
-    console.log("✅ Upload success:", uploadUrl);
+    console.log("  Upload success:", uploadUrl);
     console.log("📤 ============ IMAGE UPLOAD DEBUG END ============");
     
     return uploadUrl;
@@ -1281,8 +1281,8 @@ const uploadImageToServer = async (imageAsset) => {
         grouped[label].forEach((m) => mergedWithDates.push(m));
       });
 
-      console.log("✅ [fetchChatHistory] Final mergedWithDates:", mergedWithDates.length, "items");
-      console.log("✅ [fetchChatHistory] Final Data:", JSON.stringify(mergedWithDates, null, 2));
+      console.log("  [fetchChatHistory] Final mergedWithDates:", mergedWithDates.length, "items");
+      console.log("  [fetchChatHistory] Final Data:", JSON.stringify(mergedWithDates, null, 2));
 
       // Update state
       setRawMessages(mergedWithDates);

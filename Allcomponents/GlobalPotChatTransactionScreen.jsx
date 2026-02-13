@@ -266,7 +266,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       setSelectedImage(null);
       setImagePreviewVisible(false);
 
-      console.log("✅ Image sent successfully!");
+      console.log("  Image sent successfully!");
 
     } catch (error) {
       console.error("❌ Error sending image:", error);
@@ -374,7 +374,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         throw new Error(`Upload failed with status ${response.status}: ${responseText}`);
       }
 
-      console.log("✅ Upload success:", uploadUrl);
+      console.log("  Upload success:", uploadUrl);
       console.log("📤 ============ IMAGE UPLOAD DEBUG END ============");
 
       return uploadUrl;
@@ -845,7 +845,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         const senderId = data.sender?.uuid;
         const isMine = senderId === myUserId;
 
-        // ✅ FIX: Use 'data' instead of 'msgData'
+        //   FIX: Use 'data' instead of 'msgData'
         const isImageMessage = data.isImage === true;
         const imagePath = data.imagePath || "";
 
@@ -853,7 +853,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
         return {
           id: data.messageId || `chat_${Date.now()}_${index}`,
-          // ✅ FIX: Compare senderId with myUserId (not with itself)
+          //   FIX: Compare senderId with myUserId (not with itself)
           type: isMine
             ? (isImageMessage ? "senderImage" : "senderMessage")
             : (isImageMessage ? "receiverImage" : "receiverMessage"),
@@ -1204,7 +1204,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       return isMine ? "senderAmount" : "receiverAmount";
     }
 
-    // ✅ ADD: Image messages
+    //   ADD: Image messages
     if (item.type === "senderImage" || item.type === "receiverImage") {
       return isMine ? "senderImage" : "receiverImage";
     }
@@ -1990,12 +1990,13 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                   </TouchableOpacity>
 
 
-
+                   <View style={{flexDirection:"row",}}>
                   <Text style={styles.sendMoneyBank}>
-                    Banking name:{" "}
-                    <Text style={styles.sendMoneyBankName}> {groupMeta.name?.toUpperCase()}</Text>
-                    <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color='#417505' />
+                    Banking name:
                   </Text>
+                    <Text style={styles.sendMoneyBankName}> {groupMeta.name?.toUpperCase()}</Text>
+                    <HugeiconsIcon icon={CheckmarkCircle01Icon} size={scale(16)} color='#417505' />
+                   </View>
 
                   <View style={styles.tagYourPaymentSection}>
                     <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
@@ -2129,7 +2130,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                   <Text style={styles.makeAnonymousText}>Make Anonymous</Text>
                 </TouchableOpacity>
               }
-
+                                
 
               <View style={{ flexDirection: "row", alignItems: "center", marginTop: inputText != "" ? verticalScale(20) : "" }}>
 
@@ -2301,7 +2302,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                 <View style={imageStyles.recipientInfo}>
                   <Text style={imageStyles.sendingTo}>Sending to:</Text>
                   <Text style={imageStyles.recipientName}>
-                    {/* ✅ FIX: Use data.title or selectedPot.name for global pot */}
+                    {/*   FIX: Use data.title or selectedPot.name for global pot */}
                     {data?.title || selectedPot?.name || 'Global Pot'}
                   </Text>
                 </View>
@@ -2704,7 +2705,7 @@ const styles = StyleSheet.create({
 
   // Input area styling - Fixed at bottom with proper spacing
   bottomInputWrapper: {
-    paddingVertical: scale(14),
+    paddingVertical: scale(2),
     paddingHorizontal: scale(6),
   },
   currencyIndicator: {
@@ -3096,12 +3097,13 @@ const styles = StyleSheet.create({
     color: "#C19945",
     fontWeight: "500",
     fontSize: moderateScale(12),
+    marginRight:scale(2)
   },
   tagYourPayment: {
     marginTop: scale(6),
     fontSize: moderateScale(14),
     color: "black",
-    fontWeight: "500",
+    fontWeight: "600",
   },
   tagYourPaymentSection: {
     marginTop: scale(8),
@@ -3393,19 +3395,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(20),
   },
   tipButton: {
-    width: scale(30),
-    height: scale(30),
+    width: scale(20),
+    height: scale(20),
     borderRadius: scale(20),
-    backgroundColor: "#C7A348",
+    backgroundColor: "#D51212",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#C7A348",
+    borderColor: "#D51212",
   },
   tipButtonText: {
     color: "#FFFFFF",
     fontSize: moderateScale(18),
     fontWeight: "600",
+    lineHeight:moderateScale(10)
   },
   tipPercentage: {
     fontSize: RFValue(16),
