@@ -781,10 +781,13 @@ export default function HomeScreen() {
           setWalletTransactionVisible(true);
         }}
         onAddMoney={() => {
+          console.log("Add Money Pressed");
           setWalletActionVisible(false);
+          console.log("Setting transaction mode to 'add'");
           setTransactionMode("add");
           setWithdrawalDepositCheck?.("Deposit");
           setWalletTransactionVisible(true);
+          console.log("Wallet Transaction Modal should now be visible");
         }}
       />
 
