@@ -148,6 +148,69 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const [imagePreviewVisible, setImagePreviewVisible] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
 
+  // ===================== LOCAL STATE FOR POT DATA =====================
+  const [potData, setPotData] = useState({
+    id: data?.id || trackingPotId,
+    title: data?.title || "Global Pot",
+    raised: data?.raised || 0,
+    goal: data?.goal || 0,
+    images: data?.images || [],
+    category: data?.category || "",
+  });
+
+  const [isLoadingPotData, setIsLoadingPotData] = useState(false);
+
+  // Track if we made a contribution (to notify parent)
+  const hasContributedRef = useRef(false);
+  const contributedAmountRef = useRef(0);
+
+  // ===================== FETCH FRESH POT DATA FROM API =====================
+  const fetchPotDetails = useCallback(async (potId) => {
+    if (!potId || !BACKEND_URL) return null;
+
+    try {
+      console.log("🔄 Fetching fresh pot details for:", potId);
+      setIsLoadingPotData(true);
+
+      const fd = new FormData();
+      fd.append("globalPotRequestType", "FETCH_GLOBAL_POT_DETAILS");
+      fd.append("globalPotId", potId);
+      if (uuid) fd.append("uuid", uuid);
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: fd,
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const json = await res.json();
+      console.log("📦 Fresh pot data:", json);
+
+      if (json) {
+        const freshData = {
+          id: json.globalPotId || potId,
+          title: json.caseTitle || data?.title || "Global Pot", 
+          raised: Number(json.currentBalance || 0),
+          goal: Number(json.goalAmount || data?.goal || 0),      
+          images: json.images || data?.images || [],             
+          category: json.caseCategory || data?.category || "",   
+        };
+
+        setPotData(freshData);
+        console.log("✅ Pot data updated:", freshData);
+        return freshData;
+      }
+
+      return null;
+    } catch (error) {
+      console.error("❌ Error fetching pot details:", error);
+      return null;
+    } finally {
+      setIsLoadingPotData(false);
+    }
+  }, [BACKEND_URL, uuid, data]);
 
 
   // Handle image selection from gallery
@@ -660,6 +723,29 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     }, [isFromGlobalPot, startTimer, stopTimerAndAccumulate, finalizeAndSend])
   );
 
+
+  // ===================== FETCH FRESH DATA ON SCREEN FOCUS =====================
+  useFocusEffect(
+    useCallback(() => {
+      const potId = data?.id || trackingPotId;
+
+      if (potId && uuid) {
+        fetchPotDetails(potId);
+      }
+
+      return () => {
+        // When leaving screen, if we contributed, pass data back to parent
+        if (hasContributedRef.current) {
+          navigation.setParams({
+            refreshPot: potData.id,
+            updatedRaised: potData.raised,
+          });
+        }
+      };
+    }, [data?.id, trackingPotId, uuid, fetchPotDetails])
+  );
+
+
   // Handle input change with numeric detection
   const handleInputChange = (text) => {
     if (text === inputText) return;
@@ -982,6 +1068,25 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     console.log("WS event received:", event);
     console.log("Using msgData:", msgData);
 
+
+    if (dataType === "TRANSACTION_MESSAGE") {
+      const tx = data?.data || data;
+      if (tx.status === "SUCCESS" && tx.amount) {
+        const txAmount = Number(tx.amount) || 0;
+        const isMine = myUserId && tx.uuid === myUserId;
+
+        // Only update if NOT our own transaction (already updated in handleSend)
+        if (!isMine) {
+          setPotData(prev => ({
+            ...prev,
+            raised: prev.raised + txAmount,
+          }));
+        }
+      }
+    }
+
+
+
     setChatData((prev) => {
       let message = null;
 
@@ -1087,6 +1192,16 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
           isAnonymous: makeAnonymous,
           BACKEND_URL,
         });
+
+        // ✅ UPDATE LOCAL POT DATA
+        setPotData(prev => ({
+          ...prev,
+          raised: prev.raised + amount,
+        }));
+
+        // ✅ MARK THAT WE CONTRIBUTED (for parent notification)
+        hasContributedRef.current = true;
+        contributedAmountRef.current += amount;
 
         //  Clear input after success
         setInputText("");
@@ -1212,18 +1327,18 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     return item.type;
   };
 
-  
+
   // ================== STATIC (TEMP) DATA ==================
   // ================== DYNAMIC PROGRESS DATA ==================
   const progressPct = useMemo(() => {
-    if (!data?.goal || data.goal === 0) return 0;
-    return (data.raised / data.goal) * 100;
-  }, [data]);
+    if (!potData.goal || potData.goal === 0) return 0;
+    return Math.min(100, (potData.raised / potData.goal) * 100);
+  }, [potData.raised, potData.goal]);
 
   const amountLeft = useMemo(() => {
-    if (!data?.goal) return 0;
-    return Math.max(data.goal - data.raised, 0);
-  }, [data]);
+    if (!potData.goal) return 0;
+    return Math.max(potData.goal - potData.raised, 0);
+  }, [potData.raised, potData.goal]);
 
 
   //  RENDER CHAT ITEM
@@ -1887,7 +2002,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         </TouchableOpacity>
         <View style={styles.simpleHeaderCenter}>
           <View style={styles.actionIconContainer}>
-            <Image source={data.images[0]} style={styles.actionImg} />
+            <Image source={potData.images?.[0] || data?.images?.[0]} style={styles.actionImg} />
           </View>
 
           <View style={{ flex: 1 }}>
@@ -1897,7 +2012,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
               numberOfLines={1}
               ellipsizeMode="tail"
             >
-              {data?.title ? data.title : "My 4 years old is battling with..."}
+              {potData?.title ? potData.title : "My 4 years old is battling with..."}
             </Text>
 
             {/* ===== PROGRESS BAR ===== */}
@@ -1990,13 +2105,13 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                   </TouchableOpacity>
 
 
-                   <View style={{flexDirection:"row",}}>
-                  <Text style={styles.sendMoneyBank}>
-                    Banking name:
-                  </Text>
+                  <View style={{ flexDirection: "row", }}>
+                    <Text style={styles.sendMoneyBank}>
+                      Banking name:
+                    </Text>
                     <Text style={styles.sendMoneyBankName}> {groupMeta.name?.toUpperCase()}</Text>
                     <HugeiconsIcon icon={CheckmarkCircle01Icon} size={scale(16)} color='#417505' />
-                   </View>
+                  </View>
 
                   <View style={styles.tagYourPaymentSection}>
                     <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
@@ -2130,7 +2245,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                   <Text style={styles.makeAnonymousText}>Make Anonymous</Text>
                 </TouchableOpacity>
               }
-                                
+
 
               <View style={{ flexDirection: "row", alignItems: "center", marginTop: inputText != "" ? verticalScale(20) : "" }}>
 
@@ -3097,7 +3212,7 @@ const styles = StyleSheet.create({
     color: "#C19945",
     fontWeight: "500",
     fontSize: moderateScale(12),
-    marginRight:scale(2)
+    marginRight: scale(2)
   },
   tagYourPayment: {
     marginTop: scale(6),
@@ -3408,7 +3523,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: moderateScale(18),
     fontWeight: "600",
-    lineHeight:moderateScale(10)
+    lineHeight: moderateScale(10)
   },
   tipPercentage: {
     fontSize: RFValue(16),
