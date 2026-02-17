@@ -282,8 +282,8 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
 
 // ===================== MAIN COMPONENT =====================
 const GlobalPotOverviewTab = ({ route }) => {
- const { userData, BACKEND_URL } = useContext(AppContext);
-const uuid = userData?.uuid;  //  same pattern as HomeScreen
+  const { userData, BACKEND_URL } = useContext(AppContext);
+  const uuid = userData?.uuid;  //  same pattern as HomeScreen
 
   const navigation = useNavigation();
   const routeData = route?.params?.data || {};
@@ -296,6 +296,9 @@ const uuid = userData?.uuid;  //  same pattern as HomeScreen
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [potDetails, setPotDetails] = useState(null);
+  //      ADD: Local state for real-time updates
+  const [localRaised, setLocalRaised] = useState(null); // Will override API data when set
+
   const [images, setImages] = useState(
     routeData?.images?.map((img, idx) => ({
       ...img,
@@ -312,84 +315,101 @@ const uuid = userData?.uuid;  //  same pattern as HomeScreen
   const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
 
+
   // ===================== SCREEN TIME TRACKING (>= 15 sec) =====================
-// keep these refs/functions same
-const startTimeRef = useRef(null);
-const accumulatedMsRef = useRef(0);
-const sentRef = useRef(false);
+  // keep these refs/functions same
+  const startTimeRef = useRef(null);
+  const accumulatedMsRef = useRef(0);
+  const sentRef = useRef(false);
 
-const startTimer = useCallback(() => {
-  if (!startTimeRef.current) {
-    startTimeRef.current = Date.now();
-    console.log("[POT_INTERACTION] Timer START @", startTimeRef.current);
-  }
-}, []);
+  const startTimer = useCallback(() => {
+    if (!startTimeRef.current) {
+      startTimeRef.current = Date.now();
+      console.log("[POT_INTERACTION] Timer START @", startTimeRef.current);
+    }
+  }, []);
 
-const stopTimerAndAccumulate = useCallback(() => {
-  if (startTimeRef.current) {
-    const now = Date.now();
-    const delta = now - startTimeRef.current;
-    accumulatedMsRef.current += delta;
-    startTimeRef.current = null;
+  const stopTimerAndAccumulate = useCallback(() => {
+    if (startTimeRef.current) {
+      const now = Date.now();
+      const delta = now - startTimeRef.current;
+      accumulatedMsRef.current += delta;
+      startTimeRef.current = null;
 
-    console.log("[POT_INTERACTION] Timer STOP @", now, " +ms:", delta, " totalMs:", accumulatedMsRef.current);
-  }
-}, []);
+      console.log("[POT_INTERACTION] Timer STOP @", now, " +ms:", delta, " totalMs:", accumulatedMsRef.current);
+    }
+  }, []);
 
-const sendPotInteraction = useCallback(async (seconds) => {
-  console.log("[POT_INTERACTION] send called =>", { seconds, BACKEND_URL, potId, uuid });
+  const sendPotInteraction = useCallback(async (seconds) => {
+    console.log("[POT_INTERACTION] send called =>", { seconds, BACKEND_URL, potId, uuid });
 
-  if (!BACKEND_URL || !potId || !uuid) return;
-  if (seconds < 15) return;
+    if (!BACKEND_URL || !potId || !uuid) return;
+    if (seconds < 15) return;
 
-  const fd = new FormData();
-  fd.append("globalPotRequestType", "POT_INTERACTION");
-  fd.append("uuid", uuid);
-  fd.append("globalPotId", potId);
-  fd.append("timeStampInSeconds", String(seconds));
+    const fd = new FormData();
+    fd.append("globalPotRequestType", "POT_INTERACTION");
+    fd.append("uuid", uuid);
+    fd.append("globalPotId", potId);
+    fd.append("timeStampInSeconds", String(seconds));
 
-  const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
-    method: "POST",
-    headers: { Accept: "application/json" },
-    body: fd,
-  });
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: fd,
+    });
 
-  console.log("[POT_INTERACTION] Response:", res.status);
-}, [BACKEND_URL, potId, uuid]);
+    console.log("[POT_INTERACTION] Response:", res.status);
+  }, [BACKEND_URL, potId, uuid]);
 
-//  Mount/Unmount based tracking (no blur issue)
-useEffect(() => {
-  console.log("[POT_INTERACTION] MOUNT (start session)", { potId, uuid });
+  //  Mount/Unmount based tracking (no blur issue)
+  useEffect(() => {
+    console.log("[POT_INTERACTION] MOUNT (start session)", { potId, uuid });
 
-  accumulatedMsRef.current = 0;
-  sentRef.current = false;
-  startTimer();
+    accumulatedMsRef.current = 0;
+    sentRef.current = false;
+    startTimer();
 
-  const sub = AppState.addEventListener("change", (nextState) => {
-    console.log("[POT_INTERACTION] AppState =>", nextState);
-    if (nextState === "background" || nextState === "inactive") {
+    const sub = AppState.addEventListener("change", (nextState) => {
+      console.log("[POT_INTERACTION] AppState =>", nextState);
+      if (nextState === "background" || nextState === "inactive") {
+        stopTimerAndAccumulate();
+      } else if (nextState === "active") {
+        startTimer();
+      }
+    });
+
+    return () => {
+      console.log("[POT_INTERACTION] UNMOUNT (end session)");
+
       stopTimerAndAccumulate();
-    } else if (nextState === "active") {
-      startTimer();
+      const seconds = Math.floor(accumulatedMsRef.current / 1000);
+
+      console.log("[POT_INTERACTION] Final total =>", { totalMs: accumulatedMsRef.current, seconds });
+
+      if (!sentRef.current) {
+        sentRef.current = true;
+        sendPotInteraction(seconds);
+      }
+
+      sub?.remove?.();
+    };
+  }, [startTimer, stopTimerAndAccumulate, sendPotInteraction, potId, uuid]);
+
+
+// ===================== ALWAYS FETCH FRESH DATA ON SCREEN FOCUS =====================
+useFocusEffect(
+  useCallback(() => {
+    console.log("🔄 [OverviewTab] Screen focused, fetching fresh data...");
+    
+    if (potId) {
+      fetchPotDetails();
+      loadImages(); // Optional: also refresh images
     }
-  });
 
-  return () => {
-    console.log("[POT_INTERACTION] UNMOUNT (end session)");
+    return () => {};
+  }, [potId, fetchPotDetails, loadImages])
+);
 
-    stopTimerAndAccumulate();
-    const seconds = Math.floor(accumulatedMsRef.current / 1000);
-
-    console.log("[POT_INTERACTION] Final total =>", { totalMs: accumulatedMsRef.current, seconds });
-
-    if (!sentRef.current) {
-      sentRef.current = true;
-      sendPotInteraction(seconds);
-    }
-
-    sub?.remove?.();
-  };
-}, [startTimer, stopTimerAndAccumulate, sendPotInteraction, potId, uuid]);
   // ===================== FETCH POT DETAILS =====================
   const fetchPotDetails = useCallback(async () => {
     if (!potId) {
@@ -416,6 +436,9 @@ useEffect(() => {
 
       const json = await res.json();
       setPotDetails(json);
+      //      ADD: Reset localRaised when we get fresh data from server
+      setLocalRaised(null);
+
     } catch (e) {
       console.error("Fetch pot details error:", e?.message || e);
       setError("Could not load pot details. Please try again.");
@@ -451,7 +474,10 @@ useEffect(() => {
   const data = potDetails || routeData;
 
   const goal = Number(data?.goalAmount || data?.goal || 0);
-  const raised = Number(data?.currentBalance || data?.raised || 0);
+  //      CHANGED: Use localRaised if available, otherwise use API/route data
+  const raised = localRaised !== null
+    ? localRaised
+    : Number(data?.currentBalance || data?.raised || 0);
   const currentBalance = raised;
   const contributedBalance = Number(data?.contributedBalance || raised);
   const progress = safePercent(raised, goal);
@@ -549,7 +575,7 @@ useEffect(() => {
 
   const GroupHeader = ({ title }) => (
     <View style={styles.checkGroupHeader}>
-      <Image source={{uri:IMAGES.globalScreenimages.verifiedimg}} style={styles.groupBadge} />
+      <Image source={{ uri: IMAGES.globalScreenimages.verifiedimg }} style={styles.groupBadge} />
       <Text numberOfLines={2} style={styles.checkGroupTitle}>
         {title}
       </Text>
@@ -610,7 +636,7 @@ useEffect(() => {
         <View style={styles.badgesRow} pointerEvents="none">
           {verified && (
             <View style={styles.verifiedBadge}>
-             <Image source={{uri:IMAGES.globalScreenimages.verifiedimg}} style={styles.verifyimgBadge} />
+              <Image source={{ uri: IMAGES.globalScreenimages.verifiedimg }} style={styles.verifyimgBadge} />
               <Text style={styles.vVerifiedText}>Verified</Text>
             </View>
           )}
@@ -721,7 +747,26 @@ useEffect(() => {
           style={styles.contributeBtn}
           activeOpacity={0.9}
           onPress={() =>
-            navigation.navigate("GlobalPotChatTransactionScreen",{data:routeData})
+            navigation.navigate("GlobalPotChatTransactionScreen", {
+              data: {
+                ...routeData,
+                //      ADD: Include latest raised amount
+                raised: raised,
+                goal: goal,
+                progress: progress,
+                title: title,
+                category: category,
+                images: images,
+                description: description,
+                location: location,
+                verified: verified,
+                urgent: urgent,
+                people: peopleCount,
+                hasContributed: hasContributed,
+                contributedBalance: contributedBalance,
+              },
+              fromGlobalPot: true,  //      ADD: Flag for tracking
+            })
           }
         >
           <Text style={styles.contributeText}>Contribute</Text>
@@ -735,7 +780,7 @@ useEffect(() => {
           style={styles.accordionHeader}
           activeOpacity={0.9}
         >
-          <Image source={{uri:IMAGES.globalScreenimages.badgeglobalimg}} style={styles.badgeimg} />
+          <Image source={{ uri: IMAGES.globalScreenimages.badgeglobalimg }} style={styles.badgeimg} />
           <Text style={styles.accordionHeaderText}>
             Sunduk Team has done by the following checks
           </Text>

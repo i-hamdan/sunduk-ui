@@ -19,7 +19,7 @@ export const connectWebSocket = (
   senderIdGlobal = userId;
   messageCallback = onMessageReceived;
 
-  console.log("🚀 Connecting WebSocket for user:", userId);
+  console.log("     Connecting WebSocket for user:", userId);
   console.log("🌐 Connecting STOMP WebSocket to:", backendUrl);
 
   socket = new W3CWebSocket(backendUrl);
@@ -50,12 +50,12 @@ socket.onmessage = (msg) => {
     data = msg.data;
   }
 
-  console.log("📩 Raw Message:", data);
+  console.log("     Raw Message:", data);
 
   if (data.startsWith("CONNECTED")) {
     console.log("🎉 STOMP CONNECTED — subscribing to /queue/" + senderIdGlobal);
 
-    // 🟢 Subscribe to personal queue
+    //      Subscribe to personal queue
     const subscribeFrame =
       "SUBSCRIBE\nid:sub-0\ndestination:/queue/" +
       senderIdGlobal +
@@ -67,7 +67,7 @@ socket.onmessage = (msg) => {
       "SUBSCRIBE\nid:sub-err\ndestination:/user/queue/error\nack:auto\n\n\0";
     socket.send(new TextEncoder().encode(errorSubscribeFrame));
 
-    console.log("🟢 Subscribed to /queue/" + senderIdGlobal);
+    console.log("     Subscribed to /queue/" + senderIdGlobal);
     console.log("🚨 Subscribed to /user/queue/error");
 
     onConnected && onConnected();
@@ -120,7 +120,7 @@ socket.onmessage = (msg) => {
   };
 
   socket.onclose = (e) => {
-    console.warn("🔴 WebSocket closed:", e.code, e.reason);
+    console.warn("   WebSocket closed:", e.code, e.reason);
     onDisconnected && onDisconnected();
   };
 };
@@ -138,7 +138,7 @@ export const sendMessageWS = (messageObj) => {
     "\0";
 
   socket.send(new TextEncoder().encode(frame));
-  console.log("💬 Sent STOMP message:", messageObj);
+  console.log("     Sent STOMP message:", messageObj);
 };
 
 
