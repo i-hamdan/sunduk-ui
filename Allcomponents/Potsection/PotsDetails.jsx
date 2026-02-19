@@ -990,7 +990,7 @@ const progressPct =
                 style={styles.withdrawButton}
                 onPress={() => {
                   setShowWithdrawalModal(true)
-                  setWithdrawalDepositCheck("Withdrawal")
+                  // setWithdrawalDepositCheck("Withdrawal")
                 }
                 }
                 accessibilityLabel="Withdraw from Pot"
@@ -1001,7 +1001,7 @@ const progressPct =
                 style={styles.depositButton}
                 onPress={() => {
                   setShowDepositModal(true)
-                  setWithdrawalDepositCheck("Deposit")
+                  //  setWithdrawalDepositCheck("Deposit")
                 }}
                 accessibilityLabel="Deposit to Pot"
               >
