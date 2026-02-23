@@ -17,7 +17,6 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { scale, moderateScale, verticalScale } from "react-native-size-matters";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import messaging from "@react-native-firebase/messaging";
 
 // Screens
 import Home from "./Allcomponents/More";
@@ -89,6 +88,16 @@ import AdminCreateGlobalPot from "./Allcomponents/Admin-Perspective/AdminCreateG
 import { AppContext } from "./Allcomponents/ContextApi";
 import Loginscreennew from "./Allcomponents/Logininterface/Loginscreennew";
 
+// for notification
+import messaging from "@react-native-firebase/messaging";
+import notifee, { EventType } from '@notifee/react-native'; 
+
+// Notification Service se functions import karein
+import { 
+  displayAutoPayNotification, 
+  handleNotificationAction 
+} from "./Allcomponents/NotificationService";
+
 //  VPS Images for Tab bar icons
 // NOTE: agar path mismatch ho to adjust kar lena (mostly correct if images.js is at src/constants/images.js)
 import { IMAGES } from "./src/utils/constants/images";
@@ -115,13 +124,29 @@ function App() {
 
   const keyboardVisibleRef = useRef(false);
 
-  // FCM setup
+  // ========== 3. FOREGROUND EVENT LISTENER (ADD THIS) ==========
+  // Jab app open ho aur user notification button pe click kare
+  useEffect(() => {
+    const unsubscribeForeground = notifee.onForegroundEvent(async ({ type, detail }) => {
+      if (type === EventType.ACTION_PRESS) {
+        // User ne Yes ya No dabaya
+        await handleNotificationAction(detail, BACKEND_URL);
+      }
+    });
+
+    return () => unsubscribeForeground();
+  }, [BACKEND_URL]);
+
+
+
+ // 2. Main FCM Setup
   useEffect(() => {
     let unsubscribeOnMessage = null;
     let unsubscribeOnOpen = null;
 
     const setupFCM = async () => {
       try {
+        // Request Permission
         const authStatus = await messaging().requestPermission();
         const enabled =
           authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
@@ -132,46 +157,61 @@ function App() {
           return;
         }
 
+        // Get FCM Token
         const token = await messaging().getToken();
         console.log("FCM TOKEN:", token);
         if (!token) return;
 
         await AsyncStorage.setItem("fcmToken", token);
 
+        // Get User Data
         const userDataRaw = await AsyncStorage.getItem("userData");
         const userData = userDataRaw ? JSON.parse(userDataRaw) : null;
+        
         if (!userData?.uuid) {
           console.warn("Missing userData or UUID");
-          return;
+        } else {
+          // Send Token to Backend
+          const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              uuid: userData.uuid,
+              fcmToken: token,
+              requestType: "UPDATE_FCM_TOKEN",
+            }),
+          });
+          console.log("FCM Token update status:", response.status);
         }
 
-        const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            uuid: userData.uuid,
-            fcmToken: token,
-            requestType: "UPDATE_FCM_TOKEN",
-          }),
-        });
-
-        console.log("Token sent to backend:", response.status);
-
+        // --- HANDLE FOREGROUND MESSAGES ---
         unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
-          Alert.alert(
-            remoteMessage.notification?.title || "New Notification",
-            remoteMessage.notification?.body || "You have a new message."
-          );
+          console.log('Foreground message received:', remoteMessage);
+
+          // Check if it's the specific AutoPay confirmation type
+          if (remoteMessage.data?.type === 'AUTO_PAY_CONFIRMATION') {
+            // Show interactive notification with buttons
+            await displayAutoPayNotification(remoteMessage);
+          } else {
+            // Standard notification: Show Alert
+            Alert.alert(
+              remoteMessage.notification?.title || "New Notification",
+              remoteMessage.notification?.body || "You have a new message."
+            );
+          }
         });
 
+        // Handle notification click (when app is in background)
         unsubscribeOnOpen = messaging().onNotificationOpenedApp((remoteMessage) => {
-          console.log("Notification opened:", remoteMessage);
+          console.log("Notification opened from background:", remoteMessage);
         });
 
+        // Handle notification click (when app was closed/quit)
         const initialMessage = await messaging().getInitialNotification();
         if (initialMessage) {
-          console.log("App opened by notification:", initialMessage);
+          console.log("App opened from quit state by notification:", initialMessage);
         }
+
       } catch (err) {
         console.error("setupFCM error:", err);
       }
@@ -185,7 +225,7 @@ function App() {
     };
   }, [BACKEND_URL]);
 
-  // Keyboard listener (for tab indicator line)
+  // 3. Keyboard listener
   useEffect(() => {
     const showSub = Keyboard.addListener("keyboardDidShow", () => {
       keyboardVisibleRef.current = true;
@@ -200,6 +240,7 @@ function App() {
     };
   }, []);
 
+  
   function PotsStack() {
     return (
       <>

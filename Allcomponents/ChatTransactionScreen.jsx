@@ -2122,7 +2122,7 @@ const uploadImageToServer = async (imageAsset) => {
                         contact.displayName || contact.name;
 
                       const contactNumber = contact.phoneNumbers
-                        ? contact.phoneNumbers[0].number
+                        ? formatPhoneNumber(contact.phoneNumbers[0].number)
                         : contact.phone;
 
                       // Small delay: Bettejr UI closing animation
@@ -2147,7 +2147,7 @@ const uploadImageToServer = async (imageAsset) => {
                             uuid,
                             contactNumber,
                             page: "0",
-                            size: "1",
+                            size: "10",
                             sortBy: "startDate",
                             sortDirection: "desc",
                           };

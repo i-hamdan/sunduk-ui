@@ -96,6 +96,7 @@ const normalized = list
     id: r.id ?? r.reminderId,
   }))
   .filter((r) => r.isAvailable === true);
+console.log(normalized,"ye managereminderscreen ka heeeeeeeeeeeeeeeeeee");
 
 setReminders(normalized);
       setReminders(normalized);
