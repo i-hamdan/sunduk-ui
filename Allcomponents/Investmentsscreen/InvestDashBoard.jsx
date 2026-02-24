@@ -32,7 +32,7 @@ import AvatarHomeHeader from "../../Allcomponents/Reuseble componenets/AvatarHom
 
 import { IMAGES } from "../../src/utils/constants/images";
 
-// ✅ ADDED (URI format):
+//   ADDED (URI format):
 const carimg = { uri: IMAGES.addpotimages.carimg };
 const Homeimg = { uri: IMAGES.addpotimages.homeimg };
 const aeroplaneimg = { uri: IMAGES.addpotimages.aeroplaneimg };

@@ -37,7 +37,7 @@ const GOLD = '#C19945';
 const TAB_INACTIVE = '#000';
 
 
-export default function GlobalPotTopTabs({ pot }) {
+export default function GlobalPotTopTabs({ pot, potId }) {
 
   const navigation = useNavigation()
 
@@ -113,7 +113,14 @@ export default function GlobalPotTopTabs({ pot }) {
         scrollEventThrottle={16}
       >
         <View style={{ width }}>
-          <GlobalPotOverviewTab route={{ params: { data: pot } }} />
+          <GlobalPotOverviewTab
+            route={{
+              params: {
+                data: pot,
+                potId: potId,
+              },
+            }}
+          />
         </View>
 
         <View style={{ width }}>

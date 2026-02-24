@@ -66,58 +66,30 @@ const GlobalMember = () => {
 
   const {BACKEND_URL} = useContext(AppContext);
 
-  useEffect(() => {
-    const fetchMembers = async () => {
-      try {
-        setLoading(true);
+  const mappedMembers = useMemo(() => {
+  return (members || []).map(item => ({
+    id: item.uuid,
+    name: item.fullName,
+    isAdmin: item.role === "GLOBALPOT_ADMIN",
+    contributedBalance: item.contributedAmount ?? 0,
+    location: item.location ?? "—",
+    icon: item.profileImageUrl
+      ? { uri: item.profileImageUrl }
+      : null,
+  }));
+}, [members]);
 
-        const storedUser = await AsyncStorage.getItem("userData");
-        const userData = storedUser ? JSON.parse(storedUser) : null;
-        const uuid = userData?.uuid;
-
-        const fd = new FormData();
-        fd.append("globalPotRequestType", "FETCH_GLOBAL_POT_MEMBERS");
-        if (uuid) fd.append("uuid", uuid);
-        fd.append("globalPotId", pot?.id || pot?.globalPotId);
-        fd.append("globalPotMemberFilter", mapFilterToBackend(filter));
-
-        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
-          method: "POST",
-          headers: {Accept: "application/json"},
-          body: fd,
-        });
-
-        const json = await res.json();
-
-        if (json?.status === "SUCCESS") {
-          const mapped = mapBackendMembers(json.fetchGlobalMembersDTOS);
-          setMembers(mapped);
-        } else {
-          setMembers([]);
-        }
-      } catch (err) {
-        console.log("Members fetch error:", err);
-        setMembers([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (pot?.id || pot?.globalPotId) fetchMembers();
-  }, [pot?.id, pot?.globalPotId, BACKEND_URL, filter]);
-
+  
   const filteredMembers = useMemo(() => {
-    switch (filter) {
-      case "ADMIN":
-        return members.filter(m => m.isAdmin);
-      case "CONTRIBUTOR":
-        return members.filter(m => Number(m.contributedBalance || 0) > 0);
-      case "ANONYMOUS":
-        return members.filter(m => m.isAnonymous);
-      default:
-        return members;
-    }
-  }, [filter, members]);
+  switch (filter) {
+    case "ADMIN":
+      return mappedMembers.filter(m => m.isAdmin);
+    case "CONTRIBUTOR":
+      return mappedMembers.filter(m => Number(m.contributedBalance || 0) > 0);
+    default:
+      return mappedMembers;
+  }
+}, [filter, mappedMembers]);
 
   const renderItem = ({item}) => {
     const displayName = item.isAnonymous ? "~Anonymous" : item.name;

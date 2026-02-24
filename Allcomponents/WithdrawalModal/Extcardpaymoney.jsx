@@ -27,6 +27,7 @@ const verticalScale = (size) => (height / 812) * size;
 const moderateScale = (size, factor = 0.5) =>
   size + (scale(size) - size) * factor;
 
+
 const PayMoneyModal = ({
   visible,
   onClose,

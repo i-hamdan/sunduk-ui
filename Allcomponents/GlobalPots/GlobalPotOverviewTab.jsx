@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useRef,
   useState,
+  useMemo,
 } from "react";
 import {
   View,
@@ -18,7 +19,10 @@ import {
   ActivityIndicator,
   FlatList,
   AppState,
+  Share,
+  Alert,
 } from "react-native";
+import { Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -35,6 +39,8 @@ import Testimonial from "../Testimonials/Testimonial";
 import FAQs from "../FAQs/FAQs";
 import { AppContext } from "../ContextApi";
 import { IMAGES } from '../../src/utils/constants/images';
+import { encode as btoa } from "base-64";
+
 const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
 
@@ -93,26 +99,16 @@ const stripHtml = (html) => {
     .trim();
 };
 
-//  FIXED: removed useContext from helper, BACKEND_URL is passed in
-const fetchPotImages = async (BACKEND_URL, potId, maxImages = 5) => {
+const buildServerImages = (BACKEND_URL, potId) => {
   if (!BACKEND_URL || !potId) return [];
-  const validImages = [];
 
-  for (let i = 1; i <= maxImages; i++) {
-    const imageUrl = `${BACKEND_URL}/pots/${potId}/images/${i}.jpg`;
-    try {
-      const response = await fetch(imageUrl, { method: "HEAD" });
-      if (response.ok) {
-        validImages.push({ uri: imageUrl, id: `img_${i}` });
-      } else {
-        break;
-      }
-    } catch {
-      break;
-    }
-  }
-  return validImages;
+  return [
+    { uri: `${BACKEND_URL}/media/pots/${potId}/images/1.jpg`, id: "img_1" },
+    { uri: `${BACKEND_URL}/media/pots/${potId}/images/2.jpg`, id: "img_2" },
+    { uri: `${BACKEND_URL}/media/pots/${potId}/images/3.jpg`, id: "img_3" },
+  ];
 };
+
 
 // ===================== IMAGE CAROUSEL COMPONENT =====================
 const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
@@ -282,17 +278,25 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
 
 // ===================== MAIN COMPONENT =====================
 const GlobalPotOverviewTab = ({ route }) => {
- const { userData, BACKEND_URL } = useContext(AppContext);
-const uuid = userData?.uuid;  //  same pattern as HomeScreen
+  const { userData, BACKEND_URL } = useContext(AppContext);
+  const uuid = userData?.uuid;  //  same pattern as HomeScreen
 
   const navigation = useNavigation();
   const routeData = route?.params?.data || {};
-  const potId = routeData?.id || routeData?.globalPotId;
+
+  console.log("GlobalPotOverviewTab routeData:", routeData);
+
+  const potId =
+    routeData?.id ||
+    routeData?.globalPotId ||
+    route?.params?.potId;
 
   // uuid: apne app me jis jagah stored ho wahan se use karo
   // const uuid = routeData?.uuid || user?.uuid || user?.id;
 
   // ===================== STATE =====================
+  const [members, setMembers] = useState([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [potDetails, setPotDetails] = useState(null);
@@ -313,83 +317,181 @@ const uuid = userData?.uuid;  //  same pattern as HomeScreen
   const [checksOpen, setChecksOpen] = useState(false);
 
   // ===================== SCREEN TIME TRACKING (>= 15 sec) =====================
-// keep these refs/functions same
-const startTimeRef = useRef(null);
-const accumulatedMsRef = useRef(0);
-const sentRef = useRef(false);
+  // keep these refs/functions same
+  const startTimeRef = useRef(null);
+  const accumulatedMsRef = useRef(0);
+  const sentRef = useRef(false);
 
-const startTimer = useCallback(() => {
-  if (!startTimeRef.current) {
-    startTimeRef.current = Date.now();
-    console.log("[POT_INTERACTION] Timer START @", startTimeRef.current);
-  }
-}, []);
+  const startTimer = useCallback(() => {
+    if (!startTimeRef.current) {
+      startTimeRef.current = Date.now();
+      console.log("[POT_INTERACTION] Timer START @", startTimeRef.current);
+    }
+  }, []);
 
-const stopTimerAndAccumulate = useCallback(() => {
-  if (startTimeRef.current) {
-    const now = Date.now();
-    const delta = now - startTimeRef.current;
-    accumulatedMsRef.current += delta;
-    startTimeRef.current = null;
+  const stopTimerAndAccumulate = useCallback(() => {
+    if (startTimeRef.current) {
+      const now = Date.now();
+      const delta = now - startTimeRef.current;
+      accumulatedMsRef.current += delta;
+      startTimeRef.current = null;
 
-    console.log("[POT_INTERACTION] Timer STOP @", now, " +ms:", delta, " totalMs:", accumulatedMsRef.current);
-  }
-}, []);
+      console.log("[POT_INTERACTION] Timer STOP @", now, " +ms:", delta, " totalMs:", accumulatedMsRef.current);
+    }
+  }, []);
 
-const sendPotInteraction = useCallback(async (seconds) => {
-  console.log("[POT_INTERACTION] send called =>", { seconds, BACKEND_URL, potId, uuid });
+  const sendPotInteraction = useCallback(async (seconds) => {
+    console.log("[POT_INTERACTION] send called =>", { seconds, BACKEND_URL, potId, uuid });
 
-  if (!BACKEND_URL || !potId || !uuid) return;
-  if (seconds < 15) return;
+    if (!BACKEND_URL || !potId || !uuid) return;
+    if (seconds < 15) return;
 
-  const fd = new FormData();
-  fd.append("globalPotRequestType", "POT_INTERACTION");
-  fd.append("uuid", uuid);
-  fd.append("globalPotId", potId);
-  fd.append("timeStampInSeconds", String(seconds));
+    const fd = new FormData();
+    fd.append("globalPotRequestType", "POT_INTERACTION");
+    fd.append("uuid", uuid);
+    fd.append("globalPotId", potId);
+    fd.append("timeStampInSeconds", String(seconds));
 
-  const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
-    method: "POST",
-    headers: { Accept: "application/json" },
-    body: fd,
-  });
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: fd,
+    });
 
-  console.log("[POT_INTERACTION] Response:", res.status);
-}, [BACKEND_URL, potId, uuid]);
+    console.log("[POT_INTERACTION] Response:", res.status);
+  }, [BACKEND_URL, potId, uuid]);
 
-//  Mount/Unmount based tracking (no blur issue)
-useEffect(() => {
-  console.log("[POT_INTERACTION] MOUNT (start session)", { potId, uuid });
+  //  Mount/Unmount based tracking (no blur issue)
+  useEffect(() => {
+    console.log("[POT_INTERACTION] MOUNT (start session)", { potId, uuid });
 
-  accumulatedMsRef.current = 0;
-  sentRef.current = false;
-  startTimer();
+    accumulatedMsRef.current = 0;
+    sentRef.current = false;
+    startTimer();
 
-  const sub = AppState.addEventListener("change", (nextState) => {
-    console.log("[POT_INTERACTION] AppState =>", nextState);
-    if (nextState === "background" || nextState === "inactive") {
+    const sub = AppState.addEventListener("change", (nextState) => {
+      console.log("[POT_INTERACTION] AppState =>", nextState);
+      if (nextState === "background" || nextState === "inactive") {
+        stopTimerAndAccumulate();
+      } else if (nextState === "active") {
+        startTimer();
+      }
+    });
+
+    return () => {
+      console.log("[POT_INTERACTION] UNMOUNT (end session)");
+
       stopTimerAndAccumulate();
-    } else if (nextState === "active") {
-      startTimer();
+      const seconds = Math.floor(accumulatedMsRef.current / 1000);
+
+      console.log("[POT_INTERACTION] Final total =>", { totalMs: accumulatedMsRef.current, seconds });
+
+      if (!sentRef.current) {
+        sentRef.current = true;
+        sendPotInteraction(seconds);
+      }
+
+      sub?.remove?.();
+    };
+  }, [startTimer, stopTimerAndAccumulate, sendPotInteraction, potId, uuid]);
+
+  // Fetching Members
+
+  const fetchMembers = async () => {
+    try {
+      if (!potId) return;
+
+      setLoadingMembers(true);
+
+      const fd = new FormData();
+      fd.append("globalPotRequestType", "FETCH_GLOBAL_POT_MEMBERS");
+      fd.append("uuid", uuid);
+      fd.append("globalPotId", potId);
+      fd.append("globalPotMemberFilter", "ALL");
+
+      console.log("Fetching members with payload:", fd);
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: fd,
+      });
+
+      const json = await res.json();
+
+      console.log("Members fetch response:", json);
+
+      if (json?.status === "SUCCESS") {
+        setMembers(json.fetchGlobalMembersDTOS || []);
+      } else {
+        setMembers([]);
+      }
+    } catch (err) {
+      console.log("Members fetch error:", err);
+      setMembers([]);
+    } finally {
+      setLoadingMembers(false);
     }
-  });
-
-  return () => {
-    console.log("[POT_INTERACTION] UNMOUNT (end session)");
-
-    stopTimerAndAccumulate();
-    const seconds = Math.floor(accumulatedMsRef.current / 1000);
-
-    console.log("[POT_INTERACTION] Final total =>", { totalMs: accumulatedMsRef.current, seconds });
-
-    if (!sentRef.current) {
-      sentRef.current = true;
-      sendPotInteraction(seconds);
-    }
-
-    sub?.remove?.();
   };
-}, [startTimer, stopTimerAndAccumulate, sendPotInteraction, potId, uuid]);
+
+  const currentUserMember = useMemo(() => {
+    if (!members?.length || !uuid) return null;
+    return members.find(m => m.uuid === uuid);
+  }, [members, uuid]);
+
+  const isUserAllowedToInvite = useMemo(() => {
+    if (!currentUserMember) return false;
+
+    return (
+      currentUserMember.role === "GLOBALPOT_ADMIN" ||
+      currentUserMember.role === "SUNDUK_ADMIN" ||
+      currentUserMember.role === "GLOBALPOT_MEMBER"
+    );
+  }, [currentUserMember]);
+
+  useEffect(() => {
+    if (potId && uuid) {
+      fetchMembers();
+    }
+  }, [potId, uuid]);
+
+  const handleInvite = async () => {
+    try {
+      if (!potId) {
+        Alert.alert("Error", "Pot ID not available.");
+        return;
+      }
+
+      // Encode potId
+      const encodedPotId = btoa(potId)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+
+      const inviteLink = `https://wallet.sundukpay.com/global-pot/${encodedPotId}`;
+
+      console.log("Encoded Invite link:", inviteLink);
+
+      const message =
+        `🎉 You're invited to join this Private Global Pot on Sunduk!
+
+👉 Open this link:
+${inviteLink}
+
+If you don’t have the app installed, please download Sunduk first.`;
+
+      await Share.share({
+        message,
+        url: inviteLink,
+        title: "Join Global Pot",
+      });
+
+    } catch (error) {
+      console.log("Invite Share Error:", error);
+      Alert.alert("Error", "Unable to share invite link.");
+    }
+  };
+
   // ===================== FETCH POT DETAILS =====================
   const fetchPotDetails = useCallback(async () => {
     if (!potId) {
@@ -401,10 +503,12 @@ useEffect(() => {
     try {
       setLoading(true);
       setError("");
+      console.log(`Fetching details for potId: ${potId} from ${BACKEND_URL}`);
 
       const fd = new FormData();
       fd.append("globalPotId", potId);
       fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
+      fd.append("uuid", uuid);
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
         method: "POST",
@@ -415,6 +519,7 @@ useEffect(() => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const json = await res.json();
+      // console.log("Pot details response:", json);
       setPotDetails(json);
     } catch (e) {
       console.error("Fetch pot details error:", e?.message || e);
@@ -426,29 +531,49 @@ useEffect(() => {
   }, [potId, BACKEND_URL]);
 
   // ===================== FETCH IMAGES =====================
-  const loadImages = useCallback(async () => {
+  const loadImages = useCallback(() => {
     if (!potId) return;
 
-    try {
-      setImagesLoading(true);
-      const serverImages = await fetchPotImages(BACKEND_URL, potId);
+    setImagesLoading(true);
 
-      if (serverImages.length > 0) setImages(serverImages);
-    } catch (error) {
-      console.log(`Error loading images for pot ${potId}:`, error);
-    } finally {
-      setImagesLoading(false);
-    }
+    const serverImages = buildServerImages(BACKEND_URL, potId);
+
+    console.log("REDIRECT IMAGE URLS:", serverImages);
+
+    setImages(serverImages);
+    setImagesLoading(false);
+
   }, [potId, BACKEND_URL]);
+
 
   // ===================== EFFECTS =====================
   useEffect(() => {
+    if (!potId) return;
+
     fetchPotDetails();
     loadImages();
-  }, [fetchPotDetails, loadImages]);
+
+  }, [potId]);
+
 
   // ===================== COMPUTED VALUES =====================
   const data = potDetails || routeData;
+
+  // ===================== VISIBILITY LOGIC =====================
+
+  const isPrivatePot =
+  String(data?.potScope || data?.visibility || "")
+    .toUpperCase() === "PRIVATE";
+
+  // Check if current user is a member
+  const isUserMember = useMemo(() => {
+    if (!members?.length || !uuid) return false;
+    return members.some((m) => m.uuid === uuid);
+  }, [members, uuid]);
+
+  // FINAL MODE SWITCH
+  const isRestrictedView = isPrivatePot && !isUserMember;
+
 
   const goal = Number(data?.goalAmount || data?.goal || 0);
   const raised = Number(data?.currentBalance || data?.raised || 0);
@@ -549,7 +674,7 @@ useEffect(() => {
 
   const GroupHeader = ({ title }) => (
     <View style={styles.checkGroupHeader}>
-      <Image source={{uri:IMAGES.globalScreenimages.verifiedimg}} style={styles.groupBadge} />
+      <Image source={{ uri: IMAGES.globalScreenimages.verifiedimg }} style={styles.groupBadge} />
       <Text numberOfLines={2} style={styles.checkGroupTitle}>
         {title}
       </Text>
@@ -610,35 +735,54 @@ useEffect(() => {
         <View style={styles.badgesRow} pointerEvents="none">
           {verified && (
             <View style={styles.verifiedBadge}>
-             <Image source={{uri:IMAGES.globalScreenimages.verifiedimg}} style={styles.verifyimgBadge} />
+              <Image source={{ uri: IMAGES.globalScreenimages.verifiedimg }} style={styles.verifyimgBadge} />
               <Text style={styles.vVerifiedText}>Verified</Text>
             </View>
           )}
 
-          <View
-            style={[
-              styles.peopleBadge,
-              hasContributed && styles.peopleBadgeContributed,
-            ]}
-          >
-            <HugeiconsIcon
-              icon={UserIcon}
-              size={moderateScale(16)}
-              color={hasContributed ? "#FFFFFF" : "#000000"}
-              strokeWidth={1.5}
-            />
-            <Text
+          {!isRestrictedView && (
+            <View
               style={[
-                styles.peopleCountText,
-                hasContributed && styles.peopleCountTextContributed,
+                styles.peopleBadge,
+                hasContributed && styles.peopleBadgeContributed,
               ]}
             >
-              {peopleCount}
-            </Text>
-            {hasContributed && <Text style={styles.youText}> + You</Text>}
-          </View>
+              <HugeiconsIcon
+                icon={UserIcon}
+                size={moderateScale(16)}
+                color={hasContributed ? "#FFFFFF" : "#000000"}
+                strokeWidth={1.5}
+              />
+              <Text
+                style={[
+                  styles.peopleCountText,
+                  hasContributed && styles.peopleCountTextContributed,
+                ]}
+              >
+                {peopleCount}
+              </Text>
+              {hasContributed && <Text style={styles.youText}> + You</Text>}
+            </View>
+          )}
         </View>
       </View>
+
+      {isRestrictedView && (
+        <View style={{
+          backgroundColor: "#FFF3F3",
+          padding: 10,
+          borderRadius: 8,
+          marginBottom: 10,
+        }}>
+          <Text style={{
+            color: "#C0392B",
+            textAlign: "center",
+            fontWeight: "600",
+          }}>
+            This pot has limited visibility.
+          </Text>
+        </View>
+      )}
 
       {/* Title */}
       <Text style={styles.title} numberOfLines={3}>
@@ -675,7 +819,7 @@ useEffect(() => {
           <Text style={styles.balanceLabel}>Current Balance</Text>
           <Text style={styles.balanceValue} numberOfLines={1}>
             <Text style={styles.balanceAED}>AED </Text>
-            {formatAED(currentBalance)}
+            {isRestrictedView ? "****" : formatAED(currentBalance)}
           </Text>
         </View>
 
@@ -683,7 +827,7 @@ useEffect(() => {
           <Text style={styles.balanceLabel}>Contributed Balance</Text>
           <Text style={styles.balanceValue} numberOfLines={1}>
             <Text style={styles.balanceAED}>AED </Text>
-            {formatAED(contributedBalance)}
+            {isRestrictedView ? "****" : formatAED(contributedBalance)}
           </Text>
         </View>
       </View>
@@ -693,19 +837,19 @@ useEffect(() => {
         <View
           style={[
             styles.progressBarInner,
-            { width: `${Math.min(Math.max(progress, 0), 100)}%` },
+            { width: `${Math.min(Math.max(isRestrictedView ? 0 : progress, 0), 100)}%` },
           ]}
         />
       </View>
 
       <View style={styles.progressRow}>
-        <Text style={styles.progressLeft}>{progress}% Complete</Text>
+        <Text style={styles.progressLeft}>{isRestrictedView ? "****" : `${progress}% Complete`}</Text>
 
         <Text style={styles.goalRight}>
           <Text style={styles.goalRightMuted}>Goal </Text>
           <Text style={styles.goalRightBold}>
             <Text style={styles.goalRightAED}>AED </Text>
-            {formatAED(goal)}
+            {isRestrictedView ? "****" : formatAED(goal)}
           </Text>
         </Text>
       </View>
@@ -717,15 +861,26 @@ useEffect(() => {
           <Text style={styles.goalDateValue}>{goalDate}</Text>
         </View>
 
-        <TouchableOpacity
-          style={styles.contributeBtn}
-          activeOpacity={0.9}
-          onPress={() =>
-            navigation.navigate("GlobalPotChatTransactionScreen",{data:routeData})
-          }
-        >
-          <Text style={styles.contributeText}>Contribute</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.contributeBtn}
+            activeOpacity={0.9}
+            onPress={() =>
+              navigation.navigate("GlobalPotChatTransactionScreen", { data: routeData })
+            }
+          >
+            <Text style={styles.contributeText}>Contribute</Text>
+          </TouchableOpacity>
+
+        {!isRestrictedView && isUserAllowedToInvite && (
+          <TouchableOpacity
+            style={styles.inviteBtn}
+            activeOpacity={0.9}
+            onPress={handleInvite}
+          >
+            <Text style={styles.inviteText}>Invite Members</Text>
+          </TouchableOpacity>
+        )}
+
       </View>
 
       {/* Checks accordion */}
@@ -735,7 +890,7 @@ useEffect(() => {
           style={styles.accordionHeader}
           activeOpacity={0.9}
         >
-          <Image source={{uri:IMAGES.globalScreenimages.badgeglobalimg}} style={styles.badgeimg} />
+          <Image source={{ uri: IMAGES.globalScreenimages.badgeglobalimg }} style={styles.badgeimg} />
           <Text style={styles.accordionHeaderText}>
             Sunduk Team has done by the following checks
           </Text>
@@ -828,6 +983,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: SURFACE,
     paddingHorizontal: moderateScale(0),
+  },
+
+  inviteBtn: {
+    backgroundColor: GOLD,
+    paddingVertical: verticalScale(9),
+    paddingHorizontal: scale(14),
+    borderRadius: moderateScale(12),
+  },
+
+  inviteText: {
+    color: "#fff",
+    fontWeight: "500",
+    fontSize: RFValue(11),
   },
 
   loadingContainer: {
@@ -1157,7 +1325,7 @@ const styles = StyleSheet.create({
   },
   contributeText: {
     color: "#fff",
-    fontWeight: "800",
+    fontWeight: "500",
     fontSize: RFValue(11),
   },
 
@@ -1249,7 +1417,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginTop: verticalScale(14),
     fontSize: RFValue(12),
-    fontWeight: "800",
+    fontWeight: "500",
     color: TEXT,
   },
   description: {

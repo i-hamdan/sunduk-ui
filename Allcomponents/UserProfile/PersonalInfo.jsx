@@ -18,7 +18,7 @@ import {
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft02Icon, MessageQuestionIcon, EditUser02Icon, Calendar03Icon, ViewIcon, ViewOffSlashIcon, CheckmarkCircle01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, MessageQuestionIcon, EditUser02Icon, Calendar03Icon, ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from "react-native-safe-area-context";
 import axios from "axios";
@@ -340,11 +340,11 @@ const PersonalInfoScreen = ({ navigation, route }) => {
         <SafeAreaView style={styles.container}>
             <StatusBar barStyle='dark-content' backgroundColor='white' />
             {/* Header */}
-            <CommonHeader
-                title="Personal info"
-                navigation={navigation}
-            //   rightIconPress={() => navigation.navigate("Fil")}
-            />
+           <CommonHeader
+      title="Personal info"
+      navigation={navigation}
+    //   rightIconPress={() => navigation.navigate("Fil")}
+    />
 
             <ScrollView
                 contentContainerStyle={styles.scrollContainer}
@@ -509,12 +509,7 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                             </View>
                         ) : (
                             <View style={styles.fieldWithIcon}>
-                                <HugeiconsIcon
-                                    icon={CheckmarkCircle01Icon}
-                                    size={moderateScale(16)}
-                                    color="#0A800EC2"
-                                />
-                                <Text style={[styles.input, { marginLeft: scale(10) }]}>
+                                <Text style={styles.input}>
                                     {/* {revealedFields.email ? 
                                         userInfo.email : 
                                         (userInfo.email ? maskInfo.email(userInfo.email) : 'Not set')
@@ -568,7 +563,6 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                                     </TouchableOpacity>
                                 ) : null}
                             </View>
-
                         )}
                     </View>
                 </View>

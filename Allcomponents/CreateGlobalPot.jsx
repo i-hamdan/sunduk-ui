@@ -381,12 +381,12 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                     Title1: "Pot Published Successfully!",
                     Title2: "Your global pot has been created and is pending verification.",
                 });
-                resetForm();
-                setTimeout(() => {
-                    navigation.navigate("MainTabs", {
-                        screen: "Community",
-                    });
-                }, 3000);
+                // resetForm();
+                // setTimeout(() => {
+                //     navigation.navigate("MainTabs", {
+                //         screen: "Community",
+                //     });
+                // }, 3000);
             } else if (requestType === "DRAFT_POT") {
                 showNotificationForGoalExceed({
                     Title1: "Draft Saved Successfully!",
