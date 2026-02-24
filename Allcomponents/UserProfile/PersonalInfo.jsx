@@ -18,7 +18,7 @@ import {
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft02Icon, MessageQuestionIcon, EditUser02Icon, Calendar03Icon, ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, MessageQuestionIcon, EditUser02Icon,CheckmarkCircle01Icon, Calendar03Icon, ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from "react-native-safe-area-context";
 import axios from "axios";
@@ -64,6 +64,26 @@ const PersonalInfoScreen = ({ navigation, route }) => {
         permanentAddress: route.params?.userData?.permanentAddress || "",
         profilePhoto: route.params?.userData?.profilePhoto || "",
     });
+
+
+  function formatPhoneNumber(number) {
+    if (!number) return "";
+
+    // 1️⃣ Remove all spaces and non-digit characters (except +)
+    let cleaned = number.replace(/\s+/g, "").replace(/[^0-9+]/g, "");
+
+    // 2️⃣ If number does not start with '+', add +91
+    if (!cleaned.startsWith("+")) {
+      cleaned = "+91" + cleaned;
+    }
+
+    // 3️⃣ Handle case where number accidentally has leading zeros
+    cleaned = cleaned.replace(/^(\+91)0+/, "$1");
+
+    return cleaned;
+  }
+
+
 
     useEffect(() => {
         if (!route.params?.mpinVerified) {
@@ -548,7 +568,7 @@ const PersonalInfoScreen = ({ navigation, route }) => {
                                         userInfo.mobile : 
                                         (userInfo.mobile ? maskInfo.phone(userInfo.mobile) : 'Please tell us your number')
                                     } */}
-                                    {getDisplayValue('mobile', userInfo.mobile)}
+                                    {getDisplayValue('mobile', formatPhoneNumber(userInfo.mobile))}
                                 </Text>
                                 {userInfo.mobile ? (
                                     <TouchableOpacity

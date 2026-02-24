@@ -148,6 +148,69 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const [imagePreviewVisible, setImagePreviewVisible] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
 
+  // ===================== LOCAL STATE FOR POT DATA =====================
+  const [potData, setPotData] = useState({
+    id: data?.id || trackingPotId,
+    title: data?.title || "Global Pot",
+    raised: data?.raised || 0,
+    goal: data?.goal || 0,
+    images: data?.images || [],
+    category: data?.category || "",
+  });
+
+  const [isLoadingPotData, setIsLoadingPotData] = useState(false);
+
+  // Track if we made a contribution (to notify parent)
+  const hasContributedRef = useRef(false);
+  const contributedAmountRef = useRef(0);
+
+  // ===================== FETCH FRESH POT DATA FROM API =====================
+  const fetchPotDetails = useCallback(async (potId) => {
+    if (!potId || !BACKEND_URL) return null;
+
+    try {
+      console.log("🔄 Fetching fresh pot details for:", potId);
+      setIsLoadingPotData(true);
+
+      const fd = new FormData();
+      fd.append("globalPotRequestType", "FETCH_GLOBAL_POT_DETAILS");
+      fd.append("globalPotId", potId);
+      if (uuid) fd.append("uuid", uuid);
+
+      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: fd,
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const json = await res.json();
+      console.log("     Fresh pot data:", json);
+
+      if (json) {
+        const freshData = {
+          id: json.globalPotId || potId,
+          title: json.caseTitle || data?.title || "Global Pot",
+          raised: Number(json.currentBalance || 0),
+          goal: Number(json.goalAmount || data?.goal || 0),
+          images: json.images || data?.images || [],
+          category: json.caseCategory || data?.category || "",
+        };
+
+        setPotData(freshData);
+        console.log("     Pot data updated:", freshData);
+        return freshData;
+      }
+
+      return null;
+    } catch (error) {
+      console.error("     Error fetching pot details:", error);
+      return null;
+    } finally {
+      setIsLoadingPotData(false);
+    }
+  }, [BACKEND_URL, uuid, data]);
 
 
   // Handle image selection from gallery
@@ -202,7 +265,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   };
 
   // Send image (placeholder - will be updated with backend integration)
-  // 🖼️ Send image message
+  //     Send image message
   const handleSendImage = async () => {
     if (!selectedImage) {
       Alert.alert('Error', 'No image selected');
@@ -221,11 +284,11 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
 
     try {
       setImageUploading(true);
-      console.log("🖼️ Sending image to global pot...");
+      console.log(" Sending image to global pot...");
 
       // Step 1: Upload image to server
       const imageUrl = await uploadImageToServer(selectedImage);
-      console.log("📤 Image URL:", imageUrl);
+      console.log(" Image URL:", imageUrl);
 
       // Step 2: Create message object for GROUP chat
       const caption = inputText.trim();
@@ -238,7 +301,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         imagePath: imageUrl,
       };
 
-      console.log("📤 Sending image message via Group WebSocket:", messageObj);
+      console.log(" Sending image message via Group WebSocket:", messageObj);
 
       // Step 3: Send via GROUP WebSocket
       sendGroupMessageWS(messageObj);
@@ -269,90 +332,90 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       console.log("  Image sent successfully!");
 
     } catch (error) {
-      console.error("❌ Error sending image:", error);
+      console.error("     Error sending image:", error);
       Alert.alert("Error", "Failed to send image. Please try again.");
     } finally {
       setImageUploading(false);
     }
   };
 
-  // 🖼️ Upload image to server - WITH DEBUGGING
+  //     Upload image to server - WITH DEBUGGING
   const uploadImageToServer = async (imageAsset) => {
     try {
-      console.log("📤 ============ IMAGE UPLOAD DEBUG START ============");
+      console.log(" ============ IMAGE UPLOAD DEBUG START ============");
 
-      // 🔍 Log the complete imageAsset object
-      console.log("📤 Full imageAsset object:", JSON.stringify(imageAsset, null, 2));
+      //      Log the complete imageAsset object
+      console.log(" Full imageAsset object:", JSON.stringify(imageAsset, null, 2));
 
-      // 🔍 Log individual properties
-      console.log("📤 imageAsset.uri:", imageAsset?.uri);
-      console.log("📤 imageAsset.fileName:", imageAsset?.fileName);
-      console.log("📤 imageAsset.type:", imageAsset?.type);
-      console.log("📤 imageAsset.fileSize:", imageAsset?.fileSize);
-      console.log("📤 imageAsset.width:", imageAsset?.width);
-      console.log("📤 imageAsset.height:", imageAsset?.height);
+      //      Log individual properties
+      console.log(" imageAsset.uri:", imageAsset?.uri);
+      console.log(" imageAsset.fileName:", imageAsset?.fileName);
+      console.log(" imageAsset.type:", imageAsset?.type);
+      console.log(" imageAsset.fileSize:", imageAsset?.fileSize);
+      console.log(" imageAsset.width:", imageAsset?.width);
+      console.log(" imageAsset.height:", imageAsset?.height);
 
-      // 🔍 Check if URI exists and is valid
+      //      Check if URI exists and is valid
       if (!imageAsset?.uri) {
-        console.error("❌ ERROR: imageAsset.uri is undefined or null!");
+        console.error("     ERROR: imageAsset.uri is undefined or null!");
         throw new Error("Image URI is missing");
       }
 
-      // 🔍 Check URI format
-      console.log("📤 URI starts with 'file://':", imageAsset.uri.startsWith('file://'));
-      console.log("📤 URI starts with 'content://':", imageAsset.uri.startsWith('content://'));
-      console.log("📤 URI starts with 'ph://':", imageAsset.uri.startsWith('ph://'));
+      //      Check URI format
+      console.log(" URI starts with 'file://':", imageAsset.uri.startsWith('file://'));
+      console.log(" URI starts with 'content://':", imageAsset.uri.startsWith('content://'));
+      console.log(" URI starts with 'ph://':", imageAsset.uri.startsWith('ph://'));
 
       // Generate unique filename with timestamp
       const timestamp = Date.now();
       const originalFileName = imageAsset.fileName || `image_${timestamp}.jpg`;
       const uniqueFileName = `${timestamp}_${originalFileName}`;
 
-      console.log("📤 Generated uniqueFileName:", uniqueFileName);
+      console.log(" Generated uniqueFileName:", uniqueFileName);
 
       // Final upload URL
       const uploadUrl = `https://wallet.sundukpay.com/group_chat_images/${uniqueFileName}`;
-      console.log("📤 Upload URL:", uploadUrl);
+      console.log(" Upload URL:", uploadUrl);
 
-      // 🔍 Try to fetch the local file and convert to blob
-      console.log("📤 Attempting to fetch local file...");
+      //      Try to fetch the local file and convert to blob
+      console.log(" Attempting to fetch local file...");
 
       let fileBlob;
       try {
         const fetchResponse = await fetch(imageAsset.uri);
-        console.log("📤 Fetch response status:", fetchResponse.status);
-        console.log("📤 Fetch response ok:", fetchResponse.ok);
-        console.log("📤 Fetch response type:", fetchResponse.type);
+        console.log(" Fetch response status:", fetchResponse.status);
+        console.log(" Fetch response ok:", fetchResponse.ok);
+        console.log(" Fetch response type:", fetchResponse.type);
 
         if (!fetchResponse.ok) {
           throw new Error(`Failed to fetch local file: ${fetchResponse.status}`);
         }
 
         fileBlob = await fetchResponse.blob();
-        console.log("📦 Blob created successfully!");
-        console.log("📦 Blob size:", fileBlob.size);
-        console.log("📦 Blob type:", fileBlob.type);
+        console.log("     Blob created successfully!");
+        console.log("     Blob size:", fileBlob.size);
+        console.log("     Blob type:", fileBlob.type);
 
-        // 🔍 Check if blob is empty
+        //      Check if blob is empty
         if (fileBlob.size === 0) {
-          console.error("❌ ERROR: Blob size is 0! File might not exist or is empty.");
+          console.error("     ERROR: Blob size is 0! File might not exist or is empty.");
           throw new Error("Blob size is 0");
         }
 
       } catch (blobError) {
-        console.error("❌ Error creating blob:", blobError);
-        console.error("❌ Blob error message:", blobError.message);
+        console.error("     Error creating blob:", blobError);
+        console.error("     Blob error message:", blobError.message);
         throw blobError;
       }
 
-      // 🔍 Log the headers being sent
+      //      Log the headers being sent
       const headers = {
         "Content-Type": imageAsset.type || "image/jpeg",
       };
-      console.log("📤 Request headers:", JSON.stringify(headers, null, 2));
+      console.log(" Request headers:", JSON.stringify(headers, null, 2));
 
-      // 🟦 PUT binary (NO FORMDATA)
-      console.log("📤 Sending PUT request...");
+      //      PUT binary (NO FORMDATA)
+      console.log(" Sending PUT request...");
 
       const response = await fetch(uploadUrl, {
         method: "PUT",
@@ -360,31 +423,31 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         body: fileBlob,
       });
 
-      console.log("📥 Upload Response Status:", response.status);
-      console.log("📥 Upload Response OK:", response.ok);
-      console.log("📥 Upload Response Headers:", JSON.stringify([...response.headers.entries()], null, 2));
+      console.log("     Upload Response Status:", response.status);
+      console.log("     Upload Response OK:", response.ok);
+      console.log("     Upload Response Headers:", JSON.stringify([...response.headers.entries()], null, 2));
 
       const responseText = await response.text();
-      console.log("📥 Upload Response Body:", responseText);
+      console.log("     Upload Response Body:", responseText);
 
       if (!response.ok) {
-        console.error("❌ Upload Failed!");
-        console.error("❌ Status:", response.status);
-        console.error("❌ Response:", responseText);
+        console.error("     Upload Failed!");
+        console.error("     Status:", response.status);
+        console.error("     Response:", responseText);
         throw new Error(`Upload failed with status ${response.status}: ${responseText}`);
       }
 
       console.log("  Upload success:", uploadUrl);
-      console.log("📤 ============ IMAGE UPLOAD DEBUG END ============");
+      console.log(" ============ IMAGE UPLOAD DEBUG END ============");
 
       return uploadUrl;
 
     } catch (error) {
-      console.error("❌ ============ IMAGE UPLOAD ERROR ============");
-      console.error("❌ Error name:", error.name);
-      console.error("❌ Error message:", error.message);
-      console.error("❌ Error stack:", error.stack);
-      console.error("❌ ============================================");
+      console.error("     ============ IMAGE UPLOAD ERROR ============");
+      console.error("     Error name:", error.name);
+      console.error("     Error message:", error.message);
+      console.error("     Error stack:", error.stack);
+      console.error("     ============================================");
       throw error;
     }
   };
@@ -660,6 +723,20 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     }, [isFromGlobalPot, startTimer, stopTimerAndAccumulate, finalizeAndSend])
   );
 
+
+  // ===================== FETCH FRESH DATA ON SCREEN FOCUS =====================
+  useFocusEffect(
+    useCallback(() => {
+      const potId = data?.id || trackingPotId;
+
+      if (potId && uuid) {
+        fetchPotDetails(potId);
+      }
+
+    }, [data?.id, trackingPotId, uuid, fetchPotDetails])
+  );
+
+
   // Handle input change with numeric detection
   const handleInputChange = (text) => {
     if (text === inputText) return;
@@ -741,7 +818,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       formData.append("isAnonymous", String(isAnonymous));
       formData.append("paymentTag", String(tagText || ""));
 
-      console.log("📦 ADD_CONTRIBUTOR FormData:");
+      console.log("     ADD_CONTRIBUTOR FormData:");
       formData._parts.forEach((p) => {
         console.log(` → ${p[0]} :`, p[1]);
       });
@@ -982,6 +1059,25 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     console.log("WS event received:", event);
     console.log("Using msgData:", msgData);
 
+
+    if (dataType === "TRANSACTION_MESSAGE") {
+      const tx = data?.data || data;
+      if (tx.status === "SUCCESS" && tx.amount) {
+        const txAmount = Number(tx.amount) || 0;
+        const isMine = myUserId && tx.uuid === myUserId;
+
+        // Only update if NOT our own transaction (already updated in handleSend)
+        if (!isMine) {
+          setPotData(prev => ({
+            ...prev,
+            raised: prev.raised + txAmount,
+          }));
+        }
+      }
+    }
+
+
+
     setChatData((prev) => {
       let message = null;
 
@@ -1066,7 +1162,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     if (!inputText.trim()) return;
     if (!myUserId || !selectedPot?.id) return;
 
-    // 🔍 Detect numeric input
+    //      Detect numeric input
     const isAmount = isNumericInput && !isNaN(Number(originalAmount));
 
     /* ===================== MONEY (TRANSACTION) ===================== */
@@ -1088,12 +1184,17 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
           BACKEND_URL,
         });
 
+
+        //      MARK THAT WE CONTRIBUTED (for parent notification)
+        hasContributedRef.current = true;
+        contributedAmountRef.current += amount;
+
         //  Clear input after success
         setInputText("");
         setOriginalAmount(null);
         setTipPercentage(0);
 
-        return; // 🔴 IMPORTANT: stop here
+        return; //    IMPORTANT: stop here
       } catch (error) {
         Alert.alert("Error", "Failed to send money. Try again.");
         return;
@@ -1161,6 +1262,23 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   };
 
 
+// const handleGoBack = useCallback(() => {
+//   if (hasContributedRef.current) {
+//     // Navigate back with params using merge
+//     navigation.navigate({
+//       name: 'GlobalPotOverviewTab', // or your tab/screen name
+//       params: {
+//         refreshPot: potData.id,
+//         updatedRaised: potData.raised,
+//       },
+//       merge: true,
+//     });
+//   } else {
+//     navigation.goBack();
+//   }
+// }, [navigation, potData.id, potData.raised]);
+
+
   const chatDataWithDates = useMemo(() => {
     const output = [];
     let lastDateLabel = null;
@@ -1212,18 +1330,18 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     return item.type;
   };
 
-  
+
   // ================== STATIC (TEMP) DATA ==================
   // ================== DYNAMIC PROGRESS DATA ==================
   const progressPct = useMemo(() => {
-    if (!data?.goal || data.goal === 0) return 0;
-    return (data.raised / data.goal) * 100;
-  }, [data]);
+    if (!potData.goal || potData.goal === 0) return 0;
+    return Math.min(100, (potData.raised / potData.goal) * 100);
+  }, [potData.raised, potData.goal]);
 
   const amountLeft = useMemo(() => {
-    if (!data?.goal) return 0;
-    return Math.max(data.goal - data.raised, 0);
-  }, [data]);
+    if (!potData.goal) return 0;
+    return Math.max(potData.goal - potData.raised, 0);
+  }, [potData.raised, potData.goal]);
 
 
   //  RENDER CHAT ITEM
@@ -1298,7 +1416,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         );
       }
 
-      // 🖼️ NEW: Receiver Image Message
+      //     NEW: Receiver Image Message
       case "receiverImage": {
         const { name, code, color } = getDisplayName(item);
         return (
@@ -1352,7 +1470,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
           </View>
         );
       }
-      // 🖼️ Sender Image Message
+      //     Sender Image Message
       case "senderImage":
         return (
           <View style={styles.imageBubbleRight}>
@@ -1887,7 +2005,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         </TouchableOpacity>
         <View style={styles.simpleHeaderCenter}>
           <View style={styles.actionIconContainer}>
-            <Image source={data.images[0]} style={styles.actionImg} />
+            <Image source={potData.images?.[0] || data?.images?.[0]} style={styles.actionImg} />
           </View>
 
           <View style={{ flex: 1 }}>
@@ -1897,7 +2015,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
               numberOfLines={1}
               ellipsizeMode="tail"
             >
-              {data?.title ? data.title : "My 4 years old is battling with..."}
+              {potData?.title ? potData.title : "My 4 years old is battling with..."}
             </Text>
 
             {/* ===== PROGRESS BAR ===== */}
@@ -1990,13 +2108,13 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                   </TouchableOpacity>
 
 
-                   <View style={{flexDirection:"row",}}>
-                  <Text style={styles.sendMoneyBank}>
-                    Banking name:
-                  </Text>
+                  <View style={{ flexDirection: "row", }}>
+                    <Text style={styles.sendMoneyBank}>
+                      Banking name:
+                    </Text>
                     <Text style={styles.sendMoneyBankName}> {groupMeta.name?.toUpperCase()}</Text>
                     <HugeiconsIcon icon={CheckmarkCircle01Icon} size={scale(16)} color='#417505' />
-                   </View>
+                  </View>
 
                   <View style={styles.tagYourPaymentSection}>
                     <Text style={styles.tagYourPayment}>Tag Your Payment</Text>
@@ -2130,7 +2248,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
                   <Text style={styles.makeAnonymousText}>Make Anonymous</Text>
                 </TouchableOpacity>
               }
-                                
+
 
               <View style={{ flexDirection: "row", alignItems: "center", marginTop: inputText != "" ? verticalScale(20) : "" }}>
 
@@ -3097,7 +3215,7 @@ const styles = StyleSheet.create({
     color: "#C19945",
     fontWeight: "500",
     fontSize: moderateScale(12),
-    marginRight:scale(2)
+    marginRight: scale(2)
   },
   tagYourPayment: {
     marginTop: scale(6),
@@ -3408,7 +3526,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: moderateScale(18),
     fontWeight: "600",
-    lineHeight:moderateScale(10)
+    lineHeight: moderateScale(10)
   },
   tipPercentage: {
     fontSize: RFValue(16),
@@ -3547,7 +3665,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
 
-  // 🖼️ Image Bubble Styles
+  //     Image Bubble Styles
   imageBubbleRight: {
     alignSelf: "flex-end",
     backgroundColor: "#FFF8E7",

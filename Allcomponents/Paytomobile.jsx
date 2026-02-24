@@ -1209,7 +1209,7 @@ const listData = searchQuery
     : filteredContacts;     
 
 
-  // ⭐ PERMISSION GRANTED LAYOUT (FIXED HEADER & SEARCH, SCROLLABLE REST)
+  //      PERMISSION GRANTED LAYOUT (FIXED HEADER & SEARCH, SCROLLABLE REST)
   return (
     <SafeAreaView style={styles.container}>
       {/* 1. FIXED HEADER */}

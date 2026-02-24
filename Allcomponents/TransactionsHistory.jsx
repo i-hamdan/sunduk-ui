@@ -340,7 +340,7 @@ const HistoryScreen = () => {
   // ================== Main ==================
   return (
     <SafeAreaView style={styles.container}>
-      {/* ⭐ Reusable Header Added Here */}
+      {/*      Reusable Header Added Here */}
       <CommonHeader
         title="History"
         navigation={navigation}

@@ -64,7 +64,7 @@
                 <data android:scheme="islamicbank" android:host="payment-failed" />
             </intent-filter>
 
-            <!-- 🚀 Launcher intent -->
+            <!--      Launcher intent -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

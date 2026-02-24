@@ -300,6 +300,9 @@ const GlobalPotOverviewTab = ({ route }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [potDetails, setPotDetails] = useState(null);
+  //      ADD: Local state for real-time updates
+  const [localRaised, setLocalRaised] = useState(null); // Will override API data when set
+
   const [images, setImages] = useState(
     routeData?.images?.map((img, idx) => ({
       ...img,
@@ -315,6 +318,7 @@ const GlobalPotOverviewTab = ({ route }) => {
   const [descExpanded, setDescExpanded] = useState(false);
   const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
+
 
   // ===================== SCREEN TIME TRACKING (>= 15 sec) =====================
   // keep these refs/functions same
@@ -521,6 +525,9 @@ If you don’t have the app installed, please download Sunduk first.`;
       const json = await res.json();
       // console.log("Pot details response:", json);
       setPotDetails(json);
+      //      ADD: Reset localRaised when we get fresh data from server
+      setLocalRaised(null);
+
     } catch (e) {
       console.error("Fetch pot details error:", e?.message || e);
       setError("Could not load pot details. Please try again.");
@@ -576,7 +583,10 @@ If you don’t have the app installed, please download Sunduk first.`;
 
 
   const goal = Number(data?.goalAmount || data?.goal || 0);
-  const raised = Number(data?.currentBalance || data?.raised || 0);
+  //      CHANGED: Use localRaised if available, otherwise use API/route data
+  const raised = localRaised !== null
+    ? localRaised
+    : Number(data?.currentBalance || data?.raised || 0);
   const currentBalance = raised;
   const contributedBalance = Number(data?.contributedBalance || raised);
   const progress = safePercent(raised, goal);

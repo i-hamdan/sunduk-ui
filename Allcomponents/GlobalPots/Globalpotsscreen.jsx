@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState, useCallback, useContext} from "react";
+import React, { useEffect, useRef, useState, useCallback, useContext } from "react";
 import {
   View,
   Text,
@@ -20,7 +20,7 @@ import {scale, verticalScale, moderateScale} from "react-native-size-matters";
 import {RFValue} from "react-native-responsive-fontsize";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import {HugeiconsIcon} from "@hugeicons/react-native";
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
   MessageQuestionIcon,
   Settings01Icon,
@@ -34,9 +34,10 @@ import { IMAGES } from '../../src/utils/constants/images';
 
 // Common header
 import AvatarHomeHeader from "../Reuseble componenets/AvatarHomeHeader";
-import {AppContext} from "../ContextApi";
+import { AppContext } from "../ContextApi";
+import { useFocusEffect } from "@react-navigation/native";
 
-const {width} = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 // ===================== MEDIA BASE URL (real server images for each pot) =====================
 const MEDIA_BASE_URL = "https://wallet.sundukpay.com"; // yahan se pots ki real images load hoti hain
@@ -80,7 +81,7 @@ const safePercent = (cur, goal) => {
   return Math.min(100, Math.round((c / g) * 100));
 };
 
-const asUri = (u) => ({uri: u});
+const asUri = (u) => ({ uri: u });
 
 //  Fallback images (ab local dummy imports nahi; VPS assets use ho rahe hain)
 const categoryImages = (serverCatRaw) => {
@@ -138,10 +139,10 @@ const fetchPotImages = async (potId, maxImages = 5) => {
     const imageUrl = `${MEDIA_BASE_URL}/media/pots/${potId}/images/${i}.jpg`;
 
     try {
-      const response = await fetch(imageUrl, {method: "HEAD"});
+      const response = await fetch(imageUrl, { method: "HEAD" });
 
       if (response.ok) {
-        validImages.push({uri: imageUrl});
+        validImages.push({ uri: imageUrl });
       } else {
         break;
       }
@@ -192,7 +193,7 @@ const toCard = (tile) => {
 };
 
 // ===================== POT CARD COMPONENT =====================
-const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoaded}) => {
+const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoaded }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [displayImages, setDisplayImages] = useState(card.images || []);
   const [imagesLoading, setImagesLoading] = useState(true);
@@ -285,12 +286,12 @@ const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoad
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={onOpenDetails}
-      style={[styles.card, {width: cardWidth}]}
+      style={[styles.card, { width: cardWidth }]}
     >
       {/* IMAGE SECTION */}
-      <View style={[styles.imageWrap, {height: imageHeight}]}>
+      <View style={[styles.imageWrap, { height: imageHeight }]}>
         {imagesLoading && (
-          <View style={[styles.imageLoadingOverlay, {height: imageHeight}]}>
+          <View style={[styles.imageLoadingOverlay, { height: imageHeight }]}>
             <ActivityIndicator size="small" color="#C19945" />
           </View>
         )}
@@ -308,16 +309,16 @@ const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoad
             // img mostly {uri: ...}
             const source =
               typeof img === "string"
-                ? {uri: img}
+                ? { uri: img }
                 : img?.uri
-                  ? {uri: img.uri}
+                  ? { uri: img.uri }
                   : img;
 
             return (
               <Image
                 key={idx}
                 source={source}
-                style={[styles.cardImage, {width: cardWidth, height: imageHeight}]}
+                style={[styles.cardImage, { width: cardWidth, height: imageHeight }]}
                 onError={(e) =>
                   console.log(`Image load error for ${card.id}:`, e.nativeEvent?.error)
                 }
@@ -376,7 +377,7 @@ const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoad
             <View style={styles.verifiedBadge}>
               {/*  Verified badge image from VPS assets */}
               <Image
-                source={{uri: IMAGES.globalScreenimages.verifiedimg}}
+                source={{ uri: IMAGES.globalScreenimages.verifiedimg }}
                 style={styles.verifyimg}
               />
               <Text style={styles.vVerifiedText}>Verified</Text>
@@ -414,7 +415,7 @@ const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoad
           <Text style={styles.location}>{card.location}</Text>
         </View>
 
-        <View style={{alignContent: "center"}}>
+        <View style={{ alignContent: "center" }}>
           <View style={styles.amountRow}>
             <Text style={styles.raisedAmount}>
               <Text style={styles.currencyText}>AED</Text> {card.raised}
@@ -427,14 +428,14 @@ const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoad
           <View style={styles.rowBetween}>
             <View style={styles.progressSection}>
               <View style={styles.progressOuter}>
-                <View style={[styles.progressInner, {width: `${card.progress}%`}]} />
+                <View style={[styles.progressInner, { width: `${card.progress}%` }]} />
               </View>
               <Text style={styles.progressLabel}>{card.progress}% Complete</Text>
             </View>
 
             <TouchableOpacity
               style={styles.contributeBtn}
-              onPress={()=>{handleContributePress(card)}}
+              onPress={() => { handleContributePress(card) }}
               onPressIn={(e) => e.stopPropagation?.()}
             >
               <Text style={styles.contributeText}>Contribute</Text>
@@ -448,7 +449,7 @@ const PotCard = ({card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoad
 
 // ===================== MAIN SCREEN =====================
 const GlobalPotsScreen = () => {
-  const {BACKEND_URL} = useContext(AppContext);
+  const { BACKEND_URL } = useContext(AppContext);
 
   const [selectedCategory, setSelectedCategory] = useState("ALL");
 
@@ -468,6 +469,8 @@ const GlobalPotsScreen = () => {
   const listRef = useRef(null);
   const inflightRef = useRef(new Set());
 
+  const isFirstMount = useRef(true);
+
   // load header user once
   useEffect(() => {
     (async () => {
@@ -481,7 +484,7 @@ const GlobalPotsScreen = () => {
   const handleImagesLoaded = useCallback((potId, serverImages) => {
     setPots((prevPots) =>
       prevPots.map((pot) =>
-        pot.id === potId ? {...pot, serverImages, imagesLoaded: true} : pot
+        pot.id === potId ? { ...pot, serverImages, imagesLoaded: true } : pot
       )
     );
   }, []);
@@ -514,7 +517,7 @@ const GlobalPotsScreen = () => {
     (serverCat) => {
       const cat = (serverCat || "ALL").toUpperCase();
       if (cat === selectedCategory) return;
-      listRef.current?.scrollToOffset({offset: 0, animated: true});
+      listRef.current?.scrollToOffset({ offset: 0, animated: true });
       setSelectedCategory(cat);
     },
     [selectedCategory]
@@ -547,7 +550,7 @@ const GlobalPotsScreen = () => {
 
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
           method: "POST",
-          headers: {Accept: "application/json"},
+          headers: { Accept: "application/json" },
           body: fd,
         });
 
@@ -575,12 +578,49 @@ const GlobalPotsScreen = () => {
     [selectedCategory, BACKEND_URL]
   );
 
+  // useEffect(() => {
+  //   setHasMore(true);
+  //   setPage(0);
+  //   setPots([]);
+  //   fetchGlobalPots(0, "replace");
+  // }, [selectedCategory, fetchGlobalPots]);
+
+  //      ADD: Fetch when category changes
   useEffect(() => {
-    setHasMore(true);
-    setPage(0);
-    setPots([]);
-    fetchGlobalPots(0, "replace");
-  }, [selectedCategory, fetchGlobalPots]);
+    if (!isFirstMount.current) {
+      // Only run when category changes (not on mount)
+      setHasMore(true);
+      setPage(0);
+      setPots([]);
+      fetchGlobalPots(0, "replace");
+    }
+  }, [selectedCategory]);
+
+
+  //      ADD: Refresh data when screen is focused (coming back from chat)
+  useFocusEffect(
+    useCallback(() => {
+      console.log("🔄 [GlobalPotsScreen] Screen focused, refreshing data...");
+
+      // Skip extra fetch on first mount (useEffect already handles it)
+      if (isFirstMount.current) {
+        isFirstMount.current = false;
+        // Initial fetch
+        setHasMore(true);
+        setPage(0);
+        fetchGlobalPots(0, "replace");
+        return;
+      }
+
+      // Refresh data when coming back from another screen
+      setHasMore(true);
+      fetchGlobalPots(0, "replace");
+
+      return () => {
+        // Cleanup if needed
+      };
+    }, [fetchGlobalPots])
+  );
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -650,7 +690,7 @@ const GlobalPotsScreen = () => {
             </ScrollView>
 
             {loading && pots.length === 0 ? (
-              <View style={{paddingVertical: 20}}>
+              <View style={{ paddingVertical: 20 }}>
                 <ActivityIndicator color="#C19945" />
               </View>
             ) : null}
@@ -662,7 +702,7 @@ const GlobalPotsScreen = () => {
             ) : null}
           </>
         }
-        renderItem={({item}) => (
+        renderItem={({ item }) => (
           <PotCard
             card={item}
             cardWidth={cardWidth}
@@ -673,7 +713,7 @@ const GlobalPotsScreen = () => {
         )}
         ListFooterComponent={
           loadingMore ? (
-            <View style={{paddingVertical: 14}}>
+            <View style={{ paddingVertical: 14 }}>
               <ActivityIndicator color="#C19945" />
             </View>
           ) : null
@@ -754,7 +794,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     overflow: "hidden",
     shadowColor: "rgba(193,153,69,0.3)",
-    shadowOffset: {width: 0, height: 4},
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 5,
@@ -867,7 +907,7 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(4),
     borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 2,
@@ -883,7 +923,7 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(4),
     borderRadius: moderateScale(20),
     shadowColor: "rgba(193, 153, 69, 1)",
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 2,

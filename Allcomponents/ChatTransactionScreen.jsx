@@ -465,7 +465,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   };
 
   // Send image (placeholder - will be updated with backend integration)
-  // 🖼️ Send image message
+  //     Send image message
   const handleSendImage = async () => {
     if (!selectedImage) {
       Alert.alert('Error', 'No image selected');
@@ -479,7 +479,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
     try {
       setImageUploading(true);
-      console.log("🖼️ Sending image...");
+      console.log("    Sending image...");
 
       // Get user data
       const storedUser = await AsyncStorage.getItem("userData");
@@ -495,7 +495,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
       // Step 1: Upload image to server
       const imageUrl = await uploadImageToServer(selectedImage);
-      console.log("📤 Image URL:", imageUrl);
+      console.log("    Image URL:", imageUrl);
 
       // Step 2: Create message object with image
       const caption = inputText.trim(); // Optional caption
@@ -509,7 +509,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
         imagePath: imageUrl,
       };
 
-      console.log("📤 Sending image message via WebSocket:", messageObj);
+      console.log("    Sending image message via WebSocket:", messageObj);
 
       // Step 3: Send via WebSocket
       sendMessageWS(messageObj);
@@ -545,7 +545,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
       console.log("  Image sent successfully!");
 
     } catch (error) {
-      console.error("❌ Error sending image:", error);
+      console.error("     Error sending image:", error);
       Alert.alert("Error", "Failed to send image. Please try again.");
     } finally {
       setImageUploading(false);
@@ -554,83 +554,83 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
 
 
-// 🖼️ Upload image to server - WITH DEBUGGING
+//     Upload image to server - WITH DEBUGGING
 const uploadImageToServer = async (imageAsset) => {
   try {
-    console.log("📤 ============ IMAGE UPLOAD DEBUG START ============");
+    console.log("    ============ IMAGE UPLOAD DEBUG START ============");
     
-    // 🔍 Log the complete imageAsset object
-    console.log("📤 Full imageAsset object:", JSON.stringify(imageAsset, null, 2));
+    //      Log the complete imageAsset object
+    console.log("    Full imageAsset object:", JSON.stringify(imageAsset, null, 2));
     
-    // 🔍 Log individual properties
-    console.log("📤 imageAsset.uri:", imageAsset?.uri);
-    console.log("📤 imageAsset.fileName:", imageAsset?.fileName);
-    console.log("📤 imageAsset.type:", imageAsset?.type);
-    console.log("📤 imageAsset.fileSize:", imageAsset?.fileSize);
-    console.log("📤 imageAsset.width:", imageAsset?.width);
-    console.log("📤 imageAsset.height:", imageAsset?.height);
+    //      Log individual properties
+    console.log("    imageAsset.uri:", imageAsset?.uri);
+    console.log("    imageAsset.fileName:", imageAsset?.fileName);
+    console.log("    imageAsset.type:", imageAsset?.type);
+    console.log("    imageAsset.fileSize:", imageAsset?.fileSize);
+    console.log("    imageAsset.width:", imageAsset?.width);
+    console.log("    imageAsset.height:", imageAsset?.height);
     
-    // 🔍 Check if URI exists and is valid
+    //      Check if URI exists and is valid
     if (!imageAsset?.uri) {
-      console.error("❌ ERROR: imageAsset.uri is undefined or null!");
+      console.error("     ERROR: imageAsset.uri is undefined or null!");
       throw new Error("Image URI is missing");
     }
 
-    // 🔍 Check URI format
-    console.log("📤 URI starts with 'file://':", imageAsset.uri.startsWith('file://'));
-    console.log("📤 URI starts with 'content://':", imageAsset.uri.startsWith('content://'));
-    console.log("📤 URI starts with 'ph://':", imageAsset.uri.startsWith('ph://'));
+    //      Check URI format
+    console.log("    URI starts with 'file://':", imageAsset.uri.startsWith('file://'));
+    console.log("    URI starts with 'content://':", imageAsset.uri.startsWith('content://'));
+    console.log("    URI starts with 'ph://':", imageAsset.uri.startsWith('ph://'));
 
     // Generate unique filename with timestamp
     const timestamp = Date.now();
     const originalFileName = imageAsset.fileName || `image_${timestamp}.jpg`;
     const uniqueFileName = `${timestamp}_${originalFileName}`;
 
-    console.log("📤 Generated uniqueFileName:", uniqueFileName);
+    console.log("    Generated uniqueFileName:", uniqueFileName);
 
     // Final upload URL
     const uploadUrl = `https://wallet.sundukpay.com/chat_images/${uniqueFileName}`;
-    console.log("📤 Upload URL:", uploadUrl);
+    console.log("    Upload URL:", uploadUrl);
 
-    // 🔍 Try to fetch the local file and convert to blob
-    console.log("📤 Attempting to fetch local file...");
+    //      Try to fetch the local file and convert to blob
+    console.log("    Attempting to fetch local file...");
     
     let fileBlob;
     try {
       const fetchResponse = await fetch(imageAsset.uri);
-      console.log("📤 Fetch response status:", fetchResponse.status);
-      console.log("📤 Fetch response ok:", fetchResponse.ok);
-      console.log("📤 Fetch response type:", fetchResponse.type);
+      console.log("    Fetch response status:", fetchResponse.status);
+      console.log("    Fetch response ok:", fetchResponse.ok);
+      console.log("    Fetch response type:", fetchResponse.type);
       
       if (!fetchResponse.ok) {
         throw new Error(`Failed to fetch local file: ${fetchResponse.status}`);
       }
       
       fileBlob = await fetchResponse.blob();
-      console.log("📦 Blob created successfully!");
-      console.log("📦 Blob size:", fileBlob.size);
-      console.log("📦 Blob type:", fileBlob.type);
+      console.log("     Blob created successfully!");
+      console.log("     Blob size:", fileBlob.size);
+      console.log("     Blob type:", fileBlob.type);
       
-      // 🔍 Check if blob is empty
+      //      Check if blob is empty
       if (fileBlob.size === 0) {
-        console.error("❌ ERROR: Blob size is 0! File might not exist or is empty.");
+        console.error("     ERROR: Blob size is 0! File might not exist or is empty.");
         throw new Error("Blob size is 0");
       }
       
     } catch (blobError) {
-      console.error("❌ Error creating blob:", blobError);
-      console.error("❌ Blob error message:", blobError.message);
+      console.error("     Error creating blob:", blobError);
+      console.error("     Blob error message:", blobError.message);
       throw blobError;
     }
 
-    // 🔍 Log the headers being sent
+    //      Log the headers being sent
     const headers = {
       "Content-Type": imageAsset.type || "image/jpeg",
     };
-    console.log("📤 Request headers:", JSON.stringify(headers, null, 2));
+    console.log("    Request headers:", JSON.stringify(headers, null, 2));
 
-    // 🟦 PUT binary (NO FORMDATA)
-    console.log("📤 Sending PUT request...");
+    //      PUT binary (NO FORMDATA)
+    console.log("    Sending PUT request...");
     
     const response = await fetch(uploadUrl, {
       method: "PUT",
@@ -638,31 +638,31 @@ const uploadImageToServer = async (imageAsset) => {
       body: fileBlob,
     });
 
-    console.log("📥 Upload Response Status:", response.status);
-    console.log("📥 Upload Response OK:", response.ok);
-    console.log("📥 Upload Response Headers:", JSON.stringify([...response.headers.entries()], null, 2));
+    console.log("     Upload Response Status:", response.status);
+    console.log("     Upload Response OK:", response.ok);
+    console.log("     Upload Response Headers:", JSON.stringify([...response.headers.entries()], null, 2));
 
     const responseText = await response.text();
-    console.log("📥 Upload Response Body:", responseText);
+    console.log("     Upload Response Body:", responseText);
 
     if (!response.ok) {
-      console.error("❌ Upload Failed!");
-      console.error("❌ Status:", response.status);
-      console.error("❌ Response:", responseText);
+      console.error("     Upload Failed!");
+      console.error("     Status:", response.status);
+      console.error("     Response:", responseText);
       throw new Error(`Upload failed with status ${response.status}: ${responseText}`);
     }
 
     console.log("  Upload success:", uploadUrl);
-    console.log("📤 ============ IMAGE UPLOAD DEBUG END ============");
+    console.log("    ============ IMAGE UPLOAD DEBUG END ============");
     
     return uploadUrl;
 
   } catch (error) {
-    console.error("❌ ============ IMAGE UPLOAD ERROR ============");
-    console.error("❌ Error name:", error.name);
-    console.error("❌ Error message:", error.message);
-    console.error("❌ Error stack:", error.stack);
-    console.error("❌ ============================================");
+    console.error("     ============ IMAGE UPLOAD ERROR ============");
+    console.error("     Error name:", error.name);
+    console.error("     Error message:", error.message);
+    console.error("     Error stack:", error.stack);
+    console.error("     ============================================");
     throw error;
   }
 };
@@ -698,7 +698,7 @@ const uploadImageToServer = async (imageAsset) => {
 
 
     // ----------------------------------------
-    // ⭐ NEW RULE — nextDue === 1 → hours left
+    //      NEW RULE — nextDue === 1 → hours left
     // ----------------------------------------
     if (nextDue === 0) {
       let parsed = null;
@@ -711,7 +711,7 @@ const uploadImageToServer = async (imageAsset) => {
       if (parsed) {
         const now = new Date();
 
-        // ⏰ take ONLY THE TIME (ignore date)
+        //      take ONLY THE TIME (ignore date)
         const target = new Date(
           now.getFullYear(),
           now.getMonth(),
@@ -722,7 +722,7 @@ const uploadImageToServer = async (imageAsset) => {
           parsed.getMilliseconds()
         );
 
-        // ⏭️ if time already passed today → move to tomorrow
+        //      if time already passed today → move to tomorrow
         if (target <= now) {
           target.setDate(target.getDate() + 1);
         }
@@ -778,7 +778,7 @@ const uploadImageToServer = async (imageAsset) => {
 
     let next = new Date(start);
 
-    // ⭐ If today = start date → first cycle must be next one
+    //      If today = start date → first cycle must be next one
     if (next.toDateString() === now.toDateString()) {
       if (durationKey === "MONTHLY") next.setMonth(next.getMonth() + 1);
       else if (durationKey === "YEARLY") next.setFullYear(next.getFullYear() + 1);
@@ -787,7 +787,7 @@ const uploadImageToServer = async (imageAsset) => {
       return next;
     }
 
-    // ⭐ Standard advancing logic
+    //      Standard advancing logic
     let safety = 0;
     while (next < now && safety < 500) {
       if (durationKey === "MONTHLY") next.setMonth(next.getMonth() + 1);
@@ -1050,7 +1050,7 @@ const uploadImageToServer = async (imageAsset) => {
   const fetchChatHistory = async () => {
     try {
       setLoading(true);
-      console.log("🚀 [fetchChatHistory] Starting.................");
+      console.log("     [fetchChatHistory] Starting.................");
 
       // Get logged-in user
       const storedUser = await AsyncStorage.getItem("userData");
@@ -1074,18 +1074,18 @@ const uploadImageToServer = async (imageAsset) => {
       let rawItems = [];
 
       /* ======================================================
-         🔴 CASE 1: UPI USER → ONLY WALLET TRANSACTIONS
+            CASE 1: UPI USER → ONLY WALLET TRANSACTIONS
       ====================================================== */
       if (isUpiUser) {
         const upi = recipientUpiId || contact.recipientUpiId;
-        console.log("🔴 [UPI FLOW] UPI ID:", upi);
+        console.log("   [UPI FLOW] UPI ID:", upi);
 
         const walletPayload = {
           uuid: senderId,
           recipientUpiId: upi,
           requestType: "FETCH_TRANSACTIONS",
         };
-        console.log("📤 [UPI FLOW] Payload:", JSON.stringify(walletPayload));
+        console.log("    [UPI FLOW] Payload:", JSON.stringify(walletPayload));
 
         const res = await fetch(
           `${BACKEND_URL}/api/sunduk-service/wallet`,
@@ -1097,13 +1097,13 @@ const uploadImageToServer = async (imageAsset) => {
           }
         );
 
-        console.log("📥 [UPI FLOW] Response Status:", res.status);
+        console.log("     [UPI FLOW] Response Status:", res.status);
 
         if (!res.ok) throw new Error(`Wallet API error ${res.status}`);
 
         const walletData = await res.json();
-        console.log("💰 [UPI FLOW] Wallet Dataaaaaaaaaaaaaaaaaaa:", JSON.stringify(walletData, null, 2));
-        console.log("💰 [UPI FLOW] Transaction Historyyyyyyyyyyy:", walletData?.transactionHistory);
+        console.log("     [UPI FLOW] Wallet Dataaaaaaaaaaaaaaaaaaa:", JSON.stringify(walletData, null, 2));
+        console.log("     [UPI FLOW] Transaction Historyyyyyyyyyyy:", walletData?.transactionHistory);
 
         rawItems = (walletData?.transactionHistory || []).map(tx => ({
           type: "TRANSACTION",
@@ -1113,11 +1113,11 @@ const uploadImageToServer = async (imageAsset) => {
       }
 
       /* ======================================================
-         🟢 CASE 2: PHONE NUMBER USER → CHAT + TRANSACTIONS
+              CASE 2: PHONE NUMBER USER → CHAT + TRANSACTIONS
       ====================================================== */
       else {
         const chatPayload = { senderId, receiverId };
-        console.log("🟢 [CHAT FLOW] Payload:", JSON.stringify(chatPayload));
+        console.log("     [CHAT FLOW] Payload:", JSON.stringify(chatPayload));
 
         const res = await fetch(
           `${BACKEND_URL}/api/sunduk-service/chatHistory`,
@@ -1129,7 +1129,7 @@ const uploadImageToServer = async (imageAsset) => {
           }
         );
 
-        console.log("📥 [CHAT FLOW] Response Status:", res.status);
+        console.log("     [CHAT FLOW] Response Status:", res.status);
 
         if (!res.ok) throw new Error(`Chat API error ${res.status}`);
 
@@ -1186,10 +1186,10 @@ const uploadImageToServer = async (imageAsset) => {
 
         let message = null;
 
-        /* 💬 CHAT */
-        /* 💬 CHAT */
+        /*      CHAT */
+        /*      CHAT */
         if (msgType === "CHAT" || msgType === "CHAT_MESSAGE") {
-          console.log(`💬 [Item ${index}] Processing as CHAT`);
+          console.log(`     [Item ${index}] Processing as CHAT`);
 
           // Check if this is an image message
           const isImageMessage = msgData.isImage === true;
@@ -1309,8 +1309,8 @@ const uploadImageToServer = async (imageAsset) => {
       console.log("🎉 [fetchChatHistory] Completed!");
 
     } catch (error) {
-      console.error("❌ [fetchChatHistory] Error:", error);
-      console.error("❌ [fetchChatHistory] Error Message:", error.message);
+      console.error("     [fetchChatHistory] Error:", error);
+      console.error("     [fetchChatHistory] Error Message:", error.message);
       setLoading(false);
     }
   };
@@ -1366,10 +1366,10 @@ const uploadImageToServer = async (imageAsset) => {
 
       setInputText(""); // clear text input immediately
 
-      // 🟢 Check if the input is a valid amount (only numbers allowed)
+      //      Check if the input is a valid amount (only numbers allowed)
       const isAmount = /^[0-9]*\.?[0-9]+$/.test(input); // This ensures only valid amounts like "12", "12.34", etc.
 
-      // 🟢 Normal text message
+      //      Normal text message
       if (!isAmount) {
         if (!isSocketConnected) {
           Alert.alert("Connection Error", "Please wait, connecting to chat server...");
@@ -1422,7 +1422,7 @@ const uploadImageToServer = async (imageAsset) => {
         Alert.alert("Invalid Amount", "Please enter an amount greater than zero.");
         return;
       }
-      // 💰 Amount message (Payment flow)
+      //      Amount message (Payment flow)
       else {
         const amount = parseFloat(input);
         const tempId = Date.now().toString();
@@ -1529,10 +1529,10 @@ const uploadImageToServer = async (imageAsset) => {
       let active = true;
 
       const init = async () => {
-        // 🟢 Fetch chat history first
+        //      Fetch chat history first
         await fetchChatHistory();
 
-        // 💰 Optionally also fetch transactions (if you want them merged)
+        //      Optionally also fetch transactions (if you want them merged)
         // await fetchChatTransactions();
 
         // 🔌 Now connect WebSocket for live chat
@@ -1541,8 +1541,8 @@ const uploadImageToServer = async (imageAsset) => {
         const userIdToUse = userData?.uuid || userData?.uuid || "unknownUser";
         const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number);
 
-        console.log("🚀 Connecting WebSocket for user:", userIdToUse);
-        console.log("🎯 Connecting with receiver:", receiverId);
+        console.log("     Connecting WebSocket for user:", userIdToUse);
+        console.log("     Connecting with receiver:", receiverId);
 
         connectWebSocket(
           onMessageReceived,  // when new message received
@@ -1560,7 +1560,7 @@ const uploadImageToServer = async (imageAsset) => {
 
       init();
 
-      // 🔴 Cleanup on screen unfocus
+      //    Cleanup on screen unfocus
       return () => {
         active = false;
         disconnectWebSocket();
@@ -1572,7 +1572,7 @@ const uploadImageToServer = async (imageAsset) => {
   //   Handle message received from socket
   const onMessageReceived = (message) => {
     try {
-      console.log("💬 Incoming WebSocket message:", message);
+      console.log("     Incoming WebSocket message:", message);
 
       const isImageMessage = message.isImage === true;
 
@@ -1628,7 +1628,7 @@ const uploadImageToServer = async (imageAsset) => {
   // 🧩 Listen for chat transfer status updates emitted from AuthMPIN
   useEffect(() => {
     const handleTxUpdate = ({ tempId, success, enrichedData }) => {
-      console.log("📩 Received CHAT_TX_UPDATEEEEEEEEEEEEEEEEE:", enrichedData.paymentTag);
+      console.log("     Received CHAT_TX_UPDATEEEEEEEEEEEEEEEEE:", enrichedData.paymentTag);
 
       setChatData((prev) => {
         const dateLabel = new Date().toLocaleDateString();
@@ -1659,7 +1659,7 @@ const uploadImageToServer = async (imageAsset) => {
   }, []);
 
 
-  // 💬 Render chat items
+  //      Render chat items
   const renderItem = ({ item }) => {
 
     switch (item.type) {
@@ -1684,7 +1684,7 @@ const uploadImageToServer = async (imageAsset) => {
           </View>
         );
 
-      // 🖼️ NEW: Receiver Image Message
+      //     NEW: Receiver Image Message
       case "receiverImage":
         return (
           <View style={styles.imageBubbleLeft}>
@@ -1710,7 +1710,7 @@ const uploadImageToServer = async (imageAsset) => {
           </View>
         );
 
-      // 🖼️ Sender Image Message
+      //     Sender Image Message
       case "senderImage":
         return (
           <View style={styles.imageBubbleRight}>
@@ -2122,7 +2122,7 @@ const uploadImageToServer = async (imageAsset) => {
                         contact.displayName || contact.name;
 
                       const contactNumber = contact.phoneNumbers
-                        ? contact.phoneNumbers[0].number
+                        ? formatPhoneNumber(contact.phoneNumbers[0].number)
                         : contact.phone;
 
                       // Small delay: Bettejr UI closing animation
@@ -2147,7 +2147,7 @@ const uploadImageToServer = async (imageAsset) => {
                             uuid,
                             contactNumber,
                             page: "0",
-                            size: "1",
+                            size: "10",
                             sortBy: "startDate",
                             sortDirection: "desc",
                           };
@@ -3322,7 +3322,7 @@ const styles = StyleSheet.create({
   },
 
 
-  // 🖼️ Image Bubble Styles
+  //     Image Bubble Styles
   imageBubbleRight: {
     alignSelf: "flex-end",
     backgroundColor: "#FFF8E7",
