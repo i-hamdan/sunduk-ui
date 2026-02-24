@@ -2,7 +2,7 @@
  * @format
  */
 import React from 'react';
-import { AppRegistry, Alert } from 'react-native';
+import { AppRegistry } from 'react-native';
 import App from './App';
 import { name as appName } from './app.json';
 import './global.css';
@@ -17,10 +17,10 @@ import {
   createNotificationChannel,
 } from './Allcomponents/NotificationService';
 
-// APNA BACKEND URL YAHAN DAAL DO
-const BACKEND_URL = `https://1a77-2401-4900-8821-3640-7d66-6b86-bad-4fea.ngrok-free.app`;
+// ✅ BACKEND URL - Update this with your actual backend
+const BACKEND_URL = `https://c4cf-2401-4900-8820-e39a-21e9-62f1-cb6d-5015.ngrok-free.app`;
 
-// Add polyfill here
+// ========== POLYFILLS ==========
 if (!Array.prototype.findLastIndex) {
   Array.prototype.findLastIndex = function (predicate, thisArg) {
     for (let i = this.length - 1; i >= 0; i--) {
@@ -32,63 +32,72 @@ if (!Array.prototype.findLastIndex) {
   };
 }
 
-// Create notification channel on app start
+// ========== CREATE NOTIFICATION CHANNEL ==========
 createNotificationChannel();
 
-// Handle background messages
-messaging().setBackgroundMessageHandler(async remoteMessage => {
-  console.log('📨 Message handled in the background!', remoteMessage);
+// ========== 1. BACKGROUND MESSAGE HANDLER FUNCTION ==========
+// This function will be called when app is in background/quit
+async function onMessageReceived(remoteMessage) {
+  console.log('📨 Background message received:', remoteMessage);
 
-  // Check if this is an AutoPay confirmation notification
-  if (remoteMessage.data?.type === 'AUTO_PAY_CONFIRMATION') {
-    await displayAutoPayNotification(remoteMessage);
+  try {
+    // ✅ Check if it's AutoPay confirmation (data-only message)
+    if (remoteMessage.data?.type === 'AUTO_PAY_CONFIRMATION') {
+      console.log('🔔 Displaying AutoPay notification from background');
+      await displayAutoPayNotification(remoteMessage);
+    }
+  } catch (error) {
+    console.error('❌ Error in background handler:', error);
   }
-});
 
-// Handle background notification button presses (Yes/No)
+  // ✅ IMPORTANT: Must return a promise
+  return Promise.resolve();
+}
+
+// ========== 2. REGISTER BACKGROUND MESSAGE HANDLER ==========
+messaging().setBackgroundMessageHandler(onMessageReceived);
+
+// ========== 3. REGISTER HEADLESS TASK ==========
+// This is required for Android when app is killed
+AppRegistry.registerHeadlessTask(
+  'ReactNativeFirebaseMessagingHeadlessTask',
+  () => onMessageReceived
+);
+
+// ========== 4. BACKGROUND NOTIFICATION EVENT HANDLER ==========
+// Triggered when user clicks Yes/No buttons while app is in background/quit
 notifee.onBackgroundEvent(async ({ type, detail }) => {
-  console.log('📨 Background notification event:', type, detail);
+  console.log('📨 Background notification event:', type);
 
   if (type === EventType.ACTION_PRESS) {
+    console.log('✅ User pressed action button:', detail.pressAction?.id);
     await handleNotificationAction(detail, BACKEND_URL);
   }
 
   if (type === EventType.DISMISSED) {
-    console.log('Notification dismissed by user');
+    console.log('❌ Notification dismissed by user');
   }
 });
 
-// Handle notification that opened the app (from quit)
+// ========== 5. HANDLE APP OPENED FROM NOTIFICATION (QUIT STATE) ==========
 messaging()
   .getInitialNotification()
   .then(remoteMessage => {
     if (remoteMessage) {
-      console.log('App opened from quit state via notification:', remoteMessage.notification);
+      console.log('🚀 App opened from quit state via notification');
+      console.log('Data:', remoteMessage.data);
+      
+      // Handle navigation or actions here if needed
+      // Example: Navigate to specific screen based on notification type
     }
   });
 
-// Foreground listener
-messaging().onMessage(async remoteMessage => {
-  console.log('Foreground message received:', remoteMessage);
-
-  // Check if this is an AutoPay confirmation notification
-  if (remoteMessage.data?.type === 'AUTO_PAY_CONFIRMATION') {
-    // Display interactive notification with Yes/No buttons
-    await displayAutoPayNotification(remoteMessage);
-  } else {
-    // Regular notification - show simple alert
-    Alert.alert(
-      remoteMessage.notification?.title || 'New Message',
-      remoteMessage.notification?.body || 'You have a new notification'
-    );
-  }
-});
-
-// Wrap app in context provider
+// ========== 6. WRAP APP IN CONTEXT PROVIDER ==========
 const RootApp = () => (
   <AppProvider>
     <App />
   </AppProvider>
 );
 
+// ========== 7. REGISTER APP COMPONENT ==========
 AppRegistry.registerComponent(appName, () => RootApp);

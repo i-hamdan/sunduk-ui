@@ -22,50 +22,56 @@ export const createNotificationChannel = async () => {
 
 // Display confirmation notification with Yes/No buttons
 export const displayAutoPayNotification = async (remoteMessage) => {
-  const { notification, data } = remoteMessage;
+  const { data } = remoteMessage;
 
-  const title = notification?.title || 'AutoPay Confirmation Required';
-  const body = notification?.body || 'Do you want to approve this payment?';
-  const confirmationId = data?.confirmationId;
-  const reminderId = data?.reminderId;
-  const amount = data?.amount;
-  const type = data?.type;
+  // ✅ Get title and body from data payload
+  const title = data?.title || 'AutoPay Confirmation Required';
+  const body = data?.body || 'Do you want to approve this payment?';
+  
+  // ✅ Extract and convert values to strings (handle undefined)
+  const confirmationId = String(data?.confirmationId || '');
+  const reminderId = data?.reminderId ? String(data.reminderId) : '';
+  const amount = data?.amount ? String(data.amount) : '';
+  const contactName = data?.contactName ? String(data.contactName) : '';
+  const type = String(data?.type || 'AUTO_PAY_CONFIRMATION');
+
+  console.log('📨 Displaying AutoPay notification:', {
+    confirmationId,
+    reminderId,
+    amount,
+    contactName,
+    type,
+  });
 
   try {
+    // ✅ Build notification data - only include non-empty strings
+    const notificationData = {
+      type: type,
+      confirmationId: confirmationId,
+    };
+
+    // Only add optional fields if they exist and are non-empty
+    if (reminderId) notificationData.reminderId = reminderId;
+    if (amount) notificationData.amount = amount;
+    if (contactName) notificationData.contactName = contactName;
+
+    console.log('📦 Notification data being sent:', notificationData);
+
     await notifee.displayNotification({
-      id: confirmationId, // Use confirmationId as notification ID
+      id: confirmationId,
       title: title,
       body: body,
-      data: {
-        confirmationId,
-        reminderId,
-        amount,
-        type,
-      },
+      data: notificationData, // ✅ Only includes defined string values
       android: {
         channelId: CHANNEL_ID,
         importance: AndroidImportance.HIGH,
-
-        // Persistent notification - won't auto dismiss
         ongoing: true,
         autoCancel: false,
-
-        // Category for action buttons
         category: AndroidCategory.ALARM,
-
-        // Visibility
         visibility: AndroidVisibility.PUBLIC,
-
-        // Small icon (use your app icon)
         smallIcon: 'ic_launcher',
-
-        // Color
         color: '#C7A348',
-
-        // Notification will auto-cancel after 30 minutes
-        timeoutAfter: 30 * 60 * 1000, // 30 minutes
-
-        // Action buttons - YES and NO
+        timeoutAfter: 30 * 60 * 1000,
         actions: [
           {
             title: '✓ Yes, Approve',
@@ -80,17 +86,16 @@ export const displayAutoPayNotification = async (remoteMessage) => {
             },
           },
         ],
-
-        // Style
         pressAction: {
           id: 'default',
         },
       },
     });
 
-    console.log('AutoPay notification displayed:', confirmationId);
+    console.log('✅ AutoPay notification displayed:', confirmationId);
   } catch (error) {
-    console.error('Error displaying notification:', error);
+    console.error('❌ Error displaying notification:', error);
+    console.error('❌ Error details:', JSON.stringify(error, null, 2));
   }
 };
 
@@ -98,12 +103,21 @@ export const displayAutoPayNotification = async (remoteMessage) => {
 export const handleNotificationAction = async (detail, BACKEND_URL) => {
   const { notification, pressAction } = detail;
 
+  console.log('🔔 handleNotificationAction called');
+  console.log('📦 Notification detail:', notification);
+  console.log('👆 Press action:', pressAction);
+
   if (!notification?.data) {
-    console.log('No notification data found');
+    console.log('❌ No notification data found');
     return;
   }
 
   const { confirmationId } = notification.data;
+
+  if (!confirmationId) {
+    console.log('❌ No confirmationId found in notification data');
+    return;
+  }
 
   try {
     // Get user UUID from AsyncStorage
@@ -112,7 +126,7 @@ export const handleNotificationAction = async (detail, BACKEND_URL) => {
     const uuid = userData?.uuid;
 
     if (!uuid) {
-      console.warn('User UUID not found');
+      console.warn('❌ User UUID not found');
       return;
     }
 
@@ -121,11 +135,11 @@ export const handleNotificationAction = async (detail, BACKEND_URL) => {
     if (pressAction?.id === 'yes_action') {
       // YES button pressed
       confirmValue = 'true';
-      console.log('User pressed YES for confirmationId:', confirmationId);
+      console.log('✅ User pressed YES for confirmationId:', confirmationId);
     } else if (pressAction?.id === 'no_action') {
       // NO button pressed
       confirmValue = 'false';
-      console.log('User pressed NO for confirmationId:', confirmationId);
+      console.log('❌ User pressed NO for confirmationId:', confirmationId);
     }
 
     if (confirmValue !== null) {
@@ -137,7 +151,7 @@ export const handleNotificationAction = async (detail, BACKEND_URL) => {
         confirm: confirmValue,
       };
 
-      console.log('Sending to backend:', requestBody);
+      console.log('📤 Sending to backend:', requestBody);
 
       const response = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
         method: 'POST',
@@ -148,7 +162,7 @@ export const handleNotificationAction = async (detail, BACKEND_URL) => {
       });
 
       const result = await response.json();
-      console.log('Backend response:', result);
+      console.log('📥 Backend response:', result);
 
       // Show success feedback notification
       await notifee.displayNotification({
@@ -168,9 +182,10 @@ export const handleNotificationAction = async (detail, BACKEND_URL) => {
     // Cancel the original notification
     if (confirmationId) {
       await notifee.cancelNotification(confirmationId);
+      console.log('🗑️ Original notification cancelled');
     }
   } catch (error) {
-    console.error('Error handling notification action:', error);
+    console.error('❌ Error handling notification action:', error);
 
     // Show error notification
     await notifee.displayNotification({

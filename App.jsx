@@ -137,9 +137,7 @@ function App() {
     return () => unsubscribeForeground();
   }, [BACKEND_URL]);
 
-
-
- // 2. Main FCM Setup
+  // ========== 2. MAIN FCM SETUP ==========
   useEffect(() => {
     let unsubscribeOnMessage = null;
     let unsubscribeOnOpen = null;
@@ -184,19 +182,19 @@ function App() {
           console.log("FCM Token update status:", response.status);
         }
 
-        // --- HANDLE FOREGROUND MESSAGES ---
+        // ========== ✅ UPDATED: HANDLE FOREGROUND MESSAGES ==========
         unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
-          console.log('Foreground message received:', remoteMessage);
+          console.log('📨 Foreground message received:', remoteMessage);
 
-          // Check if it's the specific AutoPay confirmation type
+          // ✅ Check data.type (not notification)
           if (remoteMessage.data?.type === 'AUTO_PAY_CONFIRMATION') {
-            // Show interactive notification with buttons
+            console.log('🔔 Showing AutoPay confirmation notification');
             await displayAutoPayNotification(remoteMessage);
           } else {
-            // Standard notification: Show Alert
+            // ✅ Other notifications - check data first, fallback to notification
             Alert.alert(
-              remoteMessage.notification?.title || "New Notification",
-              remoteMessage.notification?.body || "You have a new message."
+              remoteMessage.data?.title || remoteMessage.notification?.title || "New Notification",
+              remoteMessage.data?.body || remoteMessage.notification?.body || "You have a new message."
             );
           }
         });
@@ -225,7 +223,7 @@ function App() {
     };
   }, [BACKEND_URL]);
 
-  // 3. Keyboard listener
+  // ========== 3. KEYBOARD LISTENER ==========
   useEffect(() => {
     const showSub = Keyboard.addListener("keyboardDidShow", () => {
       keyboardVisibleRef.current = true;
@@ -240,7 +238,6 @@ function App() {
     };
   }, []);
 
-  
   function PotsStack() {
     return (
       <>
