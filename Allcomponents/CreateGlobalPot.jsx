@@ -295,7 +295,6 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
             formData.append("potScope", isPrivate ? "PRIVATE" : "PUBLIC");
             formData.append("caseTitle", title.trim());
             formData.append("caseCategory", selectedCategory?.toUpperCase() || "");
-            formData.append("potScope", "PUBLIC");
             formData.append("caseRequirementType", selectedType?.toUpperCase() || "NORMAL");
             formData.append(
                 "potStatus",

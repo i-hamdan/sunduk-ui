@@ -163,7 +163,7 @@ const toCard = (tile) => {
   const raised = Number(tile?.currentBalance || 0);
   const goal = Number(tile?.goalAmount || 0);
 
-// console.log(tile,'tileeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee');
+console.log(tile,'tileeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee');
 
 
   return {
