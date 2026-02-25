@@ -60,17 +60,17 @@ const getInitials = (nameOrId = '') => {
   // name
   const parts = raw.split(' ').filter(Boolean);
   const first = parts[0]?.[0]?.toUpperCase() || '';
-  const last = parts.length > 1 ? parts[parts.length - 1]?.[0]?.toUpperCase() : '';
+  const last =
+    parts.length > 1 ? parts[parts.length - 1]?.[0]?.toUpperCase() : '';
   return (first + last) || 'U';
 };
 
 export default function UserProfile({navigation, route}) {
-  const {userData, setUserData} = useContext(AppContext);
+  const {userData} = useContext(AppContext);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // ✅ User info state
   const [userInfo, setUserInfo] = useState({
     fullName: '',
     email: '',
@@ -78,20 +78,18 @@ export default function UserProfile({navigation, route}) {
     profilePhoto: '',
   });
 
-  // ✅ FIXED: Load from AsyncStorage & Context (NO hardcoded MPIN API call)
+  // ✅ FIXED: Load from AsyncStorage & Context (no MPIN needed here)
   const loadUserData = async () => {
     try {
       setLoading(true);
       log('🔄 UserProfile: Loading user data...');
 
-      // ✅ Priority 1: AsyncStorage (PersonalInfo saves here after MPIN verification)
+      // Priority 1: AsyncStorage
       const storedData = await AsyncStorage.getItem('userData');
-      
       if (storedData) {
         const parsed = JSON.parse(storedData);
         log('📥 AsyncStorage data =>', parsed);
 
-        // If we have data, use it
         if (parsed.fullName || parsed.email || parsed.phoneNumber) {
           setUserInfo({
             fullName: parsed.fullName || '',
@@ -100,12 +98,11 @@ export default function UserProfile({navigation, route}) {
             profilePhoto: parsed.profilePhoto || '',
           });
           log('✅ Data loaded from AsyncStorage');
-          setLoading(false);
           return;
         }
       }
 
-      // ✅ Priority 2: Context userData
+      // Priority 2: Context
       if (userData) {
         log('📌 Using context userData =>', userData);
         setUserInfo({
@@ -116,7 +113,6 @@ export default function UserProfile({navigation, route}) {
         });
         log('✅ Data loaded from Context');
       }
-
     } catch (error) {
       log('❌ Load user data error =>', error?.message);
     } finally {
@@ -124,13 +120,11 @@ export default function UserProfile({navigation, route}) {
     }
   };
 
-  // ✅ Load on mount
   useEffect(() => {
     loadUserData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅ Refresh when screen focuses (important for getting updated data)
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
       log('🔄 UserProfile focused - refreshing data');
@@ -141,14 +135,12 @@ export default function UserProfile({navigation, route}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigation]);
 
-  // ✅ Display values with fallbacks
   const displayName = userInfo.fullName?.trim() || 'User';
   const displayEmail = userInfo.email || 'Not available';
-  
-  // ✅ Avatar initials source (prioritize fullName, then email, then phone)
-  const initialsSource = userInfo.fullName || userInfo.email || userInfo.phoneNumber || '';
 
-  // Debug log
+  const initialsSource =
+    userInfo.fullName || userInfo.email || userInfo.phoneNumber || '';
+
   log('📊 Current display:', {
     fullName: displayName,
     email: displayEmail,
@@ -161,10 +153,9 @@ export default function UserProfile({navigation, route}) {
       <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity 
-            style={{width: scale(30)}} 
-            onPress={() => navigation.goBack()}
-          >
+          <TouchableOpacity
+            style={{width: scale(30)}}
+            onPress={() => navigation.goBack()}>
             <HugeiconsIcon icon={ArrowLeft02Icon} color="#fff" size={28} />
           </TouchableOpacity>
 
@@ -184,7 +175,9 @@ export default function UserProfile({navigation, route}) {
                     navigation.navigate('AuthMPIN', {
                       requestType: 'USER_DETAILS',
                       onSuccess: () =>
-                        navigation.replace('PersonalInfo', {mpinVerified: true}),
+                        navigation.replace('PersonalInfo', {
+                          mpinVerified: true,
+                        }),
                     })
                   }>
                   {/* Avatar */}
@@ -208,27 +201,36 @@ export default function UserProfile({navigation, route}) {
                     <Text style={styles.userName} numberOfLines={1}>
                       {displayName}
                     </Text>
+
                     <View style={styles.upiContainer}>
                       <Text style={styles.userUpi} numberOfLines={1}>
                         {displayEmail}
                       </Text>
+
                       <TouchableOpacity
                         style={styles.copyButton}
                         onPress={(e) => {
                           e.stopPropagation();
                           if (userInfo.email) {
                             Clipboard.setString(userInfo.email);
-                            ToastAndroid.show('Email copied!', ToastAndroid.SHORT);
+                            ToastAndroid.show(
+                              'Email copied!',
+                              ToastAndroid.SHORT,
+                            );
                           }
                         }}>
-                        <HugeiconsIcon icon={Copy01Icon} color="#FFFFFF75" size={20} />
+                        <HugeiconsIcon
+                          icon={Copy01Icon}
+                          color="#FFFFFF75"
+                          size={20}
+                        />
                       </TouchableOpacity>
                     </View>
                   </View>
                 </TouchableOpacity>
 
                 {/* QR Code */}
-                <TouchableOpacity style={styles.qrButton}>
+                <TouchableOpacity style={styles.qrButton} activeOpacity={0.9}>
                   <QRCode
                     value={userInfo.email || 'sunduk-user'}
                     size={moderateScale(60)}
@@ -248,7 +250,11 @@ export default function UserProfile({navigation, route}) {
           <View style={styles.itemRow}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={SchoolBell02Icon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={SchoolBell02Icon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>Notification</Text>
@@ -264,92 +270,136 @@ export default function UserProfile({navigation, route}) {
           </View>
 
           {/* Statement & services */}
-          <TouchableOpacity 
-            style={styles.itemRow} 
-            onPress={() => navigation.navigate('ShariaFunds')}
-          >
+          <TouchableOpacity
+            style={styles.itemRow}
+            onPress={() => navigation.navigate('ShariaFunds')}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={BookEditIcon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={BookEditIcon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>Statement & services</Text>
                 <Text style={styles.itemSubtitle}>Account statement and more</Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={scale(24)}
+              color="#C199454D"
+            />
           </TouchableOpacity>
 
           {/* Terms & Condition */}
-          <TouchableOpacity 
-            style={styles.itemRow} 
-            onPress={() => navigation.navigate('TermsAndConditions')}
-          >
+          <TouchableOpacity
+            style={styles.itemRow}
+            onPress={() => navigation.navigate('TermsAndConditions')}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={NoteIcon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={NoteIcon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>Terms & Condition</Text>
-                <Text style={styles.itemSubtitle}>Ensure you read all terms carefully</Text>
+                <Text style={styles.itemSubtitle}>
+                  Ensure you read all terms carefully
+                </Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={scale(24)}
+              color="#C199454D"
+            />
           </TouchableOpacity>
 
           {/* Change Password */}
-          <TouchableOpacity 
-            style={styles.itemRow} 
-            onPress={() => navigation.navigate('ChangePasswordScreen')}
-          >
+          <TouchableOpacity
+            style={styles.itemRow}
+            onPress={() => navigation.navigate('ChangePasswordScreen')}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={SecurityCheckIcon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={SecurityCheckIcon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>Change Password</Text>
                 <Text style={styles.itemSubtitle}>Manage Password</Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={scale(24)}
+              color="#C199454D"
+            />
           </TouchableOpacity>
 
           {/* My Global Pots */}
           <TouchableOpacity style={styles.itemRow}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={MoneyBag01Icon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={MoneyBag01Icon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>My Global Pots</Text>
                 <Text style={styles.itemSubtitle}>Manage your global pots</Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={scale(24)}
+              color="#C199454D"
+            />
           </TouchableOpacity>
 
           {/* My contribution & followed */}
           <TouchableOpacity style={styles.itemRow}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={CharityIcon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={CharityIcon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>My Contribution & followed</Text>
-                <Text style={styles.itemSubtitle}>Manage your contribution in global pots</Text>
+                <Text style={styles.itemSubtitle}>
+                  Manage your contribution in global pots
+                </Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={scale(24)}
+              color="#C199454D"
+            />
           </TouchableOpacity>
 
           {/* Privacy & Policy */}
-          <TouchableOpacity 
-            style={styles.itemRow} 
-            onPress={() => navigation.navigate('PrivacyPolicyPage')}
-          >
+          <TouchableOpacity
+            style={styles.itemRow}
+            onPress={() => navigation.navigate('PrivacyPolicyPage')}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={PolicyIcon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={PolicyIcon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>Privacy & Policy</Text>
@@ -359,61 +409,86 @@ export default function UserProfile({navigation, route}) {
           </TouchableOpacity>
 
           {/* Change MPIN */}
-          <TouchableOpacity 
-            style={styles.itemRow} 
-            onPress={() => navigation.navigate('ChangeMPINScreen')}
-          >
+          <TouchableOpacity
+            style={styles.itemRow}
+            onPress={() => navigation.navigate('ChangeMPINScreen')}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={SecurityCheckIcon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={SecurityCheckIcon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>Change MPIN</Text>
                 <Text style={styles.itemSubtitle}>Manage MPIN</Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={scale(24)}
+              color="#C199454D"
+            />
           </TouchableOpacity>
 
           {/* Settings */}
           <TouchableOpacity style={styles.itemRow}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={Settings01Icon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={Settings01Icon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>Settings</Text>
                 <Text style={styles.itemSubtitle}>Delete account</Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={scale(24)}
+              color="#C199454D"
+            />
           </TouchableOpacity>
 
           {/* Help and Support */}
-          <TouchableOpacity 
-            style={styles.itemRow} 
-            onPress={() => navigation.navigate('FAQ')}
-          >
+          <TouchableOpacity
+            style={styles.itemRow}
+            onPress={() => navigation.navigate('FAQ')}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={MessageQuestionIcon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={MessageQuestionIcon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>Help and Support</Text>
                 <Text style={styles.itemSubtitle}>FAQ</Text>
               </View>
             </View>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={scale(24)} color="#C199454D" />
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={scale(24)}
+              color="#C199454D"
+            />
           </TouchableOpacity>
 
           {/* App Update */}
-          <TouchableOpacity 
-            style={styles.itemRow} 
-            onPress={() => navigation.navigate('TechnologyPvt')}
-          >
+          <TouchableOpacity
+            style={styles.itemRow}
+            onPress={() => navigation.navigate('TechnologyPvt')}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={SolarEnergyIcon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={SolarEnergyIcon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>
                 <Text style={styles.itemTitle}>App Update available</Text>
@@ -425,13 +500,16 @@ export default function UserProfile({navigation, route}) {
           </TouchableOpacity>
 
           {/* Logout */}
-          <TouchableOpacity 
-            style={styles.menuItem} 
-            onPress={() => setShowLogoutModal(true)}
-          >
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => setShowLogoutModal(true)}>
             <View style={styles.itemLeft}>
               <View style={styles.iconBadge}>
-                <HugeiconsIcon icon={LogoutCircle01Icon} size={scale(24)} color="#C19945" />
+                <HugeiconsIcon
+                  icon={LogoutCircle01Icon}
+                  size={scale(24)}
+                  color="#C19945"
+                />
               </View>
               <View>
                 <Text style={styles.itemTitle}>Logout</Text>
@@ -442,19 +520,16 @@ export default function UserProfile({navigation, route}) {
         </View>
       </ScrollView>
 
-      <LogoutModal 
-        visible={showLogoutModal} 
-        onClose={() => setShowLogoutModal(false)} 
+      <LogoutModal
+        visible={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
       />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1, 
-    backgroundColor: '#FFFFFF',
-  },
+  container: {flex: 1, backgroundColor: '#FFFFFF'},
   header: {
     backgroundColor: '#C19945',
     paddingHorizontal: scale(10),
@@ -480,11 +555,7 @@ const styles = StyleSheet.create({
     marginLeft: scale(10),
     fontSize: moderateScale(14),
   },
-  profileInfoContainer: {
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    flex: 1,
-  },
+  profileInfoContainer: {flexDirection: 'row', alignItems: 'center', flex: 1},
   avatarContainer: {
     width: moderateScale(50),
     height: moderateScale(50),
@@ -506,20 +577,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginTop: scale(4),
   },
-  nameSection: {
-    marginLeft: scale(12), 
-    flex: 1, 
-    marginRight: scale(8),
-  },
-  upiContainer: {
-    flexDirection: 'row', 
-    alignItems: 'center',
-  },
-  userName: {
-    color: '#fff', 
-    fontSize: moderateScale(18), 
-    fontWeight: '500',
-  },
+  nameSection: {marginLeft: scale(12), flex: 1, marginRight: scale(8)},
+  upiContainer: {flexDirection: 'row', alignItems: 'center'},
+  userName: {color: '#fff', fontSize: moderateScale(18), fontWeight: '500'},
   userUpi: {
     color: '#fff',
     fontSize: moderateScale(12),
@@ -527,9 +587,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.1,
     flex: 1,
   },
-  copyButton: {
-    marginLeft: scale(6),
-  },
+  copyButton: {marginLeft: scale(6)},
   qrButton: {
     backgroundColor: '#fff',
     width: moderateScale(70),
@@ -556,12 +614,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: verticalScale(4),
   },
-  itemLeft: {
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    gap: scale(10), 
-    flex: 1,
-  },
+  itemLeft: {flexDirection: 'row', alignItems: 'center', gap: scale(10), flex: 1},
   iconBadge: {
     width: moderateScale(40),
     height: moderateScale(40),
@@ -577,16 +630,8 @@ const styles = StyleSheet.create({
     shadowRadius: 3.5,
     elevation: 15,
   },
-  itemTitle: {
-    color: '#000', 
-    fontSize: moderateScale(15), 
-    fontWeight: '400',
-  },
-  itemSubtitle: {
-    color: '#C5C5C5', 
-    fontSize: moderateScale(10), 
-    fontWeight: '400',
-  },
+  itemTitle: {color: '#000', fontSize: moderateScale(15), fontWeight: '400'},
+  itemSubtitle: {color: '#C5C5C5', fontSize: moderateScale(10), fontWeight: '400'},
   versionPill: {
     marginLeft: scale(14),
     backgroundColor: 'rgba(193, 153, 69, 0.3)',
@@ -596,11 +641,7 @@ const styles = StyleSheet.create({
     shadowColor: '#C19945',
     elevation: 16,
   },
-  versionText: {
-    color: '#C19945', 
-    fontSize: moderateScale(10), 
-    fontWeight: '700',
-  },
+  versionText: {color: '#C19945', fontSize: moderateScale(10), fontWeight: '700'},
   menuItem: {
     paddingVertical: verticalScale(8),
     flexDirection: 'row',

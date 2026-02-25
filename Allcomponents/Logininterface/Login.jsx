@@ -1,4 +1,4 @@
-// LoginFlow.js (RN 0.80.2) - UPDATED with Correct Deep Link Flow
+// LoginFlow.js (RN 0.80.2) - UPDATED with FullName from Cookies
 //
 // DEEP LINK RULES:
 // 1) islamicbank://login-success → Check isMpinCreated → Home OR CreateMPINScreen
@@ -272,21 +272,41 @@ export default function LoginFlow() {
     });
   };
 
+  // ✅ UPDATED FUNCTION - Now extracts fullName from cookies
   const buildUserFromCookies = async () => {
     const cookies = await CookieManager.get(BASE_URL);
     log('Cookies after login =>', cookies);
 
+    // Extract values
     const uuid = cookies?.user_uuid?.value || '';
+    
+    // ✅ Decode username cookie (abdullah+khan → abdullah khan)
+    const rawUsername = cookies?.username?.value || '';
+    const fullName = rawUsername 
+      ? decodeURIComponent(rawUsername.replace(/\+/g, ' '))
+      : '';
+    
+    // ✅ Check MPIN status from cookie (string to boolean)
+    const mpinCookie = cookies?.is_mpin_created?.value || 'false';
+    const isMpinCreated = mpinCookie.toLowerCase() === 'true';
+    
+    // Phone if available in cookies
+    const phoneFromCookie = 
+      cookies?.phone_number?.value || 
+      cookies?.phoneNumber?.value || 
+      '';
+
     const user = {
       uuid,
-      phoneNumber: isMobile ? identifier : '',
+      phoneNumber: phoneFromCookie || (isMobile ? identifier : ''),
       email: !isMobile ? identifier : '',
-      fullName: '',
-      isMpinCreated: true,
+      fullName: fullName,  // ✅ NOW HAS VALUE!
+      isMpinCreated: isMpinCreated,
     };
 
-    log('User built from cookies =>', {
+    log('✅ User data from cookies:', {
       uuid: user.uuid,
+      fullName: user.fullName || 'EMPTY',
       isMpinCreated: user.isMpinCreated,
       phoneNumber: maskIdentifier(user.phoneNumber),
       email: maskIdentifier(user.email),
@@ -323,7 +343,6 @@ export default function LoginFlow() {
   };
 
   // ✅ LOGIN Deep Link Handler (login-success)
-  // Existing user - check isMpinCreated
   const handleLoginDeepLink = async (params) => {
     log('📱 Handling LOGIN deep link (login-success)');
 
@@ -353,7 +372,6 @@ export default function LoginFlow() {
 
     await saveUserAndCookie(user, jsessionid);
 
-    // Navigation based on isMpinCreated flag
     if (isMpinCreated) {
       log('✅ MPIN exists - Going to Home');
       navigateHome();
@@ -364,7 +382,6 @@ export default function LoginFlow() {
   };
 
   // ✅ SIGNUP Deep Link Handler (signup-profile)
-  // New user - Go to SignupProfile form first, then CreateMPIN
   const handleSignupDeepLink = async (params) => {
     log('📱 Handling SIGNUP deep link (signup-profile)');
 
@@ -376,7 +393,6 @@ export default function LoginFlow() {
 
     if (!jsessionid) throw new Error('No session ID received');
 
-    // New signup - isMpinCreated is always false
     const user = {
       email: userEmail,
       fullName,
@@ -394,7 +410,6 @@ export default function LoginFlow() {
 
     await saveUserAndCookie(user, jsessionid);
 
-    // ✅ New signup - Go to SignupProfile form (NOT CreateMPINScreen directly)
     log('🆕 New Signup - Going to SignupProfile form');
     navigation.navigate('SignupProfile', {
       fromGoogleLogin: true,
@@ -404,15 +419,13 @@ export default function LoginFlow() {
       fullName,
       phoneNumber,
       uuid,
-      // SignupProfile ke Continue button se CreateMPINScreen jayega
     });
   };
 
-  // ✅ Main Deep Link Handler - Routes to appropriate handler
+  // ✅ Main Deep Link Handler
   const handleDeepLink = async ({url}) => {
     if (!url) return;
 
-    // Avoid double processing
     if (handledDeepLinksRef.current.has(url)) {
       log('Deep link ignored (already handled)');
       return;
@@ -426,26 +439,20 @@ export default function LoginFlow() {
 
       const {host, params} = parseDeepLink(url);
 
-      // Allow only our known hosts
       if (host && !DEEPLINK_HOSTS.has(host)) {
         log('Deep link host ignored =>', host);
         return;
       }
 
-      // Check for 'next' parameter (backend may send this)
       const next = params.get('next') || params.get('landing') || '';
 
       log('📍 Deep link details:', {host, next});
 
-      // ✅ ROUTING LOGIC
       if (host === 'signup-profile' || next.toLowerCase() === 'signup-profile') {
-        // New signup - go to SignupProfile form
         await handleSignupDeepLink(params);
       } else if (host === 'login-success' || host === 'oauth2redirect') {
-        // Existing login - check isMpinCreated
         await handleLoginDeepLink(params);
       } else {
-        // Fallback - treat as login
         log('⚠️ Unknown host, treating as login');
         await handleLoginDeepLink(params);
       }
@@ -498,7 +505,7 @@ export default function LoginFlow() {
     }
   };
 
-  // ✅ Listen for both deep links
+  // ✅ Listen for deep links
   useEffect(() => {
     const sub = Linking.addEventListener('url', (event) => {
       const u = event?.url || '';
@@ -630,7 +637,10 @@ export default function LoginFlow() {
 
       await postJson('login', loginBody);
 
+      // ✅ Build user from cookies (NOW INCLUDES FULLNAME!)
       const user = await buildUserFromCookies();
+      
+      // ✅ Save to Context & AsyncStorage
       setUserData?.(user);
       await AsyncStorage.setItem('userData', JSON.stringify(user));
       await persistRememberMe();

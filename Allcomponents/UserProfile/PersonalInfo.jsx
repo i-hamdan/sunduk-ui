@@ -1,4 +1,5 @@
-import React, {useState, useEffect, useContext, useMemo} from 'react';
+import React, {useState, useEffect, useContext} from 'react';
+import {AppContext} from '../ContextApi';
 import {
   View,
   Text,
@@ -7,22 +8,22 @@ import {
   TextInput,
   ScrollView,
   Platform,
+  ActivityIndicator,
   StatusBar,
   Alert,
   PermissionsAndroid,
   ToastAndroid,
   Image,
-  ActivityIndicator,
 } from 'react-native';
 import {moderateScale, scale, verticalScale} from 'react-native-size-matters';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {HugeiconsIcon} from '@hugeicons/react-native';
 import {
   EditUser02Icon,
+  CheckmarkCircle01Icon,
   Calendar03Icon,
   ViewIcon,
   ViewOffSlashIcon,
-  CheckmarkCircle01Icon,
 } from '@hugeicons/core-free-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -31,57 +32,17 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import CommonHeader from '../../Allcomponents/Reuseble componenets/CommonHeader';
-import {AppContext} from '../ContextApi';
 
 const GOLD = '#C19945';
-
-// ---------------- LOG HELPERS ----------------
-const now = () => new Date().toISOString().slice(11, 19);
-const log = (...args) => console.log(`[${now()}]`, ...args);
-
-const ensureHttps = (hostOrUrl = '') => {
-  let v = String(hostOrUrl).trim();
-  if (!v) return '';
-  v = v.replace(/\/+$/, '');
-  if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
-  return v;
-};
-
-// ✅ Better initials with fallbacks (name/email/phone)
-const getInitials = (nameOrId = '') => {
-  const raw = String(nameOrId || '').trim();
-  if (!raw) return 'U';
-
-  // email
-  if (raw.includes('@')) {
-    const u = raw.split('@')[0] || '';
-    const a = (u[0] || 'U').toUpperCase();
-    const b = (u[1] || '').toUpperCase();
-    return (a + b).trim() || 'U';
-  }
-
-  // phone
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length >= 2) return `${digits[0]}${digits[1]}`;
-
-  // name
-  const parts = raw.split(' ').filter(Boolean);
-  const first = parts[0]?.[0]?.toUpperCase() || '';
-  const last = parts.length > 1 ? parts[parts.length - 1]?.[0]?.toUpperCase() : '';
-  return (first + last) || 'U';
-};
 
 const PersonalInfoScreen = ({navigation, route}) => {
   const {userData, setUserData, BACKEND_URL} = useContext(AppContext);
 
-  const BASE_URL = useMemo(() => ensureHttps(BACKEND_URL), [BACKEND_URL]);
-  const API_ROOT = useMemo(() => (BASE_URL ? `${BASE_URL}/api/sunduk-service` : ''), [BASE_URL]);
-
   const [isEditingPersonal, setIsEditingPersonal] = useState(false);
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [loading, setLoading] = useState(true);
 
   const [revealedFields, setRevealedFields] = useState({
     dob: false,
@@ -92,12 +53,15 @@ const PersonalInfoScreen = ({navigation, route}) => {
   });
 
   const toggleRevealField = (fieldName) => {
-    setRevealedFields(prev => ({...prev, [fieldName]: !prev[fieldName]}));
+    setRevealedFields((prev) => ({
+      ...prev,
+      [fieldName]: !prev[fieldName],
+    }));
   };
 
   const [userInfo, setUserInfo] = useState({
     fullName: '',
-    dob: '',
+    dob: 'N/A',
     email: '',
     mobile: '',
     presentAddress: '',
@@ -105,295 +69,62 @@ const PersonalInfoScreen = ({navigation, route}) => {
     profilePhoto: '',
   });
 
-  // ---------------- LOGS: mount ----------------
-  useEffect(() => {
-    log('🟡 PersonalInfo mounted');
-    log('route.params =>', route?.params);
-    log('context userData =>', userData);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // -------- helpers --------
+  function formatPhoneNumber(number) {
+    if (!number) return '';
+    let cleaned = String(number)
+      .replace(/\s+/g, '')
+      .replace(/[^0-9+]/g, '');
 
-  // ✅ MPIN gate
-  useEffect(() => {
-    if (!route?.params?.mpinVerified) {
-      log('🔒 MPIN not verified => redirecting to AuthMPIN');
-      navigation.replace('AuthMPIN', {
-        requestType: 'USER_DETAILS',
-        onSuccess: () =>
-          navigation.replace('PersonalInfo', {
-            mpinVerified: true,
-          }),
-      });
-    } else {
-      log('✅ MPIN already verified');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!cleaned.startsWith('+')) cleaned = '+91' + cleaned;
+    cleaned = cleaned.replace(/^(\+91)0+/, '$1');
+    return cleaned;
+  }
 
-  // ✅ Parse DOB from "11 Feb 2026" format
-  const parseDobString = (dobString) => {
-    if (!dobString || dobString === 'N/A') return '';
-    
-    const dobParts = dobString.split(' ');
-    if (dobParts.length === 3) {
-      const months = {
-        Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
-        Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
-      };
-      const day = parseInt(dobParts[0]);
-      const month = months[dobParts[1]];
-      const year = parseInt(dobParts[2]);
-      if (!isNaN(day) && month !== undefined && !isNaN(year)) {
-        return new Date(year, month, day);
-      }
+  const getInitials = (name) => {
+    const raw = String(name || '').trim();
+    if (!raw) return '';
+    const parts = raw.split(' ').filter(Boolean);
+    const first = parts[0]?.[0]?.toUpperCase() || '';
+    const last =
+      parts.length > 1 ? parts[parts.length - 1]?.[0]?.toUpperCase() : '';
+    return first + last;
+  };
+
+  const formatDate = (date) => {
+    if (!date) return '';
+    if (typeof date === 'string') return date;
+    if (date instanceof Date && !isNaN(date.getTime())) {
+      const months = [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ];
+      return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
     }
     return '';
   };
 
-  // ✅ Load and save user data from route.params.userData
-  const loadUserData = async () => {
-    try {
-      setLoading(true);
-      
-      // Priority 1: route.params.userData (comes from AuthMPIN)
-      const routeUserData = route?.params?.userData;
-      
-      if (routeUserData && routeUserData.fullName) {
-        log('📌 Using route.params.userData');
-        
-        const parsedDob = parseDobString(routeUserData.dob);
-
-        const newUserInfo = {
-          fullName: routeUserData.fullName || '',
-          dob: parsedDob || '',
-          email: routeUserData.email || '',
-          mobile: routeUserData.phoneNumber || '',
-          presentAddress: routeUserData.address || '',
-          permanentAddress: routeUserData.permanentAddress || '',
-          profilePhoto: routeUserData.profilePhoto || '',
-        };
-
-        setUserInfo(newUserInfo);
-
-        // ✅ IMPORTANT: Save to context & AsyncStorage for UserProfile to use
-        const mergedData = {
-          ...userData,
-          fullName: routeUserData.fullName || '',
-          email: routeUserData.email || '',
-          phoneNumber: routeUserData.phoneNumber || '',
-          address: routeUserData.address || '',
-          profilePhoto: routeUserData.profilePhoto || '',
-          dob: routeUserData.dob || '',
-        };
-
-        setUserData?.(mergedData);
-        await AsyncStorage.setItem('userData', JSON.stringify(mergedData));
-        log('✅ User data saved to context & AsyncStorage');
-        
-        return;
-      }
-
-      // Priority 2: AsyncStorage
-      const storedData = await AsyncStorage.getItem('userData');
-      if (storedData) {
-        const parsed = JSON.parse(storedData);
-        if (parsed.fullName) {
-          log('📌 Using AsyncStorage data');
-          
-          const parsedDob = parseDobString(parsed.dob);
-
-          setUserInfo({
-            fullName: parsed.fullName || '',
-            dob: parsedDob || '',
-            email: parsed.email || '',
-            mobile: parsed.phoneNumber || '',
-            presentAddress: parsed.address || '',
-            permanentAddress: parsed.permanentAddress || '',
-            profilePhoto: parsed.profilePhoto || '',
-          });
-          return;
-        }
-      }
-
-      // Priority 3: Context userData
-      if (userData?.fullName) {
-        log('📌 Using context userData');
-        
-        const parsedDob = parseDobString(userData.dob);
-
-        setUserInfo({
-          fullName: userData.fullName || '',
-          dob: parsedDob || '',
-          email: userData.email || '',
-          mobile: userData.phoneNumber || '',
-          presentAddress: userData.address || '',
-          permanentAddress: userData.permanentAddress || '',
-          profilePhoto: userData.profilePhoto || '',
-        });
-      }
-      
-    } catch (error) {
-      log('❌ Load user data error =>', error?.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Load on mount (after MPIN verification)
-  useEffect(() => {
-    if (route?.params?.mpinVerified) {
-      loadUserData();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route?.params?.mpinVerified, route?.params?.userData]);
-
-  const handleUpdate = async () => {
-    const payload = {
-      uuid: userData?.uuid,
-      fullName: userInfo.fullName,
-      dateOfBirth: userInfo.dob ? formatDateForBackend(userInfo.dob) : '',
-      email: userInfo.email,
-      phoneNumber: userInfo.mobile,
-      address: userInfo.presentAddress,
-      permanentAddress: userInfo.permanentAddress,
-      userRequestType: 'UPDATE',
-    };
-
-    try {
-      log('📤 UPDATE user payload =>', payload);
-
-      const response = await axios.post(`${API_ROOT}/user`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-          'ngrok-skip-browser-warning': 'true',
-        },
-        withCredentials: true,
-      });
-
-      log('📥 UPDATE user response =>', response?.data);
-
-      // ✅ Save updated data to AsyncStorage
-      const mergedData = {
-        ...userData,
-        fullName: userInfo.fullName,
-        email: userInfo.email,
-        phoneNumber: userInfo.mobile,
-        address: userInfo.presentAddress,
-        dob: formatDateForBackend(userInfo.dob),
-        profilePhoto: userInfo.profilePhoto,
-      };
-
-      setUserData?.(mergedData);
-      await AsyncStorage.setItem('userData', JSON.stringify(mergedData));
-
-      Alert.alert('Success', response?.data?.message || 'Profile updated successfully!');
-      
-    } catch (error) {
-      log('❌ UPDATE user error =>', error?.response?.status, error?.response?.data, error?.message);
-      Alert.alert('Error', error?.response?.data?.message || 'Failed to update user info');
-    }
-  };
-
-  const handleProfileImageUpload = async () => {
-    try {
-      if (Platform.OS === 'android') {
-        if (Platform.Version >= 33) {
-          await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
-          );
-        } else {
-          await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-          );
-        }
-      }
-
-      const result = await launchImageLibrary({
-        mediaType: 'photo',
-        quality: 0.8,
-        selectionLimit: 1,
-      });
-
-      if (result.didCancel) {
-        log('Image picker cancelled');
-        return;
-      }
-
-      const asset = result?.assets?.[0];
-      if (!asset?.uri) {
-        Alert.alert('Error', 'No image selected');
-        return;
-      }
-
-      // UI update
-      setUserInfo(prev => ({...prev, profilePhoto: asset.uri}));
-
-      // Context + Storage update
-      const merged = {...(userData || {}), profilePhoto: asset.uri};
-      setUserData?.(merged);
-      await AsyncStorage.setItem('userData', JSON.stringify(merged));
-
-      const formData = new FormData();
-      formData.append('uuid', userData?.uuid);
-      formData.append('photoRequestType', 'PROFILE_PHOTO');
-      formData.append('multipartFile', {
-        uri: asset.uri,
-        type: asset.type || 'image/jpeg',
-        name: asset.fileName || `profile_${Date.now()}.jpg`,
-      });
-
-      log('📤 Upload photo =>', `${API_ROOT}/upload-photo`);
-
-      const response = await axios.post(`${API_ROOT}/upload-photo`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          'ngrok-skip-browser-warning': 'true',
-        },
-        withCredentials: true,
-      });
-
-      log('📥 Upload response =>', response?.data);
-
-      if (Platform.OS === 'android') {
-        ToastAndroid.show('Profile photo updated successfully!', ToastAndroid.SHORT);
-      } else {
-        Alert.alert('Success', 'Profile photo updated successfully!');
-      }
-    } catch (error) {
-      log('❌ Upload error =>', error?.response?.status, error?.response?.data, error?.message);
-      Alert.alert('Error', error?.response?.data?.message || 'Upload failed');
-    }
-  };
-
-  const formatDate = (date) => {
-    if (!date || date === 'N/A') return '';
-    const dateObj = date instanceof Date ? date : new Date(date);
-    if (isNaN(dateObj.getTime())) return '';
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
-    ];
-    return `${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
-  };
-
-  const formatDateForBackend = (date) => {
-    if (!date) return '';
-    const dateObj = date instanceof Date ? date : new Date(date);
-    if (isNaN(dateObj.getTime())) return '';
-    const day = dateObj.getDate();
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const month = months[dateObj.getMonth()];
-    const year = dateObj.getFullYear();
-    return `${day} ${month} ${year}`;
-  };
-
   const maskInfo = {
     dob: (dob) => {
-      if (!dob || dob === 'N/A') return '';
-      const date = dob instanceof Date ? dob : new Date(dob);
-      if (isNaN(date.getTime())) return '';
-      const year = date.getFullYear();
-      return `** *** ${year}`;
+      if (!dob) return '';
+      if (typeof dob === 'string') {
+        const year = dob.match(/\d{4}/)?.[0];
+        return year ? `** *** ${year}` : dob;
+      }
+      if (dob instanceof Date) {
+        return `** *** ${dob.getFullYear()}`;
+      }
+      return '';
     },
     email: (email) => {
       if (!email) return '';
@@ -401,7 +132,9 @@ const PersonalInfoScreen = ({navigation, route}) => {
       if (!domain) return email;
       const maskedUsername =
         username.length > 2
-          ? username[0] + '*'.repeat(username.length - 2) + username[username.length - 1]
+          ? username[0] +
+            '*'.repeat(username.length - 2) +
+            username[username.length - 1]
           : '*'.repeat(username.length);
       return `${maskedUsername}@${domain}`;
     },
@@ -419,8 +152,10 @@ const PersonalInfoScreen = ({navigation, route}) => {
     if (!value || value === 'N/A') {
       if (fieldName === 'dob') return 'Please tell us your date of birth';
       if (fieldName === 'mobile') return 'Please tell us your number';
-      if (fieldName === 'presentAddress') return 'Please tell us your present address';
-      if (fieldName === 'permanentAddress') return 'Please tell us your permanent address';
+      if (fieldName === 'presentAddress')
+        return 'Please tell us your present address';
+      if (fieldName === 'permanentAddress')
+        return 'Please tell us your permanent address';
       if (fieldName === 'fullName') return 'Please tell us your name';
       return 'Not set';
     }
@@ -445,13 +180,213 @@ const PersonalInfoScreen = ({navigation, route}) => {
     }
   };
 
-  const onDateChange = (event, date) => {
-    setShowDatePicker(false);
-    if (date) {
-      setSelectedDate(date);
-      setUserInfo(prev => ({...prev, dob: date}));
+  // ✅ MPIN gate
+  useEffect(() => {
+    if (!route?.params?.mpinVerified) {
+      navigation.replace('AuthMPIN', {
+        requestType: 'USER_DETAILS',
+        onSuccess: () =>
+          navigation.replace('PersonalInfo', {mpinVerified: true}),
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ✅ Load data from route -> AsyncStorage -> Context
+  const loadProfile = async () => {
+    const routeUser = route?.params?.userData;
+
+    if (routeUser) {
+      setUserInfo({
+        fullName: routeUser.fullName || '',
+        dob: routeUser.dob || 'N/A',
+        email: routeUser.email || '',
+        mobile: routeUser.phoneNumber || '',
+        presentAddress: routeUser.address || routeUser.presentAddress || '',
+        permanentAddress: routeUser.permanentAddress || '',
+        profilePhoto: routeUser.profilePhoto || '',
+      });
+      return;
+    }
+
+    const stored = await AsyncStorage.getItem('userData');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      setUserInfo({
+        fullName: parsed.fullName || '',
+        dob: parsed.dob || 'N/A',
+        email: parsed.email || '',
+        mobile: parsed.phoneNumber || '',
+        presentAddress: parsed.address || parsed.presentAddress || '',
+        permanentAddress: parsed.permanentAddress || '',
+        profilePhoto: parsed.profilePhoto || '',
+      });
+      return;
+    }
+
+    setUserInfo({
+      fullName: userData?.fullName || '',
+      dob: userData?.dob || 'N/A',
+      email: userData?.email || '',
+      mobile: userData?.phoneNumber || '',
+      presentAddress: userData?.address || userData?.presentAddress || '',
+      permanentAddress: userData?.permanentAddress || '',
+      profilePhoto: userData?.profilePhoto || '',
+    });
+  };
+
+  useEffect(() => {
+    if (route?.params?.mpinVerified) loadProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route?.params?.mpinVerified, route?.params?.userData]);
+
+  // ✅ FIX: Update API + ALSO update Context & AsyncStorage
+  const handleUpdate = async () => {
+    const payload = {
+      uuid: userData?.uuid,
+      fullName: userInfo.fullName,
+      dateOfBirth:
+        userInfo.dob instanceof Date
+          ? userInfo.dob.toISOString().split('T')[0]
+          : null,
+      email: userInfo.email,
+      phoneNumber: userInfo.mobile
+        ? userInfo.mobile.startsWith('+91')
+          ? userInfo.mobile
+          : `+91${userInfo.mobile}`
+        : '',
+      presentAddress: userInfo.presentAddress,
+      permanentAddress: userInfo.permanentAddress,
+      userRequestType: 'UPDATE',
+    };
+
+    try {
+      const response = await axios.post(
+        `${BACKEND_URL}/api/sunduk-service/user`,
+        payload,
+        {
+          headers: {'Content-Type': 'application/json'},
+          withCredentials: true,
+        },
+      );
+
+      // ✅ IMPORTANT: Save updated data locally so UserProfile updates without re-login
+      const merged = {
+        ...(userData || {}),
+        fullName: userInfo.fullName || '',
+        email: userInfo.email || '',
+        phoneNumber: payload.phoneNumber || '',
+        address: userInfo.presentAddress || '', // keep both keys safe
+        presentAddress: userInfo.presentAddress || '',
+        permanentAddress: userInfo.permanentAddress || '',
+        dob:
+          userInfo.dob instanceof Date
+            ? userInfo.dob.toISOString().split('T')[0]
+            : userInfo.dob || 'N/A',
+        profilePhoto: userInfo.profilePhoto || '',
+      };
+
+      setUserData?.(merged);
+      await AsyncStorage.setItem('userData', JSON.stringify(merged));
+
+      Alert.alert('Success', response?.data?.message || 'Profile updated');
+    } catch (error) {
+      Alert.alert(
+        'Update failed',
+        error?.response?.data?.message || 'Something went wrong',
+      );
     }
   };
+
+  const handleProfileImageUpload = async () => {
+    try {
+      if (Platform.OS === 'android') {
+        if (Platform.Version >= 33) {
+          await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+          );
+        } else {
+          await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+          );
+        }
+      }
+
+      const result = await launchImageLibrary({
+        mediaType: 'photo',
+        quality: 0.8,
+        selectionLimit: 1,
+      });
+
+      if (result.didCancel) return;
+
+      const asset = result?.assets?.[0];
+      if (!asset?.uri) {
+        Alert.alert('Error', 'No image selected');
+        return;
+      }
+
+      setUploadingImage(true);
+
+      const formData = new FormData();
+      formData.append('uuid', userData?.uuid);
+      formData.append('photoRequestType', 'PROFILE_PHOTO');
+      formData.append('multipartFile', {
+        uri: asset.uri,
+        type: asset.type || 'image/jpeg',
+        name: asset.fileName || `profile_${Date.now()}.jpg`,
+      });
+
+      const response = await axios.post(
+        `${BACKEND_URL}/api/sunduk-service/upload-photo`,
+        formData,
+        {
+          headers: {'Content-Type': 'multipart/form-data'},
+          withCredentials: true,
+        },
+      );
+
+      if (response?.data?.message) {
+        // UI update
+        setUserInfo((prev) => ({...prev, profilePhoto: asset.uri}));
+
+        // Context + storage update (so UserProfile updates too)
+        const stored = await AsyncStorage.getItem('userData');
+        const parsed = stored ? JSON.parse(stored) : {};
+
+        const merged = {
+          ...parsed,
+          ...(userData || {}),
+          profilePhoto: asset.uri,
+        };
+
+        setUserData?.(merged);
+        await AsyncStorage.setItem('userData', JSON.stringify(merged));
+
+        ToastAndroid.show(
+          'Profile photo updated successfully!',
+          ToastAndroid.SHORT,
+        );
+      }
+    } catch (error) {
+      Alert.alert(
+        'Upload failed',
+        error?.response?.data?.message || 'Something went wrong',
+      );
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const onDateChange = (event, date) => {
+    if (Platform.OS === 'android') setShowDatePicker(false);
+    if (date) {
+      setSelectedDate(date);
+      setUserInfo((prev) => ({...prev, dob: date}));
+    }
+  };
+
+  const showDatepicker = () => setShowDatePicker(true);
 
   const handlePersonalUpdate = () => {
     if (!isEditingPersonal) {
@@ -475,43 +410,37 @@ const PersonalInfoScreen = ({navigation, route}) => {
     }
   };
 
-  // ✅ Avatar initials source
-  const initialsSource = userInfo.fullName || userInfo.email || userInfo.mobile || '';
-
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="white" />
-        <CommonHeader title="Personal info" navigation={navigation} />
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={GOLD} />
-          <Text style={styles.loadingText}>Loading profile...</Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="white" />
 
       <CommonHeader title="Personal info" navigation={navigation} />
 
-      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}>
         {/* Profile Circle */}
         <View style={styles.profileCircleContainer}>
           <View style={styles.profileCircle}>
-            {userInfo.profilePhoto ? (
+            {uploadingImage ? (
+              <ActivityIndicator size="large" color="#fff" />
+            ) : userInfo.profilePhoto ? (
               <Image source={{uri: userInfo.profilePhoto}} style={styles.profileImage} />
             ) : (
               <Text style={styles.profileInitials}>
-                {getInitials(initialsSource)}
+                {getInitials(userInfo.fullName || userData?.fullName)}
               </Text>
             )}
           </View>
 
-          <TouchableOpacity style={styles.editIconContainer} onPress={handleProfileImageUpload}>
-            <HugeiconsIcon icon={EditUser02Icon} size={moderateScale(20)} color="#00000075" />
+          <TouchableOpacity
+            style={styles.editIconContainer}
+            onPress={handleProfileImageUpload}>
+            <HugeiconsIcon
+              icon={EditUser02Icon}
+              size={moderateScale(20)}
+              color="#00000075"
+            />
           </TouchableOpacity>
         </View>
 
@@ -521,15 +450,19 @@ const PersonalInfoScreen = ({navigation, route}) => {
             <Text style={styles.cardTitle}>Personal Details</Text>
 
             <TouchableOpacity
-              onPress={() => {
+              onPress={async () => {
                 if (isEditingPersonal) {
-                  handleUpdate();
+                  await handleUpdate(); // ✅ await
                   setIsEditingPersonal(false);
                 } else {
                   handlePersonalUpdate();
                 }
               }}>
-              <Text style={[styles.editText, isEditingPersonal ? styles.updateText : styles.editTextActive]}>
+              <Text
+                style={[
+                  styles.editText,
+                  isEditingPersonal ? styles.updateText : styles.editTextActive,
+                ]}>
                 {isEditingPersonal ? 'Update' : 'Edit'}
               </Text>
             </TouchableOpacity>
@@ -541,17 +474,22 @@ const PersonalInfoScreen = ({navigation, route}) => {
               <TextInput
                 style={styles.inputEdit}
                 value={userInfo.fullName}
-                onChangeText={(text) => setUserInfo({...userInfo, fullName: text})}
-                placeholder="Enter your full name"
-                placeholderTextColor="#C19945"
+                onChangeText={(text) =>
+                  setUserInfo((prev) => ({...prev, fullName: text}))
+                }
               />
             ) : (
-              <Text style={styles.input}>{getDisplayValue('fullName', userInfo.fullName)}</Text>
+              <Text style={styles.input}>
+                {getDisplayValue('fullName', userInfo.fullName)}
+              </Text>
             )}
 
             <Text style={styles.label}>DOB</Text>
             {isEditingPersonal ? (
-              <TouchableOpacity style={styles.dateInputContainer} onPress={() => setShowDatePicker(true)} activeOpacity={1}>
+              <TouchableOpacity
+                style={styles.dateInputContainer}
+                onPress={showDatepicker}
+                activeOpacity={1}>
                 <View pointerEvents="none">
                   <TextInput
                     style={[styles.inputEdit, styles.dateInput]}
@@ -564,12 +502,18 @@ const PersonalInfoScreen = ({navigation, route}) => {
                 </View>
 
                 <View style={styles.calendarIconContainer}>
-                  <HugeiconsIcon icon={Calendar03Icon} color="#C19945" size={RFValue(22)} />
+                  <HugeiconsIcon
+                    icon={Calendar03Icon}
+                    color="#C19945"
+                    size={RFValue(22)}
+                  />
                 </View>
 
                 {showDatePicker && (
                   <DateTimePicker
-                    value={userInfo.dob && userInfo.dob !== 'N/A' ? new Date(userInfo.dob) : selectedDate}
+                    value={
+                      userInfo.dob instanceof Date ? userInfo.dob : selectedDate
+                    }
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'}
                     onChange={onDateChange}
@@ -579,9 +523,13 @@ const PersonalInfoScreen = ({navigation, route}) => {
               </TouchableOpacity>
             ) : (
               <View style={styles.fieldWithIcon}>
-                <Text style={styles.input}>{getDisplayValue('dob', userInfo.dob)}</Text>
-                {userInfo.dob && userInfo.dob !== 'N/A' ? (
-                  <TouchableOpacity onPress={() => toggleRevealField('dob')} style={styles.eyeIcon}>
+                <Text style={styles.input}>
+                  {getDisplayValue('dob', userInfo.dob)}
+                </Text>
+                {userInfo.dob ? (
+                  <TouchableOpacity
+                    onPress={() => toggleRevealField('dob')}
+                    style={styles.eyeIcon}>
                     <HugeiconsIcon
                       icon={revealedFields.dob ? ViewOffSlashIcon : ViewIcon}
                       size={20}
@@ -593,47 +541,56 @@ const PersonalInfoScreen = ({navigation, route}) => {
             )}
 
             <Text style={styles.label}>Email Address</Text>
-            {isEditingPersonal ? (
-              <View style={styles.verifiedRowWrap}>
-                <HugeiconsIcon icon={CheckmarkCircle01Icon} size={moderateScale(16)} color="#0A800EC2" />
-                <TextInput
-                  style={styles.verifiedRowInput}
-                  value={userInfo.email}
-                  onChangeText={(text) => setUserInfo({...userInfo, email: text})}
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                />
-              </View>
-            ) : (
-              <View style={styles.fieldWithIcon}>
-                <HugeiconsIcon icon={CheckmarkCircle01Icon} size={moderateScale(16)} color="#0A800EC2" />
-                <Text style={[styles.input, {marginLeft: scale(10)}]}>
-                  {getDisplayValue('email', userInfo.email)}
-                </Text>
-                {userInfo.email ? (
-                  <TouchableOpacity onPress={() => toggleRevealField('email')} style={styles.eyeIcon}>
-                    <HugeiconsIcon icon={revealedFields.email ? ViewOffSlashIcon : ViewIcon} size={20} color="#C19945" />
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-            )}
+            <View style={styles.fieldWithIcon}>
+              <HugeiconsIcon
+                icon={CheckmarkCircle01Icon}
+                size={moderateScale(16)}
+                color="#0A800EC2"
+              />
+              <Text style={[styles.input, {marginLeft: scale(10)}]}>
+                {getDisplayValue('email', userInfo.email)}
+              </Text>
+              {userInfo.email ? (
+                <TouchableOpacity
+                  onPress={() => toggleRevealField('email')}
+                  style={styles.eyeIcon}>
+                  <HugeiconsIcon
+                    icon={revealedFields.email ? ViewOffSlashIcon : ViewIcon}
+                    size={20}
+                    color="#C19945"
+                  />
+                </TouchableOpacity>
+              ) : null}
+            </View>
 
             <Text style={styles.label}>Mobile Number</Text>
             {isEditingPersonal ? (
               <TextInput
                 style={styles.inputEdit}
                 value={userInfo.mobile}
-                onChangeText={(text) => setUserInfo({...userInfo, mobile: text})}
+                onChangeText={(text) =>
+                  setUserInfo((prev) => ({...prev, mobile: text}))
+                }
                 keyboardType="phone-pad"
                 placeholder="Please tell us your number"
                 placeholderTextColor="#C19945"
               />
             ) : (
               <View style={styles.fieldWithIcon}>
-                <Text style={styles.input}>{getDisplayValue('mobile', userInfo.mobile)}</Text>
+                <Text style={styles.input}>
+                  {getDisplayValue('mobile', formatPhoneNumber(userInfo.mobile))}
+                </Text>
                 {userInfo.mobile ? (
-                  <TouchableOpacity onPress={() => toggleRevealField('mobile')} style={styles.eyeIcon}>
-                    <HugeiconsIcon icon={revealedFields.mobile ? ViewOffSlashIcon : ViewIcon} size={20} color="#C19945" />
+                  <TouchableOpacity
+                    onPress={() => toggleRevealField('mobile')}
+                    style={styles.eyeIcon}>
+                    <HugeiconsIcon
+                      icon={
+                        revealedFields.mobile ? ViewOffSlashIcon : ViewIcon
+                      }
+                      size={20}
+                      color="#C19945"
+                    />
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -641,21 +598,25 @@ const PersonalInfoScreen = ({navigation, route}) => {
           </View>
         </View>
 
-        {/* Address Card */}
+        {/* Address Details Card */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Text style={styles.cardTitle}>Addresses</Text>
 
             <TouchableOpacity
-              onPress={() => {
+              onPress={async () => {
                 if (isEditingAddress) {
-                  handleUpdate();
+                  await handleUpdate(); // ✅ await
                   setIsEditingAddress(false);
                 } else {
                   handleAddressUpdate();
                 }
               }}>
-              <Text style={[styles.editText, isEditingAddress ? styles.updateText : styles.editTextActive]}>
+              <Text
+                style={[
+                  styles.editText,
+                  isEditingAddress ? styles.updateText : styles.editTextActive,
+                ]}>
                 {isEditingAddress ? 'Update' : 'Edit'}
               </Text>
             </TouchableOpacity>
@@ -669,7 +630,9 @@ const PersonalInfoScreen = ({navigation, route}) => {
                 value={userInfo.presentAddress}
                 placeholder="Please tell us your present address"
                 placeholderTextColor="#C19945"
-                onChangeText={(text) => setUserInfo({...userInfo, presentAddress: text})}
+                onChangeText={(text) =>
+                  setUserInfo((prev) => ({...prev, presentAddress: text}))
+                }
                 multiline
               />
             ) : (
@@ -677,11 +640,23 @@ const PersonalInfoScreen = ({navigation, route}) => {
                 <Text style={styles.input}>
                   {revealedFields.presentAddress
                     ? userInfo.presentAddress
-                    : (userInfo.presentAddress ? maskInfo.address(userInfo.presentAddress) : 'Please tell us your present address')}
+                    : userInfo.presentAddress
+                      ? maskInfo.address(userInfo.presentAddress)
+                      : 'Please tell us your present address'}
                 </Text>
                 {userInfo.presentAddress ? (
-                  <TouchableOpacity onPress={() => toggleRevealField('presentAddress')} style={styles.eyeIcon}>
-                    <HugeiconsIcon icon={revealedFields.presentAddress ? ViewOffSlashIcon : ViewIcon} size={20} color="#C19945" />
+                  <TouchableOpacity
+                    onPress={() => toggleRevealField('presentAddress')}
+                    style={styles.eyeIcon}>
+                    <HugeiconsIcon
+                      icon={
+                        revealedFields.presentAddress
+                          ? ViewOffSlashIcon
+                          : ViewIcon
+                      }
+                      size={20}
+                      color="#C19945"
+                    />
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -690,11 +665,16 @@ const PersonalInfoScreen = ({navigation, route}) => {
             <Text style={styles.label}>Permanent Address</Text>
             {isEditingAddress ? (
               <TextInput
-                style={[styles.inputEdit, {minHeight: 60, textAlignVertical: 'top'}]}
+                style={[
+                  styles.inputEdit,
+                  {minHeight: 60, textAlignVertical: 'top'},
+                ]}
                 value={userInfo.permanentAddress}
                 placeholder="Please tell us your permanent address"
                 placeholderTextColor="#C19945"
-                onChangeText={(text) => setUserInfo({...userInfo, permanentAddress: text})}
+                onChangeText={(text) =>
+                  setUserInfo((prev) => ({...prev, permanentAddress: text}))
+                }
                 multiline
               />
             ) : (
@@ -702,11 +682,23 @@ const PersonalInfoScreen = ({navigation, route}) => {
                 <Text style={styles.input}>
                   {revealedFields.permanentAddress
                     ? userInfo.permanentAddress
-                    : (userInfo.permanentAddress ? maskInfo.address(userInfo.permanentAddress) : 'Please tell us your permanent address')}
+                    : userInfo.permanentAddress
+                      ? maskInfo.address(userInfo.permanentAddress)
+                      : 'Please tell us your permanent address'}
                 </Text>
                 {userInfo.permanentAddress ? (
-                  <TouchableOpacity onPress={() => toggleRevealField('permanentAddress')} style={styles.eyeIcon}>
-                    <HugeiconsIcon icon={revealedFields.permanentAddress ? ViewOffSlashIcon : ViewIcon} size={20} color="#C19945" />
+                  <TouchableOpacity
+                    onPress={() => toggleRevealField('permanentAddress')}
+                    style={styles.eyeIcon}>
+                    <HugeiconsIcon
+                      icon={
+                        revealedFields.permanentAddress
+                          ? ViewOffSlashIcon
+                          : ViewIcon
+                      }
+                      size={20}
+                      color="#C19945"
+                    />
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -727,18 +719,6 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(10),
     alignItems: 'center',
     paddingBottom: verticalScale(20),
-  },
-
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: verticalScale(12),
-    fontSize: RFValue(14),
-    color: GOLD,
-    fontWeight: '500',
   },
 
   profileCircleContainer: {
@@ -859,27 +839,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-Regular',
     fontWeight: '500',
     width: '100%',
-  },
-
-  verifiedRowWrap: {
-    borderWidth: 1,
-    borderColor: '#C199454D',
-    borderRadius: scale(10),
-    padding: verticalScale(6),
-    paddingHorizontal: scale(16),
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: verticalScale(10),
-  },
-  verifiedRowInput: {
-    flex: 1,
-    marginLeft: scale(10),
-    fontSize: RFValue(14),
-    color: GOLD,
-    fontFamily: 'Poppins-Regular',
-    fontWeight: '500',
-    paddingVertical: 0,
   },
 
   dateInputContainer: {
