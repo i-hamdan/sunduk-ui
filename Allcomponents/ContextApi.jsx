@@ -54,7 +54,7 @@ const resolveImg = (img, fallback) => {
   return img; // in case require(...) is still passed from some other screen
 };
 
-// ✅ mapped remote modal images
+//   mapped remote modal images
 const MODAL_IMG = {
   delete: asUri(IMAGES.addpotimages.delete),
   failed: asUri(IMAGES.addpotimages.failedRemovebgPreview),
@@ -139,7 +139,7 @@ const AppProvider = (props) => {
   const [activeTab, setActiveTab] = useState("Overview");
 
   // wallet.sundukpay.com
-  const Domain_URL = `wallet.sundukpay.com`;
+  const Domain_URL = `1c42639dcb03.ngrok-free.app`;
   const BACKEND_URL = `https://${Domain_URL}`;
   const IMAGE_BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/global-pot";
 
@@ -288,7 +288,7 @@ const AppProvider = (props) => {
   useEffect(() => {
     (async () => {
       try {
-        // ✅ Support both keys to avoid breaking existing data
+        //   Support both keys to avoid breaking existing data
         const stored1 = await AsyncStorage.getItem("userData");
         const stored2 = stored1 ? null : await AsyncStorage.getItem("userdata");
         const storedUser = stored1 || stored2;
@@ -304,7 +304,7 @@ const AppProvider = (props) => {
 
   const saveUserData = async (data) => {
     setUserData(data);
-    // ✅ Write to both keys (safe migration)
+    //   Write to both keys (safe migration)
     await AsyncStorage.setItem("userData", JSON.stringify(data));
     await AsyncStorage.setItem("userdata", JSON.stringify(data));
   };

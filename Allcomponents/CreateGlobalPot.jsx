@@ -307,14 +307,14 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
             goalDate ? goalDate.toISOString().split("T")[0] : ""
         );
 
-        // ✅ Admins - check the format your backend expects
+        //   Admins - check the format your backend expects
         if (documentsData.admins?.length > 0) {
             documentsData.admins.forEach((uuid, index) => {
                 formData.append(`administrators[${index}].uuid`, uuid);
             });
         }
 
-        // ✅ Created By - check the format your backend expects
+        //   Created By - check the format your backend expects
         if (documentsData.createdBy) {
             if (documentsData.createdBy.type === "BACKEND_USER") {
                 formData.append("creator.createdBy", documentsData.createdBy.uuid);
@@ -331,7 +331,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         formData.append("beneficiaryName", documentsData.beneficiaryName || "");
         formData.append("relationToBeneficiary", documentsData.beneficiaryRelation || "");
 
-        // ✅ Document Files
+        //   Document Files
         let docIndex = 0;
         const appendDocuments = (docs) => {
             docs.forEach((item) => {
@@ -354,10 +354,10 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         appendDocuments(documentsData.hospital || []);
         appendDocuments(documentsData.custom || []);
 
-        // ✅ Log the FormData for debugging
+        //   Log the FormData for debugging
         console.log("Submitting Global Pot with data:", formData);
 
-        // ✅ API Call with better error handling
+        //   API Call with better error handling
         const response = await axios.post(
             `${BACKEND_URL}/api/sunduk-service/global-pot`,
             formData,
@@ -393,7 +393,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
         }
 
     } catch (error) {
-        // ✅ BETTER ERROR LOGGING
+        //   BETTER ERROR LOGGING
         console.log(`${requestType} ERROR:`, {
             message: error.message,
             status: error.response?.status,
@@ -402,7 +402,7 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
             headers: error.response?.headers,
         });
 
-        // ✅ Show more detailed error to user
+        //   Show more detailed error to user
         const errorMessage = error.response?.data?.message 
             || error.response?.data?.error 
             || error.message 

@@ -88,7 +88,7 @@ import ChangePasswordScreen from "./Allcomponents/Logininterface/ChangePasswordS
 import AdminCreateGlobalPot from "./Allcomponents/Admin-Perspective/AdminCreateGlobalPot";
 import { AppContext } from "./Allcomponents/ContextApi";
 import Loginscreennew from "./Allcomponents/Logininterface/Loginscreennew";
-
+import SignupProfile from "./Allcomponents/UserProfile/SignupProfile"
 //  VPS Images for Tab bar icons
 // NOTE: agar path mismatch ho to adjust kar lena (mostly correct if images.js is at src/constants/images.js)
 import { IMAGES } from "./src/utils/constants/images";
@@ -440,6 +440,9 @@ function App() {
             <Stack.Screen name="Signuppassword" component={Signuppassword} />
             <Stack.Screen name="Loginscreennew" component={Loginscreennew} />
             <Stack.Screen name="ChangePasswordScreen" component={ChangePasswordScreen} />
+            <Stack.Screen name="SignupProfile" component={SignupProfile} />
+
+            
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaProvider>

@@ -36,7 +36,7 @@ import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/nativ
 
 import AvatarHomeHeader from "../../Allcomponents/Reuseble componenets/AvatarHomeHeader";
 
-// ✅ VPS Images
+//   VPS Images
 // NOTE: is import path ko apne project structure ke mutabiq adjust kar lena
 // Most common if file is: src/screens/Home/HomeScreen.js and images.js: src/constants/images.js
 import { IMAGES } from '../../src/utils/constants/images';
@@ -113,6 +113,7 @@ export default function HomeScreen() {
   const {
     userData,
     BACKEND_URL,
+    setUserData,
     setWithdrawalDepositCheck,
     useAppStatusBar,
     setCameFromHome,
@@ -178,6 +179,38 @@ export default function HomeScreen() {
     const key = normalizeIconKey(keyOrName);
     return POT_ICONS[key] || POT_ICONS.default;
   };
+
+  const fetchProfilePhoto = useCallback(async () => {
+    try {
+      if (!uuid) return;
+
+      const payload = {
+        uuid,
+        userRequestType: "FETCH_PROFILE_PHOTO",
+      };
+
+      const res = await axios.post(
+        `${BACKEND_URL}/api/sunduk-service/user`,
+        payload,
+        { headers: { "Content-Type": "application/json" } }
+      );
+
+      const imageUri = res?.data?.profilePhoto;
+      if (!imageUri) return;
+
+      if (userData?.profilePhoto === imageUri) return;
+
+      setUserData({
+        ...userData,
+        profilePhoto: imageUri,
+      });
+
+
+    } catch (err) {
+      console.error("Error fetching profile photo:", err);
+    }
+  }, [uuid, BACKEND_URL, setUserData]);
+
 
   const fetchWallet = useCallback(async () => {
     try {
@@ -264,6 +297,14 @@ export default function HomeScreen() {
     }, [setCameFromHome, fetchWallet, fetchTransactions])
   );
 
+  // Fetching profile photo separately
+  useEffect(() => {
+    if (uuid && !userData?.profilePhoto) {
+      fetchProfilePhoto();
+    }
+  }, [uuid]);
+
+
   useEffect(() => {
     if (uuid) {
       fetchWallet();
@@ -320,7 +361,7 @@ export default function HomeScreen() {
 
   if (userLoading || !userData) {
     return (
-      <SafeAreaView style={{justifyContent: "center", alignItems: "center", backgroundColor: "#fff" }}>
+      <SafeAreaView style={{ justifyContent: "center", alignItems: "center", backgroundColor: "#fff" }}>
         <ActivityIndicator size="large" color="#C19945" />
       </SafeAreaView>
     );
@@ -329,7 +370,7 @@ export default function HomeScreen() {
   const walletBalanceNum = safeNum(walletBalance);
 
   return (
-    <SafeAreaView style={{backgroundColor: "white" }}>
+    <SafeAreaView style={{ backgroundColor: "white" }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={isNewUser ? styles.emptyContentContainer : styles.contentContainer}

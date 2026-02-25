@@ -25,7 +25,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
   const { userData } = useContext(AppContext);
 
-  // ✅ Error states
+  //   Error states
   const [errors, setErrors] = useState({});
 
   const [kycFields, setKycFields] = useState([
@@ -140,7 +140,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   ];
 
-  // ✅ Validate All Fields - Exposed to parent via ref
+  //   Validate All Fields - Exposed to parent via ref
   useImperativeHandle(ref, () => ({
     validateAllFields: () => {
       const newErrors = {};
@@ -205,7 +205,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     },
   }));
 
-  // ✅ Clear specific error when user types
+  //   Clear specific error when user types
   const clearError = (key) => {
     if (errors[key]) {
       setErrors((prev) => {
@@ -215,7 +215,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     }
   };
 
-  // ✅ Clear document title error
+  //   Clear document title error
   const clearDocTitleError = (categoryKey, index) => {
     const errorKey = `${categoryKey}_${index}_title`;
     if (errors[errorKey]) {
@@ -336,7 +336,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     }
   }, [createdAsCreatedBy]);
 
-  // ✅ Pick document with validation
+  //   Pick document with validation
   const pickDocument = async ({ onSuccess, onError }) => {
     try {
       const res = await pick({
@@ -351,14 +351,14 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
 
       const file = res[0];
 
-      // ✅ Validate file size
+      //   Validate file size
       if (file.size && file.size > MAX_FILE_SIZE) {
         Alert.alert("Error", "File size must not exceed 10 MB.");
         onError("File size must not exceed 10 MB.");
         return;
       }
 
-      // ✅ Validate file type
+      //   Validate file type
       const fileType = file.type?.toLowerCase();
       const isSupported = SUPPORTED_FILE_TYPES.some(type => 
         fileType?.includes(type.split('/')[1]) || fileType === type
@@ -440,7 +440,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
     });
   };
 
-  // ✅ Get character count for description (plain text)
+  //   Get character count for description (plain text)
   const getDescriptionCharCount = () => {
     return description.replace(/<[^>]+>/g, "").trim().length;
   };
@@ -1152,7 +1152,7 @@ const UploadDocuments = forwardRef(({ value, onChange, backendAdmin = [], onVali
                     </TouchableOpacity>
                   </View>
 
-                  {/* ✅ Name with validation */}
+                  {/*   Name with validation */}
                   <Text style={styles.fieldLabel}>Name *</Text>
                   <TextInput
                     style={[
@@ -1430,13 +1430,13 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-Regular'
   },
 
-  // ✅ Error border style
+  //   Error border style
   errorBorder: {
     borderColor: "red",
     borderWidth: 1,
   },
 
-  // ✅ Error text style
+  //   Error text style
   errorText: {
     color: "red",
     fontSize: RFValue(10),
@@ -1444,14 +1444,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
 
-  // ✅ Helper text style
+  //   Helper text style
   helperText: {
     fontSize: RFValue(9),
     color: "#6C7278",
     marginTop: verticalScale(4),
   },
 
-  // ✅ Character count label
+  //   Character count label
   charCountLabel: {
     fontSize: RFValue(10),
     color: "#9A9A9A",
