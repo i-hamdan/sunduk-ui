@@ -46,6 +46,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { connectWebSocket, sendMessageWS, disconnectWebSocket } from "../src/utils/socket"
 import eventBus from "../src/utils/eventBus";
 import { launchImageLibrary } from 'react-native-image-picker'
+import ImageResizer from 'react-native-image-resizer';
 
 
 // Import IMAGES from constants
@@ -135,6 +136,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreviewVisible, setImagePreviewVisible] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
 
   const inputRef = useRef(null)
 
@@ -411,17 +413,121 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     return cleaned;
   }
 
+  // add image logic
+
+  const MAX_IMAGE_SIZE_MB = 10; // Maximum allowed size in MB
+  const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024; // 10 MB in bytes
+  const TARGET_COMPRESSED_SIZE = 2 * 1024 * 1024; // Target 2 MB after compression
 
 
-  // Handle image selection from gallery
+  // Get file size from URI
+
+  const getFileSizeFromUri = async (uri) => {
+    try {
+      const response = await fetch(uri);
+      const blob = await response.blob();
+      return blob.size;
+    } catch (error) {
+      console.error('Error getting file size:', error);
+      return 0;
+    }
+  };
+
+  /**
+   * Format bytes to human readable string
+   */
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  /**
+   * Compress image with progressive quality reduction
+   */
+  const compressImage = async (imageUri, targetSize = TARGET_COMPRESSED_SIZE) => {
+    try {
+      console.log('🗜️ Starting image compression...');
+
+      let quality = 80;
+      let maxWidth = 1920;
+      let maxHeight = 1920;
+      let compressedImage = null;
+      let currentSize = Infinity;
+      let attempts = 0;
+      const maxAttempts = 5;
+
+      while (currentSize > targetSize && attempts < maxAttempts && quality >= 20) {
+        attempts++;
+        console.log(`🔄 Compression attempt ${attempts}: quality=${quality}, dimensions=${maxWidth}x${maxHeight}`);
+
+        try {
+          compressedImage = await ImageResizer.createResizedImage(
+            imageUri,
+            maxWidth,
+            maxHeight,
+            'JPEG',
+            quality,
+            0, // rotation
+            undefined, // outputPath (undefined = temp directory)
+            false, // keepMeta
+            { mode: 'contain', onlyScaleDown: true }
+          );
+
+          // Get compressed file size
+          currentSize = await getFileSizeFromUri(compressedImage.uri);
+          console.log(`📊 Compressed size: ${formatFileSize(currentSize)}`);
+
+          if (currentSize <= targetSize) {
+            console.log('✅ Target size achieved!');
+            break;
+          }
+
+          // Reduce quality and dimensions for next attempt
+          quality -= 15;
+          maxWidth = Math.floor(maxWidth * 0.75);
+          maxHeight = Math.floor(maxHeight * 0.75);
+
+        } catch (resizeError) {
+          console.error('Resize attempt failed:', resizeError);
+          break;
+        }
+      }
+
+      if (compressedImage) {
+        return {
+          uri: compressedImage.uri,
+          width: compressedImage.width,
+          height: compressedImage.height,
+          fileSize: currentSize,
+          fileName: compressedImage.name || `compressed_${Date.now()}.jpg`,
+          type: 'image/jpeg',
+        };
+      }
+
+      throw new Error('Compression failed after all attempts');
+
+    } catch (error) {
+      console.error('❌ compressImage error:', error);
+      throw error;
+    }
+  };
+
+  // Handle image selection from gallery with size validation and compression
   const handleImagePick = async () => {
+    console.log('📸 handleImagePick called');
+    console.log('📊 MAX_IMAGE_SIZE_BYTES:', formatFileSize(MAX_IMAGE_SIZE_BYTES));
+    console.log('📊 TARGET_COMPRESSED_SIZE:', formatFileSize(TARGET_COMPRESSED_SIZE));
+
     const options = {
       mediaType: 'photo',
-      quality: 0.8,
-      maxWidth: 1024,
-      maxHeight: 1024,
+      quality: 1,
+      maxWidth: 4096,
+      maxHeight: 4096,
       selectionLimit: 1,
-      includeBase64: false, // Set to true if your backend needs base64
+      includeBase64: false,
     };
 
     try {
@@ -439,22 +545,98 @@ const ChatTransactionScreen = ({ navigation, route }) => {
       }
 
       if (result.assets && result.assets.length > 0) {
-        const image = result.assets[0];
-        console.log('Selected Image:', {
-          uri: image.uri,
-          fileName: image.fileName,
-          type: image.type,
-          fileSize: image.fileSize,
-          width: image.width,
-          height: image.height,
+        const originalImage = result.assets[0];
+
+        // 🔧 FIX: Get actual file size if not provided by image picker
+        let originalSize = originalImage.fileSize;
+
+        if (!originalSize || originalSize === 0) {
+          console.log('📊 fileSize not provided by picker, fetching from URI...');
+          setIsCompressing(true); // Show loader while fetching size
+          try {
+            originalSize = await getFileSizeFromUri(originalImage.uri);
+          } catch (e) {
+            console.error('Failed to get file size:', e);
+            originalSize = 0;
+          }
+          setIsCompressing(false);
+        }
+
+        console.log(`📷 Original image size: ${formatFileSize(originalSize)}`);
+        console.log(`📷 Image details:`, {
+          uri: originalImage.uri,
+          fileName: originalImage.fileName,
+          type: originalImage.type,
+          width: originalImage.width,
+          height: originalImage.height,
+          fileSize: originalSize,
         });
 
-        setSelectedImage(image);
-        setImagePreviewVisible(true); // Show preview modal
+        // 🛑 CASE 1: Image is too large (> 10 MB) - REJECT
+        if (originalSize > MAX_IMAGE_SIZE_BYTES) {
+          Alert.alert(
+            'Image Too Large',
+            `The selected image is ${formatFileSize(originalSize)}. Maximum allowed size is ${MAX_IMAGE_SIZE_MB} MB. Please select a smaller image.`,
+            [{ text: 'OK' }]
+          );
+          return;
+        }
+
+        // 🗜️ CASE 2: Image needs compression (2 MB - 10 MB)
+        if (originalSize > TARGET_COMPRESSED_SIZE) {
+          console.log(`🗜️ Image size ${formatFileSize(originalSize)} exceeds ${formatFileSize(TARGET_COMPRESSED_SIZE)}. Compressing...`);
+
+          setIsCompressing(true);
+          try {
+            const compressed = await compressImage(originalImage.uri);
+
+            // Update the image object with compressed data
+            const processedImage = {
+              ...originalImage,
+              uri: compressed.uri,
+              fileSize: compressed.fileSize,
+              width: compressed.width,
+              height: compressed.height,
+              fileName: compressed.fileName,
+              type: compressed.type,
+              originalSize: originalSize, // Keep track of original size
+            };
+
+            setSelectedImage(processedImage);
+            console.log(`✅ Compression complete: ${formatFileSize(originalSize)} → ${formatFileSize(compressed.fileSize)}`);
+
+          } catch (err) {
+            console.error('❌ Compression error:', err);
+
+            // Fallback: Use original image if compression fails but size is under max
+            Alert.alert(
+              'Compression Failed',
+              'Could not compress the image. Using original image.',
+              [{ text: 'OK' }]
+            );
+            setSelectedImage({
+              ...originalImage,
+              fileSize: originalSize,
+            });
+          } finally {
+            setIsCompressing(false);
+          }
+        }
+        // ✅ CASE 3: Image is small enough (< 2 MB) - Use as-is
+        else {
+          console.log(`✅ Image size ${formatFileSize(originalSize)} is acceptable. No compression needed.`);
+          setSelectedImage({
+            ...originalImage,
+            fileSize: originalSize,
+          });
+        }
+
+        setImagePreviewVisible(true);
       }
     } catch (error) {
-      console.error('Error picking image:', error);
+      console.error('❌ Error picking image:', error);
       Alert.alert('Error', 'Failed to open gallery. Please try again.');
+      setIsCompressing(false);
     }
   };
 
@@ -554,118 +736,118 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
 
 
-//     Upload image to server - WITH DEBUGGING
-const uploadImageToServer = async (imageAsset) => {
-  try {
-    console.log("    ============ IMAGE UPLOAD DEBUG START ============");
-    
-    //      Log the complete imageAsset object
-    console.log("    Full imageAsset object:", JSON.stringify(imageAsset, null, 2));
-    
-    //      Log individual properties
-    console.log("    imageAsset.uri:", imageAsset?.uri);
-    console.log("    imageAsset.fileName:", imageAsset?.fileName);
-    console.log("    imageAsset.type:", imageAsset?.type);
-    console.log("    imageAsset.fileSize:", imageAsset?.fileSize);
-    console.log("    imageAsset.width:", imageAsset?.width);
-    console.log("    imageAsset.height:", imageAsset?.height);
-    
-    //      Check if URI exists and is valid
-    if (!imageAsset?.uri) {
-      console.error("     ERROR: imageAsset.uri is undefined or null!");
-      throw new Error("Image URI is missing");
-    }
-
-    //      Check URI format
-    console.log("    URI starts with 'file://':", imageAsset.uri.startsWith('file://'));
-    console.log("    URI starts with 'content://':", imageAsset.uri.startsWith('content://'));
-    console.log("    URI starts with 'ph://':", imageAsset.uri.startsWith('ph://'));
-
-    // Generate unique filename with timestamp
-    const timestamp = Date.now();
-    const originalFileName = imageAsset.fileName || `image_${timestamp}.jpg`;
-    const uniqueFileName = `${timestamp}_${originalFileName}`;
-
-    console.log("    Generated uniqueFileName:", uniqueFileName);
-
-    // Final upload URL
-    const uploadUrl = `https://wallet.sundukpay.com/chat_images/${uniqueFileName}`;
-    console.log("    Upload URL:", uploadUrl);
-
-    //      Try to fetch the local file and convert to blob
-    console.log("    Attempting to fetch local file...");
-    
-    let fileBlob;
+  //     Upload image to server - WITH DEBUGGING
+  const uploadImageToServer = async (imageAsset) => {
     try {
-      const fetchResponse = await fetch(imageAsset.uri);
-      console.log("    Fetch response status:", fetchResponse.status);
-      console.log("    Fetch response ok:", fetchResponse.ok);
-      console.log("    Fetch response type:", fetchResponse.type);
-      
-      if (!fetchResponse.ok) {
-        throw new Error(`Failed to fetch local file: ${fetchResponse.status}`);
+      console.log("    ============ IMAGE UPLOAD DEBUG START ============");
+
+      //      Log the complete imageAsset object
+      console.log("    Full imageAsset object:", JSON.stringify(imageAsset, null, 2));
+
+      //      Log individual properties
+      console.log("    imageAsset.uri:", imageAsset?.uri);
+      console.log("    imageAsset.fileName:", imageAsset?.fileName);
+      console.log("    imageAsset.type:", imageAsset?.type);
+      console.log("    imageAsset.fileSize:", imageAsset?.fileSize);
+      console.log("    imageAsset.width:", imageAsset?.width);
+      console.log("    imageAsset.height:", imageAsset?.height);
+
+      //      Check if URI exists and is valid
+      if (!imageAsset?.uri) {
+        console.error("     ERROR: imageAsset.uri is undefined or null!");
+        throw new Error("Image URI is missing");
       }
-      
-      fileBlob = await fetchResponse.blob();
-      console.log("     Blob created successfully!");
-      console.log("     Blob size:", fileBlob.size);
-      console.log("     Blob type:", fileBlob.type);
-      
-      //      Check if blob is empty
-      if (fileBlob.size === 0) {
-        console.error("     ERROR: Blob size is 0! File might not exist or is empty.");
-        throw new Error("Blob size is 0");
+
+      //      Check URI format
+      console.log("    URI starts with 'file://':", imageAsset.uri.startsWith('file://'));
+      console.log("    URI starts with 'content://':", imageAsset.uri.startsWith('content://'));
+      console.log("    URI starts with 'ph://':", imageAsset.uri.startsWith('ph://'));
+
+      // Generate unique filename with timestamp
+      const timestamp = Date.now();
+      const originalFileName = imageAsset.fileName || `image_${timestamp}.jpg`;
+      const uniqueFileName = `${timestamp}_${originalFileName}`;
+
+      console.log("    Generated uniqueFileName:", uniqueFileName);
+
+      // Final upload URL
+      const uploadUrl = `https://wallet.sundukpay.com/chat_images/${uniqueFileName}`;
+      console.log("    Upload URL:", uploadUrl);
+
+      //      Try to fetch the local file and convert to blob
+      console.log("    Attempting to fetch local file...");
+
+      let fileBlob;
+      try {
+        const fetchResponse = await fetch(imageAsset.uri);
+        console.log("    Fetch response status:", fetchResponse.status);
+        console.log("    Fetch response ok:", fetchResponse.ok);
+        console.log("    Fetch response type:", fetchResponse.type);
+
+        if (!fetchResponse.ok) {
+          throw new Error(`Failed to fetch local file: ${fetchResponse.status}`);
+        }
+
+        fileBlob = await fetchResponse.blob();
+        console.log("     Blob created successfully!");
+        console.log("     Blob size:", fileBlob.size);
+        console.log("     Blob type:", fileBlob.type);
+
+        //      Check if blob is empty
+        if (fileBlob.size === 0) {
+          console.error("     ERROR: Blob size is 0! File might not exist or is empty.");
+          throw new Error("Blob size is 0");
+        }
+
+      } catch (blobError) {
+        console.error("     Error creating blob:", blobError);
+        console.error("     Blob error message:", blobError.message);
+        throw blobError;
       }
-      
-    } catch (blobError) {
-      console.error("     Error creating blob:", blobError);
-      console.error("     Blob error message:", blobError.message);
-      throw blobError;
+
+      //      Log the headers being sent
+      const headers = {
+        "Content-Type": imageAsset.type || "image/jpeg",
+      };
+      console.log("    Request headers:", JSON.stringify(headers, null, 2));
+
+      //      PUT binary (NO FORMDATA)
+      console.log("    Sending PUT request...");
+
+      const response = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: headers,
+        body: fileBlob,
+      });
+
+      console.log("     Upload Response Status:", response.status);
+      console.log("     Upload Response OK:", response.ok);
+      console.log("     Upload Response Headers:", JSON.stringify([...response.headers.entries()], null, 2));
+
+      const responseText = await response.text();
+      console.log("     Upload Response Body:", responseText);
+
+      if (!response.ok) {
+        console.error("     Upload Failed!");
+        console.error("     Status:", response.status);
+        console.error("     Response:", responseText);
+        throw new Error(`Upload failed with status ${response.status}: ${responseText}`);
+      }
+
+      console.log("  Upload success:", uploadUrl);
+      console.log("    ============ IMAGE UPLOAD DEBUG END ============");
+
+      return uploadUrl;
+
+    } catch (error) {
+      console.error("     ============ IMAGE UPLOAD ERROR ============");
+      console.error("     Error name:", error.name);
+      console.error("     Error message:", error.message);
+      console.error("     Error stack:", error.stack);
+      console.error("     ============================================");
+      throw error;
     }
-
-    //      Log the headers being sent
-    const headers = {
-      "Content-Type": imageAsset.type || "image/jpeg",
-    };
-    console.log("    Request headers:", JSON.stringify(headers, null, 2));
-
-    //      PUT binary (NO FORMDATA)
-    console.log("    Sending PUT request...");
-    
-    const response = await fetch(uploadUrl, {
-      method: "PUT",
-      headers: headers,
-      body: fileBlob,
-    });
-
-    console.log("     Upload Response Status:", response.status);
-    console.log("     Upload Response OK:", response.ok);
-    console.log("     Upload Response Headers:", JSON.stringify([...response.headers.entries()], null, 2));
-
-    const responseText = await response.text();
-    console.log("     Upload Response Body:", responseText);
-
-    if (!response.ok) {
-      console.error("     Upload Failed!");
-      console.error("     Status:", response.status);
-      console.error("     Response:", responseText);
-      throw new Error(`Upload failed with status ${response.status}: ${responseText}`);
-    }
-
-    console.log("  Upload success:", uploadUrl);
-    console.log("    ============ IMAGE UPLOAD DEBUG END ============");
-    
-    return uploadUrl;
-
-  } catch (error) {
-    console.error("     ============ IMAGE UPLOAD ERROR ============");
-    console.error("     Error name:", error.name);
-    console.error("     Error message:", error.message);
-    console.error("     Error stack:", error.stack);
-    console.error("     ============================================");
-    throw error;
-  }
-};
+  };
 
 
   // --- reminders logic  ----
@@ -2685,6 +2867,20 @@ const uploadImageToServer = async (imageAsset) => {
       </Modal>
 
 
+      {/* Compression Loading Modal */}
+      {isCompressing && (
+        <Modal transparent visible={isCompressing} animationType="fade">
+          <View style={imageStyles.compressionOverlay}>
+            <View style={imageStyles.compressionBox}>
+              <ActivityIndicator size="large" color="#C7A348" />
+              <Text style={imageStyles.compressionText}>Processing image...</Text>
+              <Text style={imageStyles.compressionSubText}>Please wait</Text>
+            </View>
+          </View>
+        </Modal>
+      )}
+
+
 
     </SafeAreaView>
   )
@@ -3621,5 +3817,37 @@ const imageStyles = StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: '500',
   },
+
+  // compress image lodaing modal
+  compressionOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  compressionBox: {
+    backgroundColor: 'white',
+    paddingVertical: verticalScale(30),
+    paddingHorizontal: scale(40),
+    borderRadius: scale(15),
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  compressionText: {
+    marginTop: verticalScale(15),
+    fontSize: RFValue(16),
+    fontWeight: '600',
+    color: '#333',
+  },
+  compressionSubText: {
+    marginTop: verticalScale(5),
+    fontSize: RFValue(12),
+    color: '#666',
+  },
+
 
 });
