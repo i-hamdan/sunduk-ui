@@ -140,35 +140,55 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
   const inputRef = useRef(null)
 
-  const [contact, setContact] = useState({
-    displayName: "",
-    phoneNumbers: [{ number: "" }],
-    recipientUpiId: "",
-  });
+const [contact, setContact] = useState(null); // Start with null, not empty object
 
-  useEffect(() => {
-    const fallbackContact = route.params?.contact || {
-      displayName: "",
-      phoneNumbers: [{ number: "" }],
-      recipientUpiId: "",
+// Set contact from route params
+useEffect(() => {
+  const paramContact = route.params?.contact;
+  
+  if (paramContact && paramContact.phoneNumbers?.length > 0) {
+    console.log("✅ Setting contact from params:", paramContact.displayName);
+    setContact(paramContact);
+  } else {
+    // Fallback for when navigating without full contact data
+    const fallback = {
+      displayName: name || "",
+      phoneNumbers: [{ number: recipientUpiId || "" }],
+      recipientUpiId: recipientUpiId || "",
     };
+    console.log("⚠️ Using fallback contact:", fallback);
+    setContact(fallback);
+  }
+}, [route.params?.contact, name, recipientUpiId]);
 
-    setContact(fallbackContact);
-  }, []);
+// Add a separate useEffect for logging (optional)
+useEffect(() => {
+  if (contact) {
+    console.log("📱 Contact State Updated:", contact.displayName);
+    console.log("📱 Contact UPI:", contact.recipientUpiId);
+  }
+}, [contact]);
 
-  console.log("Set Contacts State:", contact)
-  console.log("Upi Id from Contacts:", contact.recipientUpiId);
 
-  console.log("Recipient UPI ID:", recipientUpiId);
+useEffect(() => {
+  if (!ChatReminder) return;
+  
+  // Wait for contact to be set before loading reminders
+  const contactNumber = 
+    route.params?.contact?.phoneNumbers?.[0]?.number ||
+    recipientUpiId;
+    
+  if (!contactNumber) {
+    console.log("⚠️ ChatReminder: No contact number yet, skipping...");
+    setChatReminder(false);
+    return;
+  }
 
-
-  useEffect(() => {
-    if (ChatReminder) {
-      loadChatReminders()
-    }
-    setChatReminder(false)
-  }, [ChatReminder]);
-
+  console.log("🔔 ChatReminder triggered, loading reminders...");
+  loadChatReminders().finally(() => {
+    setChatReminder(false);
+  });
+}, [ChatReminder]);
 
 
   // console.log("Contact boolean:", isNewContactParam)
@@ -667,7 +687,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
       const storedUser = await AsyncStorage.getItem("userData");
       const userData = storedUser ? JSON.parse(storedUser) : null;
       const senderId = userData?.uuid;
-      const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number) || recipientUpiId;
+      const receiverId = formatPhoneNumber(contact?.phoneNumbers?.[0]?.number) || recipientUpiId;
 
       if (!senderId || !receiverId) {
         Alert.alert("Error", "Missing sender or receiver ID.");
@@ -983,70 +1003,97 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
 
   // fetch reminders for this contact
-  const loadChatReminders = async () => {
-    try {
-      setRemindersLoading(true);
-      const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
-      const uuid = userData?.uuid;
+const loadChatReminders = useCallback(async () => {
+  try {
+    // Get contact number from route params DIRECTLY (not from state)
+    const contactFromParams = route.params?.contact;
+    const contactNumber = 
+      contactFromParams?.phoneNumbers?.[0]?.number ||
+      contactFromParams?.phone ||
+      recipientUpiId ||
+      "";
 
-      const contactNumber = contact?.phoneNumbers?.[0]?.number || contact?.phone || "";
-
-      const payload = {
-        requestType: "FETCH_REMINDERS",
-        uuid,
-        contactNumber,
-        page: "0",
-        size: "50", // larger so we don't miss scheduled showAt items
-        sortBy: "startDate",
-        sortDirection: "desc",
-      };
-
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const text = await res.text();
-      if (!res.ok) {
-        console.error("Failed to load reminders:", res.status, text);
-        setRemindersList([]);
-        return [];
-      }
-
-      const data = JSON.parse(text);
-      const list = data?.reminders || data || [];
-
-      const now = new Date();
-
-      // Normalize: add id and showAt (parsed dateTime)
-      const normalized = list
-        .map(r => {
-          const id = r.id ?? r.reminderId;
-          const showAt = r.dateTime ? safeDate(r.dateTime) : null; // parsed backend datetime (when item should show)
-          return { ...r, id, showAt };
-        })
-        // Keep only reminders that have a valid showAt and showAt <= now (it's time to display)
-        .filter(r => r.showAt instanceof Date);
-
-      setRemindersList(normalized);
-      return normalized;
-    } catch (err) {
-      console.error("loadChatReminders error:", err);
+    // Guard: Don't fetch if no contact number
+    if (!contactNumber || contactNumber.trim() === "") {
+      console.warn("⚠️ loadChatReminders: No contact number, skipping...");
       setRemindersList([]);
       return [];
-    } finally {
-      setRemindersLoading(false);
     }
-  };
+
+    console.log("📞 loadChatReminders: Fetching for contact:", contactNumber);
+
+    setRemindersLoading(true);
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+
+    const payload = {
+      requestType: "FETCH_REMINDERS",
+      uuid,
+      contactNumber: formatPhoneNumber(contactNumber), // Format the number
+      page: "0",
+      size: "50",
+      sortBy: "startDate",
+      sortDirection: "desc",
+    };
+
+    console.log("📤 loadChatReminders payload:", JSON.stringify(payload));
+
+    const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const text = await res.text();
+    console.log("📥 loadChatReminders response:", text);
+
+    if (!res.ok) {
+      console.error("Failed to load reminders:", res.status, text);
+      setRemindersList([]);
+      return [];
+    }
+
+    const data = JSON.parse(text);
+    const list = data?.reminders || data || [];
+
+    const normalized = list
+      .map(r => {
+        const id = r.id ?? r.reminderId;
+        const showAt = r.dateTime ? safeDate(r.dateTime) : null;
+        return { ...r, id, showAt };
+      })
+      .filter(r => r.showAt instanceof Date && r.isAvailable !== false);
+
+    console.log("✅ loadChatReminders: Found", normalized.length, "reminders");
+    setRemindersList(normalized);
+    return normalized;
+  } catch (err) {
+    console.error("❌ loadChatReminders error:", err);
+    setRemindersList([]);
+    return [];
+  } finally {
+    setRemindersLoading(false);
+  }
+}, [route.params?.contact, recipientUpiId, BACKEND_URL]);
 
   // load reminders when screen mounts or contact changes
-  useFocusEffect(
-    useCallback(() => {
-      loadChatReminders();
-    }, [contact?.phoneNumbers?.[0]?.number, BACKEND_URL])
-  );
+// useFocusEffect(
+//   useCallback(() => {
+//     // Use route.params directly, not contact state
+//     const contactNumber = 
+//       route.params?.contact?.phoneNumbers?.[0]?.number ||
+//       recipientUpiId;
+      
+//     if (!contactNumber) {
+//       console.log("⏳ useFocusEffect: No contact number yet, skipping reminders...");
+//       return;
+//     }
+    
+//     console.log("🔄 useFocusEffect: Loading reminders for:", contactNumber);
+//     loadChatReminders();
+//   }, [route.params?.contact, recipientUpiId, BACKEND_URL])
+// );
 
   console.log(remindersList, "ye he remindersListttttttttttttttttttttttttttttttttttt")
   console.log(selectedReminderId, "ye he selectedReminderId");
@@ -1229,273 +1276,276 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
 
   // ---------------------- fetchChatHistory ----------------------
-  const fetchChatHistory = async () => {
-    try {
-      setLoading(true);
-      console.log("     [fetchChatHistory] Starting.................");
+const fetchChatHistory = async (receiverIdOverride = null) => {
+  try {
+    setLoading(true);
+    console.log("     [fetchChatHistory] Starting.................");
 
-      // Get logged-in user
-      const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
+    // Get logged-in user
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
 
-      const senderId = userData?.uuid;
-      const receiverId = formatPhoneNumber(contact?.phoneNumbers?.[0]?.number);
+    const senderId = userData?.uuid;
+    
+    // Use override if provided, otherwise try contact state, then route params
+    const receiverId = receiverIdOverride || 
+      formatPhoneNumber(contact?.phoneNumbers?.[0]?.number) ||
+      formatPhoneNumber(route.params?.contact?.phoneNumbers?.[0]?.number) ||
+      recipientUpiId;
 
-      console.log("👤 [fetchChatHistory] senderId:", senderId);
-      console.log("👤 [fetchChatHistory] receiverId:", receiverId);
+    console.log("👤 [fetchChatHistory] senderId:", senderId);
+    console.log("👤 [fetchChatHistory] receiverId:", receiverId);
 
-      if (!senderId || !receiverId) {
-        console.warn("⚠️ Missing senderId or receiverId");
-        setLoading(false);
-        return;
-      }
-
-      const isUpiUser = Boolean(recipientUpiId || contact?.recipientUpiId);
-      console.log("💳 [fetchChatHistory] isUpiUser:", isUpiUser);
-
-      let rawItems = [];
-
-      /* ======================================================
-            CASE 1: UPI USER → ONLY WALLET TRANSACTIONS
-      ====================================================== */
-      if (isUpiUser) {
-        const upi = recipientUpiId || contact.recipientUpiId;
-        console.log("   [UPI FLOW] UPI ID:", upi);
-
-        const walletPayload = {
-          uuid: senderId,
-          recipientUpiId: upi,
-          requestType: "FETCH_TRANSACTIONS",
-        };
-        console.log("    [UPI FLOW] Payload:", JSON.stringify(walletPayload));
-
-        const res = await fetch(
-          `${BACKEND_URL}/api/sunduk-service/wallet`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify(walletPayload),
-          }
-        );
-
-        console.log("     [UPI FLOW] Response Status:", res.status);
-
-        if (!res.ok) throw new Error(`Wallet API error ${res.status}`);
-
-        const walletData = await res.json();
-        console.log("     [UPI FLOW] Wallet Dataaaaaaaaaaaaaaaaaaa:", JSON.stringify(walletData, null, 2));
-        console.log("     [UPI FLOW] Transaction Historyyyyyyyyyyy:", walletData?.transactionHistory);
-
-        rawItems = (walletData?.transactionHistory || []).map(tx => ({
-          type: "TRANSACTION",
-          data: tx,
-        }));
-        console.log("📋 [UPI FLOW] Mapped rawItems:", rawItems.length, "items");
-      }
-
-      /* ======================================================
-              CASE 2: PHONE NUMBER USER → CHAT + TRANSACTIONS
-      ====================================================== */
-      else {
-        const chatPayload = { senderId, receiverId };
-        console.log("     [CHAT FLOW] Payload:", JSON.stringify(chatPayload));
-
-        const res = await fetch(
-          `${BACKEND_URL}/api/sunduk-service/chatHistory`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify(chatPayload),
-          }
-        );
-
-        console.log("     [CHAT FLOW] Response Status:", res.status);
-
-        if (!res.ok) throw new Error(`Chat API error ${res.status}`);
-
-        rawItems = await res.json();
-        console.log("📋 [CHAT FLOW] Raw Response from Backend:", JSON.stringify(rawItems, null, 2));
-        console.log("📋 [CHAT FLOW] Total Items:", rawItems?.length);
-
-        // Log first 3 items for quick view
-        if (rawItems?.length > 0) {
-          console.log("📋 [CHAT FLOW] First Item:", JSON.stringify(rawItems[0], null, 2));
-          console.log("📋 [CHAT FLOW] Item Types:", rawItems.map(i => i.type));
-        }
-      }
-
-      if (!Array.isArray(rawItems)) {
-        console.warn("⚠️ Invalid history format:", rawItems);
-        setLoading(false);
-        return;
-      }
-
-      console.log("📊 [fetchChatHistory] Total rawItems:", rawItems.length);
-
-      /* ======================================================
-         📅 DATE GROUPING & UI FORMATTING (COMMON)
-      ====================================================== */
-
-      const today = new Date();
-      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const todayFormatted = `${today.getDate()} ${monthNames[today.getMonth()]} ${today.getFullYear()}`;
-
-      const grouped = {};
-
-      rawItems.forEach((item, index) => {
-        const msgType = item.type;
-        const msgData = item.data;
-
-        console.log(`🔄 [Item ${index}] Type: ${msgType}`);
-
-        if (!msgData) {
-          console.log(`⚠️ [Item ${index}] No data, skipping`);
-          return;
-        }
-
-        let dateLabel = msgData.date || "Unknown Date";
-
-        try {
-          const parsed = new Date(dateLabel);
-          if (!isNaN(parsed)) {
-            dateLabel = `${parsed.getDate()} ${monthNames[parsed.getMonth()]} ${parsed.getFullYear()}`;
-          }
-        } catch { }
-
-        if (dateLabel === todayFormatted) dateLabel = "Today";
-
-        let message = null;
-
-        /*      CHAT */
-        /*      CHAT */
-        if (msgType === "CHAT" || msgType === "CHAT_MESSAGE") {
-          console.log(`     [Item ${index}] Processing as CHAT`);
-
-          // Check if this is an image message
-          const isImageMessage = msgData.isImage === true;
-          const imagePath = msgData.imagePath || "";
-
-          message = {
-            id: msgData.messageId || Math.random().toString(),
-            type: msgData.senderId === senderId
-              ? (isImageMessage ? "senderImage" : "senderMessage")
-              : (isImageMessage ? "receiverImage" : "receiverMessage"),
-            text: msgData.content || "",
-            time: msgData.time || formatChatTime(msgData.chatDateTime || msgData.dateTime),
-            raw: msgData,
-            category: "CHAT",
-            // Image specific fields
-            isImage: isImageMessage,
-            imagePath: imagePath,
-          };
-        }
-
-        /* 💸 TRANSACTION */
-        else if (msgType === "TRANSACTION" || msgType === "TRANSACTION_MESSAGE") {
-          console.log(`💸 [Item ${index}] Processing as TRANSACTION`);
-          const isSender =
-            msgData.transactionType === "DEBIT" ||
-            msgData.fromPhoneNumber === userData?.phoneNumber;
-
-          const status =
-            msgData.status === "FAILED"
-              ? "Failed"
-              : msgData.status === "SUCCESS"
-                ? isSender ? "Paid" : "Received"
-                : "Pending";
-
-          const safeDate = new Date(
-            msgData.chatDateTime || msgData.dateTime
-          );
-
-          const time = safeDate
-            ? `${safeDate.getHours() % 12 || 12}:${safeDate.getMinutes().toString().padStart(2, "0")} ${safeDate.getHours() >= 12 ? "pm" : "am"}`
-            : "";
-
-          message = {
-            id: msgData.transactionId || `tx_${Math.random()}`,
-            type: isSender ? "senderAmount" : "receiverAmount",
-            status,
-            success: status !== "FAILED",
-            time,
-            amount: msgData.amount?.toString() || "0",
-            transactionId: msgData.transactionId,
-            transactionType: msgData.transactionType,
-            paymentMethod: msgData.paymentMethod,
-            fromWallet: msgData.fromWallet,
-            toWallet: msgData.toWallet,
-            fromWalletIcon: msgData.fromWalletIcon || "mainWallet",
-            toWalletIcon: msgData.toWalletIcon || "external",
-            raw: msgData,
-            category: "TRANSACTION",
-            paymentTag: msgData.paymentTag,
-          };
-        } else {
-          console.log(`❓ [Item ${index}] Unknown type: ${msgType}`);
-        }
-
-        if (!message) {
-          console.log(`⚠️ [Item ${index}] No message created`);
-          return;
-        }
-
-        if (!grouped[dateLabel]) grouped[dateLabel] = [];
-        grouped[dateLabel].push(message);
-      });
-
-      /* ======================================================
-         FINAL FLAT LIST DATA
-      ====================================================== */
-
-      const dateLabels = Object.keys(grouped);
-      console.log("📅 [fetchChatHistory] Date Groups:", dateLabels);
-
-      const mergedWithDates = [];
-
-      dateLabels.forEach((label) => {
-        mergedWithDates.push({
-          type: "date",
-          id: `date_${label}`,
-          text: label,
-        });
-        grouped[label].forEach((m) => mergedWithDates.push(m));
-      });
-
-      console.log("  [fetchChatHistory] Final mergedWithDates:", mergedWithDates.length, "items");
-      console.log("  [fetchChatHistory] Final Data:", JSON.stringify(mergedWithDates, null, 2));
-
-      // Update state
-      setRawMessages(mergedWithDates);
+    if (!senderId || !receiverId) {
+      console.warn("⚠️ Missing senderId or receiverId");
       setLoading(false);
-
-      const lastChatMessage = rawItems
-        .filter(item => item.type === "CHAT")
-        .map(item => item.data)
-        .pop();
-
-      console.log("📨 [fetchChatHistory] Last Chat Message:", lastChatMessage);
-
-      if (lastChatMessage) {
-        if (lastChatMessage && lastChatMessage.isMute !== undefined) {
-          console.log("🔇 Backend mute status from history:", lastChatMessage.isMute);
-          setIsMuted(lastChatMessage.isMute);
-        }
-        if (lastChatMessage.isBlocked !== undefined) {
-          console.log("🚫 Backend block status:", lastChatMessage.isBlocked);
-          setIsBlocked(lastChatMessage.isBlocked);
-        }
-      }
-
-      console.log("🎉 [fetchChatHistory] Completed!");
-
-    } catch (error) {
-      console.error("     [fetchChatHistory] Error:", error);
-      console.error("     [fetchChatHistory] Error Message:", error.message);
-      setLoading(false);
+      return;
     }
-  };
+
+    // Check if UPI user - use route params as fallback
+    const contactUpiId = contact?.recipientUpiId || route.params?.contact?.recipientUpiId;
+    const isUpiUser = Boolean(recipientUpiId || contactUpiId);
+    console.log("💳 [fetchChatHistory] isUpiUser:", isUpiUser);
+
+    let rawItems = [];
+
+    /* ======================================================
+          CASE 1: UPI USER → ONLY WALLET TRANSACTIONS
+    ====================================================== */
+    if (isUpiUser) {
+      const upi = recipientUpiId || contactUpiId;
+      console.log("   [UPI FLOW] UPI ID:", upi);
+
+      const walletPayload = {
+        uuid: senderId,
+        recipientUpiId: upi,
+        requestType: "FETCH_TRANSACTIONS",
+      };
+      console.log("    [UPI FLOW] Payload:", JSON.stringify(walletPayload));
+
+      const res = await fetch(
+        `${BACKEND_URL}/api/sunduk-service/wallet`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(walletPayload),
+        }
+      );
+
+      console.log("     [UPI FLOW] Response Status:", res.status);
+
+      if (!res.ok) throw new Error(`Wallet API error ${res.status}`);
+
+      const walletData = await res.json();
+      console.log("     [UPI FLOW] Wallet Data:", JSON.stringify(walletData, null, 2));
+      console.log("     [UPI FLOW] Transaction History:", walletData?.transactionHistory);
+
+      rawItems = (walletData?.transactionHistory || []).map(tx => ({
+        type: "TRANSACTION",
+        data: tx,
+      }));
+      console.log("📋 [UPI FLOW] Mapped rawItems:", rawItems.length, "items");
+    }
+
+    /* ======================================================
+            CASE 2: PHONE NUMBER USER → CHAT + TRANSACTIONS
+    ====================================================== */
+    else {
+      const chatPayload = { senderId, receiverId };
+      console.log("     [CHAT FLOW] Payload:", JSON.stringify(chatPayload));
+
+      const res = await fetch(
+        `${BACKEND_URL}/api/sunduk-service/chatHistory`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(chatPayload),
+        }
+      );
+
+      console.log("     [CHAT FLOW] Response Status:", res.status);
+
+      if (!res.ok) throw new Error(`Chat API error ${res.status}`);
+
+      rawItems = await res.json();
+      console.log("📋 [CHAT FLOW] Raw Response from Backend:", JSON.stringify(rawItems, null, 2));
+      console.log("📋 [CHAT FLOW] Total Items:", rawItems?.length);
+
+      if (rawItems?.length > 0) {
+        console.log("📋 [CHAT FLOW] First Item:", JSON.stringify(rawItems[0], null, 2));
+        console.log("📋 [CHAT FLOW] Item Types:", rawItems.map(i => i.type));
+      }
+    }
+
+    if (!Array.isArray(rawItems)) {
+      console.warn("⚠️ Invalid history format:", rawItems);
+      setLoading(false);
+      return;
+    }
+
+    console.log("📊 [fetchChatHistory] Total rawItems:", rawItems.length);
+
+    /* ======================================================
+       📅 DATE GROUPING & UI FORMATTING (COMMON)
+    ====================================================== */
+
+    const today = new Date();
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const todayFormatted = `${today.getDate()} ${monthNames[today.getMonth()]} ${today.getFullYear()}`;
+
+    const grouped = {};
+
+    rawItems.forEach((item, index) => {
+      const msgType = item.type;
+      const msgData = item.data;
+
+      console.log(`🔄 [Item ${index}] Type: ${msgType}`);
+
+      if (!msgData) {
+        console.log(`⚠️ [Item ${index}] No data, skipping`);
+        return;
+      }
+
+      let dateLabel = msgData.date || "Unknown Date";
+
+      try {
+        const parsed = new Date(dateLabel);
+        if (!isNaN(parsed)) {
+          dateLabel = `${parsed.getDate()} ${monthNames[parsed.getMonth()]} ${parsed.getFullYear()}`;
+        }
+      } catch { }
+
+      if (dateLabel === todayFormatted) dateLabel = "Today";
+
+      let message = null;
+
+      /* CHAT */
+      if (msgType === "CHAT" || msgType === "CHAT_MESSAGE") {
+        console.log(`     [Item ${index}] Processing as CHAT`);
+
+        const isImageMessage = msgData.isImage === true;
+        const imagePath = msgData.imagePath || "";
+
+        message = {
+          id: msgData.messageId || Math.random().toString(),
+          type: msgData.senderId === senderId
+            ? (isImageMessage ? "senderImage" : "senderMessage")
+            : (isImageMessage ? "receiverImage" : "receiverMessage"),
+          text: msgData.content || "",
+          time: msgData.time || formatChatTime(msgData.chatDateTime || msgData.dateTime),
+          raw: msgData,
+          category: "CHAT",
+          isImage: isImageMessage,
+          imagePath: imagePath,
+        };
+      }
+
+      /* 💸 TRANSACTION */
+      else if (msgType === "TRANSACTION" || msgType === "TRANSACTION_MESSAGE") {
+        console.log(`💸 [Item ${index}] Processing as TRANSACTION`);
+        const isSender =
+          msgData.transactionType === "DEBIT" ||
+          msgData.fromPhoneNumber === userData?.phoneNumber;
+
+        const status =
+          msgData.status === "FAILED"
+            ? "Failed"
+            : msgData.status === "SUCCESS"
+              ? isSender ? "Paid" : "Received"
+              : "Pending";
+
+        const safeDateObj = new Date(
+          msgData.chatDateTime || msgData.dateTime
+        );
+
+        const time = safeDateObj
+          ? `${safeDateObj.getHours() % 12 || 12}:${safeDateObj.getMinutes().toString().padStart(2, "0")} ${safeDateObj.getHours() >= 12 ? "pm" : "am"}`
+          : "";
+
+        message = {
+          id: msgData.transactionId || `tx_${Math.random()}`,
+          type: isSender ? "senderAmount" : "receiverAmount",
+          status,
+          success: status !== "FAILED",
+          time,
+          amount: msgData.amount?.toString() || "0",
+          transactionId: msgData.transactionId,
+          transactionType: msgData.transactionType,
+          paymentMethod: msgData.paymentMethod,
+          fromWallet: msgData.fromWallet,
+          toWallet: msgData.toWallet,
+          fromWalletIcon: msgData.fromWalletIcon || "mainWallet",
+          toWalletIcon: msgData.toWalletIcon || "external",
+          raw: msgData,
+          category: "TRANSACTION",
+          paymentTag: msgData.paymentTag,
+        };
+      } else {
+        console.log(`❓ [Item ${index}] Unknown type: ${msgType}`);
+      }
+
+      if (!message) {
+        console.log(`⚠️ [Item ${index}] No message created`);
+        return;
+      }
+
+      if (!grouped[dateLabel]) grouped[dateLabel] = [];
+      grouped[dateLabel].push(message);
+    });
+
+    /* ======================================================
+       FINAL FLAT LIST DATA
+    ====================================================== */
+
+    const dateLabels = Object.keys(grouped);
+    console.log("📅 [fetchChatHistory] Date Groups:", dateLabels);
+
+    const mergedWithDates = [];
+
+    dateLabels.forEach((label) => {
+      mergedWithDates.push({
+        type: "date",
+        id: `date_${label}`,
+        text: label,
+      });
+      grouped[label].forEach((m) => mergedWithDates.push(m));
+    });
+
+    console.log("  [fetchChatHistory] Final mergedWithDates:", mergedWithDates.length, "items");
+
+    // Update state
+    setRawMessages(mergedWithDates);
+    setLoading(false);
+
+    const lastChatMessage = rawItems
+      .filter(item => item.type === "CHAT")
+      .map(item => item.data)
+      .pop();
+
+    console.log("📨 [fetchChatHistory] Last Chat Message:", lastChatMessage);
+
+    if (lastChatMessage) {
+      if (lastChatMessage.isMute !== undefined) {
+        console.log("🔇 Backend mute status from history:", lastChatMessage.isMute);
+        setIsMuted(lastChatMessage.isMute);
+      }
+      if (lastChatMessage.isBlocked !== undefined) {
+        console.log("🚫 Backend block status:", lastChatMessage.isBlocked);
+        setIsBlocked(lastChatMessage.isBlocked);
+      }
+    }
+
+    console.log("🎉 [fetchChatHistory] Completed!");
+
+  } catch (error) {
+    console.error("     [fetchChatHistory] Error:", error);
+    console.error("     [fetchChatHistory] Error Message:", error.message);
+    setLoading(false);
+  }
+};
+
 
   // ---------------------- handleSend ----------------------
   const handleSend = async (overrideInput, value) => {
@@ -1508,7 +1558,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
       const senderId = userData?.uuid; //   use UUID from login response
       const senderPhone = userData?.uuid;
-      const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number) || recipientUpiId
+      const receiverId = formatPhoneNumber(contact?.phoneNumbers?.[0]?.number) || recipientUpiId;
       const sourceWalletId = selectedPot?.id; //   pot or wallet selected in your UI
 
       if (input === "MUTE_UPDATED") {
@@ -1706,50 +1756,65 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
   //   Handle WebSocket connection on focus
   //   Unified useFocusEffect for chat history, transactions & WebSocket
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
+useFocusEffect(
+  useCallback(() => {
+    let active = true;
 
-      const init = async () => {
-        //      Fetch chat history first
-        await fetchChatHistory();
+    const init = async () => {
+      // Get contact from route params DIRECTLY (not from state which might be null)
+      const contactFromParams = route.params?.contact;
+      const phoneNumber = contactFromParams?.phoneNumbers?.[0]?.number;
+      const receiverIdToUse = formatPhoneNumber(phoneNumber) || recipientUpiId;
 
-        //      Optionally also fetch transactions (if you want them merged)
-        // await fetchChatTransactions();
+      // Guard: Don't proceed if no receiver ID
+      if (!receiverIdToUse) {
+        console.log("⏳ [useFocusEffect] No receiver ID yet, waiting...");
+        return;
+      }
 
-        // 🔌 Now connect WebSocket for live chat
-        const storedUser = await AsyncStorage.getItem("userData");
-        const userData = storedUser ? JSON.parse(storedUser) : null;
-        const userIdToUse = userData?.uuid || userData?.uuid || "unknownUser";
-        const receiverId = formatPhoneNumber(contact.phoneNumbers[0]?.number);
+      console.log("✅ [useFocusEffect] Initializing with receiver:", receiverIdToUse);
 
-        console.log("     Connecting WebSocket for user:", userIdToUse);
-        console.log("     Connecting with receiver:", receiverId);
+      // Fetch chat history with the receiver ID
+      await fetchChatHistory(receiverIdToUse);
 
+      // Load reminders
+      await loadChatReminders();
+
+      // Connect WebSocket for live chat
+      const storedUser = await AsyncStorage.getItem("userData");
+      const userData = storedUser ? JSON.parse(storedUser) : null;
+      const userIdToUse = userData?.uuid || "unknownUser";
+
+      console.log("🔌 Connecting WebSocket for user:", userIdToUse);
+      console.log("🔌 Connecting with receiver:", receiverIdToUse);
+
+      if (active && receiverIdToUse) {
         connectWebSocket(
-          onMessageReceived,  // when new message received
-          userIdToUse,        // sender id
-          BACKEND_SOCKET_URL, // backend WebSocket URL
+          onMessageReceived,
+          userIdToUse,
+          BACKEND_SOCKET_URL,
           () => {
             if (active) setIsSocketConnected(true);
           },
           () => {
             if (active) setIsSocketConnected(false);
           },
-          receiverId           // optional extra param
+          receiverIdToUse
         );
-      };
+      }
+    };
 
-      init();
+    init();
 
-      //    Cleanup on screen unfocus
-      return () => {
-        active = false;
-        disconnectWebSocket();
-        setIsSocketConnected(false);
-      };
-    }, [contact?.phoneNumbers])
-  );
+    // Cleanup on screen unfocus
+    return () => {
+      active = false;
+      disconnectWebSocket();
+      setIsSocketConnected(false);
+    };
+  }, [route.params?.contact, recipientUpiId])
+);
+
 
   //   Handle message received from socket
   const onMessageReceived = (message) => {
@@ -2241,6 +2306,17 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     }
   }
 
+if (!contact) {
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#C19945" />
+        <Text style={{ marginTop: 10, color: '#666' }}>Loading contact...</Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+
   return (
     <SafeAreaView style={styles.container}>
       {/* <View> */}
@@ -2442,10 +2518,10 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
         {(isNewContact && chatData.length === 0) ? (
           <>
-            {!isContactSaved && contact.phoneNumbers.length == 0 && (
+            {!isContactSaved && (contact?.phoneNumbers?.length === 0 || !contact?.phoneNumbers) && (
               <View style={styles.saveContact}>
                 <Text style={styles.saveContactText}>
-                  {maskPhoneNumber(contact.phoneNumbers ? contact.phoneNumbers[0].number : contact.phone)} is not in your contact
+                  {maskPhoneNumber(contact?.phoneNumbers?.[0]?.number || contact?.phone || "")} is not in your contact
                 </Text>
                 <TouchableOpacity style={styles.saveButton}>
                   <Text style={styles.saveButtonText}
