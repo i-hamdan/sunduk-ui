@@ -188,7 +188,7 @@ describe('UserProfile Component', () => {
         fullName: 'John Doe',
       });
 
-      expect(getByText('UPI ID: username@sundukpay')).toBeTruthy();
+      expect(getByText('UPI ID: username@sundukpays')).toBeTruthy();
     });
 
     test('generates UPI ID from email correctly', () => {

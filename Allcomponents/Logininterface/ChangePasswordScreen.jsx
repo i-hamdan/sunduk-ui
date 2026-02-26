@@ -74,7 +74,9 @@ export default function ChangePasswordScreen() {
     const navigation = useNavigation();
     const scrollRef = useRef(null);
     // Context 
-    const{uuid, BACKEND_URL} = useContext(AppContext);
+    const{userData, BACKEND_URL} = useContext(AppContext);
+
+    const uuid = userData?.uuid || null;
 
     // Input States
     const [oldPassword, setOldPassword] = useState('');
@@ -199,32 +201,61 @@ export default function ChangePasswordScreen() {
     };
 
     const handleUpdatePassword = async () => {
+  console.log("Update Password Pressed");
 
-        setTouchedOldPass(true);
-        setTouchedPass(true);
-        setTouchedConfirm(true);
+  setTouchedOldPass(true);
+  setTouchedPass(true);
+  setTouchedConfirm(true);
 
-        if (!allValid) return;
-        
-        try{
+  if (!allValid) return;
 
-            const payload = {
-            userRequestType: "CHANGE_PASSWORD",
-            uuid: uuid,
-            oldPassword: oldPassword,
-            newPassword: newPassword,
-        }
+  setIsLoading(true);
+  setOldPasswordApiError('');
+  setApiError('');
 
-        const response = axios.post(`${BACKEND_URL}/api/sunduk-service/user`, payload)
+  try {
+    const payload = {
+      userRequestType: "CHANGE_PASSWORD",
+      uuid: uuid,
+      oldPassword: oldPassword,
+      newPassword: newPassword,
+    };
 
-        console.log("Response from Change password API:", response.data);
+    const response = await axios.post(
+      `${BACKEND_URL}/api/sunduk-service/user`,
+      payload
+    );
 
-        }catch(error){
-            console.log(error,'error in changing password');
-        }
-        
+    console.log("Full API Response:", response.data);
 
+    // 🔥 BEST PRACTICE SUCCESS CHECK
+    if (
+      response?.data?.success === true ||
+      response?.data?.status === "SUCCESS" ||
+      response?.data?.message?.toLowerCase().includes("success")
+    ) {
+      setShowSuccessModal(true);
+    } 
+    else {
+      setApiError(
+        response?.data?.message || "Something went wrong. Please try again"
+      );
     }
+
+  } catch (error) {
+    console.log("API Error:", error?.response?.data || error.message);
+
+    if (error?.response?.status === 401) {
+      setOldPasswordApiError(
+        "The current password you entered is incorrect"
+      );
+    } else {
+      setApiError("Something went wrong. Please try again");
+    }
+  } finally {
+    setIsLoading(false);
+  }
+};
 
     return (
         <SafeAreaView style={styles.container}>
@@ -470,7 +501,7 @@ export default function ChangePasswordScreen() {
                     {/* Update Button - Enabled only when Strong (AC4) */}
                     <TouchableOpacity
                         activeOpacity={0.9}
-                        onPress={handleUpdatePassword}
+                        onPress={() => handleUpdatePassword()}
                         disabled={!allValid || isLoading}
                         style={[
                             styles.saveBtn,
