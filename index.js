@@ -16,9 +16,9 @@ import {
   handleNotificationAction,
   createNotificationChannel,
 } from './Allcomponents/NotificationService';
+// Import the config getter
+import { getBackendUrl } from './AppConfig';
 
-// ✅ BACKEND URL - Update this with your actual backend
-const BACKEND_URL = `https://wallet.sundukpay.com`;
 
 // ========== POLYFILLS ==========
 if (!Array.prototype.findLastIndex) {
@@ -71,6 +71,11 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
 
   if (type === EventType.ACTION_PRESS) {
     console.log('✅ User pressed action button:', detail.pressAction?.id);
+
+    const BACKEND_URL = getBackendUrl();
+    console.log('📡 Using BACKEND_URL:', BACKEND_URL);
+
+
     await handleNotificationAction(detail, BACKEND_URL);
   }
 

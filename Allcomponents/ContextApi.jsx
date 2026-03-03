@@ -32,6 +32,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as RootNavigation from "./RootNavigation";
 import { useFocusEffect } from "@react-navigation/native";
 
+// this is for index.js backend_url
+import { setBackendUrl } from '../AppConfig'; 
+
+
+
 // VPS images
 // NOTE: import path ko apne project structure ke mutabiq adjust kar lena.
 // If this file is in `Allcomponents/ContextApi.js` and your images.js is `src/constants/images.js` then:
@@ -145,6 +150,14 @@ const AppProvider = (props) => {
   const Domain_URL = `wallet.sundukpay.com`;
   const BACKEND_URL = `https://${Domain_URL}`;
   const IMAGE_BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/global-pot";
+
+
+  // Set the backend URL in the config module when provider mounts
+  useEffect(() => {
+    setBackendUrl(BACKEND_URL);
+  }, [BACKEND_URL]);
+
+
 
   // Global modal states
   const [successVisible, setSuccessVisible] = useState(false);
