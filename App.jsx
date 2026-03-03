@@ -151,13 +151,13 @@ function App() {
           authStatus === messaging.AuthorizationStatus.PROVISIONAL;
 
         if (!enabled) {
-          console.log("Notification permission not granted");
+          console.log("Notification permission not grantedddddddddddddddddddddddddddd");
           return;
         }
 
         // Get FCM Token
         const token = await messaging().getToken();
-        console.log("FCM TOKEN:", token);
+        console.log("FCM TOKENNNNNNNNNNNNNNNNNN:", token);
         if (!token) return;
 
         await AsyncStorage.setItem("fcmToken", token);
@@ -201,13 +201,13 @@ function App() {
 
         // Handle notification click (when app is in background)
         unsubscribeOnOpen = messaging().onNotificationOpenedApp((remoteMessage) => {
-          console.log("Notification opened from background:", remoteMessage);
+          console.log("Notification opened from backgrounddddddddddddddddddddd:", remoteMessage);
         });
 
         // Handle notification click (when app was closed/quit)
         const initialMessage = await messaging().getInitialNotification();
         if (initialMessage) {
-          console.log("App opened from quit state by notification:", initialMessage);
+          console.log("App opened from quit state by notificationnnnnnnnnnnnnnn:", initialMessage);
         }
 
       } catch (err) {

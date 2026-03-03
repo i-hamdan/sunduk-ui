@@ -116,7 +116,10 @@ const NotificationForGoalExceed = ({
 // -------------------- Provider --------------------
 const AppProvider = (props) => {
   const [userData, setUserData] = useState(null);
-  const [WithdrawalDepositCheck, setWithdrawalDepositCheck] = useState(null);
+  
+    // CHANGE: Use useRef instead of useState
+  const WithdrawalDepositCheck = useRef(null);
+  
   const [walletBalance, setWalletBalance] = useState(0);
   const [pots, setPots] = useState([]);
   const [walletId, setWalletId] = useState(null);
@@ -139,7 +142,7 @@ const AppProvider = (props) => {
   const [activeTab, setActiveTab] = useState("Overview");
 
   // wallet.sundukpay.com
-  const Domain_URL = `1eb8-2401-4900-8822-58b4-b98e-a6e-a57c-8b9.ngrok-free.app`;
+  const Domain_URL = `wallet.sundukpay.com`;
   const BACKEND_URL = `https://${Domain_URL}`;
   const IMAGE_BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/global-pot";
 
@@ -184,6 +187,14 @@ const AppProvider = (props) => {
       }, [backgroundColor, barStyle])
     );
   };
+
+
+  // ADD: Stable setter function that doesn't cause re-renders
+  const setWithdrawalDepositCheck = useCallback((value) => {
+    WithdrawalDepositCheck.current = value;
+  }, []);
+
+
 
   // Global functions to trigger modals
   const showSuccess = (data, pot) => {
@@ -414,13 +425,13 @@ const AppProvider = (props) => {
                       {modalData?.amount && (
                         <HugeiconsIcon
                           icon={
-                            WithdrawalDepositCheck === "Withdrawal"
+                            WithdrawalDepositCheck.current === "Withdrawal"
                               ? ArrowUp02Icon
                               : ArrowDown02Icon
                           }
                           size={22}
                           color={
-                            WithdrawalDepositCheck === "Withdrawal" ? "red" : "green"
+                            WithdrawalDepositCheck.current === "Withdrawal" ? "red" : "green"
                           }
                           style={styles.amountIcon}
                         />
@@ -559,13 +570,13 @@ const AppProvider = (props) => {
                       {modalData?.amount && (
                         <HugeiconsIcon
                           icon={
-                            WithdrawalDepositCheck === "Withdrawal"
+                            WithdrawalDepositCheck.current === "Withdrawal"
                               ? ArrowUp02Icon
                               : ArrowDown02Icon
                           }
                           size={22}
                           color={
-                            WithdrawalDepositCheck === "Withdrawal" ? "red" : "green"
+                            WithdrawalDepositCheck.current === "Withdrawal" ? "red" : "green"
                           }
                           style={styles.amountIcon}
                         />

@@ -385,7 +385,7 @@ export default function AuthMPINScreen() {
         img: Img,
         date,
         transactionGroupId:
-          WithdrawalDepositCheck === "Deposit"
+          WithdrawalDepositCheck.current === "Deposit"
             ? data.targetTransactionId
             : data.sourceTransactionId,
         moneytransfertype,

@@ -18,7 +18,7 @@ import {
 } from './Allcomponents/NotificationService';
 
 // ✅ BACKEND URL - Update this with your actual backend
-const BACKEND_URL = `https://1eb8-2401-4900-8822-58b4-b98e-a6e-a57c-8b9.ngrok-free.app`;
+const BACKEND_URL = `https://wallet.sundukpay.com`;
 
 // ========== POLYFILLS ==========
 if (!Array.prototype.findLastIndex) {
