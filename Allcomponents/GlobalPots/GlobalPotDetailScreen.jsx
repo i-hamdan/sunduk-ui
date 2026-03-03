@@ -27,6 +27,7 @@ import { AppContext } from "../ContextApi";
 import GlobalPotTopTabs from "./GlobalPotTopTabs";
 import { IMAGES } from '../../src/utils/constants/images';
 import { decode as atob } from "base-64";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 
 
@@ -65,9 +66,29 @@ const GlobalPotsDetailScreen = ({ route }) => {
   console.log(images, "this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
 
 
-  const data = routeData || potDetails || {};
+  
   const encodedPotId = route?.params?.potId;
   const routeData = route?.params?.data;
+  const data = routeData || potDetails || {};
+
+  useEffect(() => {
+    if (!encodedPotId) return;
+
+    if (!uuid) {
+
+      // Save redirect target
+      AsyncStorage.setItem(
+        'postLoginRedirect',
+        JSON.stringify({
+          screen: 'GlobalPotDetailScreen',
+          params: { potId: encodedPotId },
+        })
+      );
+
+      navigation.replace('Login');
+    }
+
+  }, [encodedPotId, uuid]);
 
   // Decode safely
 const decodedPotId = React.useMemo(() => {

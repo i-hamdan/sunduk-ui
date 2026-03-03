@@ -259,18 +259,43 @@ export default function LoginFlow() {
     })();
   }, []);
 
-  const navigateHome = () => {
-    log('NAV => Home');
-    navigation.reset({
-      index: 0,
-      routes: [
-        {
-          name: 'MainTabs',
-          params: {screen: 'Home', params: {screen: 'HomeScreen'}},
-        },
-      ],
-    });
-  };
+  
+  const navigateHome = async () => {
+  log('NAV => Check Redirect');
+
+  try {
+    const redirectData = await AsyncStorage.getItem('postLoginRedirect');
+
+    if (redirectData) {
+      await AsyncStorage.removeItem('postLoginRedirect');
+
+      const { screen, params } = JSON.parse(redirectData);
+
+      log('Redirecting after login =>', screen);
+
+      navigation.reset({
+        index: 0,
+        routes: [{ name: screen, params }],
+      });
+
+      return;
+    }
+
+  } catch (e) {
+    log('Redirect read error =>', e?.message);
+  }
+
+  // Default home
+  navigation.reset({
+    index: 0,
+    routes: [
+      {
+        name: 'MainTabs',
+        params: { screen: 'Home', params: { screen: 'HomeScreen' } },
+      },
+    ],
+  });
+};
 
   // ✅ UPDATED FUNCTION - Now extracts fullName from cookies
   const buildUserFromCookies = async () => {
@@ -352,6 +377,9 @@ export default function LoginFlow() {
     const uuid = params.get('uuid') || '';
     const isMpinCreated = params.get('isMpinCreated') === 'true';
     const phoneNumber = params.get('phoneNumber') || '';
+    const role = params.get('userRole') || '';
+
+    console.log("Role:",role)
 
     if (!jsessionid) throw new Error('No session ID received');
 
@@ -361,6 +389,7 @@ export default function LoginFlow() {
       uuid,
       isMpinCreated,
       phoneNumber,
+      role,
     };
 
     log('👤 Login User details:', {
@@ -428,6 +457,7 @@ export default function LoginFlow() {
 
     if (handledDeepLinksRef.current.has(url)) {
       log('Deep link ignored (already handled)');
+      log('🔗 URL:', url);
       return;
     }
     handledDeepLinksRef.current.add(url);
