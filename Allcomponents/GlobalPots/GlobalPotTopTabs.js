@@ -26,18 +26,11 @@ import {
 
 const { width } = Dimensions.get('window');
 
-const TABS = [
-  { key: 'overview', title: 'Overview' },
-  { key: 'docs', title: 'Document' },
-  { key: 'members', title: 'Members' },
-  { key: 'tx', title: 'Transactions' },
-];
-
 const GOLD = '#C19945';
 const TAB_INACTIVE = '#000';
 
 
-export default function GlobalPotTopTabs({ pot, potId }) {
+export default function GlobalPotTopTabs({ pot, potId, members, isUserMember, fetchMembers }) {
 
   const navigation = useNavigation()
 
@@ -54,13 +47,31 @@ export default function GlobalPotTopTabs({ pot, potId }) {
     setIndex(i);
   };
 
+  const isAdmin =
+    members.role === "SUNDUK_PAY_ADMIN" ||
+    members.role === "GLOBALPOT_ADMIN";
+
+  const isRestrictedView = !isUserMember && !isAdmin;
+
+  const visibleTabs = isRestrictedView
+    ? [
+      { key: 'overview', title: 'Overview' },
+      { key: 'docs', title: 'Document' },
+    ]
+    : [
+      { key: 'overview', title: 'Overview' },
+      { key: 'docs', title: 'Document' },
+      { key: 'members', title: 'Members' },
+      { key: 'tx', title: 'Transactions' },
+    ];
+
   return (
     <View style={{ flex: 1 }}>
       {/* ---------- TAB BAR ---------- */}
       <View style={styles.tabBar}>
         {/* LEFT TABS */}
         <View style={styles.tabsContainer}>
-          {TABS.map((tab, i) => (
+          {visibleTabs.map((tab, i) => (
             <TouchableOpacity
               key={tab.key}
               style={[styles.tabBtn, tab.title == "Transactions" && { flex: scale(1.1) }]}
@@ -83,22 +94,24 @@ export default function GlobalPotTopTabs({ pot, potId }) {
         </View>
 
         {/* CHAT BUTTON */}
-        <TouchableOpacity
-          style={styles.chatBtn}
-          activeOpacity={0.85}
-          onPress={() =>
-            navigation.navigate('GlobalPotChatTransactionScreen', { data:pot })
-          }
-        >
-          <View style={{ flexDirection: "row", justifyContent: 'center', alignItems: "center", gap: scale(4) }}>
-            <HugeiconsIcon
-              icon={BubbleChatIcon}
-              size={moderateScale(16)}
-              color="white"
-            />
-            <Text style={styles.chatText}>Chat</Text>
-          </View>
-        </TouchableOpacity>
+        {!isRestrictedView && (
+          <TouchableOpacity
+            style={styles.chatBtn}
+            activeOpacity={0.85}
+            onPress={() =>
+              navigation.navigate('GlobalPotChatTransactionScreen', { data: pot })
+            }
+          >
+            <View style={{ flexDirection: "row", justifyContent: 'center', alignItems: "center", gap: scale(4) }}>
+              <HugeiconsIcon
+                icon={BubbleChatIcon}
+                size={moderateScale(16)}
+                color="white"
+              />
+              <Text style={styles.chatText}>Chat</Text>
+            </View>
+          </TouchableOpacity>
+        )}
       </View>
 
 
@@ -110,30 +123,52 @@ export default function GlobalPotTopTabs({ pot, potId }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={onSwipeEnd}
-        scrollEventThrottle={16}
       >
-        <View style={{ width }}>
-          <GlobalPotOverviewTab
-            route={{
-              params: {
-                data: pot,
-                potId: potId,
-              },
-            }}
-          />
-        </View>
+        {visibleTabs.map((tab) => {
+          if (tab.key === "overview") {
+            return (
+              <View key="overview" style={{ width }}>
+                <GlobalPotOverviewTab
+                  route={{
+                    params: {
+                      data: pot,
+                      potId: potId,
+                      members: members,
+                      isUserMember: isUserMember,
+                      fetchMembers: fetchMembers,
+                    },
+                  }}
+                />
+              </View>
+            );
+          }
 
-        <View style={{ width }}>
-          <Documents route={{ params: { data: pot } }} />
-        </View>
+          if (tab.key === "docs") {
+            return (
+              <View key="docs" style={{ width }}>
+                <Documents route={{ params: { data: pot } }} />
+              </View>
+            );
+          }
 
-        <View style={{ width }}>
-          <GlobalMember route={{ params: { data: pot } }} />
-        </View>
+          if (tab.key === "members") {
+            return (
+              <View key="members" style={{ width }}>
+                <GlobalMember route={{ params: { data: pot } }} />
+              </View>
+            );
+          }
 
-        <View style={{ width }}>
-          <GlobalTransaction route={{ params: { data: pot } }} />
-        </View>
+          if (tab.key === "tx") {
+            return (
+              <View key="tx" style={{ width }}>
+                <GlobalTransaction route={{ params: { data: pot } }} />
+              </View>
+            );
+          }
+
+          return null;
+        })}
       </ScrollView>
     </View>
   );

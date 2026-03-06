@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useMemo, useState} from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -8,20 +8,21 @@ import {
   Image,
   ActivityIndicator,
 } from "react-native";
-import {SafeAreaView} from "react-native-safe-area-context";
-import {RFValue} from "react-native-responsive-fontsize";
-import {scale, verticalScale, moderateScale} from "react-native-size-matters";
-import {useRoute} from "@react-navigation/native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { RFValue } from "react-native-responsive-fontsize";
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import { useRoute } from "@react-navigation/native";
 
-import {HugeiconsIcon} from "@hugeicons/react-native";
-import {ArrowRight02Icon, Location01Icon, FileUploadIcon} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { ArrowRight02Icon, Location01Icon, FileUploadIcon } from "@hugeicons/core-free-icons";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {AppContext} from "../ContextApi";
+import { AppContext } from "../ContextApi";
 
 //  Remote Images (VPS / Nginx)
 // NOTE: agar import path mismatch ho to apne folder structure ke mutabiq adjust kar lena
 import { IMAGES } from '../../src/utils/constants/images';
+import axios from "axios";
 
 const GOLD = "#C19945";
 
@@ -35,7 +36,7 @@ const mapBackendMembers = (data = []) => {
     isAnonymous: false,
     location: item.location ?? "—",
     // backend se full url aata ho to direct use, warna apne backend ke hisaab se prefix kar lena
-    icon: item.profileImageUrl ? {uri: item.profileImageUrl} : null,
+    icon: item.profileImageUrl ? { uri: item.profileImageUrl } : null,
   }));
 };
 
@@ -60,11 +61,29 @@ const GlobalMember = () => {
   const route = useRoute();
   const pot = route?.params?.data || {};
 
+  const { BACKEND_URL, userData } = useContext(AppContext);
+
   const [filter, setFilter] = useState("ALL");
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const {BACKEND_URL} = useContext(AppContext);
+  const [currentUserRole, setCurrentUserRole] = useState(userData?.role);
+  const [selectedMembers, setSelectedMembers] = useState([]);
+  const [selectionMode, setSelectionMode] = useState(false);
+
+  const toggleMemberSelection = (uuid) => {
+  setSelectedMembers(prev => {
+    if (prev.includes(uuid)) {
+      return prev.filter(id => id !== uuid);
+    } else {
+      return [...prev, uuid];
+    }
+  });
+};
+
+  const canRemoveMembers =
+    currentUserRole === "SUNDUK_PAY_ADMIN" ||
+    currentUserRole === "GLOBALPOT_ADMIN";
 
   useEffect(() => {
     const fetchMembers = async () => {
@@ -83,7 +102,7 @@ const GlobalMember = () => {
 
         const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
           method: "POST",
-          headers: {Accept: "application/json"},
+          headers: { Accept: "application/json" },
           body: fd,
         });
 
@@ -106,6 +125,57 @@ const GlobalMember = () => {
     if (pot?.id || pot?.globalPotId) fetchMembers();
   }, [pot?.id, pot?.globalPotId, BACKEND_URL, filter]);
 
+  const handleRemoveSelected = async () => {
+  try {
+    if (selectedMembers.length === 0) {
+      console.log("No members selected");
+      return;
+    }
+
+    const potId = pot?.id || pot?.globalPotId;
+    const adminUuid = userData?.uuid;
+
+    const fd = new FormData();
+    fd.append("globalPotRequestType", "REMOVE_MEMBER");
+    fd.append("adminUuid", adminUuid);
+    fd.append("globalPotId", potId);
+
+    selectedMembers.forEach((uuid, index) => {
+      fd.append(`targetUsersToRemove[${index}]`, uuid);
+    });
+
+    console.log("Sending remove payload:", fd._parts);
+
+    const res = await fetch(
+      `${BACKEND_URL}/api/sunduk-service/global-pot`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+        },
+        body: fd,
+      }
+    );
+
+    const json = await res.json();
+    console.log("Bulk remove response:", json);
+
+    if (json?.status === "SUCCESS") {
+      setMembers(prev =>
+        prev.filter(member => !selectedMembers.includes(member.id))
+      );
+
+      setSelectedMembers([]);
+      setSelectionMode(false);
+    } else {
+      console.log("Remove failed:", json?.message);
+    }
+
+  } catch (err) {
+    console.log("Bulk remove error:", err);
+  }
+};
+
   const filteredMembers = useMemo(() => {
     switch (filter) {
       case "ADMIN":
@@ -119,22 +189,37 @@ const GlobalMember = () => {
     }
   }, [filter, members]);
 
-  const renderItem = ({item}) => {
+  const renderItem = ({ item }) => {
     const displayName = item.isAnonymous ? "~Anonymous" : item.name;
 
     const nameStyle = item.isAnonymous
-      ? {color: "red", fontWeight: "600"}
+      ? { color: "red", fontWeight: "600" }
       : styles.contactName;
 
-    const anonymousUserIcon = {uri: IMAGES.addpotimages.user};
+    const anonymousUserIcon = { uri: IMAGES.addpotimages.user };
 
     return (
-      <TouchableOpacity style={styles.contactCard} activeOpacity={0.9}>
+      <TouchableOpacity style={styles.contactCard} activeOpacity={0.9}
+      onLongPress={() => canRemoveMembers && setSelectionMode(true)}
+      >
+
+        {selectionMode && (
+          <TouchableOpacity
+            onPress={() => toggleMemberSelection(item.id)}
+            style={styles.checkbox}
+          >
+            <View style={[
+              styles.checkboxInner,
+              selectedMembers.includes(item.id) && styles.checkboxSelected
+            ]} />
+          </TouchableOpacity>
+        )}
+
         {item.icon || item.isAnonymous ? (
           <View
             style={[
               styles.actionIconContainer,
-              item.isAnonymous && {backgroundColor: "rgba(193, 153, 69, 0.3)"},
+              item.isAnonymous && { backgroundColor: "rgba(193, 153, 69, 0.3)" },
             ]}
           >
             <Image
@@ -157,7 +242,7 @@ const GlobalMember = () => {
           </View>
         )}
 
-        <View style={{flex: 1}}>
+        <View style={{ flex: 1 }}>
           {Number(item.contributedBalance || 0) > 0 ? (
             <Text style={styles.contactPhone}>
               Contributed AED{" "}
@@ -169,7 +254,7 @@ const GlobalMember = () => {
             <Text style={styles.contactPhone}>No contribution has been made yet.</Text>
           )}
 
-          <View style={{flexDirection: "row"}}>
+          <View style={{ flexDirection: "row" }}>
             <Text style={nameStyle}>{displayName}</Text>
 
             {item.isAdmin && (
@@ -191,25 +276,37 @@ const GlobalMember = () => {
             )}
           </View>
 
-          <View style={{flexDirection: "row", alignItems: "center", gap: scale(4)}}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: scale(4) }}>
             <HugeiconsIcon icon={Location01Icon} size={moderateScale(15)} color="#00000075" />
             <Text style={styles.contactPhone}>{item.location}</Text>
+
+            {/* Remove Button */}
+            {canRemoveMembers && (
+              <TouchableOpacity
+                style={styles.removeBtn}
+                activeOpacity={0.8}
+                onPress={() => handleRemoveSelected(item.id)}
+              >
+                <Text style={styles.removeText}>Remove</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
 
         <TouchableOpacity style={styles.arrowButton} activeOpacity={0.8}>
           <HugeiconsIcon icon={ArrowRight02Icon} size={24} color="#C7A348" />
         </TouchableOpacity>
+
       </TouchableOpacity>
     );
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={{flex: 1, paddingHorizontal: scale(10), paddingVertical: verticalScale(1)}}>
+      <View style={{ flex: 1, paddingHorizontal: scale(10), paddingVertical: verticalScale(1) }}>
         {/* CSV BUTTON */}
         <TouchableOpacity style={styles.csvBtn} activeOpacity={0.9}>
-          <View style={{flexDirection: "row", justifyContent: "center", alignItems: "center", gap: scale(2)}}>
+          <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: scale(2) }}>
             <HugeiconsIcon icon={FileUploadIcon} size={moderateScale(16)} color="white" />
             <Text style={styles.csvText}>CSV</Text>
           </View>
@@ -218,10 +315,10 @@ const GlobalMember = () => {
         {/* FILTER BAR */}
         <View style={styles.filterRow}>
           {[
-            {key: "ALL", label: "All"},
-            {key: "ADMIN", label: "Admin"},
-            {key: "CONTRIBUTOR", label: "Contributor"},
-            {key: "ANONYMOUS", label: "Anonymous"},
+            { key: "ALL", label: "All" },
+            { key: "ADMIN", label: "Admin" },
+            { key: "CONTRIBUTOR", label: "Contributor" },
+            { key: "ANONYMOUS", label: "Anonymous" },
           ].map(btn => (
             <TouchableOpacity
               key={btn.key}
@@ -261,7 +358,7 @@ const GlobalMember = () => {
 export default GlobalMember;
 
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: "#fff"},
+  container: { flex: 1, backgroundColor: "#fff" },
 
   lastPaidText: {
     color: "#C7A348",
@@ -306,8 +403,8 @@ const styles = StyleSheet.create({
     marginTop: moderateScale(4),
   },
 
-  contactName: {fontSize: RFValue(14), fontWeight: "500", color: "#000"},
-  contactPhone: {fontSize: RFValue(11), color: "gray"},
+  contactName: { fontSize: RFValue(14), fontWeight: "500", color: "#000" },
+  contactPhone: { fontSize: RFValue(11), color: "gray" },
 
   noContactsContainer: {
     justifyContent: "center",
@@ -401,4 +498,56 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     lineHeight: moderateScale(16),
   },
+
+  // Remove button styling
+  removeBtn: {
+    borderWidth: 1,
+    borderColor: "#C0392B",
+    paddingHorizontal: scale(4),
+    paddingVertical: verticalScale(2),
+    borderRadius: scale(8),
+    marginLeft: scale(12),
+  },
+
+  removeText: {
+    color: "#C0392B",
+    fontSize: RFValue(8),
+    fontWeight: "400",
+  },
+
+  // Checkbox
+  checkbox: {
+  width: scale(22),
+  height: scale(22),
+  borderRadius: scale(6),
+  borderWidth: 1.5,
+  borderColor: "#C19945",
+  justifyContent: "center",
+  alignItems: "center",
+  marginRight: scale(8),
+},
+
+checkboxInner: {
+  width: scale(12),
+  height: scale(12),
+  borderRadius: scale(3),
+},
+
+checkboxSelected: {
+  backgroundColor: "#C19945",
+},
+
+bulkRemoveBtn: {
+  backgroundColor: "#C0392B",
+  paddingVertical: verticalScale(8),
+  borderRadius: scale(10),
+  marginBottom: verticalScale(8),
+  alignItems: "center",
+},
+
+bulkRemoveText: {
+  color: "#fff",
+  fontWeight: "600",
+  fontSize: RFValue(12),
+},
 });

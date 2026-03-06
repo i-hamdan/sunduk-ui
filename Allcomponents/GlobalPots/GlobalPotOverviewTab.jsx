@@ -345,6 +345,10 @@ const ImageCarousel = ({ images = [], heroWidth, category, urgent }) => {
 const GlobalPotOverviewTab = ({ route }) => {
   const { userData, BACKEND_URL } = useContext(AppContext);
   const uuid = userData?.uuid;
+  const members = route?.params?.members || [];
+  const isUserMember = route?.params?.isUserMember || false;
+
+  const fetchMembers = route?.params?.fetchMembers;
 
   const navigation = useNavigation();
   const routeData = route?.params?.data || {};
@@ -357,8 +361,8 @@ const GlobalPotOverviewTab = ({ route }) => {
     route?.params?.potId;
 
   // ===================== STATE =====================
-  const [members, setMembers] = useState([]);
-  const [loadingMembers, setLoadingMembers] = useState(false);
+  // const [members, setMembers] = useState([]);
+  // const [loadingMembers, setLoadingMembers] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [potDetails, setPotDetails] = useState(null);
@@ -466,47 +470,47 @@ const GlobalPotOverviewTab = ({ route }) => {
   }, [startTimer, stopTimerAndAccumulate, sendPotInteraction, potId, uuid]);
 
   // ===================== FETCH MEMBERS =====================
-  const fetchMembers = useCallback(async () => {
-    try {
-      if (!potId || !uuid) return;
+  // const fetchMembers = useCallback(async () => {
+  //   try {
+  //     if (!potId || !uuid) return;
 
-      setLoadingMembers(true);
+  //     setLoadingMembers(true);
 
-      const fd = new FormData();
-      fd.append("globalPotRequestType", "FETCH_GLOBAL_POT_MEMBERS");
-      fd.append("uuid", uuid);
-      fd.append("globalPotId", potId);
-      fd.append("globalPotMemberFilter", "ALL");
+  //     const fd = new FormData();
+  //     fd.append("globalPotRequestType", "FETCH_GLOBAL_POT_MEMBERS");
+  //     fd.append("uuid", uuid);
+  //     fd.append("globalPotId", potId);
+  //     fd.append("globalPotMemberFilter", "ALL");
 
-      console.log("Fetching members with payload:", fd);
+  //     console.log("Fetching members with payload:", fd);
 
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: fd,
-      });
+  //     const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+  //       method: "POST",
+  //       headers: { Accept: "application/json" },
+  //       body: fd,
+  //     });
 
-      const json = await res.json();
+  //     const json = await res.json();
 
-      console.log("Members fetch response:", json);
+  //     console.log("Members fetch response:", json);
 
-      if (json?.status === "SUCCESS") {
-        setMembers(json.fetchGlobalMembersDTOS || []);
-      } else {
-        setMembers([]);
-      }
-    } catch (err) {
-      console.log("Members fetch error:", err);
-      setMembers([]);
-    } finally {
-      setLoadingMembers(false);
-    }
-  }, [potId, uuid, BACKEND_URL]);
+  //     if (json?.status === "SUCCESS") {
+  //       setMembers(json.fetchGlobalMembersDTOS || []);
+  //     } else {
+  //       setMembers([]);
+  //     }
+  //   } catch (err) {
+  //     console.log("Members fetch error:", err);
+  //     setMembers([]);
+  //   } finally {
+  //     setLoadingMembers(false);
+  //   }
+  // }, [potId, uuid, BACKEND_URL]);
 
-  const isUserMember = useMemo(() => {
-    if (!members?.length || !uuid) return false;
-    return members.some((m) => m.uuid === uuid);
-  }, [members, uuid]);
+  // const isUserMember = useMemo(() => {
+  //   if (!members?.length || !uuid) return false;
+  //   return members.some((m) => m.uuid === uuid);
+  // }, [members, uuid]);
 
   const isUserAllowedToInvite = useMemo(() => {
     const role = userData?.role;
@@ -735,10 +739,12 @@ If you don't have the app installed, please download Sunduk first.`;
   // ===================== EFFECTS =====================
   // 1) Fetch pot details + members
   useEffect(() => {
-    if (!potId || !uuid) return;
-    fetchPotDetails();
-    fetchMembers();
-  }, [potId, uuid, fetchPotDetails, fetchMembers]);
+  if (!potId || !uuid) return;
+
+  fetchPotDetails();
+  fetchMembers();
+
+}, [potId, uuid]);
 
   // 2) Load images — runs when potId available OR when potDetails loads
   useEffect(() => {
@@ -911,9 +917,8 @@ If you don't have the app installed, please download Sunduk first.`;
       console.log("Accept invitation response:", json);
 
       if (json?.status === "SUCCESS") {
-        setMembers(prev => [...prev, { uuid }]);
-        fetchPotDetails();
-        fetchMembers();
+        await fetchMembers();
+        await fetchPotDetails();
         Alert.alert("Success", "You have successfully joined the pot!");
       } else {
         Alert.alert("Error", json?.message || "Failed to accept invitation.");

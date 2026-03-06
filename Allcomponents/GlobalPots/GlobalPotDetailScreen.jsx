@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef, useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -61,12 +61,15 @@ const GlobalPotsDetailScreen = ({ route }) => {
   const { BACKEND_URL, userData } = useContext(AppContext);
   const uuid = userData?.uuid;
 
+  const [members, setMembers] = useState([]);
+  const [membersLoading, setMembersLoading] = useState(false);
+
   const [potDetails, setPotDetails] = useState(null);
 
   console.log(images, "this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
 
 
-  
+
   const encodedPotId = route?.params?.potId;
   const routeData = route?.params?.data;
   const data = routeData || potDetails || {};
@@ -91,68 +94,114 @@ const GlobalPotsDetailScreen = ({ route }) => {
   }, [encodedPotId, uuid]);
 
   // Decode safely
-const decodedPotId = React.useMemo(() => {
-  if (!encodedPotId) return null;
+  const decodedPotId = React.useMemo(() => {
+    if (!encodedPotId) return null;
 
-  try {
-    const base64 = encodedPotId
-      .replace(/-/g, "+")
-      .replace(/_/g, "/");
+    try {
+      const base64 = encodedPotId
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
 
-    return atob(base64);
-  } catch (e) {
-    return encodedPotId;
-  }
-}, [encodedPotId]);
+      return atob(base64);
+    } catch (e) {
+      return encodedPotId;
+    }
+  }, [encodedPotId]);
 
 
   const potId =
-  routeData?.id ||
-  routeData?.globalPotId ||
-  decodedPotId;
+    routeData?.id ||
+    routeData?.globalPotId ||
+    decodedPotId;
 
   console.log("Data route params:", route?.params);
 
   const images = data?.images?.length ? data.images : [];
 
   useEffect(() => {
-  if (!potId) return;
+    if (!potId) return;
 
-  // Agar already routeData hai to fetch ki zarurat nahi
-  if (routeData) return;
+    // Agar already routeData hai to fetch ki zarurat nahi
+    if (routeData) return;
 
-  const fetchDetails = async () => {
-    try {
-      console.log("Fetching for potId:", potId);
+    const fetchDetails = async () => {
+      try {
+        console.log("Fetching for potId:", potId);
 
-      const fd = new FormData();
-      fd.append("globalPotId", potId);
-      fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
-      fd.append("uuid", uuid);
+        const fd = new FormData();
+        fd.append("globalPotId", potId);
+        fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
+        fd.append("uuid", uuid);
 
-      const res = await fetch(
-        `${BACKEND_URL}/api/sunduk-service/global-pot`,
-        {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: fd,
-        }
-      );
+        const res = await fetch(
+          `${BACKEND_URL}/api/sunduk-service/global-pot`,
+          {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: fd,
+          }
+        );
 
-      const json = await res.json();
+        const json = await res.json();
 
-      console.log("Backend Response:", json);
+        console.log("Backend Response:", json);
 
-      setPotDetails(json);
+        setPotDetails(json);
 
-    } catch (err) {
-      console.log("Detail fetch error:", err);
+      } catch (err) {
+        console.log("Detail fetch error:", err);
+      }
+    };
+
+    fetchDetails();
+
+  }, [potId]);
+
+  const fetchMembers = async () => {
+  try {
+    if (!potId || !uuid) return;
+
+    setMembersLoading(true);
+
+    const fd = new FormData();
+    fd.append("globalPotRequestType", "FETCH_GLOBAL_POT_MEMBERS");
+    fd.append("uuid", uuid);
+    fd.append("globalPotId", potId);
+    fd.append("globalPotMemberFilter", "ALL");
+
+    const res = await fetch(
+      `${BACKEND_URL}/api/sunduk-service/global-pot`,
+      {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: fd,
+      }
+    );
+
+    const json = await res.json();
+
+    if (json?.status === "SUCCESS") {
+      setMembers(json.fetchGlobalMembersDTOS || []);
+    } else {
+      setMembers([]);
     }
-  };
+  } catch (err) {
+    console.log("Members fetch error:", err);
+  } finally {
+    setMembersLoading(false);
+  }
+};
 
-  fetchDetails();
+useEffect(() => {
+  if (!potId || !uuid) return;
 
-}, [potId]);
+  fetchMembers();
+}, [potId, uuid]);
+
+const isUserMember = useMemo(() => {
+    if (!members?.length || !uuid) return false;
+    return members.some((m) => m.uuid === uuid);
+  }, [members, uuid]);
 
 
 
@@ -293,7 +342,14 @@ const decodedPotId = React.useMemo(() => {
         }
       />
       <View style={{ flex: 1 }}>
-        <GlobalPotTopTabs pot={data} potId={potId} />
+        <GlobalPotTopTabs
+          pot={data}
+          potId={potId}
+          members={members}
+          isUserMember={isUserMember}
+          fetchMembers={fetchMembers}
+          userRole={userData?.role}
+        />
       </View>
 
     </SafeAreaView>
