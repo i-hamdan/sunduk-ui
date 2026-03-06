@@ -24,11 +24,11 @@ export const createNotificationChannel = async () => {
 export const displayAutoPayNotification = async (remoteMessage) => {
   const { data } = remoteMessage;
 
-  // ✅ Get title and body from data payload
+  //   Get title and body from data payload
   const title = data?.title || 'AutoPay Confirmation Required';
   const body = data?.body || 'Do you want to approve this payment?';
   
-  // ✅ Extract and convert values to strings (handle undefined)
+  //   Extract and convert values to strings (handle undefined)
   const confirmationId = String(data?.confirmationId || '');
   const reminderId = data?.reminderId ? String(data.reminderId) : '';
   const amount = data?.amount ? String(data.amount) : '';
@@ -44,7 +44,7 @@ export const displayAutoPayNotification = async (remoteMessage) => {
   });
 
   try {
-    // ✅ Build notification data - only include non-empty strings
+    //   Build notification data - only include non-empty strings
     const notificationData = {
       type: type,
       confirmationId: confirmationId,
@@ -61,7 +61,7 @@ export const displayAutoPayNotification = async (remoteMessage) => {
       id: confirmationId,
       title: title,
       body: body,
-      data: notificationData, // ✅ Only includes defined string values
+      data: notificationData, //   Only includes defined string values
       android: {
         channelId: CHANNEL_ID,
         importance: AndroidImportance.HIGH,
@@ -92,7 +92,7 @@ export const displayAutoPayNotification = async (remoteMessage) => {
       },
     });
 
-    console.log('✅ AutoPay notification displayed:', confirmationId);
+    console.log('  AutoPay notification displayed:', confirmationId);
   } catch (error) {
     console.error('❌ Error displaying notification:', error);
     console.error('❌ Error details:', JSON.stringify(error, null, 2));
@@ -135,7 +135,7 @@ export const handleNotificationAction = async (detail, BACKEND_URL) => {
     if (pressAction?.id === 'yes_action') {
       // YES button pressed
       confirmValue = 'true';
-      console.log('✅ User pressed YES for confirmationId:', confirmationId);
+      console.log('  User pressed YES for confirmationId:', confirmationId);
     } else if (pressAction?.id === 'no_action') {
       // NO button pressed
       confirmValue = 'false';

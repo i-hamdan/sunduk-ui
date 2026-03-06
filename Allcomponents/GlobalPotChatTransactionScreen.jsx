@@ -59,6 +59,7 @@ import {
 import { useFocusEffect } from "@react-navigation/native";
 import { launchImageLibrary } from 'react-native-image-picker'
 import ImageResizer from 'react-native-image-resizer';
+import eventBus from "../src/utils/eventBus";
 
 // Import IMAGES from constants
 import { IMAGES } from "../src/utils/constants/images";
@@ -143,8 +144,8 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
   const [isSocketConnected, setIsSocketConnected] = useState(false);
   const [uuid, setuuid] = useState(null);
 
-// for compress image 
-const [isCompressing, setIsCompressing] = useState(false);
+  // for compress image 
+  const [isCompressing, setIsCompressing] = useState(false);
 
   //  Add State for Selected Image
   const [selectedImage, setSelectedImage] = useState(null);
@@ -219,238 +220,296 @@ const [isCompressing, setIsCompressing] = useState(false);
 
 
 
+  // 🆕 Listen for global pot transaction updates from AuthMPIN
+  useEffect(() => {
+    const handleGlobalPotTxUpdate = ({ tempId, success, enrichedData }) => {
+      console.log("📥 Received GLOBAL_POT_TX_UPDATE:", enrichedData);
 
+      if (success) {
+        // Update pot raised amount locally
+        const txAmount = Number(enrichedData?.amount) || 0;
+        setPotData(prev => ({
+          ...prev,
+          raised: prev.raised + txAmount,
+        }));
 
-// image size logic:-
+        // Mark that we contributed
+        hasContributedRef.current = true;
+        contributedAmountRef.current += txAmount;
 
-// ===================== IMAGE SIZE CONSTANTS =====================
-const MAX_IMAGE_SIZE_MB = 10; // Maximum allowed size in MB
-const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024; // 10 MB in bytes
-const TARGET_COMPRESSED_SIZE = 2 * 1024 * 1024; // Target 2 MB after compression
-
-// ===================== IMAGE HELPER FUNCTIONS =====================
-
-/**
- * Get file size from URI
- */
-const getFileSizeFromUri = async (uri) => {
-  try {
-    const response = await fetch(uri);
-    const blob = await response.blob();
-    return blob.size;
-  } catch (error) {
-    console.error('Error getting file size:', error);
-    return 0;
-  }
-};
-
-/**
- * Format bytes to human readable string
- */
-const formatFileSize = (bytes) => {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-};
-
-/**
- * Compress image with progressive quality reduction
- */
-const compressImage = async (imageUri, targetSize = TARGET_COMPRESSED_SIZE) => {
-  try {
-    console.log('🗜️ Starting image compression...');
-
-    let quality = 80;
-    let maxWidth = 1920;
-    let maxHeight = 1920;
-    let compressedImage = null;
-    let currentSize = Infinity;
-    let attempts = 0;
-    const maxAttempts = 5;
-
-    while (currentSize > targetSize && attempts < maxAttempts && quality >= 20) {
-      attempts++;
-      console.log(`🔄 Compression attempt ${attempts}: quality=${quality}, dimensions=${maxWidth}x${maxHeight}`);
-
-      try {
-        compressedImage = await ImageResizer.createResizedImage(
-          imageUri,
-          maxWidth,
-          maxHeight,
-          'JPEG',
-          quality,
-          0, // rotation
-          undefined, // outputPath (undefined = temp directory)
-          false, // keepMeta
-          { mode: 'contain', onlyScaleDown: true }
-        );
-
-        // Get compressed file size
-        currentSize = await getFileSizeFromUri(compressedImage.uri);
-        console.log(`📊 Compressed size: ${formatFileSize(currentSize)}`);
-
-        if (currentSize <= targetSize) {
-          console.log('✅ Target size achieved!');
-          break;
+        // Refresh wallet balance
+        if (uuid) {
+          fetchWallet();
         }
-
-        // Reduce quality and dimensions for next attempt
-        quality -= 15;
-        maxWidth = Math.floor(maxWidth * 0.75);
-        maxHeight = Math.floor(maxHeight * 0.75);
-
-      } catch (resizeError) {
-        console.error('Resize attempt failed:', resizeError);
-        break;
       }
+
+      // Add transaction to chat data
+      setChatData((prev) => {
+        const newMsg = {
+          id: tempId || enrichedData?.transactionId || `${Date.now()}`,
+          type: "senderAmount",
+          amount: String(enrichedData?.amount || "0"),
+          time: getCurrentTime(),
+          dateTime: enrichedData?.dateTime || new Date().toISOString(),
+          status: success ? "SUCCESS" : "FAILED",
+          success: success,
+          transactionType: "DEBIT",
+          senderId: myUserId,
+          senderName: enrichedData?.isAnonymous ? "~Anonymous" : (userData?.fullName || "You"),
+          isAnonymous: enrichedData?.isAnonymous || false,
+          fromWallet: enrichedData?.fromWallet || "Wallet",
+          fromWalletId: enrichedData?.fromWalletId,
+          toWallet: data?.title || potData?.title || "Global Pot",
+          toWalletId: data?.id || potData?.id || trackingPotId,
+          paymentMethod: "UPI",
+          paymentTag: enrichedData?.paymentTag || "",
+          icon: User,
+        };
+
+        return [...prev, newMsg];
+      });
+    };
+
+    eventBus.on("GLOBAL_POT_TX_UPDATE", handleGlobalPotTxUpdate);
+
+    return () => {
+      eventBus.removeListener("GLOBAL_POT_TX_UPDATE", handleGlobalPotTxUpdate);
+    };
+  }, [myUserId, selectedPot, userData, uuid]);
+
+
+
+
+  // image size logic:-
+
+  // ===================== IMAGE SIZE CONSTANTS =====================
+  const MAX_IMAGE_SIZE_MB = 10; // Maximum allowed size in MB
+  const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024; // 10 MB in bytes
+  const TARGET_COMPRESSED_SIZE = 2 * 1024 * 1024; // Target 2 MB after compression
+
+  // ===================== IMAGE HELPER FUNCTIONS =====================
+
+  /**
+   * Get file size from URI
+   */
+  const getFileSizeFromUri = async (uri) => {
+    try {
+      const response = await fetch(uri);
+      const blob = await response.blob();
+      return blob.size;
+    } catch (error) {
+      console.error('Error getting file size:', error);
+      return 0;
     }
-
-    if (compressedImage) {
-      return {
-        uri: compressedImage.uri,
-        width: compressedImage.width,
-        height: compressedImage.height,
-        fileSize: currentSize,
-        fileName: compressedImage.name || `compressed_${Date.now()}.jpg`,
-        type: 'image/jpeg',
-      };
-    }
-
-    throw new Error('Compression failed after all attempts');
-
-  } catch (error) {
-    console.error('❌ compressImage error:', error);
-    throw error;
-  }
-};
-
-
-// Handle image selection from gallery with size validation and compression
-const handleImagePick = async () => {
-  console.log('📸 handleImagePick called');
-  console.log('📊 MAX_IMAGE_SIZE_BYTES:', formatFileSize(MAX_IMAGE_SIZE_BYTES));
-  console.log('📊 TARGET_COMPRESSED_SIZE:', formatFileSize(TARGET_COMPRESSED_SIZE));
-
-  const options = {
-    mediaType: 'photo',
-    quality: 1,
-    maxWidth: 4096,
-    maxHeight: 4096,
-    selectionLimit: 1,
-    includeBase64: false,
   };
 
-  try {
-    const result = await launchImageLibrary(options);
+  /**
+   * Format bytes to human readable string
+   */
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
 
-    if (result.didCancel) {
-      console.log('User cancelled image picker');
-      return;
-    }
+  /**
+   * Compress image with progressive quality reduction
+   */
+  const compressImage = async (imageUri, targetSize = TARGET_COMPRESSED_SIZE) => {
+    try {
+      console.log('🗜️ Starting image compression...');
 
-    if (result.errorCode) {
-      console.log('ImagePicker Error: ', result.errorCode, result.errorMessage);
-      Alert.alert('Error', result.errorMessage || 'Failed to pick image');
-      return;
-    }
+      let quality = 80;
+      let maxWidth = 1920;
+      let maxHeight = 1920;
+      let compressedImage = null;
+      let currentSize = Infinity;
+      let attempts = 0;
+      const maxAttempts = 5;
 
-    if (result.assets && result.assets.length > 0) {
-      const originalImage = result.assets[0];
+      while (currentSize > targetSize && attempts < maxAttempts && quality >= 20) {
+        attempts++;
+        console.log(`🔄 Compression attempt ${attempts}: quality=${quality}, dimensions=${maxWidth}x${maxHeight}`);
 
-      // 🔧 FIX: Get actual file size if not provided by image picker
-      let originalSize = originalImage.fileSize;
-
-      if (!originalSize || originalSize === 0) {
-        console.log('📊 fileSize not provided by picker, fetching from URI...');
-        setIsCompressing(true); // Show loader while fetching size
         try {
-          originalSize = await getFileSizeFromUri(originalImage.uri);
-        } catch (e) {
-          console.error('Failed to get file size:', e);
-          originalSize = 0;
+          compressedImage = await ImageResizer.createResizedImage(
+            imageUri,
+            maxWidth,
+            maxHeight,
+            'JPEG',
+            quality,
+            0, // rotation
+            undefined, // outputPath (undefined = temp directory)
+            false, // keepMeta
+            { mode: 'contain', onlyScaleDown: true }
+          );
+
+          // Get compressed file size
+          currentSize = await getFileSizeFromUri(compressedImage.uri);
+          console.log(`📊 Compressed size: ${formatFileSize(currentSize)}`);
+
+          if (currentSize <= targetSize) {
+            console.log('  Target size achieved!');
+            break;
+          }
+
+          // Reduce quality and dimensions for next attempt
+          quality -= 15;
+          maxWidth = Math.floor(maxWidth * 0.75);
+          maxHeight = Math.floor(maxHeight * 0.75);
+
+        } catch (resizeError) {
+          console.error('Resize attempt failed:', resizeError);
+          break;
         }
-        setIsCompressing(false);
       }
 
-      console.log(`📷 Original image size: ${formatFileSize(originalSize)}`);
-      console.log(`📷 Image details:`, {
-        uri: originalImage.uri,
-        fileName: originalImage.fileName,
-        type: originalImage.type,
-        width: originalImage.width,
-        height: originalImage.height,
-        fileSize: originalSize,
-      });
+      if (compressedImage) {
+        return {
+          uri: compressedImage.uri,
+          width: compressedImage.width,
+          height: compressedImage.height,
+          fileSize: currentSize,
+          fileName: compressedImage.name || `compressed_${Date.now()}.jpg`,
+          type: 'image/jpeg',
+        };
+      }
 
-      // 🛑 CASE 1: Image is too large (> 10 MB) - REJECT
-      if (originalSize > MAX_IMAGE_SIZE_BYTES) {
-        Alert.alert(
-          'Image Too Large',
-          `The selected image is ${formatFileSize(originalSize)}. Maximum allowed size is ${MAX_IMAGE_SIZE_MB} MB. Please select a smaller image.`,
-          [{ text: 'OK' }]
-        );
+      throw new Error('Compression failed after all attempts');
+
+    } catch (error) {
+      console.error('❌ compressImage error:', error);
+      throw error;
+    }
+  };
+
+
+  // Handle image selection from gallery with size validation and compression
+  const handleImagePick = async () => {
+    console.log('📸 handleImagePick called');
+    console.log('📊 MAX_IMAGE_SIZE_BYTES:', formatFileSize(MAX_IMAGE_SIZE_BYTES));
+    console.log('📊 TARGET_COMPRESSED_SIZE:', formatFileSize(TARGET_COMPRESSED_SIZE));
+
+    const options = {
+      mediaType: 'photo',
+      quality: 1,
+      maxWidth: 4096,
+      maxHeight: 4096,
+      selectionLimit: 1,
+      includeBase64: false,
+    };
+
+    try {
+      const result = await launchImageLibrary(options);
+
+      if (result.didCancel) {
+        console.log('User cancelled image picker');
         return;
       }
 
-      // 🗜️ CASE 2: Image needs compression (2 MB - 10 MB)
-      if (originalSize > TARGET_COMPRESSED_SIZE) {
-        console.log(`🗜️ Image size ${formatFileSize(originalSize)} exceeds ${formatFileSize(TARGET_COMPRESSED_SIZE)}. Compressing...`);
+      if (result.errorCode) {
+        console.log('ImagePicker Error: ', result.errorCode, result.errorMessage);
+        Alert.alert('Error', result.errorMessage || 'Failed to pick image');
+        return;
+      }
 
-        setIsCompressing(true);
-        try {
-          const compressed = await compressImage(originalImage.uri);
+      if (result.assets && result.assets.length > 0) {
+        const originalImage = result.assets[0];
 
-          // Update the image object with compressed data
-          const processedImage = {
-            ...originalImage,
-            uri: compressed.uri,
-            fileSize: compressed.fileSize,
-            width: compressed.width,
-            height: compressed.height,
-            fileName: compressed.fileName,
-            type: compressed.type,
-            originalSize: originalSize, // Keep track of original size
-          };
+        // 🔧 FIX: Get actual file size if not provided by image picker
+        let originalSize = originalImage.fileSize;
 
-          setSelectedImage(processedImage);
-          console.log(`✅ Compression complete: ${formatFileSize(originalSize)} → ${formatFileSize(compressed.fileSize)}`);
+        if (!originalSize || originalSize === 0) {
+          console.log('📊 fileSize not provided by picker, fetching from URI...');
+          setIsCompressing(true); // Show loader while fetching size
+          try {
+            originalSize = await getFileSizeFromUri(originalImage.uri);
+          } catch (e) {
+            console.error('Failed to get file size:', e);
+            originalSize = 0;
+          }
+          setIsCompressing(false);
+        }
 
-        } catch (err) {
-          console.error('❌ Compression error:', err);
+        console.log(`📷 Original image size: ${formatFileSize(originalSize)}`);
+        console.log(`📷 Image details:`, {
+          uri: originalImage.uri,
+          fileName: originalImage.fileName,
+          type: originalImage.type,
+          width: originalImage.width,
+          height: originalImage.height,
+          fileSize: originalSize,
+        });
 
-          // Fallback: Use original image if compression fails but size is under max
+        // 🛑 CASE 1: Image is too large (> 10 MB) - REJECT
+        if (originalSize > MAX_IMAGE_SIZE_BYTES) {
           Alert.alert(
-            'Compression Failed',
-            'Could not compress the image. Using original image.',
+            'Image Too Large',
+            `The selected image is ${formatFileSize(originalSize)}. Maximum allowed size is ${MAX_IMAGE_SIZE_MB} MB. Please select a smaller image.`,
             [{ text: 'OK' }]
           );
+          return;
+        }
+
+        // 🗜️ CASE 2: Image needs compression (2 MB - 10 MB)
+        if (originalSize > TARGET_COMPRESSED_SIZE) {
+          console.log(`🗜️ Image size ${formatFileSize(originalSize)} exceeds ${formatFileSize(TARGET_COMPRESSED_SIZE)}. Compressing...`);
+
+          setIsCompressing(true);
+          try {
+            const compressed = await compressImage(originalImage.uri);
+
+            // Update the image object with compressed data
+            const processedImage = {
+              ...originalImage,
+              uri: compressed.uri,
+              fileSize: compressed.fileSize,
+              width: compressed.width,
+              height: compressed.height,
+              fileName: compressed.fileName,
+              type: compressed.type,
+              originalSize: originalSize, // Keep track of original size
+            };
+
+            setSelectedImage(processedImage);
+            console.log(`  Compression complete: ${formatFileSize(originalSize)} → ${formatFileSize(compressed.fileSize)}`);
+
+          } catch (err) {
+            console.error('❌ Compression error:', err);
+
+            // Fallback: Use original image if compression fails but size is under max
+            Alert.alert(
+              'Compression Failed',
+              'Could not compress the image. Using original image.',
+              [{ text: 'OK' }]
+            );
+            setSelectedImage({
+              ...originalImage,
+              fileSize: originalSize,
+            });
+          } finally {
+            setIsCompressing(false);
+          }
+        }
+        //   CASE 3: Image is small enough (< 2 MB) - Use as-is
+        else {
+          console.log(`  Image size ${formatFileSize(originalSize)} is acceptable. No compression needed.`);
           setSelectedImage({
             ...originalImage,
             fileSize: originalSize,
           });
-        } finally {
-          setIsCompressing(false);
         }
-      }
-      // ✅ CASE 3: Image is small enough (< 2 MB) - Use as-is
-      else {
-        console.log(`✅ Image size ${formatFileSize(originalSize)} is acceptable. No compression needed.`);
-        setSelectedImage({
-          ...originalImage,
-          fileSize: originalSize,
-        });
-      }
 
-      setImagePreviewVisible(true);
+        setImagePreviewVisible(true);
+      }
+    } catch (error) {
+      console.error('❌ Error picking image:', error);
+      Alert.alert('Error', 'Failed to open gallery. Please try again.');
+      setIsCompressing(false);
     }
-  } catch (error) {
-    console.error('❌ Error picking image:', error);
-    Alert.alert('Error', 'Failed to open gallery. Please try again.');
-    setIsCompressing(false);
-  }
-};
+  };
 
 
   // Clear selected image
@@ -472,8 +531,10 @@ const handleImagePick = async () => {
       return;
     }
 
-    if (!myUserId || !selectedPot?.id) {
-      Alert.alert("Error", "Missing user ID or pot ID.");
+    const globalPotIdForImage = data?.id || potData?.id || trackingPotId;
+
+    if (!myUserId || !globalPotIdForImage) {
+      Alert.alert("Error", "Missing user ID or Global Pot ID.");
       return;
     }
 
@@ -489,7 +550,7 @@ const handleImagePick = async () => {
       const caption = inputText.trim();
       const messageObj = {
         senderId: myUserId,
-        globalPotId: selectedPot.id,
+        globalPotId: globalPotIdForImage,
         content: caption,
         isAnonymous: makeAnonymous,
         isImage: true,
@@ -650,25 +711,6 @@ const handleImagePick = async () => {
 
 
 
-  // if data came, set selectedPot
-  useEffect(() => {
-    if (data?.id) {
-      setSelectedPot({
-        id: data.id,
-        name: data.title,
-      });
-    }
-  }, [data?.id, data?.title]);
-
-  //  FIX: if data not present but we have trackingPotId, set selectedPot
-  useEffect(() => {
-    if (!selectedPot?.id && trackingPotId) {
-      setSelectedPot({
-        id: trackingPotId,
-        name: data?.title || "Global Pot",
-      });
-    }
-  }, [trackingPotId, selectedPot?.id, data?.title]);
 
   // GROUP USERS
   const GROUP_USERS = [
@@ -744,6 +786,21 @@ const handleImagePick = async () => {
       fetchWallet();
     }
   }, [uuid]);
+
+  // Set default source wallet (user's main wallet) for payment
+  useEffect(() => {
+    if (walletData?.mainWalletId && !selectedPot) {
+      setSelectedPot({
+        id: walletData.mainWalletId,
+        img: iconMap.mainwallet,
+        name: "Wallet",
+        balance: `${Number(walletData.balance || 0).toLocaleString("en-US")}`,
+      });
+    }
+  }, [walletData]);
+
+
+
 
   // Format pots for display
   const formattedPots = useMemo(() => {
@@ -1188,7 +1245,8 @@ const handleImagePick = async () => {
       let active = true;
 
       const init = async () => {
-        if (!selectedPot?.id) return;
+        const globalPotIdForHistory = data?.id || potData?.id || trackingPotId;
+        if (!globalPotIdForHistory) return;
 
         //  Fetch user first
         const stored = await AsyncStorage.getItem("userData");
@@ -1207,7 +1265,7 @@ const handleImagePick = async () => {
         // 3️ Fetch history
         const historyResponse = await fetchGroupChatHistory({
           uuid: user.uuid,
-          globalPotId: selectedPot.id,
+          globalPotId: globalPotIdForHistory,
           BACKEND_URL,
         });
 
@@ -1231,7 +1289,7 @@ const handleImagePick = async () => {
           BACKEND_SOCKET_URL,
           () => active && setIsSocketConnected(true),
           () => active && setIsSocketConnected(false),
-          selectedPot.id
+          globalPotIdForHistory
         );
       };
 
@@ -1242,7 +1300,7 @@ const handleImagePick = async () => {
         disconnectGroupWebSocket();
         setChatData([]); // ephemeral as required
       };
-    }, [selectedPot?.id])
+    }, [data?.id, trackingPotId])
   );
 
 
@@ -1332,7 +1390,7 @@ const handleImagePick = async () => {
 
           fromWallet: tx.fromWallet || "",
           fromWalletId: tx.fromWalletId || "",
-          toWallet: selectedPot?.name,
+          toWallet: data?.title || potData?.title || "Global Pot",
           toWalletId: tx.toGlobalPotId,
 
           paymentMethod: "UPI",
@@ -1353,14 +1411,29 @@ const handleImagePick = async () => {
 
 
 
+  // 🆕 MODIFIED handleSend - Navigate to AuthMPIN for amount transactions
   const handleSend = async () => {
     if (!inputText.trim()) return;
-    if (!myUserId || !selectedPot?.id) return;
+    const globalPotIdToSend = data?.id || potData?.id || trackingPotId;
 
-    //      Detect numeric input
+
+    if (!myUserId) return;
+
+    if (!globalPotIdToSend) {
+      Alert.alert("Error", "Global Pot ID not found");
+      return;
+    }
+
+    if (!selectedPot?.id) {
+      Alert.alert("Error", "Please select a source wallet");
+      return;
+    }
+
+
+    // Detect numeric input
     const isAmount = isNumericInput && !isNaN(Number(originalAmount));
 
-    /* ===================== MONEY (TRANSACTION) ===================== */
+    /* ===================== MONEY (TRANSACTION) - Navigate to MPIN ===================== */
     if (isAmount) {
       const amount = Number(originalAmount);
 
@@ -1369,31 +1442,49 @@ const handleImagePick = async () => {
         return;
       }
 
-      try {
-        await addContributorToGlobalPot({
-          userContributorId: myUserId,
-          globalPotId: selectedPot.id,
-          amountContributed: amount,
-          sourceWalletId: walletData.mainWalletId,
-          isAnonymous: makeAnonymous,
-          BACKEND_URL,
-        });
+      // Calculate total amount with tip
+      const tipAmount = (amount * tipPercentage) / 100;
+      const totalAmount = amount + tipAmount;
 
+      const tempId = Date.now().toString();
 
-        //      MARK THAT WE CONTRIBUTED (for parent notification)
-        hasContributedRef.current = true;
-        contributedAmountRef.current += amount;
+      // 🆕 Navigate to AuthMPIN instead of direct API call
+      navigation.navigate("AuthMPIN", {
+        // Flag for global pot
+        fromGlobalPot: true,
 
-        //  Clear input after success
-        setInputText("");
-        setOriginalAmount(null);
-        setTipPercentage(0);
+        // Transaction details
+        tempId,
+        amount: totalAmount.toString(),
+        originalAmount: amount.toString(),
+        tipAmount: tipAmount.toString(),
+        tipPercentage: tipPercentage,
 
-        return; //    IMPORTANT: stop here
-      } catch (error) {
-        Alert.alert("Error", "Failed to send money. Try again.");
-        return;
-      }
+        // User & Pot details
+        senderId: myUserId,
+        globalPotId: globalPotIdToSend,  // Destination: Global Pot
+        globalPotName: data?.title || potData?.title || "Global Pot",
+        sourceWalletId: selectedPot?.id ? selectedPot?.id : walletData?.mainWalletId,  // ✅ Source: User's selected wallet
+        sourcePotName: selectedPot?.name || "Wallet",
+        sourcePotImg: selectedPot?.img || Walletimg,
+
+        // Anonymous & Tag
+        isAnonymous: makeAnonymous,
+        paymentTag: tagText || "",
+
+        // For success screen
+        potImage: potData.images?.[0] || data?.images?.[0],
+      });
+
+      // Clear input after navigation
+      setInputText("");
+      setOriginalAmount(null);
+      setTipPercentage(0);
+      setSelectedTag(null);
+      setTagText("");
+      setMakeAnonymous(false);
+
+      return;
     }
 
     /* ===================== CHAT MESSAGE ===================== */
@@ -1404,7 +1495,7 @@ const handleImagePick = async () => {
 
     const payload = {
       senderId: myUserId,
-      globalPotId: selectedPot.id,
+      globalPotId: globalPotIdToSend,
       content: inputText.trim(),
       isAnonymous: makeAnonymous,
       isImage: false,
@@ -1457,21 +1548,21 @@ const handleImagePick = async () => {
   };
 
 
-// const handleGoBack = useCallback(() => {
-//   if (hasContributedRef.current) {
-//     // Navigate back with params using merge
-//     navigation.navigate({
-//       name: 'GlobalPotOverviewTab', // or your tab/screen name
-//       params: {
-//         refreshPot: potData.id,
-//         updatedRaised: potData.raised,
-//       },
-//       merge: true,
-//     });
-//   } else {
-//     navigation.goBack();
-//   }
-// }, [navigation, potData.id, potData.raised]);
+  // const handleGoBack = useCallback(() => {
+  //   if (hasContributedRef.current) {
+  //     // Navigate back with params using merge
+  //     navigation.navigate({
+  //       name: 'GlobalPotOverviewTab', // or your tab/screen name
+  //       params: {
+  //         refreshPot: potData.id,
+  //         updatedRaised: potData.raised,
+  //       },
+  //       merge: true,
+  //     });
+  //   } else {
+  //     navigation.goBack();
+  //   }
+  // }, [navigation, potData.id, potData.raised]);
 
 
   const chatDataWithDates = useMemo(() => {
@@ -2659,18 +2750,18 @@ const handleImagePick = async () => {
 
 
 
-{/* Compression Loading Modal */}
-{isCompressing && (
-  <Modal transparent visible={isCompressing} animationType="fade">
-    <View style={imageStyles.compressionOverlay}>
-      <View style={imageStyles.compressionBox}>
-        <ActivityIndicator size="large" color="#C7A348" />
-        <Text style={imageStyles.compressionText}>Processing image...</Text>
-        <Text style={imageStyles.compressionSubText}>Please wait</Text>
-      </View>
-    </View>
-  </Modal>
-)}
+      {/* Compression Loading Modal */}
+      {isCompressing && (
+        <Modal transparent visible={isCompressing} animationType="fade">
+          <View style={imageStyles.compressionOverlay}>
+            <View style={imageStyles.compressionBox}>
+              <ActivityIndicator size="large" color="#C7A348" />
+              <Text style={imageStyles.compressionText}>Processing image...</Text>
+              <Text style={imageStyles.compressionSubText}>Please wait</Text>
+            </View>
+          </View>
+        </Modal>
+      )}
 
     </SafeAreaView>
 
@@ -4047,7 +4138,7 @@ const imageStyles = StyleSheet.create({
     fontWeight: '500',
   },
 
-// for compress image
+  // for compress image
   compressionOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.6)',

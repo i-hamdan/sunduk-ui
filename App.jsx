@@ -182,16 +182,16 @@ function App() {
           console.log("FCM Token update status:", response.status);
         }
 
-        // ========== ✅ UPDATED: HANDLE FOREGROUND MESSAGES ==========
+        // ==========   UPDATED: HANDLE FOREGROUND MESSAGES ==========
         unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
           console.log('📨 Foreground message received:', remoteMessage);
 
-          // ✅ Check data.type (not notification)
+          //   Check data.type (not notification)
           if (remoteMessage.data?.type === 'AUTO_PAY_CONFIRMATION') {
             console.log('🔔 Showing AutoPay confirmation notification');
             await displayAutoPayNotification(remoteMessage);
           } else {
-            // ✅ Other notifications - check data first, fallback to notification
+            //   Other notifications - check data first, fallback to notification
             Alert.alert(
               remoteMessage.data?.title || remoteMessage.notification?.title || "New Notification",
               remoteMessage.data?.body || remoteMessage.notification?.body || "You have a new message."

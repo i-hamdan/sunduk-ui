@@ -100,6 +100,17 @@ export default function AuthMPINScreen() {
     // for chat reminder
     selectedReminderId,
     setSelectedReminderId,
+
+    // NEW: Global Pot params
+    fromGlobalPot,
+    globalPotId,
+    globalPotName,
+    isAnonymous,
+    originalAmount,
+    tipAmount,
+    tipPercentage,
+    potImage,
+
   } = route.params || {};
 
   const [pin, setPin] = useState("");
@@ -146,6 +157,139 @@ export default function AuthMPINScreen() {
 
     try {
       setLoading(true);
+
+  // ================== 🆕 GLOBAL POT CONTRIBUTION ==================
+      if (fromGlobalPot && senderId && globalPotId) {
+        console.log("📦 Processing Global Pot Contribution...");
+        
+        try {
+          // Create FormData for global pot contribution
+          const formData = new FormData();
+          formData.append("userContributorId", senderId);
+          formData.append("globalPotRequestType", "ADD_CONTRIBUTOR");
+          formData.append("globalPotId", globalPotId);
+          formData.append("amountContributed", String(amount));
+          formData.append("sourceWalletId", sourceWalletId);
+          formData.append("isAnonymous", String(isAnonymous || false));
+          formData.append("paymentTag", String(paymentTag || ""));
+          formData.append("mpin", pin); // 🔐 Include MPIN for verification
+
+          console.log("📤 Global Pot Contribution Payload:");
+          formData._parts?.forEach((p) => {
+            console.log(` → ${p[0]} :`, p[1]);
+          });
+
+          const response = await axios.post(
+            `${BACKEND_URL}/api/sunduk-service/global-pot`,
+            formData,
+            {
+              headers: {
+                "Content-Type": "multipart/form-data",
+              },
+            }
+          );
+
+          console.log("✅ Global Pot Contribution Response:", response.data);
+
+          const result = response.data;
+          const success = response.status === 200 || response.status === 201;
+
+          // Build enriched data for event
+          const enrichedData = {
+            transactionId: result?.transactionId || tempId,
+            amount: amount,
+            originalAmount: originalAmount,
+            tipAmount: tipAmount,
+            fromWallet: sourcePotName || "Wallet",
+            fromWalletId: sourceWalletId,
+            toWallet: globalPotName,
+            toWalletId: globalPotId,
+            paymentMethod: "UPI",
+            status: success ? "SUCCESS" : "FAILED",
+            dateTime: new Date().toISOString(),
+            isAnonymous: isAnonymous,
+            paymentTag: paymentTag,
+          };
+
+          // Emit event to notify GlobalPotChatScreen
+          eventBus.emit("GLOBAL_POT_TX_UPDATE", {
+            tempId,
+            success,
+            enrichedData,
+          });
+
+          if (success) {
+            // Show success screen
+            const transactionDetails = {
+              amount: amount,
+              name: globalPotName,
+              transactionGroupId: result?.transactionId || tempId,
+              date: new Date().toLocaleString(),
+              rightsideLabel: sourcePotName || "Wallet",
+              rightsideImage: sourcePotImg || null,
+              rightsideId: sourceWalletId,
+              leftsideLabel: globalPotName,
+              leftsideImage: potImage || null,
+              leftsideId: globalPotId,
+              walletId: sourceWalletId,
+              moneytransfertype: "Contribution",
+              paymentMethod: "Global Pot",
+              remark: paymentTag || `Contributed to ${globalPotName}`,
+            };
+
+            showSuccess({
+              ...transactionDetails,
+              message: "Contribution Successful",
+            });
+
+            navigation.goBack();
+            return;
+          } else {
+            Alert.alert(
+              "Contribution Failed",
+              result?.message || "Transaction failed. Please try again."
+            );
+            return;
+          }
+        } catch (error) {
+          console.error("❌ Global Pot Contribution Error:", error);
+
+          // Check for MPIN errors
+          const errorMessage = error.response?.data?.message?.toLowerCase() || "";
+          
+          if (
+            errorMessage.includes("blocked") ||
+            errorMessage.includes("locked") ||
+            errorMessage.includes("incorrect") ||
+            errorMessage.includes("mpin")
+          ) {
+            setModalMessage(
+              error.response?.data?.message || "Invalid MPIN. Please try again."
+            );
+            setModalVisible(true);
+          } else {
+            Alert.alert(
+              "Error",
+              error.response?.data?.message || "Contribution failed. Please try again."
+            );
+          }
+
+          // Emit failure event
+          eventBus.emit("GLOBAL_POT_TX_UPDATE", {
+            tempId,
+            success: false,
+            enrichedData: {
+              amount,
+              status: "FAILED",
+              dateTime: new Date().toISOString(),
+            },
+          });
+
+          setPin("");
+          return;
+        }
+      }
+
 
       // ---------------- Chat-initiated transfer ----------------
       if (fromChat && senderId && receiverId && tempId) {

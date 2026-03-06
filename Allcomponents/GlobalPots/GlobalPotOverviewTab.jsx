@@ -398,16 +398,49 @@ const GlobalPotOverviewTab = ({ route }) => {
 
 // ===================== ALWAYS FETCH FRESH DATA ON SCREEN FOCUS =====================
 useFocusEffect(
-  useCallback(() => {
-    console.log("🔄 [OverviewTab] Screen focused, fetching fresh data...");
-    
-    if (potId) {
-      fetchPotDetails();
-      loadImages(); // Optional: also refresh images
-    }
+  React.useCallback(() => {
+    let isActive = true;
 
-    return () => {};
-  }, [potId, fetchPotDetails, loadImages])
+    const refreshData = async () => {
+      if (!potId || !BACKEND_URL) return;
+
+      console.log(" [OverviewTab] Refreshing on focus...");
+
+      try {
+        setLoading(true);
+
+        const fd = new FormData();
+        fd.append("globalPotId", potId);
+        fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
+
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: fd,
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+
+        if (isActive) {
+          console.log("  Fresh data received, raised:");
+          setPotDetails(json);
+          setLocalRaised(null);
+        }
+      } catch (e) {
+        console.error("Refresh error:", e);
+      } finally {
+        if (isActive) setLoading(false);
+      }
+    };
+
+    refreshData();
+
+    return () => {
+      isActive = false;
+    };
+  }, [potId, BACKEND_URL])
 );
 
   // ===================== FETCH POT DETAILS =====================

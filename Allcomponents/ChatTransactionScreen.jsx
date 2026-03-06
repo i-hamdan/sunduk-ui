@@ -147,7 +147,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
     const paramContact = route.params?.contact;
 
     if (paramContact && paramContact.phoneNumbers?.length > 0) {
-      console.log("✅ Setting contact from params:", paramContact.displayName);
+      console.log("  Setting contact from params:", paramContact.displayName);
       setContact(paramContact);
     } else {
       // Fallback for when navigating without full contact data
@@ -249,73 +249,6 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
 
   const [chatData, setChatData] = useState([]);
-  //   [
-  //     { type: "date", id: "d1", text: "2 Sep 2025" },
-  //     {
-  //       type: "receiverAmount",
-  //       id: "ra1",
-  //       amount: "500",
-  //       time: "1:02 pm",
-  //       status: "SUCCESS",
-  //       success: true,
-  //       transactionType: "CREDIT",
-  //       fromWallet: "John Doe",
-  //       fromWalletId: "WALLET123",
-  //       fromWalletIcon: Walletimg,
-  //       toWallet: "My Wallet",
-  //       toWalletId: "WALLET456",
-  //       toWalletIcon: userimg,
-  //       paymentMethod: "UPI",
-  //       transactionId: "TXN1001",
-  //       dateTime: "2025-09-02T13:02:00Z",
-  //     },
-  //     { type: "receiverMessage", id: "r1", text: "Yes, I received it. Thanks!", time: "1:08 pm" },
-
-  //     { type: "date", id: "d2", text: "3 Sep 2025" },
-
-  //     { type: "senderMessage", id: "s1", text: "Hey, did you get the money?", time: "1:07 pm" },
-
-  //     {
-  //       type: "senderAmount",
-  //       id: "sa1",
-  //       amount: "100",
-  //       desc: "Electricity bill payment Sept",
-  //       time: "1:07 pm",
-  //       status: "FAILED",
-  //       success: false,
-  //       transactionType: "DEBIT",
-  //       fromWallet: "My Wallet",
-  //       fromWalletId: "WALLET456",
-  //       fromWalletIcon: Walletimg,
-  //       toWallet: "Electricity Board",
-  //       toWalletId: "WALLET789",
-  //       toWalletIcon: userimg,
-  //       paymentMethod: "Card",
-  //       transactionId: "TXN1002",
-  //       dateTime: "2025-09-03T13:07:00Z",
-  //       paymentTag:"this is a payment #fuel"
-  //     },
-  //     {
-  //       type: "senderAmount",
-  //       id: "sa2",
-  //       amount: "200",
-  //       desc: "Electricity bill payment Sept",
-  //       time: "1:08 pm",
-  //       status: "Paid",
-  //       success: true,
-  //       transactionType: "DEBIT",
-  //       fromWallet: "My Wallet",
-  //       fromWalletId: "WALLET456",
-  //       fromWalletIcon: Walletimg,
-  //       toWallet: "Electricity Board",
-  //       toWalletId: "WALLET789",
-  //       toWalletIcon: userimg,
-  //       paymentMethod: "Card",
-  //       transactionId: "TXN1002",
-  //       dateTime: "2025-09-03T13:07:00Z",
-  //     },
-  //   ]
-  // );
 
 
   const disableInput = isNewContact && chatData.length === 0;
@@ -501,7 +434,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
           console.log(`📊 Compressed size: ${formatFileSize(currentSize)}`);
 
           if (currentSize <= targetSize) {
-            console.log('✅ Target size achieved!');
+            console.log('  Target size achieved!');
             break;
           }
 
@@ -623,7 +556,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
             };
 
             setSelectedImage(processedImage);
-            console.log(`✅ Compression complete: ${formatFileSize(originalSize)} → ${formatFileSize(compressed.fileSize)}`);
+            console.log(`  Compression complete: ${formatFileSize(originalSize)} → ${formatFileSize(compressed.fileSize)}`);
 
           } catch (err) {
             console.error('❌ Compression error:', err);
@@ -642,9 +575,9 @@ const ChatTransactionScreen = ({ navigation, route }) => {
             setIsCompressing(false);
           }
         }
-        // ✅ CASE 3: Image is small enough (< 2 MB) - Use as-is
+        //   CASE 3: Image is small enough (< 2 MB) - Use as-is
         else {
-          console.log(`✅ Image size ${formatFileSize(originalSize)} is acceptable. No compression needed.`);
+          console.log(`  Image size ${formatFileSize(originalSize)} is acceptable. No compression needed.`);
           setSelectedImage({
             ...originalImage,
             fileSize: originalSize,
@@ -1065,7 +998,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
         })
         .filter(r => r.showAt instanceof Date && r.isAvailable !== false);
 
-      console.log("✅ loadChatReminders: Found", normalized.length, "reminders");
+      console.log("  loadChatReminders: Found", normalized.length, "reminders");
       setRemindersList(normalized);
       return normalized;
     } catch (err) {
@@ -1772,7 +1705,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
           return;
         }
 
-        console.log("✅ [useFocusEffect] Initializing with receiver:", receiverIdToUse);
+        console.log("  [useFocusEffect] Initializing with receiver:", receiverIdToUse);
 
         // Fetch chat history with the receiver ID
         await fetchChatHistory(receiverIdToUse);
@@ -2517,11 +2450,11 @@ const ChatTransactionScreen = ({ navigation, route }) => {
 
         {(isNewContact && chatData.length === 0) ? (
           <>
-            {/* ✅ FIXED: Safe check for phoneNumbers */}
+            {/*   FIXED: Safe check for phoneNumbers */}
             {!isContactSaved && (!contact?.phoneNumbers?.length || contact?.phoneNumbers?.length === 0) && (
               <View style={styles.saveContact}>
                 <Text style={styles.saveContactText}>
-                  {/* ✅ FIXED: Safe access */}
+                  {/*   FIXED: Safe access */}
                   {maskPhoneNumber(contact?.phoneNumbers?.[0]?.number || contact?.phone || "")} is not in your contact
                 </Text>
                 <TouchableOpacity style={styles.saveButton}>
@@ -2534,7 +2467,7 @@ const ChatTransactionScreen = ({ navigation, route }) => {
               </View>
             )}
 
-            {/* ✅ FIXED: Safe UPI check */}
+            {/*   FIXED: Safe UPI check */}
             {(!contact?.recipientUpiId || contact?.recipientUpiId?.trim() === '') && !recipientUpiId ? (
               <View style={styles.centerContent}>
                 <Image source={sundukLogo} style={styles.logoContainer} />

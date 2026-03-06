@@ -5,7 +5,7 @@ let BACKEND_URL = 'https://wallet.sundukpay.com'; // default fallback
 export const setBackendUrl = (url) => {
   if (url) {
     BACKEND_URL = url;
-    console.log('✅ Backend URL configured:', BACKEND_URL);
+    console.log('  Backend URL configured:', BACKEND_URL);
   }
 };
 

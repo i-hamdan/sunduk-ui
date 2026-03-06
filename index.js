@@ -41,7 +41,7 @@ async function onMessageReceived(remoteMessage) {
   console.log('📨 Background message received:', remoteMessage);
 
   try {
-    // ✅ Check if it's AutoPay confirmation (data-only message)
+    //   Check if it's AutoPay confirmation (data-only message)
     if (remoteMessage.data?.type === 'AUTO_PAY_CONFIRMATION') {
       console.log('🔔 Displaying AutoPay notification from background');
       await displayAutoPayNotification(remoteMessage);
@@ -50,7 +50,7 @@ async function onMessageReceived(remoteMessage) {
     console.error('❌ Error in background handler:', error);
   }
 
-  // ✅ IMPORTANT: Must return a promise
+  //   IMPORTANT: Must return a promise
   return Promise.resolve();
 }
 
@@ -70,7 +70,7 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
   console.log('📨 Background notification event:', type);
 
   if (type === EventType.ACTION_PRESS) {
-    console.log('✅ User pressed action button:', detail.pressAction?.id);
+    console.log('  User pressed action button:', detail.pressAction?.id);
 
     const BACKEND_URL = getBackendUrl();
     console.log('📡 Using BACKEND_URL:', BACKEND_URL);
