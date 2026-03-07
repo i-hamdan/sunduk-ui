@@ -748,14 +748,7 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
     { id: "7", label: "#Emergency", img: emergencyimg },
   ];
 
-  const [pots, setPots] = useState([
-    {
-      id: "pot-medical",
-      name: "Medical Fund",
-      balance: "45000",
-      img: iconMap.emergency,
-    },
-  ]);
+const [pots, setPots] = useState([])
 
   const [walletData, setWalletData] = useState(null);
 
@@ -776,6 +769,14 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
       if (res.data?.mainWalletId) {
         setWalletData(res.data);
       }
+
+    // ✅ ADD THIS: Set sub-wallets (pots) from API response
+    if (res.data?.subWallets) {
+      setPots(res.data.subWallets);
+      console.log("📦 Pots loaded:", res.data.subWallets.length);
+    }
+
+
     } catch (error) {
       console.error("Error fetching wallet:", error);
     }
@@ -813,12 +814,12 @@ const GlobalPotChatTransactionScreen = ({ navigation, route }) => {
         name: "Wallet",
         balance: `${Number(walletData.balance || 0).toLocaleString("en-US")}`,
       },
-      ...(pots?.map((pot) => ({
-        id: pot.id,
-        img: pot.img || iconMap.default,
-        name: pot.name?.trim(),
-        balance: `${Number(pot.balance || 0).toLocaleString("en-US")}`,
-      })) || []),
+    ...(pots?.map((pot) => ({
+      id: pot.subWalletId || pot.id,  // ✅ API might use 'subWalletId'
+      img: iconMap[pot.icon] || iconMap[pot.subWalletIcon] || iconMap.default,  // ✅ Use icon from API
+      name: (pot.subWalletName || pot.name)?.trim(),  // ✅ API might use 'subWalletName'
+      balance: `${Number(pot.balance || 0).toLocaleString("en-US")}`,
+    })) || []),
     ];
   }, [walletData, pots]);
 
