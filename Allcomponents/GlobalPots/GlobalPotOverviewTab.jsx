@@ -29,7 +29,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
 import { RFValue } from "react-native-responsive-fontsize";
-import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import { useNavigation, useFocusEffect, useIsFocused } from "@react-navigation/native";
 import { BlurView } from "@react-native-community/blur";
 import Testimonial from "../Testimonials/Testimonial";
 import FAQs from "../FAQs/FAQs";
@@ -281,9 +281,12 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
 };
 
 // ===================== MAIN COMPONENT =====================
-const GlobalPotOverviewTab = ({ route }) => {
+const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
   const { userData, BACKEND_URL } = useContext(AppContext);
   const uuid = userData?.uuid;  //  same pattern as HomeScreen
+
+  //    ADD: useIsFocused hook - this works for nested components!
+  const isFocused = useIsFocused();
 
   const navigation = useNavigation();
   const routeData = route?.params?.data || {};
@@ -293,11 +296,31 @@ const GlobalPotOverviewTab = ({ route }) => {
   // const uuid = routeData?.uuid || user?.uuid || user?.id;
 
   // ===================== STATE =====================
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);  // false becuase (we have initial data)
   const [error, setError] = useState("");
-  const [potDetails, setPotDetails] = useState(null);
-  //      ADD: Local state for real-time updates
-  const [localRaised, setLocalRaised] = useState(null); // Will override API data when set
+  //    ADD: Local state for fresh pot data (like GlobalPotChatTransactionScreen)
+  const [potData, setPotData] = useState({
+    id: potId,
+    title: routeData?.title || "Global Pot",
+    raised: routeData?.raised || 0,
+    goal: routeData?.goal || 0,
+    images: routeData?.images || [],
+    category: routeData?.category || "",
+    contributedBalance: routeData?.contributedBalance || 0,
+    people: routeData?.people || 0,
+    hasContributed: routeData?.hasContributed || false,
+    verified: routeData?.verified || false,
+    urgent: routeData?.urgent || false,
+    location: routeData?.location || "",
+    description: routeData?.description || "",
+    goalDate: routeData?.goalDate || "",
+    beneficiaryName: routeData?.beneficiaryName || "",
+    relationToBeneficiary: routeData?.relationToBeneficiary || "",
+    globalPotDocumentResponses: routeData?.globalPotDocumentResponses || [],
+  });
+
+
+
 
   const [images, setImages] = useState(
     routeData?.images?.map((img, idx) => ({
@@ -308,12 +331,14 @@ const GlobalPotOverviewTab = ({ route }) => {
   const [imagesLoading, setImagesLoading] = useState(true);
   const [heroW, setHeroW] = useState(width - scale(28));
 
-  const hasContributed =
-    !!potDetails?.hasContributed || !!routeData?.hasContributed;
 
   const [descExpanded, setDescExpanded] = useState(false);
   const [showViewMore, setShowViewMore] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
+
+  //    ADD: Track previous focus state to detect focus changes
+  const prevFocusedRef = useRef(isFocused);
+  const isFirstMount = useRef(true);
 
 
   // ===================== SCREEN TIME TRACKING (>= 15 sec) =====================
@@ -396,60 +421,36 @@ const GlobalPotOverviewTab = ({ route }) => {
   }, [startTimer, stopTimerAndAccumulate, sendPotInteraction, potId, uuid]);
 
 
-// ===================== ALWAYS FETCH FRESH DATA ON SCREEN FOCUS =====================
-useFocusEffect(
-  React.useCallback(() => {
-    let isActive = true;
+  // =====================    SINGLE useEffect FOR FOCUS-BASED REFRESH =====================
+  useEffect(() => {
+    // Case 1: First mount
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      console.log("🚀 [OverviewTab] First mount - fetching data...");
+      fetchPotDetails();
+      loadImages();
+      return;
+    }
 
-    const refreshData = async () => {
-      if (!potId || !BACKEND_URL) return;
+    // Case 2: Screen regained focus (was blurred, now focused)
+    if (isFocused && !prevFocusedRef.current) {
+      console.log("🔄 [OverviewTab] Screen regained focus - refreshing data...");
+      fetchPotDetails();
+      // Don't reload images on every focus - they rarely change
+    }
 
-      console.log(" [OverviewTab] Refreshing on focus...");
-
-      try {
-        setLoading(true);
-
-        const fd = new FormData();
-        fd.append("globalPotId", potId);
-        fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
-
-        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: fd,
-        });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const json = await res.json();
-
-        if (isActive) {
-          console.log("  Fresh data received, raised:");
-          setPotDetails(json);
-          setLocalRaised(null);
-        }
-      } catch (e) {
-        console.error("Refresh error:", e);
-      } finally {
-        if (isActive) setLoading(false);
-      }
-    };
-
-    refreshData();
-
-    return () => {
-      isActive = false;
-    };
-  }, [potId, BACKEND_URL])
-);
+    // Update previous focus state
+    prevFocusedRef.current = isFocused;
+  }, [isFocused, fetchPotDetails, loadImages]);
 
   // ===================== FETCH POT DETAILS =====================
   const fetchPotDetails = useCallback(async () => {
-    if (!potId) {
-      setError("No pot ID provided");
-      setLoading(false);
+    if (!potId || !BACKEND_URL) {
+      console.log("❌ [OverviewTab] Missing potId or BACKEND_URL");
       return;
     }
+
+    console.log("🔄 [OverviewTab] Fetching pot details for:", potId);
 
     try {
       setLoading(true);
@@ -458,6 +459,7 @@ useFocusEffect(
       const fd = new FormData();
       fd.append("globalPotId", potId);
       fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
+      if (uuid) fd.append("uuid", uuid);
 
       const res = await fetch(`${BACKEND_URL}/api/sunduk-service/global-pot`, {
         method: "POST",
@@ -468,18 +470,44 @@ useFocusEffect(
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const json = await res.json();
-      setPotDetails(json);
-      //      ADD: Reset localRaised when we get fresh data from server
-      setLocalRaised(null);
+      console.log("   [OverviewTab] API Response:", json);
 
+      if (json) {
+        //    Update potData with fresh server data
+        setPotData(prev => ({
+          ...prev,
+          id: json.globalPotId || potId,
+          title: json.caseTitle || prev.title,
+          raised: Number(json.currentBalance || 0),
+          goal: Number(json.goalAmount || prev.goal),
+          category: json.caseCategory || prev.category,
+          contributedBalance: Number(json.contributedBalance || json.currentBalance || 0),
+          people: Number(json.contributorCount || 0),
+          hasContributed: json.hasContributed ?? prev.hasContributed,
+          verified: json.isVerified ?? prev.verified,
+          urgent: String(json.caseRequirementType || "").toUpperCase() === "URGENT",
+          location: json.location || [json.city, json.country].filter(Boolean).join(", ") || prev.location,
+          description: json.description || prev.description,
+          goalDate: json.goalDate || prev.goalDate,
+          beneficiaryName: json.beneficiaryName || prev.beneficiaryName,
+          relationToBeneficiary: json.relationToBeneficiary || prev.relationToBeneficiary,
+          globalPotDocumentResponses: json.globalPotDocumentResponses || prev.globalPotDocumentResponses,
+        }));
+
+        //    ADD: Notify parent of updated data
+        onPotDataUpdate?.(freshData);
+
+        console.log("   [OverviewTab] Pot data updated - Raised:", json.currentBalance);
+
+      }
     } catch (e) {
-      console.error("Fetch pot details error:", e?.message || e);
+      console.error("❌ [OverviewTab] Fetch error:", e?.message || e);
       setError("Could not load pot details. Please try again.");
-      setPotDetails(null);
     } finally {
       setLoading(false);
     }
-  }, [potId, BACKEND_URL]);
+  }, [potId, BACKEND_URL, uuid]);
+
 
   // ===================== FETCH IMAGES =====================
   const loadImages = useCallback(async () => {
@@ -497,45 +525,27 @@ useFocusEffect(
     }
   }, [potId, BACKEND_URL]);
 
-  // ===================== EFFECTS =====================
-  useEffect(() => {
-    fetchPotDetails();
-    loadImages();
-  }, [fetchPotDetails, loadImages]);
-
-  // ===================== COMPUTED VALUES =====================
-  const data = potDetails || routeData;
-
-  const goal = Number(data?.goalAmount || data?.goal || 0);
-  //      CHANGED: Use localRaised if available, otherwise use API/route data
-  const raised = localRaised !== null
-    ? localRaised
-    : Number(data?.currentBalance || data?.raised || 0);
+  // =====================    COMPUTED VALUES (from potData only) =====================
+  const goal = potData.goal;
+  const raised = potData.raised;
   const currentBalance = raised;
-  const contributedBalance = Number(data?.contributedBalance || raised);
+  const contributedBalance = potData.contributedBalance;
   const progress = safePercent(raised, goal);
-  const goalDate = formatGoalDate(data?.goalDate);
+  const goalDate = formatGoalDate(potData.goalDate);
 
-  const serverCategory = String(data?.caseCategory || "").toUpperCase();
-  const category =
-    SERVER_TO_UI_CATEGORY[serverCategory] || data?.category || "Other";
+  const serverCategory = String(potData.category || "").toUpperCase();
+  const category = SERVER_TO_UI_CATEGORY[serverCategory] || potData.category || "Other";
 
-  const location =
-    data?.location ||
-    [data?.city, data?.country].filter(Boolean).join(", ") ||
-    "";
+  const location = potData.location;
+  const title = potData.title;
+  const description = stripHtml(potData.description) || DEFAULT_DESCRIPTION;
+  const urgent = potData.urgent;
+  const verified = potData.verified;
+  const peopleCount = potData.people;
+  const hasContributed = potData.hasContributed;
+  const beneficiaryName = potData.beneficiaryName;
+  const relationToBeneficiary = potData.relationToBeneficiary;
 
-  const title = data?.caseTitle || data?.title || "";
-  const description = stripHtml(data?.description) || DEFAULT_DESCRIPTION;
-
-  const urgent =
-    String(data?.caseRequirementType || "").toUpperCase() === "URGENT" ||
-    !!data?.urgent;
-
-  const verified = !!data?.isVerified || !!data?.verified;
-  const peopleCount = Number(data?.contributorCount || data?.people || 0);
-  const beneficiaryName = data?.beneficiaryName || "";
-  const relationToBeneficiary = data?.relationToBeneficiary || "";
 
   const formatAED = (n) => {
     if (n === null || n === undefined || isNaN(Number(n))) return "0";
@@ -551,7 +561,7 @@ useFocusEffect(
 
   // ===================== CHECKS DATA =====================
   const buildChecksData = () => {
-    const documents = data?.globalPotDocumentResponses || [];
+    const documents = potData.globalPotDocumentResponses || [];
 
     if (documents.length === 0) {
       return [
@@ -616,7 +626,7 @@ useFocusEffect(
   );
 
   // ===================== LOADING STATE =====================
-  if (loading) {
+  if (loading && potData.raised === 0 && !potData.title) {
     return (
       <SafeAreaView style={styles.screen}>
         <View style={styles.loadingContainer}>
@@ -628,7 +638,7 @@ useFocusEffect(
   }
 
   // ===================== ERROR STATE =====================
-  if (error && !data) {
+  if (error && potData.raised === 0) {
     return (
       <SafeAreaView style={styles.screen}>
         <View style={styles.errorContainer}>

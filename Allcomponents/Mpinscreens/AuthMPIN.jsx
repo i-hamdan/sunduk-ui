@@ -189,7 +189,7 @@ export default function AuthMPINScreen() {
             }
           );
 
-          console.log("✅ Global Pot Contribution Response:", response.data);
+          console.log("   Global Pot Contribution Response:", response.data);
 
           const result = response.data;
           const success = response.status === 200 || response.status === 201;

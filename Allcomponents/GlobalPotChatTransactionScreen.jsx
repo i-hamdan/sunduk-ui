@@ -770,7 +770,7 @@ const [pots, setPots] = useState([])
         setWalletData(res.data);
       }
 
-    // ✅ ADD THIS: Set sub-wallets (pots) from API response
+    //    ADD THIS: Set sub-wallets (pots) from API response
     if (res.data?.subWallets) {
       setPots(res.data.subWallets);
       console.log("📦 Pots loaded:", res.data.subWallets.length);
@@ -815,9 +815,9 @@ const [pots, setPots] = useState([])
         balance: `${Number(walletData.balance || 0).toLocaleString("en-US")}`,
       },
     ...(pots?.map((pot) => ({
-      id: pot.subWalletId || pot.id,  // ✅ API might use 'subWalletId'
-      img: iconMap[pot.icon] || iconMap[pot.subWalletIcon] || iconMap.default,  // ✅ Use icon from API
-      name: (pot.subWalletName || pot.name)?.trim(),  // ✅ API might use 'subWalletName'
+      id: pot.subWalletId || pot.id,  //    API might use 'subWalletId'
+      img: iconMap[pot.icon] || iconMap[pot.subWalletIcon] || iconMap.default,  //    Use icon from API
+      name: (pot.subWalletName || pot.name)?.trim(),  //    API might use 'subWalletName'
       balance: `${Number(pot.balance || 0).toLocaleString("en-US")}`,
     })) || []),
     ];
@@ -1465,7 +1465,7 @@ const [pots, setPots] = useState([])
         senderId: myUserId,
         globalPotId: globalPotIdToSend,  // Destination: Global Pot
         globalPotName: data?.title || potData?.title || "Global Pot",
-        sourceWalletId: selectedPot?.id ? selectedPot?.id : walletData?.mainWalletId,  // ✅ Source: User's selected wallet
+        sourceWalletId: selectedPot?.id ? selectedPot?.id : walletData?.mainWalletId,  //    Source: User's selected wallet
         sourcePotName: selectedPot?.name || "Wallet",
         sourcePotImg: selectedPot?.img || Walletimg,
 

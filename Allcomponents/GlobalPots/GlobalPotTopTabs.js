@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -44,6 +44,24 @@ export default function GlobalPotTopTabs({ pot }) {
   const scrollRef = useRef(null);
   const [index, setIndex] = useState(0);
 
+
+  // this is for amount not updating in the globalpotscreen when comming from chat btn
+
+  //    ADD: State for synced pot data (initialized from prop)
+  const [syncedPotData, setSyncedPotData] = useState(pot);
+
+  //    ADD: Callback for when OverviewTab fetches fresh data
+  const handlePotDataUpdate = useCallback((freshData) => {
+    console.log("📥 [TopTabs] Received updated pot data - Raised:", freshData.raised);
+    setSyncedPotData(prev => ({
+      ...prev,
+      ...freshData,
+    }));
+  }, []);
+
+
+
+
   const goToTab = (i) => {
     setIndex(i);
     scrollRef.current?.scrollTo({ x: i * width, animated: true });
@@ -87,7 +105,10 @@ export default function GlobalPotTopTabs({ pot }) {
           style={styles.chatBtn}
           activeOpacity={0.85}
           onPress={() =>
-            navigation.navigate('GlobalPotChatTransactionScreen', { data:pot })
+            navigation.navigate('GlobalPotChatTransactionScreen', {
+              data: syncedPotData,  //    Use synced data instead of original pot
+              fromGlobalPot: true, 
+            })
           }
         >
           <View style={{ flexDirection: "row", justifyContent: 'center', alignItems: "center", gap: scale(4) }}>
@@ -113,7 +134,11 @@ export default function GlobalPotTopTabs({ pot }) {
         scrollEventThrottle={16}
       >
         <View style={{ width }}>
-          <GlobalPotOverviewTab route={{ params: { data: pot } }} />
+          {/*    Pass callback to OverviewTab */}
+          <GlobalPotOverviewTab
+            route={{ params: { data: pot } }}
+            onPotDataUpdate={handlePotDataUpdate}
+          />
         </View>
 
         <View style={{ width }}>
