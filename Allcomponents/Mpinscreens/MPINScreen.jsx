@@ -18,10 +18,9 @@ import {scale, verticalScale} from "react-native-size-matters";
 import {RFValue} from "react-native-responsive-fontsize";
 import {AppContext} from "../ContextApi";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import CookieManager from "@react-native-cookies/cookies";
 import CommonHeader from "../../Allcomponents/Reuseble componenets/CommonHeader";
 
-//   VPS images
-// NOTE: agar import path mismatch ho to apne project structure ke mutabiq adjust kar lena
 import { IMAGES } from '../../src/utils/constants/images';
 
 const {width} = Dimensions.get("window");
@@ -46,6 +45,9 @@ const keyLetters = {
   0: "",
 };
 
+const now = () => new Date().toISOString().slice(11, 19);
+const log = (...args) => console.log(`[${now()}]`, ...args);
+
 export default function CreateMPINScreen() {
   const navigation = useNavigation();
   const route = useRoute();
@@ -58,12 +60,12 @@ export default function CreateMPINScreen() {
   const [loading, setLoading] = useState(false);
   const [hideBack, setHideBack] = useState(false);
 
-  //   Remote MPIN lock image
   const lockImgSource = {uri: IMAGES.mpinlockimg};
 
-  // Disable back button if coming directly from login
   useEffect(() => {
-    if (route?.params?.fromLogin) setHideBack(true);
+    if (route?.params?.fromLogin || route?.params?.fromSignup) {
+      setHideBack(true);
+    }
   }, [route]);
 
   const handleKeyPress = (k) => {
@@ -97,64 +99,164 @@ export default function CreateMPINScreen() {
     }
   }, [pin, phase, firstPin]);
 
-  // MPIN Success + Backend Integration
-  const handleSuccess = async (finalPin) => {
-    try {
-      setLoading(true);
+  // ✅ FIXED: MPIN API with proper Cookie header
+const handleSuccess = async (finalPin) => {
+  try {
+    setLoading(true);
+    log("🔐 Setting MPIN...");
 
-      // Get user UUID from AsyncStorage
-      const storedUser = await AsyncStorage.getItem("userData");
-      const userData = storedUser ? JSON.parse(storedUser) : null;
+    // Get user data
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
 
-      if (!userData?.uuid) {
-        Alert.alert("Error", "User not found. Please log in again.");
-        setLoading(false);
-        return;
-      }
+    log("👤 Stored User Data:", userData);
 
-      const res = await fetch(`${BACKEND_URL}/api/sunduk-service/mpin`, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          uuid: userData.uuid,
-          mpin: finalPin,
-          mpinRequestType: "SET_MPIN",
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to set MPIN");
-      }
-
-      const data = await res.json();
-
-      // Show success popup
-      ShowMPINSuccess({
-        name: data?.message,
-        title: data?.title,
-      });
-
-      // Reset states
-      setPin("");
-      setFirstPin("");
-      setPhase("enter");
-
-      // Optional navigation after success
-      setTimeout(() => {
-        navigation.navigate("MainTabs", {
-          screen: "Home",
-          params: {screen: "HomeScreen"},
-        });
-      }, 2000);
-    } catch (error) {
-      console.error("MPIN API Error:", error);
-      Alert.alert("Error", "Unable to set MPIN. Please try again later.");
-    } finally {
+    if (!userData?.uuid) {
+      Alert.alert("Error", "User not found. Please log in again.");
       setLoading(false);
+      return;
     }
-  };
 
-  // Dynamic caption under dots
+    // ✅ Get cookies
+    const cookies = await CookieManager.get(BACKEND_URL);
+    log("🍪 Cookies before MPIN API:", cookies);
+
+    const jsessionid = cookies?.JSESSIONID?.value;
+
+    if (!jsessionid) {
+      log("⚠️ No JSESSIONID found in cookies");
+      Alert.alert("Session Expired", "Please log in again.");
+      navigation.navigate("LoginFlow");
+      setLoading(false);
+      return;
+    }
+
+    log("🔑 JSESSIONID found:", jsessionid);
+
+    const requestBody = {
+      uuid: userData.uuid,
+      mpin: finalPin,
+      mpinRequestType: "SET_MPIN",
+    };
+
+    const apiUrl = `${BACKEND_URL}/api/sunduk-service/mpin`;
+
+    log("📤 MPIN API Request:", {
+      url: apiUrl,
+      body: {
+        uuid: userData.uuid,
+        mpin: "****",
+        mpinRequestType: "SET_MPIN",
+      },
+      cookie: `JSESSIONID=${jsessionid}`,
+    });
+
+    const res = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Cookie: `JSESSIONID=${jsessionid}`,
+        "ngrok-skip-browser-warning": "true",
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    const responseText = await res.text();
+    log("📥 MPIN API Response Status:", res.status);
+    log("📥 MPIN API Response Body:", responseText);
+
+    if (!res.ok) {
+      let errorMessage = "Failed to set MPIN";
+
+      if (
+        responseText.includes("<!doctype html>") ||
+        responseText.includes("<html")
+      ) {
+        log("❌ Backend returned HTML error page");
+
+        if (res.status === 401) {
+          errorMessage = "Session expired. Please log in again.";
+        } else if (res.status === 500) {
+          errorMessage = "Server error. Please try again later.";
+        } else {
+          errorMessage = `Server error (${res.status})`;
+        }
+      } else {
+        try {
+          const errorData = JSON.parse(responseText);
+          errorMessage = errorData?.message || errorMessage;
+        } catch (e) {
+          // Use default
+        }
+      }
+
+      throw new Error(errorMessage);
+    }
+
+    // Parse success response
+    let data = {};
+    try {
+      data = JSON.parse(responseText);
+    } catch (e) {
+      log("⚠️ Response is not JSON, but status is OK");
+    }
+
+    log("✅ MPIN set successfully:", data);
+
+    // ✅✅✅ KEY CHANGE: Save MPIN + isMpinCreated to AsyncStorage
+    const updatedUserData = {
+      ...userData,
+      isMpinCreated: true,
+      mpin: finalPin, // ✅ Save actual MPIN
+    };
+
+    await AsyncStorage.setItem("userData", JSON.stringify(updatedUserData));
+    log("💾 Saved MPIN to AsyncStorage successfully");
+    log("💾 Updated userData:", {
+      ...updatedUserData,
+      mpin: "****", // Log masked for security
+    });
+
+    // Show success popup
+    ShowMPINSuccess({
+      name: data?.message || "MPIN created successfully",
+      title: data?.title || "Success",
+    });
+
+    // Reset states
+    setPin("");
+    setFirstPin("");
+    setPhase("enter");
+
+    // Navigate to Home
+    setTimeout(() => {
+      log("➡️ Navigating to Home");
+      navigation.reset({
+        index: 0,
+        routes: [
+          {
+            name: "MainTabs",
+            params: {screen: "Home", params: {screen: "HomeScreen"}},
+          },
+        ],
+      });
+    }, 2000);
+  } catch (error) {
+    log("❌ MPIN API Error:", error.message);
+
+    let userMessage = error.message;
+
+    if (error.message.includes("Session expired")) {
+      navigation.navigate("LoginFlow");
+    }
+
+    Alert.alert("Error", userMessage);
+  } finally {
+    setLoading(false);
+  }
+};
+
   const dynamicCaption =
     phase === "enter" ? "Enter your four digit MPIN" : "Enter one more time";
 
@@ -187,7 +289,7 @@ export default function CreateMPINScreen() {
         rightIcon={MessageQuestionIcon}
         rightIconPress={() => {}}
         onBackPress={() => {
-          if (hideBack) return; //   optional: block back if fromLogin
+          if (hideBack) return;
           if (phase === "confirm") {
             setPhase("enter");
             setFirstPin("");
@@ -199,7 +301,6 @@ export default function CreateMPINScreen() {
         }}
       />
 
-      {/* Body */}
       <View style={styles.container}>
         <View style={styles.content}>
           <Image source={lockImgSource} style={styles.lockImage} resizeMode="contain" />
