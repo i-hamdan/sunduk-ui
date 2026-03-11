@@ -474,28 +474,34 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
 
       if (json) {
         //    Update potData with fresh server data
-        setPotData(prev => ({
-          ...prev,
-          id: json.globalPotId || potId,
-          title: json.caseTitle || prev.title,
-          raised: Number(json.currentBalance || 0),
-          goal: Number(json.goalAmount || prev.goal),
-          category: json.caseCategory || prev.category,
-          contributedBalance: Number(json.contributedBalance || json.currentBalance || 0),
-          people: Number(json.contributorCount || 0),
-          hasContributed: json.hasContributed ?? prev.hasContributed,
-          verified: json.isVerified ?? prev.verified,
-          urgent: String(json.caseRequirementType || "").toUpperCase() === "URGENT",
-          location: json.location || [json.city, json.country].filter(Boolean).join(", ") || prev.location,
-          description: json.description || prev.description,
-          goalDate: json.goalDate || prev.goalDate,
-          beneficiaryName: json.beneficiaryName || prev.beneficiaryName,
-          relationToBeneficiary: json.relationToBeneficiary || prev.relationToBeneficiary,
-          globalPotDocumentResponses: json.globalPotDocumentResponses || prev.globalPotDocumentResponses,
-        }));
+      const freshData = {
+        id: json.globalPotId || potId,
+        title: json.caseTitle || potData.title,
+        raised: Number(json.currentBalance || 0),
+        goal: Number(json.goalAmount || potData.goal),
+        category: json.caseCategory || potData.category,
+        contributedBalance: Number(json.contributedBalance || json.currentBalance || 0),
+        people: Number(json.contributorCount || 0),
+        hasContributed: json.hasContributed ?? potData.hasContributed,
+        verified: json.isVerified ?? potData.verified,
+        urgent: String(json.caseRequirementType || "").toUpperCase() === "URGENT",
+        location: json.location || [json.city, json.country].filter(Boolean).join(", ") || potData.location,
+        description: json.description || potData.description,
+        goalDate: json.goalDate || potData.goalDate,
+        beneficiaryName: json.beneficiaryName || potData.beneficiaryName,
+        relationToBeneficiary: json.relationToBeneficiary || potData.relationToBeneficiary,
+        globalPotDocumentResponses: json.globalPotDocumentResponses || potData.globalPotDocumentResponses,
+        images: potData.images,  // Keep existing images
+      };
 
-        //    ADD: Notify parent of updated data
-        onPotDataUpdate?.(freshData);
+      // ✅ Update local state with freshData
+      setPotData(freshData);
+
+      // ✅ Notify parent (TopTabs) of updated data for Chat button
+      if (onPotDataUpdate) {
+        console.log("📤 [OverviewTab] Notifying parent - Raised:", freshData.raised);
+        onPotDataUpdate(freshData);
+      }
 
         console.log("   [OverviewTab] Pot data updated - Raised:", json.currentBalance);
 
@@ -697,7 +703,7 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
               strokeWidth={1.5}
             />
             <Text
-              style={[
+              style={[                          
                 styles.peopleCountText,
                 hasContributed && styles.peopleCountTextContributed,
               ]}
@@ -708,7 +714,7 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
           </View>
         </View>
       </View>
-
+                                                                    
       {/* Title */}
       <Text style={styles.title} numberOfLines={3}>
         {title}

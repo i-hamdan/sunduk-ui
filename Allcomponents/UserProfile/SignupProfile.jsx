@@ -2,7 +2,7 @@
 // ✅ OTP Verification ACTIVE
 // ✅ Auto-verified based on signup mode (email/phone)
 // ✅ Gets UUID from route params (Google login) OR cookies (manual login)
-// ✅ Uses /signup-complete for Google users
+// ✅ Uses /user for Google users
 
 import React, {useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {
@@ -397,10 +397,11 @@ export default function SignupProfile({navigation, route}) {
         identifier,
       });
     } else {
-      await postJson('/phone-otp', {
+      await postJson('/user', {
         phoneNumber: identifier,
         channel,
         identifier,
+        userRequestType:"SEND_OTP"
       });
     }
   };
@@ -417,12 +418,13 @@ export default function SignupProfile({navigation, route}) {
         isSignupFlow: 'otpFlag',
       });
     } else {
-      await postJson('/phone-verify', {
+      await postJson('/user', {
         phoneNumber: identifier,
         otp: String(otp),
         channel,
         identifier,
         isSignupFlow: 'otpFlag',
+        userRequestType:"VERIFY_OTP"
       });
     }
   };
@@ -598,6 +600,7 @@ export default function SignupProfile({navigation, route}) {
       address: String(userInfo.address || '').trim(),
       city: userInfo.city,
       country: userInfo.country,
+      userRequestType:"SIGNUP_COMPLETE"
     };
  log('🔍 DEBUG: userInfo state =>', {
     fullName: userInfo.fullName,
@@ -619,7 +622,7 @@ export default function SignupProfile({navigation, route}) {
 
       // ✅ GOOGLE USER FLOW
       if (fromGoogleLogin || googleUser) {
-        log('🔵 Google User => Update profile via /signup-complete API');
+        log('🔵 Google User => Update profile via /user API');
 
         const uuid = await getUUID();
 
@@ -642,14 +645,14 @@ export default function SignupProfile({navigation, route}) {
           userRequestType: 'UPDATE',
         };
 
-        log('📤 Sending /signup-complete =>', {
+        log('📤 Sending /user =>', {
           ...updatePayload,
           email: maskIdentifier(updatePayload.email),
           phoneNumber: maskIdentifier(updatePayload.phoneNumber),
         });
 
-        await postJson('signup-complete', updatePayload);
-        log('✅ Profile updated via signup-complete');
+        await postJson('user', updatePayload);
+        log('✅ Profile updated via user');
 
         // Build complete user object with ALL data
         const userObj = {
@@ -709,8 +712,8 @@ export default function SignupProfile({navigation, route}) {
         password: signupPassword,
       };
 
-      log('📝 Manual Signup => signup-complete');
-      await postJson('signup-complete', signupCompletePayload);
+      log('📝 Manual Signup => user');
+      await postJson('user', signupCompletePayload);
 
       const loginBody =
         signupMode === 'email'
@@ -739,11 +742,11 @@ export default function SignupProfile({navigation, route}) {
       };
 
       try {
-        log('📝 signup-complete UPDATE');
-        await postJson('signup-complete', updatePayload);
-        log('✅ signup-complete UPDATE success');
+        log('📝 user UPDATE');
+        await postJson('user', updatePayload);
+        log('✅ user UPDATE success');
       } catch (e) {
-        log('⚠️ signup-complete update failed (not fatal) =>', e?.message);
+        log('⚠️ user update failed (not fatal) =>', e?.message);
       }
 
       // Build complete user object with ALL data

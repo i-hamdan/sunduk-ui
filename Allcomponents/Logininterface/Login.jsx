@@ -4,7 +4,7 @@
 // 1) islamicbank://login-success → Check isMpinCreated → Home OR CreateMPINScreen
 // 2) islamicbank://signup-profile → SignupProfile (form fill) → CreateMPINScreen
 
-import React, {useContext, useMemo, useState, useEffect, useRef} from 'react';
+import React, { useContext, useMemo, useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -20,12 +20,12 @@ import {
   ActivityIndicator,
   Linking,
 } from 'react-native';
-import {RFValue} from 'react-native-responsive-fontsize';
-import {scale, verticalScale, moderateScale} from 'react-native-size-matters';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {useNavigation} from '@react-navigation/native';
+import { RFValue } from 'react-native-responsive-fontsize';
+import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 
-import {HugeiconsIcon} from '@hugeicons/react-native';
+import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
   ViewIcon,
   ViewOffSlashIcon,
@@ -37,8 +37,8 @@ import CookieManager from '@react-native-cookies/cookies';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import InAppBrowser from 'react-native-inappbrowser-reborn';
 
-import {IMAGES} from '../../src/utils/constants/images';
-import {AppContext} from '../ContextApi';
+import { IMAGES } from '../../src/utils/constants/images';
+import { AppContext } from '../ContextApi';
 
 const GOLD = '#C19945';
 const BORDER = '#C199454D';
@@ -85,7 +85,7 @@ const safeParse = (text) => {
   try {
     return text ? JSON.parse(text) : {};
   } catch {
-    return {raw: text};
+    return { raw: text };
   }
 };
 
@@ -104,7 +104,7 @@ const toBool = (v) =>
 // ================= SCREEN =================
 export default function LoginFlow() {
   const navigation = useNavigation();
-  const {BACKEND_URL, setUserData, Domain_URL} = useContext(AppContext);
+  const { BACKEND_URL, setUserData, Domain_URL } = useContext(AppContext);
 
   const [mode, setMode] = useState('mobile');
   const [mobile, setMobile] = useState('');
@@ -117,6 +117,7 @@ export default function LoginFlow() {
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+
 
   const [identifier, setIdentifier] = useState('');
 
@@ -149,7 +150,7 @@ export default function LoginFlow() {
     if (!API_ROOT) throw new Error('BACKEND_URL missing');
     const url = `${API_ROOT}/${endpoint}`;
 
-    const bodyForLog = {...body};
+    const bodyForLog = { ...body };
     if (bodyForLog.password) {
       bodyForLog.password = `*** (len=${String(bodyForLog.password).length})`;
     }
@@ -204,12 +205,18 @@ export default function LoginFlow() {
     else setEmail(text);
   };
 
-  const buildUserCheckBody = () => {
+  const buildUserCheckBody = (requestType = 'CHECK_IF_EXISTS') => {
     if (isMobile) {
       const digits = last10Digits(mobile);
-      return {phoneNumber: `${COUNTRY_CODE}${digits}`};
+      return {
+        phoneNumber: `${COUNTRY_CODE}${digits}`,
+        userRequestType: requestType,
+      };
     }
-    return {email: String(email).trim().toLowerCase()};
+    return {
+      email: String(email).trim().toLowerCase(),
+      userRequestType: requestType,
+    };
   };
 
   const getFormattedIdentifier = () => {
@@ -266,7 +273,7 @@ export default function LoginFlow() {
       routes: [
         {
           name: 'MainTabs',
-          params: {screen: 'Home', params: {screen: 'HomeScreen'}},
+          params: { screen: 'Home', params: { screen: 'HomeScreen' } },
         },
       ],
     });
@@ -279,21 +286,21 @@ export default function LoginFlow() {
 
     // Extract values
     const uuid = cookies?.user_uuid?.value || '';
-    
+
     // ✅ Decode username cookie (abdullah+khan → abdullah khan)
     const rawUsername = cookies?.username?.value || '';
-    const fullName = rawUsername 
+    const fullName = rawUsername
       ? decodeURIComponent(rawUsername.replace(/\+/g, ' '))
       : '';
-    
+
     // ✅ Check MPIN status from cookie (string to boolean)
     const mpinCookie = cookies?.is_mpin_created?.value || 'false';
     const isMpinCreated = mpinCookie.toLowerCase() === 'true';
-    
+
     // Phone if available in cookies
-    const phoneFromCookie = 
-      cookies?.phone_number?.value || 
-      cookies?.phoneNumber?.value || 
+    const phoneFromCookie =
+      cookies?.phone_number?.value ||
+      cookies?.phoneNumber?.value ||
       '';
 
     const user = {
@@ -320,7 +327,7 @@ export default function LoginFlow() {
     const [base, queryString = ''] = String(url).split('?');
     const host = base.replace(`${APP_SCHEME}://`, '').split('/')[0] || '';
     const params = new URLSearchParams(queryString);
-    return {host, params};
+    return { host, params };
   };
 
   // ✅ Save user data and set cookie
@@ -377,7 +384,7 @@ export default function LoginFlow() {
       navigateHome();
     } else {
       log('⚠️ MPIN not created - Going to CreateMPINScreen');
-      navigation.navigate('CreateMPINScreen', {fromLogin: true});
+      navigation.navigate('CreateMPINScreen', { fromLogin: true });
     }
   };
 
@@ -423,7 +430,7 @@ export default function LoginFlow() {
   };
 
   // ✅ Main Deep Link Handler
-  const handleDeepLink = async ({url}) => {
+  const handleDeepLink = async ({ url }) => {
     if (!url) return;
 
     if (handledDeepLinksRef.current.has(url)) {
@@ -437,7 +444,7 @@ export default function LoginFlow() {
     try {
       setGoogleLoading(true);
 
-      const {host, params} = parseDeepLink(url);
+      const { host, params } = parseDeepLink(url);
 
       if (host && !DEEPLINK_HOSTS.has(host)) {
         log('Deep link host ignored =>', host);
@@ -446,7 +453,7 @@ export default function LoginFlow() {
 
       const next = params.get('next') || params.get('landing') || '';
 
-      log('📍 Deep link details:', {host, next});
+      log('📍 Deep link details:', { host, next });
 
       if (host === 'signup-profile' || next.toLowerCase() === 'signup-profile') {
         await handleSignupDeepLink(params);
@@ -471,7 +478,7 @@ export default function LoginFlow() {
     const loginUrl = `${API_ROOT}/oauth2/authorization/google`;
     const redirectUrl = DEFAULT_REDIRECT;
 
-    log('🔵 Google Login Start =>', {loginUrl, redirectUrl});
+    log('🔵 Google Login Start =>', { loginUrl, redirectUrl });
 
     try {
       setGoogleLoading(true);
@@ -490,7 +497,7 @@ export default function LoginFlow() {
 
         if (result.type === 'success' && result.url) {
           InAppBrowser.close();
-          await handleDeepLink({url: result.url});
+          await handleDeepLink({ url: result.url });
         } else {
           setGoogleLoading(false);
         }
@@ -520,7 +527,7 @@ export default function LoginFlow() {
       log('📲 URL Event received:', u, 'Host:', host);
 
       if (DEEPLINK_HOSTS.has(host)) {
-        handleDeepLink({url: u});
+        handleDeepLink({ url: u });
       }
     });
 
@@ -535,7 +542,7 @@ export default function LoginFlow() {
         log('📲 Initial URL:', u, 'Host:', host);
 
         if (DEEPLINK_HOSTS.has(host)) {
-          handleDeepLink({url: u});
+          handleDeepLink({ url: u });
         }
       }
     });
@@ -550,26 +557,31 @@ export default function LoginFlow() {
     if (!stepPassword) {
       if (!identifierValid) return;
 
-      const body = buildUserCheckBody();
+
       const formattedId = getFormattedIdentifier();
+
+      // ✅ STEP 1: Check if user exists with 'CHECK_IF_EXISTS'
+      const checkBody = buildUserCheckBody('CHECK_IF_EXISTS');
 
       log('STEP1 user-check start =>', {
         mode,
         identifier: maskIdentifier(formattedId),
+        userRequestType: checkBody.userRequestType,  // ✅ Log it
       });
 
       try {
         setLoading(true);
 
-        const check = await postJson('user-check', body);
+        const check = await postJson('user', checkBody);
 
         setIdentifier(formattedId);
+
 
         const userExists = toBool(check?.userExists);
         const googleUser = toBool(check?.googleUser);
         const verified = toBool(check?.verified ?? check?.isVerified);
 
-        log('STEP1 user-check result =>', {userExists, googleUser, verified});
+        log('STEP1 user-check result =>', { userExists, googleUser, verified });
 
         if (userExists && googleUser && !verified) {
           log('Google user verified=false => Redirect to Set Password screen');
@@ -597,8 +609,20 @@ export default function LoginFlow() {
           return;
         }
 
-        log('OTP signup flow');
-        await postJson('signup-initiate', body);
+        // ✅ STEP 2: Initiate Signup with 'SIGNUP_INITIATE'
+        log('OTP signup flow - Initiating signup');
+        const signupBody = {
+          ...buildUserCheckBody('SIGNUP_INITIATE'),
+          channel: mode === 'mobile' ? 'SMS' : 'EMAIL',
+          identifier: formattedId,
+          
+        };
+
+        log('Signup initiate =>', {
+          userRequestType: signupBody.userRequestType,
+        });
+
+        await postJson('user', signupBody);
 
         navigation.navigate('Loginverifyotp', {
           flow: 'signup',
@@ -626,20 +650,23 @@ export default function LoginFlow() {
       mode,
       identifier: maskIdentifier(identifier),
       passwordLen: password.length,
+      userRequestType: 'LOGIN',  // ✅ Log it
     });
 
     try {
       setLoading(true);
 
+
+      // ✅ STEP 3: Login with 'LOGIN'
       const loginBody = isMobile
-        ? {phoneNumber: identifier, password}
-        : {email: identifier, password};
+        ? { phoneNumber: identifier, password, userRequestType: 'LOGIN' }
+        : { email: identifier, password, userRequestType: 'LOGIN' };
 
       await postJson('login', loginBody);
 
       // ✅ Build user from cookies (NOW INCLUDES FULLNAME!)
       const user = await buildUserFromCookies();
-      
+
       // ✅ Save to Context & AsyncStorage
       setUserData?.(user);
       await AsyncStorage.setItem('userData', JSON.stringify(user));
@@ -654,14 +681,14 @@ export default function LoginFlow() {
     }
   };
 
-  const logoSource = {uri: IMAGES.sunduqlogo};
+  const logoSource = { uri: IMAGES.sunduqlogo };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerStyle={styles.content}
@@ -713,7 +740,7 @@ export default function LoginFlow() {
             </TouchableOpacity>
           </View>
 
-          <View style={{width: '100%'}}>
+          <View style={{ width: '100%' }}>
             <Text style={styles.label}>{isMobile ? 'Mobile' : 'Email'}</Text>
 
             <View style={styles.inputWrap}>
@@ -721,7 +748,7 @@ export default function LoginFlow() {
                 {...commonInputProps}
                 style={[
                   styles.inputField,
-                  {paddingRight: stepPassword ? scale(40) : 0},
+                  { paddingRight: stepPassword ? scale(40) : 0 },
                 ]}
                 placeholder={
                   isMobile ? 'Enter your mobile number' : 'Enter your email'
@@ -746,14 +773,14 @@ export default function LoginFlow() {
 
             {stepPassword && (
               <>
-                <Text style={[styles.label, {marginTop: verticalScale(10)}]}>
+                <Text style={[styles.label, { marginTop: verticalScale(10) }]}>
                   Password
                 </Text>
 
                 <View style={styles.inputWrap}>
                   <TextInput
                     {...commonInputProps}
-                    style={[styles.inputField, {paddingRight: scale(44)}]}
+                    style={[styles.inputField, { paddingRight: scale(44) }]}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry={!showPass}
@@ -809,14 +836,14 @@ export default function LoginFlow() {
               disabled={loading || googleLoading}
               style={[
                 styles.continueBtn,
-                !identifierValid && !stepPassword && {opacity: 0.6},
-                stepPassword && !password && {opacity: 0.75},
-                (loading || googleLoading) && {opacity: 0.8},
+                !identifierValid && !stepPassword && { opacity: 0.6 },
+                stepPassword && !password && { opacity: 0.75 },
+                (loading || googleLoading) && { opacity: 0.8 },
               ]}>
               {loading ? (
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <ActivityIndicator size="small" color="#fff" />
-                  <Text style={[styles.continueText, {marginLeft: scale(8)}]}>
+                  <Text style={[styles.continueText, { marginLeft: scale(8) }]}>
                     Please wait...
                   </Text>
                 </View>
@@ -834,22 +861,22 @@ export default function LoginFlow() {
             <TouchableOpacity
               style={[
                 styles.googleButton,
-                (loading || googleLoading) && {opacity: 0.7},
+                (loading || googleLoading) && { opacity: 0.7 },
               ]}
               onPress={googleLogin}
               disabled={loading || googleLoading}
               activeOpacity={0.9}>
               {googleLoading ? (
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <ActivityIndicator size="small" color={GOLD} />
-                  <Text style={[styles.googleButtonText, {marginLeft: scale(8)}]}>
+                  <Text style={[styles.googleButtonText, { marginLeft: scale(8) }]}>
                     Signing in...
                   </Text>
                 </View>
               ) : (
                 <>
                   <Image
-                    source={{uri: 'https://www.google.com/favicon.ico'}}
+                    source={{ uri: 'https://www.google.com/favicon.ico' }}
                     style={styles.googleIcon}
                   />
                   <Text style={styles.googleButtonText}>
@@ -873,7 +900,7 @@ export default function LoginFlow() {
 
 // ---------- STYLES ----------
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#fff'},
+  container: { flex: 1, backgroundColor: '#fff' },
   content: {
     flexGrow: 1,
     paddingHorizontal: scale(20),
@@ -886,7 +913,7 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(10),
     marginBottom: verticalScale(18),
   },
-  logo: {width: scale(92), height: scale(92), resizeMode: 'contain'},
+  logo: { width: scale(92), height: scale(92), resizeMode: 'contain' },
 
   title: {
     fontSize: RFValue(22),
@@ -919,9 +946,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentBtnActive: {backgroundColor: '#fff', borderWidth: 1, borderColor: GOLD},
-  segmentText: {fontSize: RFValue(11), fontWeight: '600', color: '#fff'},
-  segmentTextActive: {color: GOLD},
+  segmentBtnActive: { backgroundColor: '#fff', borderWidth: 1, borderColor: GOLD },
+  segmentText: { fontSize: RFValue(11), fontWeight: '600', color: '#fff' },
+  segmentTextActive: { color: GOLD },
 
   label: {
     fontSize: RFValue(12),
@@ -949,7 +976,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
 
-  rightIcon: {width: scale(34), alignItems: 'center', justifyContent: 'center'},
+  rightIcon: { width: scale(34), alignItems: 'center', justifyContent: 'center' },
   rightIconBtn: {
     width: scale(40),
     height: verticalScale(40),
@@ -964,7 +991,7 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(10),
     marginBottom: verticalScale(10),
   },
-  rememberRow: {flexDirection: 'row', alignItems: 'center'},
+  rememberRow: { flexDirection: 'row', alignItems: 'center' },
   checkbox: {
     width: scale(14),
     height: scale(14),
@@ -976,9 +1003,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#fff',
   },
-  checkboxChecked: {backgroundColor: GOLD, borderColor: GOLD},
-  rememberText: {fontSize: RFValue(11.5), color: '#666', fontWeight: '500'},
-  forgotText: {fontSize: RFValue(11.5), color: GOLD, fontWeight: '600'},
+  checkboxChecked: { backgroundColor: GOLD, borderColor: GOLD },
+  rememberText: { fontSize: RFValue(11.5), color: '#666', fontWeight: '500' },
+  forgotText: { fontSize: RFValue(11.5), color: GOLD, fontWeight: '600' },
 
   continueBtn: {
     marginTop: verticalScale(14),
@@ -988,14 +1015,14 @@ const styles = StyleSheet.create({
     paddingVertical: moderateScale(12),
     alignItems: 'center',
   },
-  continueText: {color: '#fff', fontSize: RFValue(14), fontWeight: '700'},
+  continueText: { color: '#fff', fontSize: RFValue(14), fontWeight: '700' },
 
   orContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginVertical: verticalScale(16),
   },
-  line: {flex: 1, height: 1, backgroundColor: '#ccc'},
+  line: { flex: 1, height: 1, backgroundColor: '#ccc' },
   orText: {
     marginHorizontal: scale(10),
     fontSize: RFValue(12),
@@ -1015,8 +1042,8 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#fff',
   },
-  googleIcon: {width: scale(24), height: scale(24), marginRight: scale(10)},
-  googleButtonText: {fontSize: RFValue(14), color: '#333', fontWeight: '500'},
+  googleIcon: { width: scale(24), height: scale(24), marginRight: scale(10) },
+  googleButtonText: { fontSize: RFValue(14), color: '#333', fontWeight: '500' },
 
   terms: {
     marginTop: verticalScale(14),
@@ -1025,5 +1052,5 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     textAlign: 'center',
   },
-  termsLink: {color: GOLD, fontWeight: '600'},
+  termsLink: { color: GOLD, fontWeight: '600' },
 });

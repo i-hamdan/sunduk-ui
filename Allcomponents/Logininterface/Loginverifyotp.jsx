@@ -181,12 +181,13 @@ export default function Loginverifyotp() {
   const onResend = async () => {
     if (!canResend || loading) return;
 
+    
     try {
       setLoading(true);
       log('🔁 Resend pressed');
 
       const body =
-        mode === 'mobile' ? {phoneNumber: identifier} : {email: identifier};
+        mode === 'mobile' ? {phoneNumber: identifier,channel: "SMS",} : {email: identifier,channel:"EMAIL",};
 
       await postJson('signup-initiate', body);
 
@@ -214,11 +215,13 @@ export default function Loginverifyotp() {
       const channel = mode === 'email' ? 'EMAIL' : 'SMS';
       log('channel =>', channel);
 
-      await postJson('otp-verify', {
+      await postJson('user', {
         otp: String(otp),
         channel,
         identifier,
         isSignupFlow: 'signupFlag',
+        userRequestType:"VERIFY_OTP"
+
       });
 
       log('✅ OTP verified');

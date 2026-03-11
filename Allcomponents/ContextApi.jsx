@@ -147,7 +147,7 @@ const AppProvider = (props) => {
   const [activeTab, setActiveTab] = useState("Overview");
 
   // wallet.sundukpay.com
-  const Domain_URL = `1c42639dcb03.ngrok-free.app`;
+  const Domain_URL = `16cf-2401-4900-8821-c189-9896-1b2-afa4-f580.ngrok-free.app`;
   const BACKEND_URL = `https://${Domain_URL}`;
   const IMAGE_BASE_URL = "https://wallet.sundukpay.com/api/sunduk-service/global-pot";
 

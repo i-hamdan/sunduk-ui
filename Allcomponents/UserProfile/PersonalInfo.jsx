@@ -48,8 +48,7 @@ const PersonalInfoScreen = ({navigation, route}) => {
     dob: false,
     email: false,
     mobile: false,
-    presentAddress: false,
-    permanentAddress: false,
+    address: false,
   });
 
   const toggleRevealField = (fieldName) => {
@@ -64,8 +63,7 @@ const PersonalInfoScreen = ({navigation, route}) => {
     dob: 'N/A',
     email: '',
     mobile: '',
-    presentAddress: '',
-    permanentAddress: '',
+    address: '',
     profilePhoto: '',
   });
 
@@ -152,10 +150,8 @@ const PersonalInfoScreen = ({navigation, route}) => {
     if (!value || value === 'N/A') {
       if (fieldName === 'dob') return 'Please tell us your date of birth';
       if (fieldName === 'mobile') return 'Please tell us your number';
-      if (fieldName === 'presentAddress')
+      if (fieldName === 'address')
         return 'Please tell us your present address';
-      if (fieldName === 'permanentAddress')
-        return 'Please tell us your permanent address';
       if (fieldName === 'fullName') return 'Please tell us your name';
       return 'Not set';
     }
@@ -172,9 +168,7 @@ const PersonalInfoScreen = ({navigation, route}) => {
         return maskInfo.email(value);
       case 'mobile':
         return maskInfo.phone(value);
-      case 'presentAddress':
-      case 'permanentAddress':
-        return maskInfo.address(value);
+      case 'address':
       default:
         return value;
     }
@@ -202,8 +196,7 @@ const PersonalInfoScreen = ({navigation, route}) => {
         dob: routeUser.dob || 'N/A',
         email: routeUser.email || '',
         mobile: routeUser.phoneNumber || '',
-        presentAddress: routeUser.address || routeUser.presentAddress || '',
-        permanentAddress: routeUser.permanentAddress || '',
+        address: routeUser.address || routeUser.address || '',
         profilePhoto: routeUser.profilePhoto || '',
       });
       return;
@@ -217,8 +210,7 @@ const PersonalInfoScreen = ({navigation, route}) => {
         dob: parsed.dob || 'N/A',
         email: parsed.email || '',
         mobile: parsed.phoneNumber || '',
-        presentAddress: parsed.address || parsed.presentAddress || '',
-        permanentAddress: parsed.permanentAddress || '',
+        address: parsed.address || parsed.address || '',
         profilePhoto: parsed.profilePhoto || '',
       });
       return;
@@ -229,8 +221,7 @@ const PersonalInfoScreen = ({navigation, route}) => {
       dob: userData?.dob || 'N/A',
       email: userData?.email || '',
       mobile: userData?.phoneNumber || '',
-      presentAddress: userData?.address || userData?.presentAddress || '',
-      permanentAddress: userData?.permanentAddress || '',
+      address: userData?.address || userData?.address || '',
       profilePhoto: userData?.profilePhoto || '',
     });
   };
@@ -255,8 +246,7 @@ const PersonalInfoScreen = ({navigation, route}) => {
           ? userInfo.mobile
           : `+91${userInfo.mobile}`
         : '',
-      presentAddress: userInfo.presentAddress,
-      permanentAddress: userInfo.permanentAddress,
+      address: userInfo.address,
       userRequestType: 'UPDATE',
     };
 
@@ -276,9 +266,8 @@ const PersonalInfoScreen = ({navigation, route}) => {
         fullName: userInfo.fullName || '',
         email: userInfo.email || '',
         phoneNumber: payload.phoneNumber || '',
-        address: userInfo.presentAddress || '', // keep both keys safe
-        presentAddress: userInfo.presentAddress || '',
-        permanentAddress: userInfo.permanentAddress || '',
+        address: userInfo.address || '', // keep both keys safe
+        address: userInfo.address || '',
         dob:
           userInfo.dob instanceof Date
             ? userInfo.dob.toISOString().split('T')[0]
@@ -623,34 +612,34 @@ const PersonalInfoScreen = ({navigation, route}) => {
           </View>
 
           <View style={styles.fieldContainer}>
-            <Text style={styles.label}>Present Address</Text>
+            <Text style={styles.label}>Address</Text>
             {isEditingAddress ? (
               <TextInput
                 style={[styles.inputEdit, {minHeight: 40}]}
-                value={userInfo.presentAddress}
+                value={userInfo.address}
                 placeholder="Please tell us your present address"
                 placeholderTextColor="#C19945"
                 onChangeText={(text) =>
-                  setUserInfo((prev) => ({...prev, presentAddress: text}))
+                  setUserInfo((prev) => ({...prev, address: text}))
                 }
                 multiline
               />
             ) : (
               <View style={styles.fieldWithIcon}>
                 <Text style={styles.input}>
-                  {revealedFields.presentAddress
-                    ? userInfo.presentAddress
-                    : userInfo.presentAddress
-                      ? maskInfo.address(userInfo.presentAddress)
+                  {revealedFields.address
+                    ? userInfo.address
+                    : userInfo.address
+                      ? maskInfo.address(userInfo.address)
                       : 'Please tell us your present address'}
                 </Text>
-                {userInfo.presentAddress ? (
+                {userInfo.address ? (
                   <TouchableOpacity
-                    onPress={() => toggleRevealField('presentAddress')}
+                    onPress={() => toggleRevealField('address')}
                     style={styles.eyeIcon}>
                     <HugeiconsIcon
                       icon={
-                        revealedFields.presentAddress
+                        revealedFields.address
                           ? ViewOffSlashIcon
                           : ViewIcon
                       }
@@ -662,47 +651,6 @@ const PersonalInfoScreen = ({navigation, route}) => {
               </View>
             )}
 
-            <Text style={styles.label}>Permanent Address</Text>
-            {isEditingAddress ? (
-              <TextInput
-                style={[
-                  styles.inputEdit,
-                  {minHeight: 60, textAlignVertical: 'top'},
-                ]}
-                value={userInfo.permanentAddress}
-                placeholder="Please tell us your permanent address"
-                placeholderTextColor="#C19945"
-                onChangeText={(text) =>
-                  setUserInfo((prev) => ({...prev, permanentAddress: text}))
-                }
-                multiline
-              />
-            ) : (
-              <View style={[styles.fieldWithIcon, {marginBottom: 16}]}>
-                <Text style={styles.input}>
-                  {revealedFields.permanentAddress
-                    ? userInfo.permanentAddress
-                    : userInfo.permanentAddress
-                      ? maskInfo.address(userInfo.permanentAddress)
-                      : 'Please tell us your permanent address'}
-                </Text>
-                {userInfo.permanentAddress ? (
-                  <TouchableOpacity
-                    onPress={() => toggleRevealField('permanentAddress')}
-                    style={styles.eyeIcon}>
-                    <HugeiconsIcon
-                      icon={
-                        revealedFields.permanentAddress
-                          ? ViewOffSlashIcon
-                          : ViewIcon
-                      }
-                      size={20}
-                      color="#C19945"
-                    />
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-            )}
           </View>
         </View>
       </ScrollView>
