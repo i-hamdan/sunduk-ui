@@ -1,0 +1,376 @@
+import React, { useContext, useState, useEffect, useCallback } from "react";
+import {
+  View, Text, Modal, TouchableOpacity, Image,
+  TextInput, StyleSheet, Alert, StatusBar,
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppContext } from "../ContextApi";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import { useFocusEffect } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
+
+import { IMAGES } from "../../src/utils/constants/images";
+
+const wallet = { uri: IMAGES.addpotimages.wallet }
+
+const Internalwallet = ({ visible, onClose, pot }) => {
+  const { showSuccess, showFailed, BACKEND_URL } = useContext(AppContext);
+  const [amount, setAmount] = useState("");
+  const [remark, setRemark] = useState("");
+  const [isTransferring, setIsTransferring] = useState(false);
+  const [mainWalletBalance, setMainWalletBalance] = useState(0);
+
+  const navigation = useNavigation();
+
+  // Clear amount & remark whenever modal opens
+  useEffect(() => {
+    if (visible) {
+      resetModal();
+    }
+  }, [visible]);
+
+  // for status bar
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => {
+        StatusBar.setBarStyle('dark-content', true);
+        StatusBar.setBackgroundColor('#ffffff', true);
+      }, 50);
+
+      return () => clearTimeout(timeout);
+    }, [])
+  );
+
+  const handleTransfer = async () => {
+    if (!amount || parseFloat(amount) <= 0) {
+      Alert.alert("Error", "Please enter a valid amount");
+      return;
+    }
+
+    const transferAmount = parseFloat(amount);
+    const availableBalance = parseFloat(pot.saved) || 0;
+
+    if (transferAmount > availableBalance) {
+      Alert.alert("Error", "Insufficient balance in the pot");
+      resetModal();
+      return;
+    }
+
+    // Prevent double tap while processing
+    setIsTransferring(true);
+
+    const storedUser = await AsyncStorage.getItem("userData");
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+    const uuid = userData?.uuid;
+
+    if (!uuid) {
+      Alert.alert("Error", "User not found. Please login again.");
+      setIsTransferring(false); // Stop processing
+      return;
+    }
+
+    //   FIX: Navigate to AuthMPIN with ALL required transaction details
+    onClose(); // close modal first
+    navigation.navigate("AuthMPIN", {  
+      uuid,
+      sourceWalletId: pot.id,            // pot wallet id (Source)
+      targetWalletId: pot.mainWalletId,  // main wallet id (Target)
+      amount: transferAmount,
+      remark: remark,                    // Include remark if needed in success context
+      walletId: pot.id,
+      Name: pot.name,
+      Img: pot.img,
+      date: formatDate(new Date()),   // 👈 use formatted date
+      moneytransfertype: "Payment To",
+      paymentMethod: "Internal",
+      // target
+      leftsideLabel: "My Wallet",
+      leftsideImage: wallet,
+      leftsideId: pot.mainWalletId,
+      // source
+      rightsideLabel: pot.name,
+      rightsideImage: pot.img,
+      rightsideId: pot.id,
+
+    });
+
+    // Re-enable button state (though modal closes, this is good practice)
+    setIsTransferring(false);
+  };
+
+
+  function padZero(n) {
+    return n < 10 ? `0${n}` : `${n}`;
+  }
+
+  const formatDate = (dateInput) => {
+    const d = new Date(dateInput);
+    if (!(d instanceof Date) || isNaN(d.getTime())) return "";
+    const day = d.getDate();
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const monthName = monthNames[d.getMonth()];
+    const year = d.getFullYear();
+    const hour = d.getHours();
+    const minute = d.getMinutes();
+    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+    const ampm = hour >= 12 ? "PM" : "AM";
+    return `${day} ${monthName} ${year} at ${hour12}:${padZero(minute)} ${ampm}`;
+  };
+
+  const resetModal = () => {
+    setAmount("");
+    setRemark("");
+    setIsTransferring(false); // Ensure transfer state is reset
+  };
+
+  const handleClose = () => {
+    resetModal();
+    onClose();
+  };
+
+  useEffect(() => {
+    const fetchWalletBalance = async () => {
+      try {
+        const storedUser = await AsyncStorage.getItem("userData");
+        const userData = storedUser ? JSON.parse(storedUser) : null;
+        const uuid = userData?.uuid;
+        if (!uuid) return;
+
+        const res = await fetch(`${BACKEND_URL}/api/sunduk-service/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ requestType: "FETCH_WALLET", uuid }),
+        });
+        const data = await res.json();
+        if (res.ok && data && data.balance) {
+          setMainWalletBalance(data.balance);
+        } else {
+          setMainWalletBalance(0);
+        }
+      } catch (error) {
+        console.error("Failed to fetch wallet balance", error);
+        setMainWalletBalance(0);
+      }
+    };
+
+    if (visible) {
+      fetchWalletBalance();
+    }
+  }, [visible, BACKEND_URL]);
+
+  return (
+    <SafeAreaView>
+      <Modal
+        transparent
+        visible={visible}
+        animationType="slide"
+        onRequestClose={handleClose}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            {/* Header */}
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Send Money</Text>
+              <TouchableOpacity onPress={handleClose}>
+                <Text style={styles.closeBtn}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* From → To */}
+            <View style={styles.fromToRow}>
+              <View style={styles.fromToBox}>
+                <Text style={styles.smallLabel}>From</Text>
+                <View style={styles.walletBox}>
+                  <Image source={pot.img} style={styles.walletIcon} />
+                  <View>
+                    <Text
+                      style={styles.walletName}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {pot.name}
+                    </Text>
+                    <Text
+                      style={styles.walletBalance}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      <Text style={styles.AEDstyle}>AED </Text>
+                      {Number(pot.saved || 0).toLocaleString()}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              <View style={styles.fromToBox}>
+                <Text style={styles.smallLabel}>To</Text>
+                <View style={styles.walletBox}>
+                  <Image source={wallet} style={styles.walletIcon} />
+                  <View>
+                    <Text
+                      style={styles.walletName}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      My Wallet
+                    </Text>
+                    <Text
+                      style={styles.walletBalance}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      <Text style={styles.AEDstyle}>AED </Text>
+                      {Number(mainWalletBalance || 0).toLocaleString()}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+
+            {/* Amount */}
+            <Text style={styles.inputLabel}>Amount</Text>
+            <TextInput
+              disableFullscreenUI
+              placeholder="Enter your amount"
+              style={styles.amountInput}
+              keyboardType="numeric"
+              value={amount}
+              onChangeText={setAmount}
+              editable={!isTransferring}
+              placeholderTextColor={"rgba(193, 153, 69, 0.3)"}
+            />
+
+            {/* Remark */}
+            <Text style={styles.inputLabel}>Remark</Text>
+            <TextInput
+              disableFullscreenUI
+              placeholder="Enter your remark"
+              style={styles.amountInput}
+              value={remark}
+              onChangeText={setRemark}
+              editable={!isTransferring}
+              placeholderTextColor={"rgba(193, 153, 69, 0.3)"}
+            />
+
+            {/* Transfer Btn */}
+            <TouchableOpacity
+              style={[styles.transferBtn, { opacity: (isTransferring || amount.length === 0) ? 0.6 : 1 }]}
+              onPress={handleTransfer}
+              disabled={isTransferring || amount.length === 0} // Disabled if transferring or amount is empty
+            >
+              <Text style={styles.transferBtnText}>
+                {isTransferring ? "Processing..." : "Transfer"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+};
+
+export default Internalwallet;
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalContent: {
+    width: "95%",
+    backgroundColor: "#fff",
+    borderRadius: moderateScale(12),
+    padding: moderateScale(10),
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: verticalScale(15),
+  },
+  modalTitle: {
+    fontSize: scale(18),
+    fontWeight: "600",
+    color: "black",
+  },
+  closeBtn: {
+    fontSize: scale(24),
+    fontWeight: "700",
+    color: "red",
+  },
+  fromToRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: verticalScale(20),
+  },
+  fromToBox: {
+    flex: 1,
+    marginHorizontal: scale(5),
+    borderWidth: 1,
+    borderColor: "rgba(193, 153, 69, 0.3)",
+    borderRadius: moderateScale(10),
+    padding: moderateScale(10),
+  },
+  smallLabel: {
+    fontSize: scale(13),
+    fontWeight: "600",
+    color: "#444",
+  },
+  walletBox: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  walletIcon: {
+    width: scale(35),
+    height: scale(35),
+    resizeMode: "contain",
+    marginRight: scale(8),
+  },
+  walletName: {
+    fontSize: scale(14),
+    fontWeight: "600",
+    color: "#000",
+    maxWidth: scale(100),
+  },
+  walletBalance: {
+    fontSize: scale(12),
+    color: "#C19945",
+    maxWidth: scale(100),
+  },
+  AEDstyle: {
+    fontSize: scale(9),
+    color: "#666",
+  },
+  inputLabel: {
+    fontSize: scale(14),
+    fontWeight: "500",
+    color: "black",
+  },
+  amountInput: {
+    borderWidth: 1,
+    borderColor: "rgba(193, 153, 69, 0.5)",
+    borderRadius: moderateScale(10),
+    padding: moderateScale(12),
+    marginBottom: verticalScale(20),
+    fontSize: scale(14),
+    paddingHorizontal: moderateScale(20),
+    color: "#C19945",
+  },
+  transferBtn: {
+    backgroundColor: "#C19945",
+    paddingVertical: verticalScale(12),
+    borderRadius: moderateScale(10),
+    alignItems: "center",
+  },
+  transferBtnText: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: scale(16),
+  },
+});

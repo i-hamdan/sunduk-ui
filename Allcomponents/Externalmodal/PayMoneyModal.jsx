@@ -1,0 +1,416 @@
+
+
+import React, { useContext, useState, useCallback, useEffect } from "react";
+import {
+  View,
+  Text,
+  Modal,
+  TouchableOpacity,
+  TextInput,
+  StyleSheet,
+  Image,
+  ScrollView,
+  Alert,
+  ActivityIndicator,
+  Dimensions
+} from "react-native";
+import { AppContext } from "../ContextApi";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { WebView } from 'react-native-webview';
+import { Linking } from "react-native";
+import axios from 'axios';
+import CookieManager from '@react-native-cookies/cookies';
+import ExternalWalletSuccess from "./ExternalWalletSuccess";
+import ExternalWalletFailed from "./ExternalWalletFailed";
+
+// Responsive dimensions
+const { width, height } = Dimensions.get("window");
+const isSmallScreen = width < 360;
+
+// Responsive scaling functions
+const scale = (size) => (width / 375) * size;
+const verticalScale = (size) => (height / 812) * size;
+const moderateScale = (size, factor = 0.5) => size + (scale(size) - size) * factor;
+
+const PayMoneyModal = ({ visible, onClose, pot, onSuccess, onReject }) => {
+
+  const { userData } = useContext(AppContext);
+  const [amount, setAmount] = useState("");
+  const [remark, setRemark] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showWebView, setShowWebView] = useState(false);
+  const [stripeUrl, setStripeUrl] = useState("");
+  const [paymentStatus, setPaymentStatus] = useState(null); // "success" or "failed"
+  const [transactionData, setTransactionData] = useState(null); // latest transaction data
+
+  const backendUrl = "https://ec922380c181.ngrok-free.app";
+
+  const uuid = userData?.uuid;
+
+    // Clear amount & remark whenever modal opens
+    useEffect(() => {
+      if (visible) {
+        resetModal();
+      }
+    }, [visible]);
+  
+
+const handleTransfer = async () => {
+  if (!amount) {
+    Alert.alert("Error", "Please enter an amount");
+    return;
+  }
+  try {
+    setLoading(true);
+    if (!uuid) {
+      Alert.alert("Error", "User not found. Please login again.");
+      return;
+    }
+
+    const payload = {
+      uuid,
+      requestType: "TRANSFER_MONEY",
+      amount: Number(amount),
+      sourceWalletId: pot.id,
+      remark,
+      targetWalletId:'wallet123'
+    };
+    console.log("Transfer payload:", payload);
+    console.log("API URL:", `${backendUrl}/api/sunduk-service/wallet`);
+    
+    const response = await axios.post(`${backendUrl}/api/sunduk-service/wallet`, payload, { withCredentials: true });
+    console.log("Axios Response:", response.status, response.data);
+
+    if (response.status === 200) {
+      // Get cookies after successful API call
+      const cookies = await CookieManager.get(backendUrl);
+      console.log("Cookies:", cookies);
+      
+      if (cookies?.stripe_checkout_url?.value) {
+        console.log("Stripe URL from cookie:", cookies.stripe_checkout_url.value);
+        setStripeUrl(cookies.stripe_checkout_url.value);
+        setShowWebView(true);
+      } else {
+        Alert.alert("Error", "No Stripe URL found in cookies");
+      }
+    } else {
+      console.error("Transfer failed:", response.status, response.data);
+      Alert.alert("Error", response.data?.message || `Transfer failed (${response.status})`);
+    }
+  } catch (error) {
+    console.error('Transfer error:', error);
+    Alert.alert("Error", "Something went wrong. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+const fetchLatestTransaction = async (uuid) => {
+    try {
+        console.log('Starting fetchLatestTransaction with UUID:', uuid);
+        const payload = {
+        uuid,
+        requestType: "FETCH_TRANSACTIONS",
+        page: "0",
+        size: "1",
+        sortBy: "dateTime",
+        sortDirection: "desc",
+      };
+
+      console.log('Sending payload:', payload);
+      const res = await axios.post(`${backendUrl}/api/sunduk-service/wallet`, payload , { withCredentials: true });
+      console.log('API Response Data:', res.data);
+      
+      if (res.data?.transactionHistory && res.data.transactionHistory.length > 0) {
+        const Transaction = res.data.transactionHistory[0];
+        
+        // Format transaction data for modal
+        const formattedData = {
+          name: Transaction.fullName,
+          walletId: `${Transaction.fromWalletId }`,
+          amount: Transaction.amount ? Transaction.amount.toLocaleString() : amount,
+          date: Transaction.dateTime,
+          transactionId: Transaction.transactionId,
+        };
+        console.log('Setting formatted data:', formattedData);
+        setTransactionData(formattedData);
+        return formattedData;
+      } else {
+        console.warn("No latest transaction found - API returned empty content");
+        console.log('Full API response:', res.data);
+        return null;
+      }
+    } catch (error) {
+      console.error("Fetch transaction error:", error);
+      console.error("Error details:", error.response?.data);
+      return null;
+    }
+  };
+
+
+// Handle deep links
+  const handleDeepLink = useCallback(async (url) => {
+    console.log('PayMoneyModal Deep Link:', url);
+
+    // Prevent duplicate processing
+    if (paymentStatus) {
+      console.log('Payment already processed in PayMoneyModal, ignoring duplicate');
+      return;
+    }
+
+    if (url.startsWith('islamicbank://payment-success')) {      
+      setShowWebView(false);
+      setPaymentStatus("success"); // Set immediately to prevent duplicates
+      console.log('Fetching transaction for UUID:', uuid);
+      const latest = await fetchLatestTransaction(uuid);
+      if (latest) {
+        setTransactionData(latest);
+      }
+      console.log('Transaction data after fetch:', transactionData);
+      setAmount("");
+      setRemark("");
+    } else if (url.startsWith('islamicbank://payment-failed')) {      
+      setShowWebView(false);
+      setPaymentStatus("failed"); // Set immediately to prevent duplicates
+      console.log('Fetching transaction for UUID:', uuid);
+      const latest = await fetchLatestTransaction(uuid);
+      if (latest) {
+        setTransactionData(latest);
+      }
+      
+      setAmount("");
+      setRemark("");
+    }
+  }, [paymentStatus, transactionData, userData]);
+
+ const resetModal = () => {
+    setAmount("");
+    setRemark("");
+  };
+
+
+
+
+  // Deep link listener - Only for payment URLs and only when WebView is visible
+  useEffect(() => {
+    if (!showWebView) return; // Only listen when WebView is active
+    
+    const linkingListener = Linking.addEventListener('url', (event) => {
+      // Only handle payment-related deep links when WebView is showing
+      if (event.url.startsWith('islamicbank://payment-success') || event.url.startsWith('islamicbank://payment-failed')) {
+        handleDeepLink(event.url);
+      }
+    });
+
+    Linking.getInitialURL().then((url) => {
+      if (url && (url.startsWith('islamicbank://payment-success') || url.startsWith('islamicbank://payment-failed'))) {
+        handleDeepLink(url);
+      }
+    });
+
+    return () => linkingListener.remove();
+  }, [handleDeepLink, showWebView]);
+
+  
+
+  return (
+<SafeAreaView>
+    <Modal
+      transparent
+      visible={visible}
+      animationType="fade"
+      onRequestClose={() => onClose()}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Send Money</Text>
+            <TouchableOpacity onPress={onClose}>
+              <Text style={styles.closeBtn}>✕</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.walletInfoBox}>
+            <Image source={pot.img} style={styles.walletInfoIcon} />
+            <View>
+              <Text style={styles.walletToText}>From</Text>
+              <Text style={styles.walletName}>{pot.name}</Text>
+              <Text style={styles.walletBalance}>AED {Number(pot.saved || 0).toLocaleString()}</Text>
+            </View>
+          </View>
+
+          <View>
+            <Text style={{ fontSize: moderateScale(12), fontWeight: "500", color: "black" }}>
+              Amount
+            </Text>
+            <TextInput
+              placeholder="Enter your amount you want transfer"
+              placeholderTextColor="#C1994566"
+              style={styles.input}
+              keyboardType="numeric"
+              value={amount}
+              onChangeText={setAmount}
+            />
+          </View>
+
+          <View>
+            <Text style={{ fontSize: moderateScale(12), fontWeight: "500", color: "black" }}>
+              Remark
+            </Text>
+            <TextInput
+              placeholder="Enter your remark"
+              placeholderTextColor="#C1994566"
+              style={styles.input}
+              value={remark}
+              onChangeText={setRemark}
+            />
+          </View>
+
+          <TouchableOpacity
+            style={styles.transferBtn}
+            onPress={handleTransfer}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Text style={styles.transferText}>Transfer</Text>
+            )}
+          </TouchableOpacity>
+        
+        </View>
+      </View>
+    </Modal>
+
+    {/* Stripe WebView Modal */}
+    <Modal
+      visible={showWebView}
+      animationType="slide"
+      onRequestClose={() => setShowWebView(false)}
+    >
+      <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 15, backgroundColor: '#f8f8f8' }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Payment</Text>
+          <TouchableOpacity onPress={() => setShowWebView(false)}>
+            <Text style={{ fontSize: 18, color: 'red' }}>✕</Text>
+          </TouchableOpacity>
+        </View>
+        {stripeUrl ? (
+          <WebView
+        source={{ uri: stripeUrl }}
+        onShouldStartLoadWithRequest={(request) => {
+          console.log('WebView request:', request.url);
+          if (request.url.startsWith('islamicbank://')) {
+            Linking.openURL(request.url).catch(err => {
+              console.error('Failed to open deep link:', err);
+            });
+            return false; 
+          }
+          return true; 
+        }}
+      />
+        ) : null}
+      </SafeAreaView>
+    </Modal>
+
+    
+    {/* Payment Success Modal */}
+    {paymentStatus === "success" && (
+      <ExternalWalletSuccess
+        visible={true}
+        onClose={() => {
+          console.log('Closing success modal...');
+          setPaymentStatus(null);
+          setTransactionData(null);
+          onSuccess && onSuccess(); // Call onSuccess to refresh wallet balance
+          onClose();
+        }}
+        data={transactionData}
+      />
+    )}
+
+    {/* Payment Failed Modal */}
+    {paymentStatus === "failed" && (
+      <ExternalWalletFailed
+        visible={true}
+        onClose={() => {
+          setPaymentStatus(null);
+          setTransactionData(null);
+          onClose();
+        }}
+        data={transactionData}
+      />
+    )}
+
+    </SafeAreaView>
+  );
+};
+
+
+export default PayMoneyModal;
+
+const styles = StyleSheet.create({
+  // Modal
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: scale(20),
+  },
+  modalContent: {
+    backgroundColor: "#fff",
+    width: '100%',
+    maxWidth: scale(400),
+    borderRadius: moderateScale(12),
+    padding: scale(20),
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: verticalScale(15),
+  },
+  modalTitle: { fontSize: moderateScale(18), fontWeight: "500", color: "#000" },
+  closeBtn: { fontSize: moderateScale(20), fontWeight: "500", color: "red" },
+
+  walletInfoBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#C199454D",
+    borderRadius: moderateScale(10),
+    padding: scale(12),
+    marginBottom: verticalScale(20),
+    backgroundColor: "#fff",
+  },
+  walletInfoIcon: {
+    width: scale(32),
+    height: scale(32),
+    marginRight: scale(10),
+    resizeMode: "contain",
+  },
+  walletToText: { fontSize: moderateScale(12), color: "#000", fontWeight:'500' },
+  walletName: { fontSize: moderateScale(16), fontWeight: "500", color: "#000", marginTop: verticalScale(2) },
+  walletBalance: { fontSize: moderateScale(14), color: "#888", marginTop: verticalScale(2) },
+
+  input: {
+    borderWidth: 1,
+    borderColor: "#C199454D",
+    borderRadius: moderateScale(10),
+    padding: scale(12),
+    marginBottom: verticalScale(15),
+    fontSize: moderateScale(14),
+    color: "#C19945",
+    minHeight: verticalScale(45),
+  },
+
+  transferBtn: {
+    backgroundColor: "#C19945",
+    paddingVertical: verticalScale(12),
+    borderRadius: scale(8),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  transferText: { fontWeight: "500", color: "#fff", fontSize: moderateScale(15), textAlign: "center" },
+});
