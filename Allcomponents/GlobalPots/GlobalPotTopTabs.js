@@ -26,18 +26,11 @@ import {
 
 const { width } = Dimensions.get('window');
 
-const TABS = [
-  { key: 'overview', title: 'Overview' },
-  { key: 'docs', title: 'Document' },
-  { key: 'members', title: 'Members' },
-  { key: 'tx', title: 'Transactions' },
-];
-
 const GOLD = '#C19945';
 const TAB_INACTIVE = '#000';
 
 
-export default function GlobalPotTopTabs({ pot }) {
+export default function GlobalPotTopTabs({ pot, potId, members, isUserMember, fetchMembers }) {
 
   const navigation = useNavigation()
 
@@ -72,13 +65,31 @@ export default function GlobalPotTopTabs({ pot }) {
     setIndex(i);
   };
 
+  const isAdmin =
+    members.role === "SUNDUK_PAY_ADMIN" ||
+    members.role === "GLOBALPOT_ADMIN";
+
+  const isRestrictedView = !isUserMember && !isAdmin;
+
+  const visibleTabs = isRestrictedView
+    ? [
+      { key: 'overview', title: 'Overview' },
+      { key: 'docs', title: 'Document' },
+    ]
+    : [
+      { key: 'overview', title: 'Overview' },
+      { key: 'docs', title: 'Document' },
+      { key: 'members', title: 'Members' },
+      { key: 'tx', title: 'Transactions' },
+    ];
+
   return (
     <View style={{ flex: 1 }}>
       {/* ---------- TAB BAR ---------- */}
       <View style={styles.tabBar}>
         {/* LEFT TABS */}
         <View style={styles.tabsContainer}>
-          {TABS.map((tab, i) => (
+          {visibleTabs.map((tab, i) => (
             <TouchableOpacity
               key={tab.key}
               style={[styles.tabBtn, tab.title == "Transactions" && { flex: scale(1.1) }]}
@@ -131,27 +142,53 @@ export default function GlobalPotTopTabs({ pot }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={onSwipeEnd}
-        scrollEventThrottle={16}
       >
-        <View style={{ width }}>
-          {/*    Pass callback to OverviewTab */}
-          <GlobalPotOverviewTab
-            route={{ params: { data: pot } }}
-            onPotDataUpdate={handlePotDataUpdate}
-          />
-        </View>
+        {visibleTabs.map((tab) => {
+          if (tab.key === "overview") {
+            return (
+              <View key="overview" style={{ width }}>
+                <GlobalPotOverviewTab
+                  route={{
+                    params: {
+                      data: pot,
+                      potId: potId,
+                      members: members,
+                      isUserMember: isUserMember,
+                      fetchMembers: fetchMembers,
+                    },
+                  }}
+                  onPotDataUpdate={handlePotDataUpdate}
+                />
+              </View>
+            );
+          }
 
-        <View style={{ width }}>
-          <Documents route={{ params: { data: pot } }} />
-        </View>
+          if (tab.key === "docs") {
+            return (
+              <View key="docs" style={{ width }}>
+                <Documents route={{ params: { data: pot } }} />
+              </View>
+            );
+          }
 
-        <View style={{ width }}>
-          <GlobalMember route={{ params: { data: pot } }} />
-        </View>
+          if (tab.key === "members") {
+            return (
+              <View key="members" style={{ width }}>
+                <GlobalMember route={{ params: { data: pot } }} />
+              </View>
+            );
+          }
 
-        <View style={{ width }}>
-          <GlobalTransaction route={{ params: { data: pot } }} />
-        </View>
+          if (tab.key === "tx") {
+            return (
+              <View key="tx" style={{ width }}>
+                <GlobalTransaction route={{ params: { data: pot } }} />
+              </View>
+            );
+          }
+
+          return null;
+        })}
       </ScrollView>
     </View>
   );

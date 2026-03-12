@@ -11,13 +11,13 @@ import {
   Platform,
   ActivityIndicator,
   RefreshControl,
+  Alert,
 } from "react-native";
-
-import { SafeAreaView } from "react-native-safe-area-context";
-import { BlurView } from "@react-native-community/blur";
-import { useNavigation } from "@react-navigation/native";
-import { scale, verticalScale, moderateScale } from "react-native-size-matters";
-import { RFValue } from "react-native-responsive-fontsize";
+import {SafeAreaView} from "react-native-safe-area-context";
+import {BlurView} from "@react-native-community/blur";
+import {useNavigation} from "@react-navigation/native";
+import {scale, verticalScale, moderateScale} from "react-native-size-matters";
+import {RFValue} from "react-native-responsive-fontsize";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -163,7 +163,7 @@ const toCard = (tile) => {
   const raised = Number(tile?.currentBalance || 0);
   const goal = Number(tile?.goalAmount || 0);
 
-  console.log(tile, 'tileeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee');
+console.log(tile,'tileeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee');
 
 
   return {
@@ -203,7 +203,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
   const imageHeight = cardWidth * 0.45;
   const hasMultipleImages = displayImages.length > 1;
 
-  console.log(card, "ye data he saare gloabalpots kaaaaaaaaaaaaaaaaaa");
+// console.log(card,"ye data he saare gloabalpots kaaaaaaaaaaaaaaaaaa");
 
 
 
@@ -270,8 +270,8 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
   });
 
   const handleContributePress = (raw) => {
-    console.log(raw, "ye data he GlobalPotChatTransactionScreen jane se phele kaaaaaaaaaaaaaaaaaaa");
-    navigation.navigate("GlobalPotChatTransactionScreen", {
+    // console.log(raw,"ye data he GlobalPotChatTransactionScreen jane se phele kaaaaaaaaaaaaaaaaaaa");
+        navigation.navigate("GlobalPotChatTransactionScreen", {
       data: toDetailPayload(raw),
     });
   };
@@ -440,7 +440,7 @@ const PotCard = ({ card, cardWidth, onOpenDetails, onSelectCategory, onImagesLoa
             >
               <Text style={styles.contributeText}>Contribute</Text>
             </TouchableOpacity>
-          </View>
+            </View>
         </View>
       </View>
     </TouchableOpacity>
@@ -1076,4 +1076,18 @@ const styles = StyleSheet.create({
     color: "#777",
     fontWeight: "500",
   },
+
+  inviteBtn: {
+  backgroundColor: "#C19945",
+  paddingVertical: verticalScale(10),
+  paddingHorizontal: scale(14),
+  borderRadius: moderateScale(14),
+},
+
+inviteText: {
+  fontSize: RFValue(10),
+  color: "white",
+  fontWeight: "700",
+},
+
 });

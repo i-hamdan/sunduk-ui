@@ -112,6 +112,20 @@ if (typeof global.TextDecoder === "undefined") global.TextDecoder = TextDecoder;
 
 const { width } = Dimensions.get("window");
 
+// Deeplinking configuration for invitelink
+const linking = {
+  prefixes: [
+    "https://wallet.sundukpay.com",
+  ],
+  config: {
+    screens: {
+      GlobalPotDetailScreen: "global-pot/:potId",
+    },
+  },
+};
+
+
+
 const TAB_ICONS = {
   Home: { uri: IMAGES.navigationBar.home },
   Pots: { uri: IMAGES.navigationBar.pots },
@@ -417,7 +431,7 @@ function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <NavigationContainer ref={navigationRef}>
+        <NavigationContainer ref={navigationRef} linking={linking}>
           <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="SplashScreen">
             <Stack.Screen name="SplashScreen" component={SplashScreen} />
             <Stack.Screen name="Login" component={Login} />

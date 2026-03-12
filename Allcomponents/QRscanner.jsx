@@ -286,7 +286,7 @@ export default function QRScannerScreen({ navigation }) {
         {/* Bottom Buttons */}
         <View style={styles.bottomButtons}>
           <TouchableOpacity style={styles.actionBox} onPress={handleUploadQR}>
-            <Image source={{uri: IMAGES.addpotimages.uploadqr}} style={styles.iconImage} resizeMode="contain" />
+            <Image source={{uri: IMAGES.addpotimages.qr}} style={styles.iconImage} resizeMode="contain" />
             <Text style={styles.actionText}>Upload QR</Text>
           </TouchableOpacity>
 

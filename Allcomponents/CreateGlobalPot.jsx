@@ -295,7 +295,6 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
             formData.append("potScope", isPrivate ? "PRIVATE" : "PUBLIC");
             formData.append("caseTitle", title.trim());
             formData.append("caseCategory", selectedCategory?.toUpperCase() || "");
-            formData.append("potScope", "PUBLIC");
             formData.append("caseRequirementType", selectedType?.toUpperCase() || "NORMAL");
             formData.append(
                 "potStatus",
@@ -381,10 +380,12 @@ const CreateGlobalPotScreen = ({ route, navigation }) => {
                     Title1: "Pot Published Successfully!",
                     Title2: "Your global pot has been created and is pending verification.",
                 });
-                resetForm();
-                setTimeout(() => {
-                    navigation.navigate("Globalpotscreen");
-                }, 3000);
+                // resetForm();
+                // setTimeout(() => {
+                //     navigation.navigate("MainTabs", {
+                //         screen: "Community",
+                //     });
+                // }, 3000);
             } else if (requestType === "DRAFT_POT") {
                 showNotificationForGoalExceed({
                     Title1: "Draft Saved Successfully!",

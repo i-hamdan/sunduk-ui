@@ -7,6 +7,8 @@ import {
     TextInput,
     TouchableOpacity,
     Image,
+    Switch,
+    Alert,
 } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -55,6 +57,7 @@ const AdminCreateGlobalPotScreen = ({ route, navigation }) => {
     const [images, setImages] = useState([]);
     const [primaryIndex, setPrimaryIndex] = useState(null);
     const { BACKEND_URL, userData, } = useContext(AppContext);
+    const [isPrivate, setIsPrivate] = useState(false);
 
     const [rememberMe, setRememberMe] = useState(false);
     const [goalAmount, setGoalAmount] = useState("");
@@ -64,7 +67,7 @@ const AdminCreateGlobalPotScreen = ({ route, navigation }) => {
     const [address, setAddress] = useState("");
     const [potId, setPotId] = useState(null);
     const [adminsFromBackend, setAdminsFromBackend] = useState([]);
-    
+
     // Dropdown states
     const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
     const [showTypeDropdown, setShowTypeDropdown] = useState(false);
@@ -89,7 +92,7 @@ const AdminCreateGlobalPotScreen = ({ route, navigation }) => {
         "Education",
         "Emergency",
         "Charity",
-        "Personal Help",
+        "Personal",
     ];
 
     const TYPE_DATA = [
@@ -117,40 +120,40 @@ const AdminCreateGlobalPotScreen = ({ route, navigation }) => {
         USA: ["New York", "Los Angeles", "Chicago"],
     };
 
-        useFocusEffect(
-            useCallback(() => {
-                fetchAdminFromBackend();
-            }, [])
-        );
-    
-    
-        const fetchAdminFromBackend = async () => {
-            try {
-                console.log("FETCH ADMIN API HIT");
-                console.log(BACKEND_URL)
-    
-                const formData = new FormData();
-                formData.append("globalPotRequestType", "FETCH_ADMINS")
-    
-                const response = await axios.post(
-                    `${BACKEND_URL}/api/sunduk-service/global-pot`, formData,
+    useFocusEffect(
+        useCallback(() => {
+            fetchAdminFromBackend();
+        }, [])
+    );
+
+
+    const fetchAdminFromBackend = async () => {
+        try {
+            console.log("FETCH ADMIN API HIT");
+            console.log(BACKEND_URL)
+
+            const formData = new FormData();
+            formData.append("globalPotRequestType", "FETCH_ADMINS")
+
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/global-pot`, formData,
                 {
-                    headers:{
+                    headers: {
                         "Content-Type": "multipart/form-data"
                     }
                 });
-    
-                console.log("ADMIN RESPONSE DATA:", response.data.adminList);
-                setAdminsFromBackend(response.data.adminList);
-    
-            } catch (error) {
-                console.log("FETCH ADMIN ERROR:", {
-                    message: error.message,
-                    status: error.response?.status,
-                    data: error.response?.data,
-                });
-            }
-        };
+
+            console.log("ADMIN RESPONSE DATA:", response.data.adminList);
+            setAdminsFromBackend(response.data.adminList);
+
+        } catch (error) {
+            console.log("FETCH ADMIN ERROR:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+        }
+    };
 
 
     // Close all dropdowns helper
@@ -207,200 +210,200 @@ const AdminCreateGlobalPotScreen = ({ route, navigation }) => {
     };
 
     const submitGlobalPot = async (requestType) => {
-  try {
-    const formData = new FormData();
+        try {
+            const formData = new FormData();
 
-    // ================= BASIC POT DATA =================
-    formData.append("adminRequestType", requestType); 
-    // "CREATE_POT"  OR  "SAVE_DRAFT"
+            // ================= BASIC POT DATA =================
+            formData.append("adminRequestType", requestType);
+            // "CREATE_POT"  OR  "SAVE_DRAFT"
+            formData.append("potScope", isPrivate ? "PRIVATE" : "PUBLIC");
+            formData.append("caseTitle", title.trim());
+            formData.append("caseCategory", selectedCategory?.toUpperCase());
+            formData.append("potScope", "PUBLIC");
+            formData.append("caseRequirementType", selectedType?.toUpperCase());
 
-    formData.append("caseTitle", title.trim());
-    formData.append("caseCategory", selectedCategory?.toUpperCase());
-    formData.append("potScope", "PUBLIC");
-    formData.append("caseRequirementType", selectedType?.toUpperCase());
+            // status different for draft
+            formData.append(
+                "potStatus",
+                requestType === "DRAFT_POT"
+                    ? "DRAFT"
+                    : selectedStatus?.toUpperCase()
+            );
 
-    // status different for draft
-    formData.append(
-      "potStatus",
-      requestType === "DRAFT_POT"
-        ? "DRAFT"
-        : selectedStatus?.toUpperCase()
-    );
+            formData.append("address", address.trim());
+            formData.append("city", selectedCity?.toUpperCase());
+            formData.append("country", selectedCountry?.toUpperCase());
 
-    formData.append("address", address.trim());
-    formData.append("city", selectedCity?.toUpperCase());
-    formData.append("country", selectedCountry?.toUpperCase());
+            formData.append("goalAmount", goalAmount ? String(goalAmount) : "0");
+            formData.append(
+                "goalDate",
+                goalDate ? goalDate.toISOString().split("T")[0] : ""
+            );
 
-    formData.append("goalAmount", goalAmount ? String(goalAmount) : "0");
-    formData.append(
-      "goalDate",
-      goalDate ? goalDate.toISOString().split("T")[0] : ""
-    );
+            // ================= ADMINS =================
+            if (documentsData.admins?.length > 0) {
+                documentsData.admins.forEach((uuid, index) => {
+                    formData.append(`administrators[${index}].uuid`, uuid);
+                });
+            }
 
-    // ================= ADMINS =================
-    if (documentsData.admins?.length > 0) {
-      documentsData.admins.forEach((uuid, index) => {
-        formData.append(`administrators[${index}].uuid`, uuid);
-      });
-    }
+            // ================= CREATED BY =================
+            if (documentsData.createdBy) {
+                if (documentsData.createdBy.type === "BACKEND_USER") {
+                    formData.append("creator.createdBy", documentsData.createdBy.uuid);
+                }
 
-    // ================= CREATED BY =================
-    if (documentsData.createdBy) {
-      if (documentsData.createdBy.type === "BACKEND_USER") {
-        formData.append("creator.createdBy", documentsData.createdBy.uuid);
-      }
+                if (documentsData.createdBy.type === "MANUAL_USER") {
+                    formData.append("creator.createdBy", documentsData.createdBy.name);
+                    formData.append(
+                        "creator.designation",
+                        documentsData.createdBy.designation
+                    );
+                }
+            }
 
-      if (documentsData.createdBy.type === "MANUAL_USER") {
-        formData.append("creator.createdBy", documentsData.createdBy.name);
-        formData.append(
-          "creator.designation",
-          documentsData.createdBy.designation
-        );
-      }
-    }
+            // ================= FLAGS =================
+            formData.append("createdByAdmin", documentsData.createdAsAdmin);
+            formData.append("createdForSelf", documentsData.createdForSelf);
 
-    // ================= FLAGS =================
-    formData.append("createdByAdmin", documentsData.createdAsAdmin);
-    formData.append("createdForSelf", documentsData.createdForSelf);
+            formData.append("description", documentsData.description || "");
+            formData.append("beneficiaryName", documentsData.beneficiaryName || "");
+            formData.append(
+                "relationToBeneficiary",
+                documentsData.beneficiaryRelation || ""
+            );
 
-    formData.append("description", documentsData.description || "");
-    formData.append("beneficiaryName", documentsData.beneficiaryName || "");
-    formData.append(
-      "relationToBeneficiary",
-      documentsData.beneficiaryRelation || ""
-    );
-
-    // ================= ADMIN NOTE =================
-formData.append(
-  "adminNote",
-  documentsData.adminNote || ""
-);
-
-
-    // ================= TESTIMONIALS =================
-if (documentsData.testimonials?.length > 0) {
-  documentsData.testimonials.forEach((item, index) => {
-    formData.append(`testimonials[${index}].authorName`, item.admin || "");
-    formData.append(
-      `testimonials[${index}].profession`,
-      item.beneficiaryRelation || ""
-    );
-    formData.append(
-      `testimonials[${index}].detail`,
-      item.createdBy || ""
-    );
-  });
-}
+            // ================= ADMIN NOTE =================
+            formData.append(
+                "adminNote",
+                documentsData.adminNote || ""
+            );
 
 
-    // ================= DOCUMENT FILES =================
-    let docIndex = 0;
+            // ================= TESTIMONIALS =================
+            if (documentsData.testimonials?.length > 0) {
+                documentsData.testimonials.forEach((item, index) => {
+                    formData.append(`testimonials[${index}].authorName`, item.admin || "");
+                    formData.append(
+                        `testimonials[${index}].profession`,
+                        item.beneficiaryRelation || ""
+                    );
+                    formData.append(
+                        `testimonials[${index}].detail`,
+                        item.createdBy || ""
+                    );
+                });
+            }
 
-    const appendDocuments = (docs) => {
-      docs.forEach((item) => {
-        if (
-          !item.document ||
-          !item.documentHeading?.trim() ||
-          !item.title?.trim()
-        ) {
-          return;
+
+            // ================= DOCUMENT FILES =================
+            let docIndex = 0;
+
+            const appendDocuments = (docs) => {
+                docs.forEach((item) => {
+                    if (
+                        !item.document ||
+                        !item.documentHeading?.trim() ||
+                        !item.title?.trim()
+                    ) {
+                        return;
+                    }
+
+                    formData.append(
+                        `documentFiles[${docIndex}].documentHeading`,
+                        item.documentHeading
+                    );
+
+                    formData.append(
+                        `documentFiles[${docIndex}].documentTitle`,
+                        item.title
+                    );
+
+                    formData.append(
+                        `documentFiles[${docIndex}].documentFile`,
+                        {
+                            uri: item.document.uri,
+                            name: item.document.name || `doc_${docIndex}.jpg`,
+                            type: item.document.type || "image/jpeg",
+                        }
+                    );
+
+                    docIndex++;
+                });
+            };
+
+            appendDocuments(documentsData.kyc);
+            appendDocuments(documentsData.supporting);
+            appendDocuments(documentsData.hospital);
+            appendDocuments(documentsData.custom);
+
+            console.log("Form Data Prepared:", formData);
+
+            // ================= API CALL =================
+            const response = await axios.post(
+                `${BACKEND_URL}/api/sunduk-service/sunduk-admin`,
+                formData,
+                {
+                    headers: { "Content-Type": "multipart/form-data" },
+                    timeout: 120000,
+                }
+            );
+
+            console.log(`${requestType} SUCCESS:`, response.data);
+
+            // Draft ke liye image upload nahi
+            if (
+                requestType === "CREATE_POT" &&
+                images.length > 0 &&
+                response.data?.globalPotId
+            ) {
+                await uploadImagesToServer(response.data.globalPotId);
+            }
+
+        } catch (error) {
+            console.log(`${requestType} ERROR:`, {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
         }
-
-        formData.append(
-          `documentFiles[${docIndex}].documentHeading`,
-          item.documentHeading
-        );
-
-        formData.append(
-          `documentFiles[${docIndex}].documentTitle`,
-          item.title
-        );
-
-        formData.append(
-          `documentFiles[${docIndex}].documentFile`,
-          {
-            uri: item.document.uri,
-            name: item.document.name || `doc_${docIndex}.jpg`,
-            type: item.document.type || "image/jpeg",
-          }
-        );
-
-        docIndex++;
-      });
     };
 
-    appendDocuments(documentsData.kyc);
-    appendDocuments(documentsData.supporting);
-    appendDocuments(documentsData.hospital);
-    appendDocuments(documentsData.custom);
+    const uploadImagesToServer = async (potId) => {
+        try {
+            const uploadedPaths = [];
 
-    console.log("Form Data Prepared:", formData);
+            for (let i = 0; i < images.length; i++) {
+                const img = images[i];
+                const fileName = `${i + 1}.jpg`;
 
-    // ================= API CALL =================
-    const response = await axios.post(
-      `${BACKEND_URL}/api/sunduk-service/sunduk-admin`,
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-        timeout: 120000,
-      }
-    );
+                const uploadUrl =
+                    `https://wallet.sundukpay.com/upload/pots/${potId}/images/${fileName}`;
 
-    console.log(`${requestType} SUCCESS:`, response.data);
+                console.log("UPLOADING TO:", uploadUrl);
 
-    // Draft ke liye image upload nahi
-    if (
-      requestType === "CREATE_POT" &&
-      images.length > 0 &&
-      response.data?.globalPotId
-    ) {
-      await uploadImagesToServer(response.data.globalPotId);
-    }
+                await fetch(uploadUrl, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": img.type || "image/jpeg",
+                    },
+                    body: await fetch(img.uri).then(res => res.blob()),
+                });
 
-  } catch (error) {
-    console.log(`${requestType} ERROR:`, {
-      message: error.message,
-      status: error.response?.status,
-      data: error.response?.data,
-    });
-  }
-};
+                uploadedPaths.push(`pots/${potId}/images/${fileName}`);
+            }
 
-  const uploadImagesToServer = async (potId) => {
-  try {
-    const uploadedPaths = [];
+            const serverImageUrls = uploadedPaths.map((path) => ({
+                uri: `https://wallet.sundukpay.com/media/${path}`,
+            }));
 
-    for (let i = 0; i < images.length; i++) {
-      const img = images[i];
-      const fileName = `${i + 1}.jpg`;
+            console.log("SERVER IMAGE URLS:", serverImageUrls);
+            setServerImages(serverImageUrls);
 
-      const uploadUrl =
-        `https://wallet.sundukpay.com/upload/pots/${potId}/images/${fileName}`;
-
-      console.log("UPLOADING TO:", uploadUrl);
-
-      await fetch(uploadUrl, {
-        method: "PUT",
-        headers: {
-          "Content-Type": img.type || "image/jpeg",
-        },
-        body: await fetch(img.uri).then(res => res.blob()),
-      });
-
-      uploadedPaths.push(`pots/${potId}/images/${fileName}`);
-    }
-
-    const serverImageUrls = uploadedPaths.map((path) => ({
-      uri: `https://wallet.sundukpay.com/media/${path}`,
-    }));
-
-    console.log("SERVER IMAGE URLS:", serverImageUrls);
-    setServerImages(serverImageUrls);
-
-  } catch (error) {
-    console.error("Images Upload Error:", error);
-  }
-};
+        } catch (error) {
+            console.error("Images Upload Error:", error);
+        }
+    };
 
     const markAsPrimary = (index) => {
         setImages(prev =>
@@ -463,6 +466,27 @@ if (documentsData.testimonials?.length > 0) {
                     />
 
                     <View style={{ paddingHorizontal: moderateScale(10), marginTop: moderateScale(20) }}>
+
+                        {/* Public/Private switch */}
+                        <View style={styles.privacyRow}>
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.privacyTitle}>
+                                    {isPrivate ? "Private Pot" : "Public Pot"}
+                                </Text>
+                                <Text style={styles.privacySubtitle}>
+                                    {isPrivate
+                                        ? "Only invited people can view and contribute"
+                                        : "Anyone can view and contribute to this pot"}
+                                </Text>
+                            </View>
+
+                            <Switch
+                                value={isPrivate}
+                                onValueChange={setIsPrivate}
+                                trackColor={{ false: "#E0E0E0", true: "#C19945" }}
+                                thumbColor="#FFFFFF"
+                            />
+                        </View>
 
                         {/* Upload Image */}
                         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -528,7 +552,7 @@ if (documentsData.testimonials?.length > 0) {
                                     Add more files to upload images
                                 </Text>
                                 <View style={styles.uploadImageContainer}>
-                                   <Image source={{uri:IMAGES.addpotimages.plus}} style={{ width: moderateScale(60), height: moderateScale(60) }} />
+                                    <Image source={{ uri: IMAGES.addpotimages.plus }} style={{ width: moderateScale(60), height: moderateScale(60) }} />
                                 </View>
                                 <Text style={{ marginTop: scale(10), fontSize: RFValue(12) }}>Add Files</Text>
                             </TouchableOpacity>
@@ -536,7 +560,7 @@ if (documentsData.testimonials?.length > 0) {
 
                         {/* ===== Category, Type, Status, Add User Row ===== */}
                         <View style={styles.filterRow}>
-                            
+
                             {/* Select Category */}
                             <View style={styles.filterWrapper}>
                                 <TouchableOpacity
@@ -616,19 +640,19 @@ if (documentsData.testimonials?.length > 0) {
                                         setShowStatusDropdown(!showStatusDropdown);
                                     }}
                                 >
-                                    <Text 
+                                    <Text
                                         style={[
-                                            styles.filterText, 
+                                            styles.filterText,
                                             { color: getStatusColor(selectedStatus) }
-                                        ]} 
+                                        ]}
                                         numberOfLines={1}
                                     >
                                         {selectedStatus || "Status"}
                                     </Text>
-                                    <HugeiconsIcon 
-                                        icon={ArrowDown01Icon} 
-                                        size={12} 
-                                        color={getStatusColor(selectedStatus)} 
+                                    <HugeiconsIcon
+                                        icon={ArrowDown01Icon}
+                                        size={12}
+                                        color={getStatusColor(selectedStatus)}
                                     />
                                 </TouchableOpacity>
 
@@ -843,7 +867,7 @@ Request for Medical Assistance"
                             <TouchableOpacity style={styles.buttonWrapper}>
                                 <View style={styles.buttonBase}>
                                     <TouchableOpacity style={styles.button} activeOpacity={0.7}
-                                        onPress={()=> submitGlobalPot("DRAFT_POT")}
+                                        onPress={() => submitGlobalPot("DRAFT_POT")}
                                     >
                                         <Text style={styles.saveDraft}>Save Draft</Text>
                                     </TouchableOpacity>
@@ -855,7 +879,7 @@ Request for Medical Assistance"
                                     <Text style={styles.previewText}>Preview</Text>
                                 </TouchableOpacity>
 
-                                <TouchableOpacity style={styles.publishBtn} onPress={()=> submitGlobalPot("CREATE_POT")}>
+                                <TouchableOpacity style={styles.publishBtn} onPress={() => submitGlobalPot("CREATE_POT")}>
                                     <Text style={styles.publishText}>Publish</Text>
                                 </TouchableOpacity>
                             </View>
@@ -889,6 +913,33 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#fff",
     },
+
+    // Privacy Switch
+    privacyRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        borderWidth: 1,
+        borderColor: BORDER,
+        borderRadius: moderateScale(12),
+        paddingHorizontal: moderateScale(14),
+        paddingVertical: moderateScale(12),
+        marginBottom: moderateScale(20),
+        backgroundColor: "#FFF",
+    },
+
+    privacyTitle: {
+        fontSize: RFValue(14),
+        fontWeight: "500",
+        color: "#000",
+    },
+
+    privacySubtitle: {
+        fontSize: RFValue(10),
+        color: "#6C7278",
+        marginTop: moderateScale(4),
+    },
+
 
     uploadBox: {
         height: moderateScale(160),

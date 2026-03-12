@@ -9,6 +9,7 @@ import {
   Dimensions,
   ActivityIndicator,
 } from 'react-native';
+import { Linking } from "react-native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import CookieManager from '@react-native-cookies/cookies';
@@ -20,6 +21,21 @@ const { width, height } = Dimensions.get('window');
 
 const SplashScreen = ({ navigation }) => {
   const { BACKEND_URL } = useContext(AppContext);
+
+
+
+useEffect(() => {
+  const handleDeepLink = async () => {
+    const url = await Linking.getInitialURL();
+    if (url) {
+      console.log("App opened by deep link:", url);
+    }
+  };
+
+  handleDeepLink();
+}, []);
+
+
 
   useEffect(() => {
     const timer = setTimeout(() => {

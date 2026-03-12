@@ -1,7 +1,7 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef, useState, useMemo } from "react";
 import {
   View,
-  Text, 
+  Text,
   StyleSheet,
   TouchableOpacity,
   Image,
@@ -26,6 +26,9 @@ import CommonHeader from "../Reuseble componenets/CommonHeader";
 import { AppContext } from "../ContextApi";
 import GlobalPotTopTabs from "./GlobalPotTopTabs";
 import { IMAGES } from '../../src/utils/constants/images';
+import { decode as atob } from "base-64";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 
 const { width } = Dimensions.get("window");
@@ -54,12 +57,152 @@ const DESC_MAX_LINES = 6;
 
 const GlobalPotsDetailScreen = ({ route }) => {
   const navigation = useNavigation();
-  
-  console.log(images, "this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
-  
 
-  const data = route?.params?.data ?? {};
+  const { BACKEND_URL, userData } = useContext(AppContext);
+  const uuid = userData?.uuid;
+
+  const [members, setMembers] = useState([]);
+  const [membersLoading, setMembersLoading] = useState(false);
+
+  const [potDetails, setPotDetails] = useState(null);
+
+  console.log(images, "this is a image of DetailScreennnnnnnnnnnnnnnnnnnnnnnnnnnnn");
+
+
+
+  const encodedPotId = route?.params?.potId;
+  const routeData = route?.params?.data;
+  const data = routeData || potDetails || {};
+
+  useEffect(() => {
+    if (!encodedPotId) return;
+
+    if (!uuid) {
+
+      // Save redirect target
+      AsyncStorage.setItem(
+        'postLoginRedirect',
+        JSON.stringify({
+          screen: 'GlobalPotDetailScreen',
+          params: { potId: encodedPotId },
+        })
+      );
+
+      navigation.replace('Login');
+    }
+
+  }, [encodedPotId, uuid]);
+
+  // Decode safely
+  const decodedPotId = React.useMemo(() => {
+    if (!encodedPotId) return null;
+
+    try {
+      const base64 = encodedPotId
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+      return atob(base64);
+    } catch (e) {
+      return encodedPotId;
+    }
+  }, [encodedPotId]);
+
+
+  const potId =
+    routeData?.id ||
+    routeData?.globalPotId ||
+    decodedPotId;
+
+  console.log("Data route params:", route?.params);
+
   const images = data?.images?.length ? data.images : [];
+
+  useEffect(() => {
+    if (!potId) return;
+
+    // Agar already routeData hai to fetch ki zarurat nahi
+    if (routeData) return;
+
+    const fetchDetails = async () => {
+      try {
+        console.log("Fetching for potId:", potId);
+
+        const fd = new FormData();
+        fd.append("globalPotId", potId);
+        fd.append("globalPotRequestType", "FETCH_POT_DETAILS");
+        fd.append("uuid", uuid);
+
+        const res = await fetch(
+          `${BACKEND_URL}/api/sunduk-service/global-pot`,
+          {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: fd,
+          }
+        );
+
+        const json = await res.json();
+
+        console.log("Backend Response:", json);
+
+        setPotDetails(json);
+
+      } catch (err) {
+        console.log("Detail fetch error:", err);
+      }
+    };
+
+    fetchDetails();
+
+  }, [potId]);
+
+  const fetchMembers = async () => {
+  try {
+    if (!potId || !uuid) return;
+
+    setMembersLoading(true);
+
+    const fd = new FormData();
+    fd.append("globalPotRequestType", "FETCH_GLOBAL_POT_MEMBERS");
+    fd.append("uuid", uuid);
+    fd.append("globalPotId", potId);
+    fd.append("globalPotMemberFilter", "ALL");
+
+    const res = await fetch(
+      `${BACKEND_URL}/api/sunduk-service/global-pot`,
+      {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: fd,
+      }
+    );
+
+    const json = await res.json();
+
+    if (json?.status === "SUCCESS") {
+      setMembers(json.fetchGlobalMembersDTOS || []);
+    } else {
+      setMembers([]);
+    }
+  } catch (err) {
+    console.log("Members fetch error:", err);
+  } finally {
+    setMembersLoading(false);
+  }
+};
+
+useEffect(() => {
+  if (!potId || !uuid) return;
+
+  fetchMembers();
+}, [potId, uuid]);
+
+const isUserMember = useMemo(() => {
+    if (!members?.length || !uuid) return false;
+    return members.some((m) => m.uuid === uuid);
+  }, [members, uuid]);
+
 
 
   const hasContributed = !!data?.hasContributed;
@@ -90,7 +233,10 @@ const GlobalPotsDetailScreen = ({ route }) => {
     return text.substring(0, maxLength) + "...";
   };
 
-  const headerTitle = truncateTitle(data?.title);
+  const headerTitle = truncateTitle(
+    data?.title || data?.caseTitle || ""
+  );
+
 
   const formatAED = (n) => {
     if (n === null || n === undefined || isNaN(Number(n))) return "0";
@@ -168,7 +314,7 @@ const GlobalPotsDetailScreen = ({ route }) => {
 
   const GroupHeader = ({ title }) => (
     <View style={styles.checkGroupHeader}>
-   <Image source={{uri:IMAGES.globalScreenimages.verifiedimg}} style={styles.groupBadge} />
+      <Image source={{ uri: IMAGES.globalScreenimages.verifiedimg }} style={styles.groupBadge} />
       <Text numberOfLines={2} style={styles.checkGroupTitle}>
         {title}
       </Text>
@@ -195,9 +341,16 @@ const GlobalPotsDetailScreen = ({ route }) => {
           </View>
         }
       />
-        <View style={{ flex: 1 }}>
-    <GlobalPotTopTabs pot={data} />
-  </View>
+      <View style={{ flex: 1 }}>
+        <GlobalPotTopTabs
+          pot={data}
+          potId={potId}
+          members={members}
+          isUserMember={isUserMember}
+          fetchMembers={fetchMembers}
+          userRole={userData?.role}
+        />
+      </View>
 
     </SafeAreaView>
   );

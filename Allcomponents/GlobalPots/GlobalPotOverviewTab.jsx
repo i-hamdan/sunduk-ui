@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useRef,
   useState,
+  useMemo,
 } from "react";
 import {
   View,
@@ -18,7 +19,10 @@ import {
   ActivityIndicator,
   FlatList,
   AppState,
+  Share,
+  Alert,
 } from "react-native";
+import { Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -35,6 +39,9 @@ import Testimonial from "../Testimonials/Testimonial";
 import FAQs from "../FAQs/FAQs";
 import { AppContext } from "../ContextApi";
 import { IMAGES } from '../../src/utils/constants/images';
+import { encode as btoa } from "base-64";
+import axios from "axios";
+
 const { width } = Dimensions.get("window");
 const IMG_H = verticalScale(170);
 
@@ -53,7 +60,10 @@ const DEFAULT_DESCRIPTION =
   "Medical help provides timely support for individuals facing health concerns, emergencies, or ongoing conditions.";
 
 const DESC_MAX_LINES = 6;
-const AUTO_SLIDE_INTERVAL = 2000; // 2 seconds
+const AUTO_SLIDE_INTERVAL = 2000;
+
+// ===================== MEDIA BASE URL =====================
+const MEDIA_BASE_URL = "https://wallet.sundukpay.com";
 
 // ===================== HELPER FUNCTIONS =====================
 const SERVER_TO_UI_CATEGORY = {
@@ -93,94 +103,142 @@ const stripHtml = (html) => {
     .trim();
 };
 
-//  FIXED: removed useContext from helper, BACKEND_URL is passed in
-const fetchPotImages = async (BACKEND_URL, potId, maxImages = 5) => {
-  if (!BACKEND_URL || !potId) return [];
+const asUri = (u) => ({ uri: u });
+
+// ===================== CATEGORY FALLBACK IMAGES (Same as PotsScreen) =====================
+const categoryImages = (serverCatRaw) => {
+  const cat = String(serverCatRaw || "").toUpperCase();
+
+  switch (cat) {
+    case "MEDICAL":
+      return [asUri(IMAGES.globalScreenimages.operationimg)];
+
+    case "EDUCATION":
+      return [
+        asUri(IMAGES.globalScreenimages.educationimg),
+        asUri(IMAGES.globalCrouselImg.familyEducation1),
+        asUri(IMAGES.globalCrouselImg.familyEducation3),
+      ];
+
+    case "EMERGENCY":
+      return [asUri(IMAGES.globalCrouselImg.relief1)];
+
+    case "COMMUNITY":
+      return [
+        asUri(IMAGES.globalScreenimages.mosqueimg),
+        asUri(IMAGES.globalCrouselImg.sadaqah1),
+        asUri(IMAGES.globalCrouselImg.sadaqah2),
+      ];
+
+    case "PERSONAL":
+      return [
+        asUri(IMAGES.globalScreenimages.bxbimg),
+        asUri(IMAGES.globalCrouselImg.household1),
+      ];
+
+    case "FOOD_AND_HUNGER":
+      return [
+        asUri(IMAGES.globalScreenimages.foodhunger),
+        asUri(IMAGES.globalCrouselImg.sadaqah3),
+        asUri(IMAGES.globalCrouselImg.sadaqah4),
+        asUri(IMAGES.globalCrouselImg.sadaqah5),
+      ];
+
+    default:
+      return [
+        asUri(IMAGES.globalScreenimages.bxbimg),
+        asUri(IMAGES.globalCrouselImg.savings1),
+        asUri(IMAGES.globalCrouselImg.travel1),
+      ];
+  }
+};
+
+// ===================== FETCH VALIDATED IMAGES (Same as PotsScreen) =====================
+const fetchPotImages = async (potId, maxImages = 5) => {
+  if (!potId) return [];
+
   const validImages = [];
 
   for (let i = 1; i <= maxImages; i++) {
-    const imageUrl = `${BACKEND_URL}/pots/${potId}/images/${i}.jpg`;
+    const imageUrl = `${MEDIA_BASE_URL}/media/pots/${potId}/images/${i}.jpg`;
+
     try {
       const response = await fetch(imageUrl, { method: "HEAD" });
+
       if (response.ok) {
         validImages.push({ uri: imageUrl, id: `img_${i}` });
       } else {
         break;
       }
-    } catch {
+    } catch (error) {
       break;
     }
   }
+
   return validImages;
 };
 
 // ===================== IMAGE CAROUSEL COMPONENT =====================
-const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
+const ImageCarousel = ({ images = [], heroWidth, category, urgent }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef(null);
   const autoSlideTimer = useRef(null);
 
   const carouselWidth = heroWidth || width - scale(28);
 
+  // Reset index when images change
   useEffect(() => {
-    if (images.length <= 1) return;
+    setActiveIndex(0);
+  }, [images]);
+
+  useEffect(() => {
+    if (!images || images.length <= 1) return;
 
     autoSlideTimer.current = setInterval(() => {
       setActiveIndex((prevIndex) => {
-        const nextIndex = (prevIndex + 1) % images.length;
+        const safePrev =
+          typeof prevIndex === "number" && !isNaN(prevIndex)
+            ? prevIndex
+            : 0;
 
-        if (flatListRef.current) {
+        const nextIndex =
+          images.length > 0
+            ? (safePrev + 1) % images.length
+            : 0;
+
+        if (
+          flatListRef.current &&
+          typeof nextIndex === "number" &&
+          !isNaN(nextIndex)
+        ) {
           flatListRef.current.scrollToIndex({
             index: nextIndex,
             animated: true,
           });
         }
+
         return nextIndex;
       });
     }, AUTO_SLIDE_INTERVAL);
 
     return () => {
-      if (autoSlideTimer.current) clearInterval(autoSlideTimer.current);
-    };
-  }, [images.length]);
-
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      const newIndex = viewableItems[0].index;
-      setActiveIndex(newIndex);
-
       if (autoSlideTimer.current) {
         clearInterval(autoSlideTimer.current);
-        autoSlideTimer.current = setInterval(() => {
-          setActiveIndex((prevIndex) => {
-            const nextIndex = (prevIndex + 1) % images.length;
-            if (flatListRef.current) {
-              flatListRef.current.scrollToIndex({
-                index: nextIndex,
-                animated: true,
-              });
-            }
-            return nextIndex;
-          });
-        }, AUTO_SLIDE_INTERVAL);
+        autoSlideTimer.current = null;
       }
+    };
+  }, [images]);
+
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    const newIndex = viewableItems?.[0]?.index;
+
+    if (typeof newIndex === "number" && !isNaN(newIndex)) {
+      setActiveIndex(newIndex);
     }
   }).current;
 
-  const viewabilityConfig = useRef({
+  const viewabilityConfig = {
     itemVisiblePercentThreshold: 50,
-  }).current;
-
-  const renderItem = ({ item }) => {
-    const source =
-      typeof item === "object" && item.uri ? { uri: item.uri } : item;
-    return (
-      <Image
-        source={source}
-        style={[styles.heroImg, { width: carouselWidth }]}
-        resizeMode="cover"
-      />
-    );
   };
 
   const getItemLayout = (_data, index) => ({
@@ -190,12 +248,14 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
   });
 
   const onScrollToIndexFailed = (info) => {
+    if (!flatListRef.current) return;
+
     setTimeout(() => {
-      flatListRef.current?.scrollToIndex({
-        index: info.index,
+      flatListRef.current?.scrollToOffset({
+        offset: info.index * carouselWidth,
         animated: true,
       });
-    }, 500);
+    }, 300);
   };
 
   return (
@@ -204,22 +264,23 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
         <FlatList
           ref={flatListRef}
           data={images}
-          renderItem={renderItem}
-          keyExtractor={(item, index) => item.id || `image_${index}`}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
-          bounces={false}
-          overScrollMode="never"
-          onViewableItemsChanged={onViewableItemsChanged}
-          viewabilityConfig={viewabilityConfig}
+          renderItem={({ item }) => (
+            <Image
+              source={item}
+              style={[styles.heroImg, { width: carouselWidth }]}
+              resizeMode="cover"
+            />
+          )}
+          keyExtractor={(item, index) =>
+            item?.id ? item.id : `image_${index}`
+          }
           getItemLayout={getItemLayout}
           onScrollToIndexFailed={onScrollToIndexFailed}
-          decelerationRate="fast"
-          snapToInterval={carouselWidth}
-          snapToAlignment="start"
-          nestedScrollEnabled={true}
-          scrollEventThrottle={16}
+          onViewableItemsChanged={onViewableItemsChanged}
+          viewabilityConfig={viewabilityConfig}
         />
       ) : (
         <View
@@ -229,7 +290,7 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
             styles.heroImgPlaceholder,
           ]}
         >
-          <Text style={{ color: "#777" }}>No Image</Text>
+          <Text>No Image</Text>
         </View>
       )}
 
@@ -283,21 +344,31 @@ const ImageCarousel = ({ images, heroWidth, category, urgent }) => {
 // ===================== MAIN COMPONENT =====================
 const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
   const { userData, BACKEND_URL } = useContext(AppContext);
-  const uuid = userData?.uuid;  //  same pattern as HomeScreen
+  const uuid = userData?.uuid;
+  const members = route?.params?.members || [];
+  const isUserMember = route?.params?.isUserMember || false;
+
+  const fetchMembers = route?.params?.fetchMembers;
 
   //    ADD: useIsFocused hook - this works for nested components!
   const isFocused = useIsFocused();
 
   const navigation = useNavigation();
   const routeData = route?.params?.data || {};
-  const potId = routeData?.id || routeData?.globalPotId;
 
-  // uuid: apne app me jis jagah stored ho wahan se use karo
-  // const uuid = routeData?.uuid || user?.uuid || user?.id;
+  console.log("GlobalPotOverviewTab routeData:", routeData);
+
+  const potId =
+    routeData?.id ||
+    routeData?.globalPotId ||
+    route?.params?.potId;
 
   // ===================== STATE =====================
   const [loading, setLoading] = useState(false);  // false becuase (we have initial data)
   const [error, setError] = useState("");
+    const [potDetails, setPotDetails] = useState(null);
+  const [localRaised, setLocalRaised] = useState(null);
+  
   //    ADD: Local state for fresh pot data (like GlobalPotChatTransactionScreen)
   const [potData, setPotData] = useState({
     id: potId,
@@ -322,12 +393,8 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
 
 
 
-  const [images, setImages] = useState(
-    routeData?.images?.map((img, idx) => ({
-      ...img,
-      id: `route_img_${idx}`,
-    })) || []
-  );
+  // ✅ FIXED: Images state with proper loading
+  const [images, setImages] = useState([]);
   const [imagesLoading, setImagesLoading] = useState(true);
   const [heroW, setHeroW] = useState(width - scale(28));
 
@@ -340,9 +407,11 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
   const prevFocusedRef = useRef(isFocused);
   const isFirstMount = useRef(true);
 
+  // ===================== COMPUTED VALUES (MOVED UP) =====================
+  const data = potDetails || routeData;
 
-  // ===================== SCREEN TIME TRACKING (>= 15 sec) =====================
-  // keep these refs/functions same
+
+  // ===================== SCREEN TIME TRACKING =====================
   const startTimeRef = useRef(null);
   const accumulatedMsRef = useRef(0);
   const sentRef = useRef(false);
@@ -360,7 +429,6 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
       const delta = now - startTimeRef.current;
       accumulatedMsRef.current += delta;
       startTimeRef.current = null;
-
       console.log("[POT_INTERACTION] Timer STOP @", now, " +ms:", delta, " totalMs:", accumulatedMsRef.current);
     }
   }, []);
@@ -386,7 +454,6 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
     console.log("[POT_INTERACTION] Response:", res.status);
   }, [BACKEND_URL, potId, uuid]);
 
-  //  Mount/Unmount based tracking (no blur issue)
   useEffect(() => {
     console.log("[POT_INTERACTION] MOUNT (start session)", { potId, uuid });
 
@@ -420,6 +487,10 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
     };
   }, [startTimer, stopTimerAndAccumulate, sendPotInteraction, potId, uuid]);
 
+  // ===================== FETCH MEMBERS =====================
+  // const fetchMembers = useCallback(async () => {
+  //   try {
+  //     if (!potId || !uuid) return;
 
   // =====================    SINGLE useEffect FOR FOCUS-BASED REFRESH =====================
   useEffect(() => {
@@ -442,6 +513,138 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
     // Update previous focus state
     prevFocusedRef.current = isFocused;
   }, [isFocused, fetchPotDetails, loadImages]);
+  
+
+  const isUserAllowedToInvite = useMemo(() => {
+    const role = userData?.role;
+
+    // Admins can always invite
+    if (
+      role === "SUNDUK_PAY_ADMIN" ||
+      role === "GLOBALPOT_ADMIN"
+    ) {
+      return true;
+    }
+
+    // NORMAL_USER → only if member of this pot
+    if (role === "NORMAL_USER") {
+      return isUserMember;
+    }
+
+    return false;
+  }, [userData?.role, isUserMember]);
+
+  const handleInvite = async () => {
+    try {
+      if (!potId) {
+        Alert.alert("Error", "Pot ID not available.");
+        return;
+      }
+
+      const encodedPotId = btoa(potId)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+
+      const inviteLink = `https://wallet.sundukpay.com/global-pot/${encodedPotId}`;
+
+      console.log("Encoded Invite link:", inviteLink);
+
+      const message =
+        `🎉 You're invited to join this Private Global Pot on Sunduk!
+
+👉 Open this link:
+${inviteLink}
+
+If you don't have the app installed, please download Sunduk first.`;
+
+      await Share.share({
+        message,
+        url: inviteLink,
+        title: "Join Global Pot",
+      });
+
+    } catch (error) {
+      console.log("Invite Share Error:", error);
+      Alert.alert("Error", "Unable to share invite link.");
+    }
+  };
+
+  // Handle Leave pot for members
+  const confirmLeave = () => {
+  Alert.alert(
+    "Leave Pot",
+    "Are you sure you want to leave this private pot?",
+    [
+      { text: "Cancel", style: "cancel" },
+      { text: "Leave", style: "destructive", onPress: handleLeavePot },
+    ]
+  );
+};
+
+ const handleLeavePot = async () => {
+  try {
+    if (!potId || !uuid) {
+      Alert.alert("Error", "Missing required information.");
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append("globalPotId", potId);
+    fd.append("globalPotRequestType", "LEAVE_GLOBAL_POT");
+    fd.append("uuid", uuid);
+
+    const res = await axios.post(
+      `${BACKEND_URL}/api/sunduk-service/global-pot`,
+      fd,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Accept: "application/json",
+        },
+      }
+    );
+
+    const json = res.data;
+
+    console.log("Leave pot response:", json);
+
+    if (res.status === 200) {
+      Alert.alert(
+        "Success",
+        json?.message || "You have left the pot successfully.",
+        [
+          {
+            text: "OK",
+            onPress: () => {
+              navigation.reset({
+                index: 0,
+                routes: [
+                  {
+                    name: "MainTabs",
+                    params: { screen: "Community" },
+                  },
+                ],
+              });
+            },
+          },
+        ]
+      );
+    } else {
+      Alert.alert("Error", json?.message || "Unable to leave pot.");
+    }
+
+  } catch (error) {
+    console.log("Leave error:", error);
+    Alert.alert(
+      "Error",
+      error?.response?.data?.message ||
+        error?.message ||
+        "Something went wrong while leaving the pot."
+    );
+  }
+};
+
 
   // ===================== FETCH POT DETAILS =====================
   const fetchPotDetails = useCallback(async () => {
@@ -455,6 +658,7 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
     try {
       setLoading(true);
       setError("");
+      console.log(`Fetching details for potId: ${potId} from ${BACKEND_URL}`);
 
       const fd = new FormData();
       fd.append("globalPotId", potId);
@@ -514,26 +718,93 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
     }
   }, [potId, BACKEND_URL, uuid]);
 
-
-  // ===================== FETCH IMAGES =====================
+  // ===================== LOAD IMAGES (SAME LOGIC AS POTSSCREEN) =====================
   const loadImages = useCallback(async () => {
-    if (!potId) return;
+    if (!potId) {
+      console.log("❌ No potId for images");
+      return;
+    }
+
+    setImagesLoading(true);
+    console.log("🔍 Loading validated images for potId:", potId);
 
     try {
-      setImagesLoading(true);
-      const serverImages = await fetchPotImages(BACKEND_URL, potId);
+      // STEP 1: Try to load real server images (with HEAD validation)
+      const serverImages = await fetchPotImages(potId);
+      console.log("✅ Server images found:", serverImages.length, serverImages);
 
-      if (serverImages.length > 0) setImages(serverImages);
+      if (serverImages.length > 0) {
+        // ✅ Real images exist on server
+        setImages(serverImages);
+      } else {
+        // STEP 2: Check if routeData has images (from normal navigation)
+        const routeImages = routeData?.images;
+        if (routeImages?.length > 0) {
+          console.log("📦 Using route images:", routeImages.length);
+          const mapped = routeImages.map((img, idx) => {
+            const source = typeof img === "string" ? { uri: img } : img;
+            return { ...source, id: `route_${idx}` };
+          });
+          setImages(mapped);
+        } else {
+          // STEP 3: Use category fallback
+          const cat = String(
+            potDetails?.caseCategory ||
+            routeData?.serverCategory ||
+            routeData?.caseCategory ||
+            serverCategory ||
+            ""
+          ).toUpperCase();
+
+          console.log("🎨 Using category fallback for:", cat);
+          const fallback = categoryImages(cat);
+          setImages(fallback.map((img, idx) => ({ ...img, id: `fallback_${idx}` })));
+        }
+      }
     } catch (error) {
-      console.log(`Error loading images for pot ${potId}:`, error);
+      console.log("❌ Image loading error:", error);
+      // Fallback on error
+      const fallback = categoryImages(serverCategory || "ALL");
+      setImages(fallback.map((img, idx) => ({ ...img, id: `fallback_${idx}` })));
     } finally {
       setImagesLoading(false);
     }
-  }, [potId, BACKEND_URL]);
+  }, [potId, routeData, potDetails, serverCategory]);
 
   // =====================    COMPUTED VALUES (from potData only) =====================
   const goal = potData.goal;
   const raised = potData.raised;
+  // ===================== EFFECTS =====================
+  // 1) Fetch pot details + members
+  useEffect(() => {
+  if (!potId || !uuid) return;
+
+  fetchPotDetails();
+  fetchMembers();
+
+}, [potId, uuid]);
+
+  // 2) Load images — runs when potId available OR when potDetails loads
+  useEffect(() => {
+    if (!potId) return;
+    loadImages();
+  }, [potId, potDetails, loadImages]);
+
+  // ===================== VISIBILITY LOGIC =====================
+  const isPrivatePot =
+    String(data?.potScope || data?.visibility || "")
+      .toUpperCase() === "PRIVATE";
+
+  const isGlobalAdmin =
+    userData?.role === "SUNDUK_ADMIN" ||
+    userData?.role === "SUNDUK_PAY_ADMIN";
+
+  const isRestrictedView =
+    isPrivatePot &&
+    !isUserMember &&
+    !isGlobalAdmin;
+
+
   const currentBalance = raised;
   const contributedBalance = potData.contributedBalance;
   const progress = safePercent(raised, goal);
@@ -574,23 +845,13 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
         {
           header: "Supporting Document",
           items: [
-            {
-              text: "Verified Bills",
-              status: "Pending",
-              tone: "pending",
-              canView: true,
-            },
+            { text: "Verified Bills", status: "Pending", tone: "pending", canView: true },
           ],
         },
         {
           header: "KYC Documents",
           items: [
-            {
-              text: "Verified ID's",
-              status: "Pending",
-              tone: "pending",
-              canView: true,
-            },
+            { text: "Verified ID's", status: "Pending", tone: "pending", canView: true },
           ],
         },
       ];
@@ -657,6 +918,79 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
     );
   }
 
+  // ===================== ACCEPT/REJECT HANDLERS =====================
+  const handleAcceptInvitation = async () => {
+    try {
+      if (!potId || !uuid) {
+        Alert.alert("Error", "Missing required information.");
+        return;
+      }
+
+      console.log("Accepting invitation for:", { potId, uuid });
+
+      const fd = new FormData();
+      fd.append("globalPotRequestType", "ACCEPT_INVITATION");
+      fd.append("uuid", uuid);
+      fd.append("globalPotId", potId);
+
+      const res = await axios.post(
+        `${BACKEND_URL}/api/sunduk-service/global-pot`,
+        fd,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            'Accept': 'application/json',
+          }
+        }
+      );
+
+      const json = res.data;
+      console.log("Accept invitation response:", json);
+
+      if (json?.status === "SUCCESS") {
+        await fetchMembers();
+        await fetchPotDetails();
+        Alert.alert("Success", "You have successfully joined the pot!");
+      } else {
+        Alert.alert("Error", json?.message || "Failed to accept invitation.");
+      }
+
+    } catch (error) {
+      console.log("Accept invitation error:", error);
+      const errorMessage = error.response?.data?.message ||
+        error.message ||
+        "Unable to accept invitation. Please try again.";
+      Alert.alert("Error", errorMessage);
+    }
+  };
+
+  const handleRejectInvitation = () => {
+    Alert.alert(
+      "Reject Invitation",
+      "Are you sure you want to reject this invitation?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Reject",
+          style: "destructive",
+          onPress: () => {
+            if (uuid) {
+              navigation.reset({
+                index: 0,
+                routes: [{ name: "MainTabs", params: { screen: "Home" } }],
+              });
+            } else {
+              navigation.reset({
+                index: 0,
+                routes: [{ name: "Login" }],
+              });
+            }
+          }
+        }
+      ]
+    );
+  };
+
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
@@ -690,35 +1024,73 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
             </View>
           )}
 
-          <View
-            style={[
-              styles.peopleBadge,
-              hasContributed && styles.peopleBadgeContributed,
-            ]}
-          >
-            <HugeiconsIcon
-              icon={UserIcon}
-              size={moderateScale(16)}
-              color={hasContributed ? "#FFFFFF" : "#000000"}
-              strokeWidth={1.5}
-            />
-            <Text
-              style={[                          
-                styles.peopleCountText,
-                hasContributed && styles.peopleCountTextContributed,
+          {!isRestrictedView && (
+            <View
+              style={[
+                styles.peopleBadge,
+                hasContributed && styles.peopleBadgeContributed,
               ]}
             >
-              {peopleCount}
-            </Text>
-            {hasContributed && <Text style={styles.youText}> + You</Text>}
-          </View>
+              <HugeiconsIcon
+                icon={UserIcon}
+                size={moderateScale(16)}
+                color={hasContributed ? "#FFFFFF" : "#000000"}
+                strokeWidth={1.5}
+              />
+              <Text
+                style={[
+                  styles.peopleCountText,
+                  hasContributed && styles.peopleCountTextContributed,
+                ]}
+              >
+                {peopleCount}
+              </Text>
+              {hasContributed && <Text style={styles.youText}> + You</Text>}
+            </View>
+          )}
         </View>
       </View>
-                                                                    
+
+      {isRestrictedView && (
+        <View style={styles.restrictedContainer}>
+          <Text style={styles.restrictedText}>
+            *This pot has limited visibility.
+          </Text>
+
+          <View style={styles.buttonsRow}>
+            <TouchableOpacity
+              style={styles.acceptBtn}
+              activeOpacity={0.8}
+              onPress={handleAcceptInvitation}
+            >
+              <Text style={styles.acceptText}>Accept</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.rejectBtn}
+              activeOpacity={0.8}
+              onPress={handleRejectInvitation}
+            >
+              <Text style={styles.rejectText}>Reject</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
       {/* Title */}
+      <View style={styles.goalRow}>
       <Text style={styles.title} numberOfLines={3}>
         {title}
       </Text>
+
+        <TouchableOpacity
+          style={styles.leaveBtn}
+          activeOpacity={0.9}
+          onPress={confirmLeave}
+        >
+          <Text style={styles.leaveBtnText}>Leave Pot</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Location */}
       {location ? (
@@ -750,7 +1122,7 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
           <Text style={styles.balanceLabel}>Current Balance</Text>
           <Text style={styles.balanceValue} numberOfLines={1}>
             <Text style={styles.balanceAED}>AED </Text>
-            {formatAED(currentBalance)}
+            {isRestrictedView ? "****" : formatAED(currentBalance)}
           </Text>
         </View>
 
@@ -758,7 +1130,7 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
           <Text style={styles.balanceLabel}>Contributed Balance</Text>
           <Text style={styles.balanceValue} numberOfLines={1}>
             <Text style={styles.balanceAED}>AED </Text>
-            {formatAED(contributedBalance)}
+            {isRestrictedView ? "****" : formatAED(contributedBalance)}
           </Text>
         </View>
       </View>
@@ -768,19 +1140,19 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
         <View
           style={[
             styles.progressBarInner,
-            { width: `${Math.min(Math.max(progress, 0), 100)}%` },
+            { width: `${Math.min(Math.max(isRestrictedView ? 0 : progress, 0), 100)}%` },
           ]}
         />
       </View>
 
       <View style={styles.progressRow}>
-        <Text style={styles.progressLeft}>{progress}% Complete</Text>
+        <Text style={styles.progressLeft}>{isRestrictedView ? "****" : `${progress}% Complete`}</Text>
 
         <Text style={styles.goalRight}>
           <Text style={styles.goalRightMuted}>Goal </Text>
           <Text style={styles.goalRightBold}>
             <Text style={styles.goalRightAED}>AED </Text>
-            {formatAED(goal)}
+            {isRestrictedView ? "****" : formatAED(goal)}
           </Text>
         </Text>
       </View>
@@ -792,34 +1164,28 @@ const GlobalPotOverviewTab = ({ route, onPotDataUpdate }) => {
           <Text style={styles.goalDateValue}>{goalDate}</Text>
         </View>
 
-        <TouchableOpacity
+        {!isRestrictedView && (
+          <TouchableOpacity
           style={styles.contributeBtn}
           activeOpacity={0.9}
           onPress={() =>
-            navigation.navigate("GlobalPotChatTransactionScreen", {
-              data: {
-                ...routeData,
-                //      ADD: Include latest raised amount
-                raised: raised,
-                goal: goal,
-                progress: progress,
-                title: title,
-                category: category,
-                images: images,
-                description: description,
-                location: location,
-                verified: verified,
-                urgent: urgent,
-                people: peopleCount,
-                hasContributed: hasContributed,
-                contributedBalance: contributedBalance,
-              },
-              fromGlobalPot: true,  //      ADD: Flag for tracking
-            })
+            navigation.navigate("GlobalPotChatTransactionScreen", { data: routeData })
           }
         >
           <Text style={styles.contributeText}>Contribute</Text>
         </TouchableOpacity>
+          )}
+        
+
+        {!isRestrictedView && isUserAllowedToInvite && (
+          <TouchableOpacity
+            style={styles.inviteBtn}
+            activeOpacity={0.9}
+            onPress={handleInvite}
+          >
+            <Text style={styles.inviteText}>Invite Members</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Checks accordion */}
@@ -922,6 +1288,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: SURFACE,
     paddingHorizontal: moderateScale(0),
+  },
+
+  inviteBtn: {
+    backgroundColor: GOLD,
+    paddingVertical: verticalScale(9),
+    paddingHorizontal: scale(14),
+    borderRadius: moderateScale(12),
+  },
+
+  inviteText: {
+    color: "#fff",
+    fontWeight: "500",
+    fontSize: RFValue(11),
   },
 
   loadingContainer: {
@@ -1251,7 +1630,7 @@ const styles = StyleSheet.create({
   },
   contributeText: {
     color: "#fff",
-    fontWeight: "800",
+    fontWeight: "500",
     fontSize: RFValue(11),
   },
 
@@ -1343,7 +1722,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginTop: verticalScale(14),
     fontSize: RFValue(12),
-    fontWeight: "800",
+    fontWeight: "500",
     color: TEXT,
   },
   description: {
@@ -1369,4 +1748,73 @@ const styles = StyleSheet.create({
     marginLeft: scale(2),
     marginTop: scale(3),
   },
+
+  restrictedContainer: {
+    marginBottom: verticalScale(16),
+  },
+
+  restrictedText: {
+    color: "#C0392B",
+    textAlign: "center",
+    fontWeight: "600",
+    fontSize: RFValue(12),
+    marginBottom: verticalScale(12),
+  },
+
+  buttonsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginVertical: verticalScale(8),
+    gap: scale(20),
+  },
+
+  acceptBtn: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: GREEN,
+    paddingVertical: verticalScale(10),
+    paddingHorizontal: scale(16),
+    borderRadius: moderateScale(8),
+    alignItems: 'center',
+  },
+
+  acceptText: {
+    color: GREEN,
+    fontWeight: '600',
+    fontSize: RFValue(12),
+  },
+
+  rejectBtn: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#C0392B',
+    paddingVertical: verticalScale(10),
+    paddingHorizontal: scale(16),
+    borderRadius: moderateScale(8),
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+
+  rejectText: {
+    color: '#C0392B',
+    fontWeight: '500',
+    fontSize: RFValue(12),
+  },
+
+  // Leve Btn
+  leaveBtn: {
+  marginTop: verticalScale(8),
+  borderWidth: 1,
+  borderColor: "#C0392B",
+  paddingVertical: verticalScale(4),
+  paddingHorizontal: scale(12),
+  borderRadius: moderateScale(12),
+  alignItems: "center",
+},
+
+leaveBtnText: {
+  color: "#C0392B",
+  fontWeight: "500",
+  fontSize: RFValue(10),
+},
 });

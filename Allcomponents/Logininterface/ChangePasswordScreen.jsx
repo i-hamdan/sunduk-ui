@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useContext, useMemo, useRef, useState } from 'react';
 import {
     View,
     Text,
@@ -29,6 +29,8 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 
 import CommonHeader from '../../Allcomponents/Reuseble componenets/CommonHeader';
 import { IMAGES } from '../../src/utils/constants/images';
+import axios from 'axios';
+import { AppContext } from '../ContextApi';
 const GOLD = '#C19945';
 
 // ============ PASSWORD VALIDATION RULES ============
@@ -71,10 +73,14 @@ const isPasswordStrong = (rules) => {
 export default function ChangePasswordScreen() {
     const navigation = useNavigation();
     const scrollRef = useRef(null);
+    // Context 
+    const{userData, BACKEND_URL} = useContext(AppContext);
+
+    const uuid = userData?.uuid || null;
 
     // Input States
     const [oldPassword, setOldPassword] = useState('');
-    const [password, setPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
     const [confirm, setConfirm] = useState('');
 
     // Visibility States
@@ -96,8 +102,8 @@ export default function ChangePasswordScreen() {
     const [apiError, setApiError] = useState('');
 
     // Computed Rules & Strength
-    const rules = useMemo(() => getRules(password), [password]);
-    const strength = useMemo(() => strengthFromRules(rules, password), [rules, password]);
+    const rules = useMemo(() => getRules(newPassword), [newPassword]);
+    const strength = useMemo(() => strengthFromRules(rules, newPassword), [rules, newPassword]);
 
     // ============ ERROR MESSAGES (Exact Copy from User Story) ============
 
@@ -113,29 +119,29 @@ export default function ChangePasswordScreen() {
     // New Password Error
     const passError = useMemo(() => {
         if (!touchedPass) return '';
-        if (!password) return 'Please enter a new password';
+        if (!newPassword) return 'Please enter a new password';
         // Show weak password error only if password is not Strong
         if (!isPasswordStrong(rules)) {
             return 'Password must be at least 8 characters and include uppercase, number, and special character';
         }
         return '';
-    }, [touchedPass, password, rules]);
+    }, [touchedPass, newPassword, rules]);
 
     // Confirm Password Error
     const confirmError = useMemo(() => {
         if (!touchedConfirm) return '';
         if (!confirm) return 'Please confirm your new password';
-        if (confirm !== password) return 'Passwords do not match';
+        if (confirm !== newPassword) return 'Passwords do not match';
         return '';
-    }, [touchedConfirm, confirm, password]);
+    }, [touchedConfirm, confirm, newPassword]);
 
     // ============ BUTTON ENABLED ONLY WHEN PASSWORD IS STRONG ============
     const allValid = useMemo(() => {
         const oldPassFilled = oldPassword.length > 0;
         const passwordIsStrong = isPasswordStrong(rules);
-        const passwordsMatch = password.length > 0 && confirm.length > 0 && password === confirm;
+        const passwordsMatch = newPassword.length > 0 && confirm.length > 0 && newPassword === confirm;
         return oldPassFilled && passwordIsStrong && passwordsMatch;
-    }, [oldPassword, rules, password, confirm]);
+    }, [oldPassword, rules, newPassword, confirm]);
 
     // ============ SUBMIT HANDLER ============
     const onSave = async () => {
@@ -185,7 +191,7 @@ export default function ChangePasswordScreen() {
     const handleNewPasswordChange = (text) => {
         if (!touchedPass) setTouchedPass(true);
         if (apiError) setApiError('');
-        setPassword(text);
+        setNewPassword(text);
     };
 
     const handleConfirmPasswordChange = (text) => {
@@ -193,6 +199,63 @@ export default function ChangePasswordScreen() {
         if (apiError) setApiError('');
         setConfirm(text);
     };
+
+    const handleUpdatePassword = async () => {
+  console.log("Update Password Pressed");
+
+  setTouchedOldPass(true);
+  setTouchedPass(true);
+  setTouchedConfirm(true);
+
+  if (!allValid) return;
+
+  setIsLoading(true);
+  setOldPasswordApiError('');
+  setApiError('');
+
+  try {
+    const payload = {
+      userRequestType: "CHANGE_PASSWORD",
+      uuid: uuid,
+      oldPassword: oldPassword,
+      newPassword: newPassword,
+    };
+
+    const response = await axios.post(
+      `${BACKEND_URL}/api/sunduk-service/user`,
+      payload
+    );
+
+    console.log("Full API Response:", response.data);
+
+    // 🔥 BEST PRACTICE SUCCESS CHECK
+    if (
+      response?.data?.success === true ||
+      response?.data?.status === "SUCCESS" ||
+      response?.data?.message?.toLowerCase().includes("success")
+    ) {
+      setShowSuccessModal(true);
+    } 
+    else {
+      setApiError(
+        response?.data?.message || "Something went wrong. Please try again"
+      );
+    }
+
+  } catch (error) {
+    console.log("API Error:", error?.response?.data || error.message);
+
+    if (error?.response?.status === 401) {
+      setOldPasswordApiError(
+        "The current password you entered is incorrect"
+      );
+    } else {
+      setApiError("Something went wrong. Please try again");
+    }
+  } finally {
+    setIsLoading(false);
+  }
+};
 
     return (
         <SafeAreaView style={styles.container}>
@@ -296,7 +359,7 @@ export default function ChangePasswordScreen() {
                         ]}>
                             <TextInput
                                 style={styles.inputField}
-                                value={password}
+                                value={newPassword}
                                 onFocus={() => {
                                     requestAnimationFrame(() => {
                                         scrollRef.current?.scrollToPosition?.(0, 0, true);
@@ -359,7 +422,7 @@ export default function ChangePasswordScreen() {
                                 </View>
 
                                 {/* Strength Label - Real-time update (AC4) */}
-                                {touchedPass && password.length > 0 ? (
+                                {touchedPass && newPassword.length > 0 ? (
                                     <Text style={[styles.strengthText, { color: strength.color }]}>
                                         {strength.label}
                                     </Text>
@@ -377,7 +440,7 @@ export default function ChangePasswordScreen() {
                                             styles.strengthSeg,
                                             {
                                                 backgroundColor:
-                                                    touchedPass && password.length > 0 && i <= strength.level
+                                                    touchedPass && newPassword.length > 0 && i <= strength.level
                                                         ? strength.color
                                                         : '#E6E6E6',
                                             },
@@ -438,7 +501,7 @@ export default function ChangePasswordScreen() {
                     {/* Update Button - Enabled only when Strong (AC4) */}
                     <TouchableOpacity
                         activeOpacity={0.9}
-                        onPress={onSave}
+                        onPress={() => handleUpdatePassword()}
                         disabled={!allValid || isLoading}
                         style={[
                             styles.saveBtn,
