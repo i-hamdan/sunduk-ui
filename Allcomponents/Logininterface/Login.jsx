@@ -692,7 +692,7 @@ export default function LoginFlow() {
         ? { phoneNumber: identifier, password, userRequestType: 'LOGIN' }
         : { email: identifier, password, userRequestType: 'LOGIN' };
 
-      await postJson('login', loginBody);
+      await postJson('user', loginBody);
 
       // ✅ Build user from cookies (NOW INCLUDES FULLNAME!)
       const user = await buildUserFromCookies();

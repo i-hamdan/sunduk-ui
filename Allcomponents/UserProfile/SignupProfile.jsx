@@ -391,10 +391,11 @@ export default function SignupProfile({navigation, route}) {
     const channel = channelForTarget(target);
 
     if (target === 'email') {
-      await postJson('/email-otp', {
+      await postJson('/user', {
         email: identifier,
         channel,
         identifier,
+        userRequestType:"SEND_OTP"
       });
     } else {
       await postJson('/user', {
@@ -410,12 +411,13 @@ export default function SignupProfile({navigation, route}) {
     const channel = channelForTarget(target);
 
     if (target === 'email') {
-      await postJson('/email-verify', {
+      await postJson('/user', {
         email: identifier,
         otp: String(otp),
         channel,
         identifier,
         isSignupFlow: 'otpFlag',
+        userRequestType:"VERIFY_OTP"
       });
     } else {
       await postJson('/user', {
@@ -717,11 +719,11 @@ export default function SignupProfile({navigation, route}) {
 
       const loginBody =
         signupMode === 'email'
-          ? {email: emailValue, password: signupPassword}
-          : {phoneNumber, password: signupPassword};
+          ? {email: emailValue, password: signupPassword, userRequestType: 'LOGIN' }
+          : {phoneNumber, password: signupPassword, userRequestType: 'LOGIN' };
 
       log('🔐 Auto-login after signup');
-      await postJson('login', loginBody);
+      await postJson('user', loginBody);
 
       const cookies = await CookieManager.get(BASE_URL);
       const uuid = cookies?.user_uuid?.value || '';

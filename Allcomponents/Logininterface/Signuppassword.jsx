@@ -185,6 +185,7 @@ export default function Signuppassword() {
   const postJson = async (endpoint, body) => {
     if (!API_ROOT) throw new Error('BACKEND_URL missing');
 
+
     const url = `${API_ROOT}/${endpoint}`;
 
     const bodyForLog = {...body};
@@ -261,6 +262,7 @@ const onSave = async () => {
             // Add other required fields if needed by backend
             fullName: '', // Can be empty for Google user
             phoneNumber: '', // Can be empty for email mode
+            userRequestType:"SIGNUP_COMPLETE"
           }
         : {
             phoneNumber,
@@ -268,20 +270,21 @@ const onSave = async () => {
             // Add other required fields if needed by backend
             fullName: '', // Can be empty for Google user
             email: '', // Can be empty for mobile mode
+            userRequestType:"SIGNUP_COMPLETE"
           };
 
       // ✅ Step 1: Call signup-complete to set password for Google user
       log('📝 Step 1: Calling signup-complete to set password');
-      await postJson('signup-complete', signupCompleteBody);
+      await postJson('user', signupCompleteBody);
       log('✅ Password set successfully via signup-complete');
 
       // ✅ Step 2: Login with the new password
       const loginBody = mode === 'email'
-        ? {email, password}
-        : {phoneNumber, password};
+        ? {email, password,userRequestType:"LOGIN"}
+        : {phoneNumber, password,userRequestType:"LOGIN"};
 
       log('🔐 Step 2: Auto-login with new password');
-      await postJson('login', loginBody);
+      await postJson('user', loginBody);
 
       // ✅ Step 3: Get user data from cookies
       const cookies = await CookieManager.get(BASE_URL);

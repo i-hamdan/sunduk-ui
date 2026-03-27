@@ -1,6 +1,6 @@
 // AppConfig.js (create this file in your project root or src folder)
 
-let BACKEND_URL = 'https://wallet.sundukpay.com'; // default fallback
+let BACKEND_URL = 'https://1227-2401-4900-8822-4a25-3de7-d466-9c1b-268.ngrok-free.app'; // default fallback
 
 export const setBackendUrl = (url) => {
   if (url) {
